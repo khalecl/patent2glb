@@ -129,11 +129,13 @@ details textarea{min-height:160px;font:13px/1.4 ui-monospace,Menlo,monospace;mar
         <label class="f">Proxy base URL (forwards to integrate.api.nvidia.com)<input id="nvBase" spellcheck="false" autocomplete="off"></label>
         <label class="f">NVIDIA API key (kept only in this browser)<input id="nvKey" type="password" spellcheck="false" autocomplete="off" placeholder="nvapi-…"></label>
         <label class="f">Vision model<input id="nvModel" list="nvModels" spellcheck="false" autocomplete="off"></label>
+        <label class="chip"><input type="checkbox" id="nvThink"> Let the model think first (slower; can run out of tokens before the answer)</label>
         <datalist id="nvModels"><option value="nvidia/nemotron-3.5-super-vl-120b-a12b"><option value="google/gemma-3-12b-it"><option value="google/gemma-3-4b-it"></datalist>
         <div class="row"><button id="bNvTest" type="button">Test connection</button><span class="small">Images are shrunk to under ~175 KB for NVIDIA's inline-image limit.</span></div>
       </div>
       <div class="row"><button class="go" id="bRead" type="button">Read drawing with Claude</button><button id="bStop" type="button" hidden>Stop</button></div>
       <div class="status" id="aiStatus" role="status"></div>
+      <details id="ansWrap" hidden><summary>Last answer from the reader</summary><p class="small" id="ansInfo"></p><textarea id="ansText" spellcheck="false"></textarea><div class="row" style="margin-top:8px"><button id="bUseAns" type="button">Use this answer</button><span class="small">Fix the JSON here if needed, then use it.</span></div></details>
     </div>
   </aside>
 </main>
@@ -437,7 +439,8 @@ const NV_DEF = { base: 'https://nvidia-proxy.khaled-mohamed-rady.workers.dev/v1'
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 let nv = Object.assign({}, NV_DEF); try { Object.assign(nv, JSON.parse(store.get('p2g.nvidia') || '{}')); } catch (e) {}
 $('#nvBase').value = nv.base; $('#nvKey').value = nv.key; $('#nvModel').value = nv.model;
-['nvBase', 'nvKey', 'nvModel'].forEach((id) => $('#' + id).addEventListener('change', () => { nv = { base: $('#nvBase').value.trim().replace(/\/+$/, ''), key: $('#nvKey').value.trim(), model: $('#nvModel').value.trim() }; store.set('p2g.nvidia', JSON.stringify(nv)); }));
+$('#nvThink').checked = !!nv.think;
+['nvBase', 'nvKey', 'nvModel', 'nvThink'].forEach((id) => $('#' + id).addEventListener('change', () => { nv = { base: $('#nvBase').value.trim().replace(/\/+$/, ''), key: $('#nvKey').value.trim(), model: $('#nvModel').value.trim(), think: $('#nvThink').checked }; store.set('p2g.nvidia', JSON.stringify(nv)); }));
 const savedReader = store.get('p2g.reader');
 if (savedReader === 'nvidia' || savedReader === 'claude') $('#reader').value = savedReader;
 function readerUI() {
@@ -487,7 +490,33 @@ Example of a good answer for a different drawing (US 3,910,236 economizer), shor
 ${JSON.stringify(ex)}
 ${hints ? '\nThe user adds: ' + hints : ''}`;
 }
-function extractJSON(t) { const a = t.indexOf('{'), b = t.lastIndexOf('}'); if (a < 0 || b <= a) throw new Error('the answer had no JSON object'); return JSON.parse(t.slice(a, b + 1)); }
+function cleanAnswer(t) {
+  let s = String(t || ''); const k = s.lastIndexOf('</think>'); if (k >= 0) s = s.slice(k + 8);
+  else if (/^\s*<think>/.test(s)) s = '';
+  return s.trim();
+}
+function salvageJSON(str) {
+  // keep everything up to the last complete value and close the open brackets
+  let inS = false, esc = false, stack = [], good = -1, goodStack = null;
+  for (let i = 0; i < str.length; i++) {
+    const c = str[i];
+    if (inS) { if (esc) esc = false; else if (c === '\\') esc = true; else if (c === '"') inS = false; continue; }
+    if (c === '"') { inS = true; continue; }
+    if (c === '{' || c === '[') stack.push(c);
+    else if (c === '}' || c === ']') { stack.pop(); if (!stack.length) return { value: JSON.parse(str.slice(0, i + 1)), salvaged: false }; good = i; goodStack = stack.slice(); }
+  }
+  if (good < 0) throw new SyntaxError('the JSON was cut off before any part was complete');
+  let out = str.slice(0, good + 1); for (let k = goodStack.length - 1; k >= 0; k--) out += goodStack[k] === '{' ? '}' : ']';
+  return { value: JSON.parse(out), salvaged: true };
+}
+function extractJSON(t) {
+  const s = cleanAnswer(t), fence = s.match(/```(?:json)?\s*([\s\S]*?)(```|$)/i);
+  const body = fence && fence[1].includes('{') ? fence[1] : s, a = body.indexOf('{');
+  if (a < 0) throw new Error('no JSON object');
+  const b = body.lastIndexOf('}');
+  if (b > a) { try { return { value: JSON.parse(body.slice(a, b + 1)), salvaged: false }; } catch (e) { /* fall through to salvage */ } }
+  return salvageJSON(body.slice(a));
+}
 async function smallJpeg(blob, maxLen) {
   const bmp = await createImageBitmap(blob); let side = Math.min(1600, Math.max(bmp.width, bmp.height)), q = 0.85, url = '';
   for (let i = 0; i < 14; i++) {
@@ -517,17 +546,24 @@ async function nvChat(content, opts) {
   const kick = () => { clearTimeout(idle); idle = setTimeout(() => { ctl.stalled = true; ctl.abort(); }, opts.idleMs || 180000); };
   kick();
   try {
-    let r;
-    try {
-      r = await fetch(nv.base + '/chat/completions', { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream', Authorization: 'Bearer ' + nv.key },
-        body: JSON.stringify({ model: nv.model, messages: [{ role: 'user', content }], max_tokens: opts.maxTokens || 8192, temperature: 0.2, top_p: 0.9, stream: true }) });
-    } catch (e) {
-      if (ctl.stalled) throw new Error('No answer from NVIDIA for 3 minutes (free-tier queue?). Try again or pick another model.');
-      if (e.name === 'AbortError') throw e;
-      throw new Error('Could not reach the proxy at ' + nv.base + '. Check the address and that the proxy is running. (Inside Claude this page cannot call outside servers — use the GitHub Pages version.)');
+    let r, useKw = !opts.noKwargs, maxT = opts.maxTokens || (nv.think ? 32768 : 16384);
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const body = { model: nv.model, messages: [{ role: 'user', content }], max_tokens: maxT, temperature: nv.think ? 0.6 : 0.2, top_p: 0.95, stream: true };
+      if (useKw) body.chat_template_kwargs = { enable_thinking: !!nv.think, thinking: !!nv.think };
+      try {
+        r = await fetch(nv.base + '/chat/completions', { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream', Authorization: 'Bearer ' + nv.key }, body: JSON.stringify(body) });
+      } catch (e) {
+        if (ctl.stalled) throw new Error('No answer from NVIDIA for 3 minutes (free-tier queue?). Try again or pick another model.');
+        if (e.name === 'AbortError') throw e;
+        throw new Error('Could not reach the proxy at ' + nv.base + '. Check the address and that the proxy is running. (Inside Claude this page cannot call outside servers — use the GitHub Pages version.)');
+      }
+      if (r.ok) break;
+      const errText = await r.text().catch(() => '');
+      if ((r.status === 400 || r.status === 422) && useKw && /chat_template_kwargs|enable_thinking|extra (fields|inputs)|unexpected/i.test(errText)) { useKw = false; continue; }
+      if ((r.status === 400 || r.status === 422) && maxT > 8192 && /max_tokens|max_completion|maximum context|too many tokens|context length/i.test(errText)) { maxT = maxT > 16384 ? 16384 : 8192; continue; }
+      throw nvError(r.status, errText);
     }
-    if (!r.ok) throw nvError(r.status, await r.text().catch(() => ''));
-    const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '', text = '', reason = 0;
+    const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '', text = '', reason = 0, reasonText = '', finish = '';
     for (;;) {
       let chunk;
       try { chunk = await rd.read(); } catch (e) { if (ctl.stalled) throw new Error('NVIDIA stopped sending for 3 minutes. Try again or pick another model.'); throw e; }
@@ -538,13 +574,14 @@ async function nvChat(content, opts) {
         if (!line.startsWith('data:')) continue; const d = line.slice(5).trim(); if (!d || d === '[DONE]') continue;
         try {
           const j = JSON.parse(d); if (j.error) throw nvError(j.error.code || 500, j.error.message || JSON.stringify(j.error));
-          const de = (j.choices && j.choices[0] && (j.choices[0].delta || j.choices[0].message)) || {};
-          if (de.content) text += de.content; const rc = de.reasoning_content || de.reasoning; if (rc) reason += rc.length;
+          const ch0 = (j.choices && j.choices[0]) || {}, de = ch0.delta || ch0.message || {};
+          if (ch0.finish_reason) finish = ch0.finish_reason;
+          if (de.content) text += de.content; const rc = de.reasoning_content || de.reasoning; if (rc) { reason += rc.length; reasonText = (reasonText + rc).slice(-6000); }
           if (opts.onText) opts.onText(text, reason);
         } catch (e) { if (e.status) throw e; }
       }
     }
-    return text.replace(/<think>[\s\S]*?<\/think>/g, '').trim();
+    return { text, reasoning: reasonText, finish, reasonChars: reason };
   } finally { clearTimeout(idle); if (outer) outer.removeEventListener('abort', onAbort); }
 }
 async function tile(blobs) {
@@ -574,11 +611,37 @@ $('#bNvTest').addEventListener('click', async () => {
   $('#bNvTest').disabled = true; setStatus('#aiStatus', 'Testing ' + nv.model + ' through ' + nv.base + '…');
   try {
     const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 64, 64); x.fillStyle = '#000'; x.fillRect(16, 16, 32, 32);
-    const t = await nvChat([{ type: 'text', text: 'What shape is in this image? Answer in at most five words.' }, { type: 'image_url', image_url: { url: c.toDataURL('image/jpeg', 0.9) } }], { maxTokens: 512, idleMs: 90000 });
-    setStatus('#aiStatus', 'Connected. ' + nv.model + ' answered: "' + (t || '(empty)').slice(0, 80) + '"');
+    const a = await nvChat([{ type: 'text', text: 'What shape is in this image? Answer in at most five words.' }, { type: 'image_url', image_url: { url: c.toDataURL('image/jpeg', 0.9) } }], { maxTokens: nv.think ? 4096 : 256, idleMs: 90000 });
+    const t = cleanAnswer(a.text);
+    setStatus('#aiStatus', t ? 'Connected. ' + nv.model + ' answered: "' + t.slice(0, 80) + '"' : 'Connected, but the answer was empty' + (a.finish === 'length' ? ' (cut off while thinking — untick "Let the model think").' : '.'), !t);
   } catch (e) { setStatus('#aiStatus', 'Test failed: ' + e.message, true); }
   finally { $('#bNvTest').disabled = false; }
 });
+function showAnswer(ans, by) {
+  const content = cleanAnswer(ans.text);
+  $('#ansWrap').hidden = false;
+  $('#ansInfo').textContent = `${by}: ${String(ans.text || '').length.toLocaleString()} characters of answer` + (ans.reasonChars ? `, ${ans.reasonChars.toLocaleString()} characters of thinking` : '') + (ans.finish ? ` · finish reason: ${ans.finish}` : '') + '.';
+  $('#ansText').value = content || (ans.reasoning ? '[No answer text — the model only produced thinking. Its last thinking:]\n…' + ans.reasoning.slice(-3000) : String(ans.text || '(empty)'));
+}
+function applyAnswer(text, by, finish) {
+  let ex;
+  try { ex = extractJSON(text); }
+  catch (e) {
+    $('#ansWrap').open = true;
+    const err = new Error(finish === 'length'
+      ? `${by} hit its token limit before writing the parts list. ` + (nv.think ? 'Untick "Let the model think", then read again.' : 'This model kept thinking even with thinking switched off — read again, send fewer sheets, or try another vision model.') + ' The raw answer is under "Last answer".'
+      : `${by} did not return a parts list (${e.message}). See "Last answer" below — fix the JSON there and press "Use this answer", or read again with hints.`);
+    err.noJson = true; throw err;
+  }
+  const obj = normalize(ex.value);
+  if (!obj.parts.length) { const err = new Error(`${by}'s answer had no parts. See "Last answer" below.`); err.noJson = true; throw err; }
+  data = obj; renderTable(); markDirty();
+  const low = obj.parts.filter((p) => p.confidence === 'low').length;
+  $('#pNote').textContent = 'Read by ' + by + ' from your drawing' + (obj.meta.notes ? ' — notes: ' + obj.meta.notes : '') + '. Check it, then Build 3D.';
+  setStatus('#aiStatus', (ex.salvaged ? `The answer was cut off; kept the ${obj.parts.length} complete parts (flow order may be missing). ` : `Found ${obj.parts.length} parts. `) + (low ? `${low} marked as guesses (amber edge). ` : '') + 'Correct the table, then press Build 3D.', ex.salvaged);
+  $('#bBuild').focus();
+}
+$('#bUseAns').addEventListener('click', () => { try { applyAnswer($('#ansText').value, 'Edited answer', ''); } catch (e) { setStatus('#aiStatus', e.message, true); } });
 $('#bRead').addEventListener('click', async () => {
   const who = $('#reader').value;
   if (!src.draws.length) { setStatus('#aiStatus', 'Add at least one drawing first.', true); return; }
@@ -591,22 +654,17 @@ $('#bRead').addEventListener('click', async () => {
   const hints = $('#hints').value.trim(), by = who === 'nvidia' ? nv.model : 'Claude';
   setStatus('#aiStatus', by + ' is reading the drawing…');
   try {
-    let text;
-    if (who === 'nvidia') text = await readWithNvidia(hints, abort.signal);
-    else text = (await sample(promptFor(hints, !!src.photo, src.draws.length, false), { images: src.draws.map((d) => d.blob).concat(src.photo ? [src.photo] : []), modelTier: 'complex', signal: abort.signal, onText: ({ text: t }) => setStatus('#aiStatus', t && t !== 'Thinking...' ? `Claude is writing the parts list… ${t.length.toLocaleString()} characters` : 'Claude is reading the drawing…') })).text;
-    const obj = normalize(extractJSON(text));
-    if (!obj.parts.length) throw new Error('no parts were found');
-    data = obj; renderTable(); markDirty();
-    const low = obj.parts.filter((p) => p.confidence === 'low').length;
-    $('#pNote').textContent = 'Read by ' + by + ' from your drawing' + (obj.meta.notes ? ' — notes: ' + obj.meta.notes : '') + '. Check it, then Build 3D.';
-    setStatus('#aiStatus', `Found ${obj.parts.length} parts${low ? `, ${low} marked as guesses (amber edge)` : ''}. Correct the table, then press Build 3D.`);
-    $('#bBuild').focus();
+    let ans;
+    if (who === 'nvidia') ans = await readWithNvidia(hints, abort.signal);
+    else ans = { text: (await sample(promptFor(hints, !!src.photo, src.draws.length, false), { images: src.draws.map((d) => d.blob).concat(src.photo ? [src.photo] : []), modelTier: 'complex', signal: abort.signal, onText: ({ text: t }) => setStatus('#aiStatus', t && t !== 'Thinking...' ? `Claude is writing the parts list… ${t.length.toLocaleString()} characters` : 'Claude is reading the drawing…') })).text, finish: '' };
+    showAnswer(ans, by);
+    applyAnswer(ans.text, by, ans.finish);
   } catch (e) {
     const code = e && e.code;
     if (code === 'not_granted') setStatus('#aiStatus', 'Claude access was not granted for this page. Switch the reader to NVIDIA to use your own key.', true);
     else if (code === 'rate_limited') setStatus('#aiStatus', 'Too many requests just now; wait a minute and try again.', true);
     else if (e && e.name === 'AbortError') setStatus('#aiStatus', 'Stopped.');
-    else if (e instanceof SyntaxError) setStatus('#aiStatus', by + ' did not return valid JSON (' + e.message + '). Try again, add hints, or try another model.', true);
+    else if (e instanceof SyntaxError || e.noJson) setStatus('#aiStatus', e.message, true);
     else setStatus('#aiStatus', 'Could not read the drawing: ' + ((e && e.message) || e), true);
   } finally { $('#bStop').hidden = true; abort = null; readerUI(); }
 });

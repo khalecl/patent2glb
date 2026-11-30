@@ -44,6 +44,8 @@ On the GitHub Pages version choose **Reader → NVIDIA build**, then fill in:
 - **API key** — your `nvapi-…` key from build.nvidia.com. Stored only in this browser's localStorage.
 - **Vision model** — must accept images. Default `nvidia/nemotron-3.5-super-vl-120b-a12b`. Text-only models (Kimi, GLM, MiniMax, Mistral …) cannot read drawings.
 
+Thinking is switched off by default (`chat_template_kwargs: {enable_thinking: false}`), because reasoning models such as Nemotron 3.5 otherwise spend the whole token budget thinking and never write the parts list. Tick **Let the model think** to allow it (slower, larger budget). If an answer is cut off mid-JSON, the page keeps the complete parts; the raw answer is always shown under **Last answer**, where you can fix it and press **Use this answer**.
+
 All sheets are sent in one request. If the model accepts only one image, the page tiles the sheets into one picture and retries — small text on scanned pages becomes hard to read then, so prefer fewer, drawing-only pages for NVIDIA.
 
 **Test connection** sends a tiny image and shows the model's answer. The drawing is re-encoded as JPEG under ~175 KB for NVIDIA's inline-image limit; if the model refuses a second image (the photo), the page retries with the drawing only. Free-tier models can queue; the page gives up after 3 minutes without data. Errors 404 "Function not found" (no free endpoint for your key) and 410 (retired) mean: pick another model.
