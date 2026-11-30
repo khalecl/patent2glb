@@ -1,0 +1,47 @@
+{
+  "meta": {"title":"Heat recovery apparatus — US 4,040,477","source":"US Patent 4,040,477 (T. K. Garberick, 1977), Figs. 1–5 and description","units":"m",
+    "notes":"Hand-made test model. Sizes are guesses (the patent gives none). Exhaust section 30 and fresh air section 32 sit side by side on platform 20; straight finned heat-pipe units 120/122 at 45° run across both sections. Louvers 88 position is a guess."},
+  "parts": [
+    {"id":"roof","type":"box","label":"Roof","ref":"12","size":[7,0.1,5],"pos":[0,-1.25,0],"connections":["stack","legs1"],"params":{"plain":true,"material":"dark"},"explode":[0,-0.6,0]},
+    {"id":"platform","type":"box","label":"Platform","ref":"20","size":[3.8,0.08,2.8],"pos":[0,0.04,0],"connections":["legs1","h34","h80"],"params":{"plain":true},"explode":[0,-0.3,0]},
+    {"id":"legs1","type":"box","label":"Leg","ref":"22","size":[0.1,1.25,0.1],"pos":[1.8,-0.6,1.3],"connections":["platform"],"params":{"plain":true},"explode":[0,-0.3,0]},
+    {"id":"legs2","type":"box","label":"Leg","ref":"","size":[0.1,1.25,0.1],"pos":[-1.8,-0.6,1.3],"connections":["platform"],"params":{"plain":true},"explode":[0,-0.3,0]},
+    {"id":"legs3","type":"box","label":"Leg","ref":"","size":[0.1,1.25,0.1],"pos":[1.8,-0.6,-1.3],"connections":["platform"],"params":{"plain":true},"explode":[0,-0.3,0]},
+    {"id":"legs4","type":"box","label":"Leg","ref":"","size":[0.1,1.25,0.1],"pos":[-1.8,-0.6,-1.3],"connections":["platform"],"params":{"plain":true},"explode":[0,-0.3,0]},
+    {"id":"stack","type":"pipe","label":"Stack (lower portion 16, extension 18)","ref":"14","size":[0.5],"pos":[-2.6,-2.0,-0.65],"connections":["roof","p42","l60"],"params":{"points":[[-2.6,-2.0,-0.65],[-2.6,3.2,-0.65]],"material":"hot"},"explode":[-0.7,0,0]},
+    {"id":"l60","type":"louver","label":"Stack louver section","ref":"60","size":[0.46,0.46,0.04],"pos":[-2.6,1.6,-0.65],"connections":["stack"],"params":{"facing":"+y","blades":4,"angle":10},"explode":[-0.7,0.3,0]},
+    {"id":"p42","type":"pipe","label":"Pipe to blower","ref":"42","size":[0.3],"pos":[-2.35,1.15,-0.65],"connections":["stack","b40"],"params":{"points":[[-2.35,1.15,-0.65],[-1.95,1.15,-0.65],[-1.95,0.98,-0.65]],"material":"hot"},"explode":[-0.6,0.2,0]},
+    {"id":"l62","type":"louver","label":"Pipe inlet louver section","ref":"62","size":[0.3,0.3,0.04],"pos":[-2.25,1.15,-0.65],"connections":["p42"],"params":{"facing":"+x","blades":3,"angle":20},"explode":[-0.6,0.2,0]},
+    {"id":"b40","type":"blower","label":"Exhaust blower (rotor 44, motor 46, housing 50)","ref":"40","size":[0.7,0.45],"pos":[-1.95,0.62,-0.65],"connections":["p42","h34"],"params":{"axis":"z"},"explode":[-0.9,0,0]},
+    {"id":"h34","type":"casing","label":"Exhaust section housing (section 30)","ref":"34","size":[3.0,1.2,1.1],"pos":[0,0.7,-0.65],"connections":["b40","l72","hp120","hp122"],"params":{"legs":false},"explode":[0,0,-1.3]},
+    {"id":"l72","type":"louver","label":"Heat exchange chamber 70 inlet louvers","ref":"72","size":[1.0,0.9,0.05],"pos":[-1.1,0.62,-0.65],"connections":["h34"],"params":{"facing":"+x","blades":6,"angle":15},"explode":[0,0,-1.3]},
+    {"id":"bp76","type":"duct","label":"Exhaust by-pass","ref":"76","size":[1.8,0.3,0.9],"pos":[0.4,1.47,-0.65],"connections":["h34","l74"],"explode":[0,0.5,-1.3]},
+    {"id":"l74","type":"louver","label":"By-pass louvers","ref":"74","size":[0.85,0.28,0.04],"pos":[-0.5,1.47,-0.65],"connections":["bp76"],"params":{"facing":"+x","blades":2,"angle":70},"explode":[0,0.5,-1.3]},
+    {"id":"o38","type":"duct","label":"Hot gas outlet end","ref":"38","size":[0.4,1.0,1.0],"pos":[1.72,0.7,-0.65],"connections":["h34"],"explode":[0.6,0,-1.3]},
+    {"id":"hp120","type":"finned_coil","label":"Heat pipe unit","ref":"120","size":[2.3,0.75,0],"pos":[-0.35,0.7,0],"connections":["h34","h80"],"params":{"serpentine":false,"passes":7,"circuits":1,"tubeOD":0.025,"finOD":0.07,"finPitch":0.02,"tubeAxis":"z","tilt":45},"explode":[0,0.9,0]},
+    {"id":"hp122","type":"finned_coil","label":"Heat pipe unit","ref":"122","size":[2.3,0.75,0],"pos":[0.45,0.7,0],"connections":["h34","h80"],"params":{"serpentine":false,"passes":7,"circuits":1,"tubeOD":0.025,"finOD":0.07,"finPitch":0.02,"tubeAxis":"z","tilt":45},"explode":[0.4,0.9,0]},
+    {"id":"h80","type":"casing","label":"Fresh air section housing (section 32)","ref":"80","size":[3.0,1.2,1.1],"pos":[0,0.7,0.65],"connections":["hp120","hp122","in82","d110"],"params":{"legs":false},"explode":[0,0,1.3]},
+    {"id":"in82","type":"duct","label":"Fresh air inlet","ref":"82","size":[0.9,0.6,0.9],"pos":[-1.0,1.62,0.65],"connections":["h80","l86"],"explode":[0,0.6,1.3]},
+    {"id":"l86","type":"louver","label":"Inlet louver section (louvers 90)","ref":"86","size":[0.88,0.88,0.04],"pos":[-1.0,1.33,0.65],"connections":["in82"],"params":{"facing":"+y","blades":6,"angle":20},"explode":[0,0.6,1.3]},
+    {"id":"l88","type":"louver","label":"Louver section","ref":"88","size":[0.6,0.88,0.04],"pos":[0.2,1.33,0.65],"connections":["h80"],"params":{"facing":"+y","blades":5,"angle":60},"confidence":"low","explode":[0,0.6,1.3]},
+    {"id":"p92","type":"box","label":"Horizontal partition (main passage 94 / by-pass 96)","ref":"92","size":[1.3,0.03,1.08],"pos":[0.85,0.8,0.65],"connections":["h80"],"params":{"plain":true},"explode":[0.3,0.3,1.3]},
+    {"id":"l100","type":"louver","label":"By-pass passage louvers (louvers 102)","ref":"100","size":[1.0,0.45,0.04],"pos":[0.85,1.05,0.65],"connections":["p92"],"params":{"facing":"+x","blades":3,"angle":40},"explode":[0.3,0.3,1.3]},
+    {"id":"f106","type":"box","label":"Filter","ref":"106","size":[0.05,0.55,1.0],"pos":[1.2,0.42,0.65],"connections":["h80"],"params":{"plain":true,"material":"box"},"explode":[0.5,0,1.3]},
+    {"id":"d110","type":"duct","label":"Conduit","ref":"110","size":[0.6,1.6,0.6],"pos":[1.2,-0.75,0.65],"connections":["h80","b112"],"explode":[0.6,-0.5,1.0]},
+    {"id":"b112","type":"blower","label":"Fresh air blower (rotor 113)","ref":"112","size":[0.8,0.5],"pos":[1.2,-1.95,0.65],"connections":["d110","o114"],"params":{"axis":"z"},"explode":[0.6,-0.9,1.0]},
+    {"id":"o114","type":"duct","label":"Warm air outlet conduit","ref":"114","size":[0.8,0.45,0.5],"pos":[2.05,-1.95,0.53],"connections":["b112"],"explode":[1.0,-0.9,1.0]},
+    {"id":"aEx","type":"arrow","label":"Exhaust","ref":"","size":[0.6],"pos":[2.3,0.7,-0.65],"connections":["o38"],"params":{"dir":"+x","kind":"gas"},"explode":[1.0,0,-1.3]},
+    {"id":"aFresh","type":"arrow","label":"Fresh air","ref":"","size":[0.6],"pos":[-1.0,2.4,0.65],"connections":["in82"],"params":{"dir":"-y","kind":"air"},"explode":[0,1.0,1.3]},
+    {"id":"aWarm","type":"arrow","label":"Warm air","ref":"","size":[0.5],"pos":[2.8,-1.95,0.53],"connections":["o114"],"params":{"dir":"+x","kind":"air"},"explode":[1.2,-0.9,1.0]}
+  ],
+  "flows": {
+    "gas": [
+      {"name":"stack","box":[[-2.8,-2.0,-0.85],[-2.4,1.2,-0.45]],"dir":"+y","kind":"gas","count":14},
+      {"name":"exhaust section","box":[[-1.5,0.15,-1.15],[1.9,1.25,-0.15]],"dir":"+x","kind":"gas","count":36},
+      {"name":"fresh air in","box":[[-1.4,1.3,0.25],[-0.6,2.2,1.05]],"dir":"-y","kind":"air","count":12},
+      {"name":"fresh air section","box":[[-1.5,0.15,0.15],[1.5,1.25,1.15]],"dir":"+x","kind":"air","count":30},
+      {"name":"conduit","box":[[0.95,-1.6,0.4],[1.45,0.1,0.9]],"dir":"-y","kind":"air","count":12}
+    ],
+    "water": []
+  }
+}

@@ -3,7 +3,7 @@
 (function (G) {
 'use strict';
 const P2G = {};
-P2G.TYPES = ['duct', 'casing', 'finned_coil', 'header', 'pipe', 'valve3', 'box', 'fan', 'sensor', 'tank', 'boiler', 'arrow'];
+P2G.TYPES = ['duct', 'casing', 'finned_coil', 'header', 'pipe', 'valve3', 'box', 'fan', 'blower', 'louver', 'sensor', 'tank', 'boiler', 'arrow'];
 
 P2G.build = function (THREE, data) {
   const V = (a) => new THREE.Vector3(a[0] || 0, a[1] || 0, a[2] || 0);
@@ -15,7 +15,7 @@ P2G.build = function (THREE, data) {
     valve: [0xb3342b, 0.3, 0.45], box: [0xe2ddd0, 0.1, 0.7], panel: [0x2c3036, 0.2, 0.6],
     signal: [0x222428, 0.1, 0.6], air: [0x7fa9d6, 0.2, 0.5], tank: [0x5b7f5f, 0.3, 0.55],
     boiler: [0x9aa2ab, 0.5, 0.5], gas: [0xff4d00, 0, 0.6], water: [0x0f7fe6, 0, 0.3],
-    glass: [0x9fc6e8, 0.1, 0.1], duct: [0xc4ccd4, 0.3, 0.4], yellow: [0xf2b705, 0.2, 0.5]
+    glass: [0x9fc6e8, 0.1, 0.1], airp: [0xa8dcff, 0, 0.6], blade: [0x8d949b, 0.6, 0.4], duct: [0xc4ccd4, 0.3, 0.4], yellow: [0xf2b705, 0.2, 0.5]
   };
   function mat(k) {
     if (mats[k]) return mats[k];
@@ -26,6 +26,7 @@ P2G.build = function (THREE, data) {
     if (k === 'duct') { m.transparent = true; m.opacity = 0.28; m.depthWrite = false; m.side = THREE.DoubleSide; }
     if (k === 'fin') m.side = THREE.DoubleSide;
     if (k === 'gas') { m.emissive = new THREE.Color(0xff3000); m.emissiveIntensity = 0.8; m.transparent = true; m.opacity = 0.75; m.depthWrite = false; }
+    if (k === 'airp') { m.emissive = new THREE.Color(0x2a8cff); m.emissiveIntensity = 0.55; m.transparent = true; m.opacity = 0.7; m.depthWrite = false; }
     if (k === 'water') { m.emissive = new THREE.Color(0x0060ff); m.emissiveIntensity = 0.5; }
     return (mats[k] = m);
   }
@@ -150,6 +151,21 @@ P2G.build = function (THREE, data) {
     const stub = num(q.stub, 0.12), side = q.header === 'right' ? 1 : -1, finSpan = num(q.finSpan, w - 0.08);
     const dy = passes > 1 ? h / (passes - 1) : 0, br = dy / 2;
     const straights = [], bends = [], fins = [];
+    if (q.serpentine === false) {
+      for (let c = 0; c < circuits; c++) {
+        const z = circuits > 1 ? -d / 2 + (c * d) / (circuits - 1) : 0;
+        for (let i = 0; i < passes; i++) {
+          const y = h / 2 - i * dy;
+          straights.push(sweep([new THREE.Vector3(-w / 2, y, z), new THREE.Vector3(w / 2, y, z)], tr, 12));
+          for (let x = -finSpan / 2 + pitch / 2; x < finSpan / 2; x += pitch) { const ring = new THREE.RingGeometry(tr, fr, 10, 1); ring.rotateY(Math.PI / 2); ring.translate(x, y, z); fins.push(ring); }
+        }
+      }
+      const gs = new THREE.Group(), o = new THREE.Group(); gs.add(o);
+      o.add(mesh(merge(straights), 'dark', 'heat pipes'), mesh(merge(fins), 'fin', 'fins'));
+      const qt = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), (-(90 - num(q.tilt, 90)) * Math.PI) / 180);
+      o.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), dirVec(q.tubeAxis || 'x')).multiply(qt);
+      return { g: gs };
+    }
     let front = null;
     for (let c = 0; c < circuits; c++) {
       const z = circuits > 1 ? -d / 2 + (c * d) / (circuits - 1) : 0, path = [];
@@ -221,7 +237,8 @@ P2G.build = function (THREE, data) {
   };
   B.box = (p, s, q) => {
     const [w, h, d] = [num(s[0], 0.4), num(s[1], 0.3), num(s[2], 0.25)], g = new THREE.Group();
-    g.add(box(w, h, d, 'box', 'enclosure'));
+    g.add(box(w, h, d, q.plain ? (q.material || 'steel') : 'box', q.plain ? 'body' : 'enclosure'));
+    if (q.plain) return { g };
     g.add(box(w * 0.86, h * 0.8, 0.01, 'panel', 'front panel').translateZ(d / 2 + 0.005));
     if (q.dial !== false) { const dl = cyl(Math.min(w, h) * 0.22, 0.03, 'z', 'box', 'dial'); dl.position.set(-w * 0.15, 0, d / 2 + 0.02); g.add(dl); }
     const led = cyl(0.015, 0.02, 'z', 'yellow', 'indicator'); led.position.set(w * 0.28, h * 0.22, d / 2 + 0.02); g.add(led);
@@ -236,6 +253,26 @@ P2G.build = function (THREE, data) {
     const nb = Math.round(num(q.blades, 6));
     for (let i = 0; i < nb; i++) { const b = box(D * 0.38, 0.008, D * 0.11, 'dark', 'blade'); b.geometry.translate(D * 0.24, 0, 0); b.rotation.set(0.35, (i / nb) * Math.PI * 2, 0, 'YXZ'); rotor.add(b); }
     return { g, rotor, axis: ax };
+  };
+  B.blower = (p, s, q) => {
+    const D = num(s[0], 0.6), W = num(s[1], D * 0.6), ax = dirVec(q.axis || 'z'), g = new THREE.Group(), o = new THREE.Group(); alignY(o, ax); g.add(o);
+    const shell = new THREE.Mesh(new THREE.CylinderGeometry(D / 2, D / 2, W, 32, 1, true), mat('steel')); shell.material.side = THREE.DoubleSide; shell.name = 'scroll housing'; o.add(shell);
+    const back = new THREE.Mesh(new THREE.CircleGeometry(D / 2, 32), mat('steel')); back.rotation.x = -Math.PI / 2; back.position.y = W / 2; back.name = 'housing back'; o.add(back);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(D * 0.3, 0.02, 8, 32), mat('steel')); ring.rotation.x = Math.PI / 2; ring.position.y = -W / 2; ring.name = 'inlet ring'; o.add(ring);
+    const out = box(D * 0.6, W, D * 0.42, 'steel', 'outlet'); out.position.set(D * 0.42, 0, -D * 0.29); o.add(out);
+    const motor = cyl(D * 0.17, D * 0.4, 'y', 'dark', 'motor'); motor.position.y = W / 2 + D * 0.2; o.add(motor);
+    const rotor = new THREE.Group(); rotor.name = 'blower wheel (animated)'; o.add(rotor);
+    rotor.add(cyl(D * 0.08, W * 0.9, 'y', 'dark', 'hub'));
+    for (let i = 0; i < 12; i++) { const b = box(D * 0.14, W * 0.85, 0.01, 'blade', 'wheel blade'); b.geometry.translate(D * 0.32, 0, 0); b.rotation.y = (i / 12) * Math.PI * 2; rotor.add(b); }
+    return { g, rotor, axis: ax };
+  };
+  B.louver = (p, s, q) => {
+    const w = num(s[0], 1), h = num(s[1], 0.6), d = num(s[2], 0.08), f = Math.min(0.05, w * 0.08, h * 0.08), g = new THREE.Group(), o = new THREE.Group();
+    o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), dirVec(q.facing || '+z')); g.add(o);
+    o.add(box(w, f, d, 'steel', 'frame').translateY(h / 2 - f / 2), box(w, f, d, 'steel', 'frame').translateY(-h / 2 + f / 2), box(f, h, d, 'steel', 'frame').translateX(w / 2 - f / 2), box(f, h, d, 'steel', 'frame').translateX(-w / 2 + f / 2));
+    const n = Math.max(1, Math.round(num(q.blades, Math.max(2, Math.round(h / 0.12))))), ch = (h - 2 * f) / n, blades = [], a0 = (num(q.angle, 30) * Math.PI) / 180;
+    for (let i = 0; i < n; i++) { const bl = new THREE.Group(); bl.name = 'louver blade ' + (i + 1) + ' (animated)'; bl.position.y = -h / 2 + f + ch * (i + 0.5); bl.rotation.x = a0; bl.add(box(w - 2 * f, ch * 0.96, 0.006, 'blade', 'blade')); o.add(bl); blades.push(bl); }
+    return { g, louvers: blades, angle0: a0 };
   };
   B.sensor = (p, s, q) => {
     const L = num(s[0], 1), ax = dirVec(q.axis || 'x'), g = new THREE.Group();
@@ -338,24 +375,30 @@ P2G.build = function (THREE, data) {
     }
     return tracks;
   }
-  // 2 Flue gas
+  // 2 Flue gas (and any other air streams)
   {
-    const gp = (data.flows && data.flows.gas && data.flows.gas.parts) || parts.filter((p) => p.type === 'duct' || p.type === 'casing').map((p) => p.id);
-    const bb = new THREE.Box3(); gp.forEach((id) => { if (info[id]) { const it = info[id]; const s = (it.p.size || []).map((x) => num(x, 1)); const c = it.g.position; bb.expandByPoint(new THREE.Vector3(c.x - s[0] / 2, c.y - s[1] / 2, c.z - s[2] / 2)); bb.expandByPoint(new THREE.Vector3(c.x + s[0] / 2, c.y + s[1] / 2, c.z + s[2] / 2)); } });
     const tracks = [], T = 4;
-    if (!bb.isEmpty()) {
-      const dir = dirVec((data.flows && data.flows.gas && data.flows.gas.dir) || '+y'), n = Math.round(num(data.flows && data.flows.gas && data.flows.gas.count, 42));
+    let streams = data.flows && data.flows.gas;
+    if (!streams) streams = { parts: parts.filter((p) => p.type === 'duct' || p.type === 'casing').map((p) => p.id) };
+    if (!Array.isArray(streams)) streams = [streams];
+    let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    streams.forEach((stm) => {
+      if (!stm) return;
+      const bb = new THREE.Box3();
+      if (Array.isArray(stm.box) && stm.box.length === 2) { bb.expandByPoint(V(stm.box[0])); bb.expandByPoint(V(stm.box[1])); }
+      (stm.parts || []).forEach((id) => { if (info[id]) { const it = info[id]; const sz0 = (it.p.size || []).map((x) => num(x, 1)); const c = it.g.position; if (sz0.length >= 3) { bb.expandByPoint(new THREE.Vector3(c.x - sz0[0] / 2, c.y - sz0[1] / 2, c.z - sz0[2] / 2)); bb.expandByPoint(new THREE.Vector3(c.x + sz0[0] / 2, c.y + sz0[1] / 2, c.z + sz0[2] / 2)); } else bb.expandByObject(it.g); } });
+      if (bb.isEmpty()) return;
+      const dir = dirVec(stm.dir || '+y'), n = Math.max(1, Math.min(200, Math.round(num(stm.count, 42)))), kind = stm.kind === 'air' ? 'airp' : 'gas';
       const sz = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
-      let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-      const ax = Math.abs(dir.x) > 0.5 ? 'x' : Math.abs(dir.z) > 0.5 ? 'z' : 'y';
+      const ax = Math.abs(dir.x) >= Math.abs(dir.y) && Math.abs(dir.x) >= Math.abs(dir.z) ? 'x' : Math.abs(dir.z) >= Math.abs(dir.y) ? 'z' : 'y', sg = dir[ax] < 0 ? -1 : 1;
       for (let i = 0; i < n; i++) {
         const a = c.clone(), b = c.clone();
         ['x', 'y', 'z'].forEach((k) => { if (k !== ax) { const v = c[k] + (rnd() - 0.5) * sz[k] * 0.8; a[k] = v; b[k] = v + (rnd() - 0.5) * sz[k] * 0.1; } });
-        a[ax] = c[ax] - (dir[ax] * sz[ax]) / 2; b[ax] = c[ax] + (dir[ax] * sz[ax]) / 2;
-        const r = Math.min(sz.x, sz.z, sz.y) * 0.035;
-        tracks.push(...along([a, b], 1, T, 'gas', r, 'flue gas puff', (u) => (u < 0.1 ? u / 0.1 : u > 0.85 ? Math.max((1 - u) / 0.15, 0) : 1) * (1.4 - 0.7 * u) + tiny, i / n));
+        a[ax] = c[ax] - (sg * sz[ax]) / 2; b[ax] = c[ax] + (sg * sz[ax]) / 2;
+        const r = Math.max(0.01, Math.min(sz.x, sz.z, sz.y) * 0.035);
+        tracks.push(...along([a, b], 1, T, kind, r, (kind === 'gas' ? 'flue gas puff' : 'air puff') + (stm.name ? ' ' + stm.name : ''), (u) => (u < 0.1 ? u / 0.1 : u > 0.85 ? Math.max((1 - u) / 0.15, 0) : 1) * (kind === 'gas' ? 1.4 - 0.7 * u : 1) + tiny, i / n));
       }
-    }
+    });
     Object.values(info).forEach((it) => {
       if (!it.rotor) return;
       const times = [], vals = [], q = new THREE.Quaternion();
@@ -367,7 +410,7 @@ P2G.build = function (THREE, data) {
   // 3 Water flow — ordered chain of parts
   {
     let routes = (data.flows && data.flows.water) || [];
-    if (!routes.length) { const ch = parts.filter((p) => ['pipe', 'header', 'finned_coil', 'valve3'].includes(p.type)).map((p) => p.id); if (ch.length) routes = [{ name: 'main', parts: ch }]; }
+    if (!(data.flows && 'water' in data.flows) && !routes.length) { const ch = parts.filter((p) => ['pipe', 'header', 'finned_coil', 'valve3'].includes(p.type)).map((p) => p.id); if (ch.length) routes = [{ name: 'main', parts: ch }]; }
     const tracks = []; let T = 0; const built = [];
     routes.forEach((rt) => {
       const ids = (rt.parts || []).filter((id) => info[id]), pts = [];
@@ -405,6 +448,11 @@ P2G.build = function (THREE, data) {
   {
     const tracks = [], T = 4;
     Object.values(info).forEach((it) => {
+      (it.louvers || []).forEach((bl) => {
+        const times = [], vals = [], q = new THREE.Quaternion(), open = Math.PI * 0.45;
+        for (let k = 0; k <= 32; k++) { const t = (k / 32) * T, u = t / T, a = u < 0.5 ? ease(u / 0.5) : ease(1 - (u - 0.5) / 0.5); times.push(t); q.setFromAxisAngle(new THREE.Vector3(1, 0, 0), it.angle0 + (open - it.angle0) * a); vals.push(q.x, q.y, q.z, q.w); }
+        tracks.push(new THREE.QuaternionKeyframeTrack(bl.uuid + '.quaternion', times, vals));
+      });
       if (!it.rotNode) return;
       const times = [], vals = [], q = new THREE.Quaternion();
       for (let k = 0; k <= 32; k++) { const t = (k / 32) * T, u = t / T, a = u < 0.5 ? ease(u / 0.5) : ease(1 - (u - 0.5) / 0.5); times.push(t); q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), a * Math.PI / 2); vals.push(q.x, q.y, q.z, q.w); }

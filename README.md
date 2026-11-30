@@ -4,19 +4,24 @@ Turn a 2D engineering or patent drawing (PNG, JPG or a PDF page) into an animate
 
 **Live tool:** https://khalecl.github.io/patent2glb/
 
-Built-in example: **US 3,910,236 — Economizer for steam boiler** (J. H. Merritt Jr., 1975). Parts are labelled with the patent's reference numbers (11 coil, 20 tubes, 21/22 headers, 30 three-way valve, 36 actuator, 40/42 sensor, 44/45 control unit, D duct, FS, FC …).
+Built-in examples (load instantly, no AI call):
+
+- **US 3,910,236 — Economizer for steam boiler** (J. H. Merritt Jr., 1975): finned serpentine coil, headers, by-pass valve, controls. 4 animations.
+- **US 4,040,477 — Heat recovery apparatus** (T. K. Garberick, 1977): exhaust and fresh-air sections, 45° heat-pipe units, louvers, blowers. Hand-made test model, sizes guessed. 3 animations (no water).
+
+Parts are labelled with each patent's reference numbers.
 
 ## What it does
 
-1. **Upload a drawing** — image, or pick a page from a PDF.
+1. **Add drawings** — several images and/or PDFs (up to 16 sheets). For a PDF, pick pages with "PDF pages to use" (e.g. `1-5`); remove any sheet with ×.
 2. **Claude reads it** into an editable parts list: type, label, reference number, size, position, connections, params.
 3. **Correct the table**, then **Build 3D**.
 4. **Orbit viewer** with label and wireframe toggles; click a part to find its row.
 5. **Download .glb** with four animations kept in the file:
    - `Exploded` — exploded view
-   - `FlueGas` — hot flue gas rising through the duct (fan spinning)
-   - `WaterFlow` — feedwater flowing through the pipes and tube passes in order, plus the by-pass
-   - `ValveTurn` — the three-way valve turning
+   - `FlueGas` — hot gas (orange) and fresh/warm air (blue) streams; fans and blower wheels spin
+   - `WaterFlow` — liquid flowing through the pipes and tube passes in order, plus the by-pass (only when the design has a liquid route)
+   - `ValveTurn` — the three-way valve turning and louver vanes opening/closing
 6. **Download the parts JSON** to keep or re-load the model.
 
 Node names in the .glb start with the drawing's reference numbers; each part node carries `extras` with `id`, `type`, `ref`, `label`.
@@ -39,11 +44,13 @@ On the GitHub Pages version choose **Reader → NVIDIA build**, then fill in:
 - **API key** — your `nvapi-…` key from build.nvidia.com. Stored only in this browser's localStorage.
 - **Vision model** — must accept images. Default `nvidia/nemotron-3.5-super-vl-120b-a12b`. Text-only models (Kimi, GLM, MiniMax, Mistral …) cannot read drawings.
 
+All sheets are sent in one request. If the model accepts only one image, the page tiles the sheets into one picture and retries — small text on scanned pages becomes hard to read then, so prefer fewer, drawing-only pages for NVIDIA.
+
 **Test connection** sends a tiny image and shows the model's answer. The drawing is re-encoded as JPEG under ~175 KB for NVIDIA's inline-image limit; if the model refuses a second image (the photo), the page retries with the drawing only. Free-tier models can queue; the page gives up after 3 minutes without data. Errors 404 "Function not found" (no free endpoint for your key) and 410 (retired) mean: pick another model.
 
 ## Part types
 
-`duct`, `casing`, `finned_coil` (serpentine finned tube bank with U-bends), `header`, `pipe` (polyline with automatic elbows), `valve3`, `box`, `fan`, `sensor`, `tank`, `boiler`, `arrow`. Size and params per type are listed in the page under "Size and params by type". Units are metres, +Y up.
+`duct`, `casing`, `finned_coil` (serpentine finned tube bank with U-bends, or straight heat pipes with `serpentine:false`, `tubeAxis`, `tilt`), `header`, `pipe` (polyline with automatic elbows), `valve3`, `box` (`plain:true` for platforms, partitions, filters), `fan`, `blower` (scroll housing + spinning wheel), `louver` (animated dampers), `sensor`, `tank`, `boiler`, `arrow`. Gas/air flow can be several streams, each `kind: gas|air`. Size and params per type are listed in the page under "Size and params by type". Units are metres, +Y up.
 
 ## Repository layout
 
@@ -52,6 +59,7 @@ index.html          built single-file page (served by GitHub Pages)
 src/page.html       page template (UI, viewer, Claude reading, export)
 src/model.js        parametric builder: P2G.build(THREE, data) -> { root, clips, labels }
 src/example.json    the economizer parts list (read from US 3,910,236 + photo)
+examples/           more parts lists (US 4,040,477 heat recovery unit)
 src/img/            example drawing sheet, Fig. 2 and unit photo
 tools/build.py      inlines src/ into index.html
 tools/export_glb.js builds a parts JSON in Node and exports a .glb (same exporter as the page)

@@ -47,6 +47,12 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .drop img{max-width:100%;max-height:380px;display:block}
 .drop.over{border-color:var(--gas)}
 .thumbs{display:flex;gap:10px;align-items:flex-start}
+.strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}.strip:empty{display:none}
+.strip figure{flex:none;width:84px;margin:0;position:relative;cursor:pointer}
+.strip img{width:84px;height:104px;object-fit:cover;object-position:top;border:1px solid var(--line);border-radius:5px;background:#fff;display:block}
+.strip figure.on img{outline:2px solid var(--gas)}
+.strip figcaption{font-size:12px;line-height:1.2;margin-top:2px;overflow-wrap:anywhere}
+.strip button{position:absolute;top:2px;right:2px;min-height:28px;width:28px;padding:0;border-radius:50%;font-size:14px;line-height:1}
 .thumbs figure{margin:0;flex:1}.thumbs img{width:100%;border-radius:6px;display:block;border:1px solid var(--line)}
 figcaption,.small{font-size:13px;color:var(--mute)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -79,7 +85,7 @@ details textarea{min-height:160px;font:13px/1.4 ui-monospace,Menlo,monospace;mar
 <body>
 <header class="band top">
   <h1>Patent2GLB</h1>
-  <p>Turn a 2D engineering or patent drawing into an animated 3D model you can download as .glb. The built-in example is US 3,910,236, an economizer for a steam boiler.</p>
+  <p>Turn a 2D engineering or patent drawing into an animated 3D model you can download as .glb. Built-in examples: US 3,910,236 (economizer) and US 4,040,477 (heat recovery unit).</p>
 </header>
 
 <main class="band work">
@@ -93,9 +99,9 @@ details textarea{min-height:160px;font:13px/1.4 ui-monospace,Menlo,monospace;mar
     </div>
     <div class="hud b" id="anims">
       <label class="chip"><input type="checkbox" data-clip="Exploded"> Exploded view</label>
-      <label class="chip"><input type="checkbox" data-clip="FlueGas" checked><span class="dot" style="background:var(--gas)"></span> Flue gas</label>
+      <label class="chip"><input type="checkbox" data-clip="FlueGas" checked><span class="dot" style="background:var(--gas)"></span> Gas / air flow</label>
       <label class="chip"><input type="checkbox" data-clip="WaterFlow" checked><span class="dot" style="background:var(--water)"></span> Water flow</label>
-      <label class="chip"><input type="checkbox" data-clip="ValveTurn" checked> Valve</label>
+      <label class="chip"><input type="checkbox" data-clip="ValveTurn" checked> Valves / louvers</label>
       <label class="chip"><input type="checkbox" id="tLabels" checked> Labels</label>
       <label class="chip"><input type="checkbox" id="tWire"> Wireframe</label>
       <button id="bFit" type="button">Reset view</button>
@@ -104,7 +110,7 @@ details textarea{min-height:160px;font:13px/1.4 ui-monospace,Menlo,monospace;mar
 
   <aside class="side">
     <div class="sheet">
-      <div class="row" style="justify-content:space-between"><h2>Drawing</h2><button id="bExample" type="button">Load example</button></div>
+      <div class="row" style="justify-content:space-between"><h2>Drawings</h2><div class="row"><select id="exSel" aria-label="Example"><option value="eco">Economizer — US 3,910,236</option><option value="hr">Heat recovery — US 4,040,477</option></select><button id="bExample" type="button">Load example</button></div></div>
       <div class="drop" id="drop" tabindex="0" aria-label="Drop a drawing here">
         <img id="srcImg" alt="Source drawing">
       </div>
@@ -112,12 +118,12 @@ details textarea{min-height:160px;font:13px/1.4 ui-monospace,Menlo,monospace;mar
         <figure><img id="photoImg" alt="Photo of a built economizer unit"><figcaption>Photo used for proportions and the finned-tube look.</figcaption></figure>
         <figure><img id="fig2Img" alt="Fig. 2 schematic"><figcaption>Fig. 2 — reference numbers come from here.</figcaption></figure>
       </div>
-      <div class="row">
-        <label class="f">Drawing (PNG, JPG or PDF)<input type="file" id="fDraw" accept="image/png,image/jpeg,application/pdf"></label>
-        <label class="f" id="pgWrap" hidden>PDF page<input type="number" id="pdfPage" min="1" value="1" style="width:6em"></label>
-      </div>
+      <div class="strip" id="strip" aria-label="Loaded drawing sheets"></div>
+      <label class="f">Add drawings — several images and/or PDFs (they are added to the list)<input type="file" id="fDraw" multiple accept="image/png,image/jpeg,application/pdf"></label>
+      <div class="row" id="pgWrap" hidden><label class="f">PDF pages to use<input id="pdfPages" placeholder="all, or e.g. 1-5, 7" style="width:14em"></label><button id="bPages" type="button">Use these pages</button></div>
+      <div class="row"><span class="small" id="drawCount"></span><button id="bClear" type="button" hidden>Clear drawings</button></div>
       <label class="f">Optional photo of the real unit<input type="file" id="fPhoto" accept="image/png,image/jpeg"></label>
-      <label class="f">Hints for Claude (optional)<textarea id="hints" placeholder="e.g. flue gas flows upward; tubes are horizontal; 8 passes; duct is 1.9 m wide"></textarea></label>
+      <label class="f">Hints for the reader (optional)<textarea id="hints" placeholder="e.g. exhaust and fresh air sections side by side; heat pipes at 45°; unit about 3 m long"></textarea></label>
       <label class="f">Reader<select id="reader"><option value="claude">Claude (when this page is opened inside Claude)</option><option value="nvidia">NVIDIA build — free, your own key</option></select></label>
       <div id="nvBox" class="nv" hidden>
         <label class="f">Proxy base URL (forwards to integrate.api.nvidia.com)<input id="nvBase" spellcheck="false" autocomplete="off"></label>
@@ -139,19 +145,22 @@ details textarea{min-height:160px;font:13px/1.4 ui-monospace,Menlo,monospace;mar
   </div>
   <div class="status" id="bStatus" role="status"></div>
   <div class="scroll"><table id="tbl"><thead><tr><th>#</th><th>id</th><th>type</th><th>label</th><th>ref no.</th><th>size</th><th>position x, y, z</th><th>connections</th><th>params (JSON)</th><th>explode</th><th></th></tr></thead><tbody></tbody></table></div>
-  <details><summary>Flow order (water routes and flue gas)</summary><p class="small">Water routes list part ids in the order the water passes them. Flue gas rises through the listed duct and casing parts.</p><textarea id="flows" spellcheck="false"></textarea></details>
+  <details><summary>Flow order (water routes and flue gas)</summary><p class="small">Water routes list part ids in the order the water passes them. "gas" is one stream or a list of streams, each with parts or a box [[min],[max]], a direction and kind gas or air.</p><textarea id="flows" spellcheck="false"></textarea></details>
   <details><summary>Whole model JSON</summary><textarea id="raw" spellcheck="false"></textarea><div class="row" style="margin-top:8px"><button id="bRaw" type="button">Apply JSON</button><button id="bCopy" type="button">Copy JSON</button></div></details>
   <details class="limits"><summary>Size and params by type</summary>
     <ul>
       <li><b>duct, casing, box</b>: size = width, height, depth (m). casing params: wall, openFront.</li>
       <li><b>finned_coil</b>: size = straight tube length, top-to-bottom pass span, front-to-back circuit span. params: passes, circuits, tubeOD, finOD, finPitch, stub, header (left/right).</li>
       <li><b>header</b>: size = length, diameter; params.axis. <b>pipe</b>: size = diameter; params.points (absolute), material.</li>
+      <li><b>finned_coil</b> as straight heat pipes: params serpentine:false, tubeAxis (x/y/z), tilt (degrees from horizontal).</li>
+      <li><b>blower</b>: size = wheel diameter, width; params.axis (shaft). <b>louver</b> (dampers): size = width, height, depth; params facing (flow direction), blades, angle. <b>box</b>: params.plain for platforms, roofs, partitions, filters.</li>
       <li><b>valve3</b>: size = body size; params.ports, portRefs, actuator, actuatorRef. <b>fan</b>: diameter. <b>sensor</b>: length, diameter. <b>tank</b>: diameter, height. <b>boiler</b>: diameter, length. <b>arrow</b>: length; params.dir, kind (gas/water/air).</li>
     </ul>
   </details>
 </section>
 
 <script type="application/json" id="example-data">/*EXAMPLE*/</script>
+<script type="application/json" id="example2-data">/*EXAMPLE2*/</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/renderers/CSS2DRenderer.js"></script>
@@ -161,11 +170,12 @@ details textarea{min-height:160px;font:13px/1.4 ui-monospace,Menlo,monospace;mar
 <script>
 {
 const $ = (s) => document.querySelector(s);
-const IMG = { sheet: '{{SHEET}}', photo: '{{PHOTO}}', fig2: '{{FIG2}}' };
-const EXAMPLE = JSON.parse($('#example-data').textContent);
+const IMG = { sheet: '{{SHEET}}', photo: '{{PHOTO}}', fig2: '{{FIG2}}', hr: '{{HR}}' };
+const EXAMPLE = JSON.parse($('#example-data').textContent), EXAMPLE2 = JSON.parse($('#example2-data').textContent);
 const clone = (o) => JSON.parse(JSON.stringify(o));
 let data = clone(EXAMPLE), built = null, mixer = null, actions = {}, selId = null, selBox = null, dirty = false;
-const src = { draw: null, photo: null, isExample: true };
+const src = { draws: [], photo: null, isExample: true };
+const MAX_SHEETS = 16;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- viewer ---------- */
@@ -319,49 +329,105 @@ function normalize(o) {
 
 /* ---------- drawing input ---------- */
 const b64Blob = (uri) => { const [h, b] = uri.split(','), bin = atob(b), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Blob([u], { type: h.slice(5, h.indexOf(';')) }); };
-function showExample() {
-  $('#srcImg').src = IMG.sheet; $('#photoImg').src = IMG.photo; $('#fig2Img').src = IMG.fig2; $('#exThumbs').hidden = false;
-  src.draw = b64Blob(IMG.sheet); src.photo = b64Blob(IMG.photo); src.isExample = true;
+function showExample(which) {
+  src.draws.forEach((d) => d.url && d.url.startsWith('blob:') && URL.revokeObjectURL(d.url)); pdfs = [];
+  if (which === 'hr') { src.draws = [{ blob: b64Blob(IMG.hr), url: IMG.hr, label: 'US 4,040,477 sheets 1–4' }]; src.photo = null; $('#exThumbs').hidden = true; }
+  else { src.draws = [{ blob: b64Blob(IMG.sheet), url: IMG.sheet, label: 'US 3,910,236 sheet' }]; src.photo = b64Blob(IMG.photo); $('#photoImg').src = IMG.photo; $('#fig2Img').src = IMG.fig2; $('#exThumbs').hidden = false; }
+  src.isExample = true; $('#pgWrap').hidden = true; renderStrip(0);
 }
-$('#bExample').addEventListener('click', () => { showExample(); data = clone(EXAMPLE); renderTable(); build(); $('#pNote').textContent = 'Built-in reading of US 3,910,236 — no AI call. Edit any cell, then Build 3D.'; setStatus('#aiStatus', ''); });
+$('#bExample').addEventListener('click', () => {
+  const which = $('#exSel').value; showExample(which); data = clone(which === 'hr' ? EXAMPLE2 : EXAMPLE); renderTable(); build();
+  $('#pNote').textContent = which === 'hr' ? 'Built-in reading of US 4,040,477 (hand-made test model, sizes guessed) — no AI call. Edit any cell, then Build 3D.' : 'Built-in reading of US 3,910,236 — no AI call. Edit any cell, then Build 3D.';
+  setStatus('#aiStatus', '');
+});
 const loadScript = (u) => new Promise((res, rej) => { const s = document.createElement('script'); s.src = u; s.onload = res; s.onerror = () => rej(new Error('could not load ' + u)); document.head.appendChild(s); });
 const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
-let pdfDoc = null;
-async function renderPdfPage(n) {
-  const page = await pdfDoc.getPage(n), v0 = page.getViewport({ scale: 1 }), sc = 1800 / Math.max(v0.width, v0.height), vp = page.getViewport({ scale: sc });
+let pdfs = [], shown = 0;
+const canvasBlob = (c) => new Promise((res) => c.toBlob(res, 'image/jpeg', 0.88));
+async function renderPdfPage(doc, n) {
+  const page = await doc.getPage(n), v0 = page.getViewport({ scale: 1 }), sc = 1800 / Math.max(v0.width, v0.height), vp = page.getViewport({ scale: sc });
   const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
   const cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height);
   await page.render({ canvasContext: cx, viewport: vp }).promise;
-  return new Promise((res) => c.toBlob(res, 'image/png'));
+  return canvasBlob(c);
 }
 async function downscale(file, max) {
   const bmp = await createImageBitmap(file), k = Math.min(1, max / Math.max(bmp.width, bmp.height));
   const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
   const cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height); cx.drawImage(bmp, 0, 0, c.width, c.height);
-  return new Promise((res) => c.toBlob(res, 'image/png'));
+  return canvasBlob(c);
 }
-async function takeDrawing(file) {
-  if (!file) return;
-  setStatus('#aiStatus', 'Opening ' + file.name + '…');
+function parsePages(spec, n) {
+  const t = String(spec || '').trim().toLowerCase(); if (!t || t === 'all') return Array.from({ length: n }, (_, i) => i + 1);
+  const out = [];
+  t.split(/[,;\s]+/).filter(Boolean).forEach((part) => { const m = part.match(/^(\d+)(?:-(\d+))?$/); if (!m) return; let a = +m[1], b = m[2] ? +m[2] : a; if (a > b) [a, b] = [b, a]; for (let k = Math.max(1, a); k <= Math.min(n, b); k++) if (!out.includes(k)) out.push(k); });
+  return out;
+}
+function renderStrip(sel) {
+  const st = $('#strip'); st.textContent = '';
+  if (typeof sel === 'number') shown = sel; if (shown >= src.draws.length) shown = Math.max(0, src.draws.length - 1);
+  src.draws.forEach((d, i) => {
+    const f = document.createElement('figure'); if (i === shown) f.className = 'on';
+    const im = document.createElement('img'); im.src = d.url; im.alt = d.label; f.appendChild(im);
+    const cap = document.createElement('figcaption'); cap.textContent = (i + 1) + '. ' + d.label; f.appendChild(cap);
+    const x = document.createElement('button'); x.type = 'button'; x.textContent = '×'; x.setAttribute('aria-label', 'Remove ' + d.label);
+    x.addEventListener('click', (e) => { e.stopPropagation(); if (d.url.startsWith('blob:')) URL.revokeObjectURL(d.url); src.draws.splice(i, 1); renderStrip(); });
+    f.appendChild(x); f.tabIndex = 0;
+    const show = () => renderStrip(i); f.addEventListener('click', show); f.addEventListener('keydown', (e) => { if (e.key === 'Enter') show(); });
+    st.appendChild(f);
+  });
+  $('#srcImg').src = src.draws[shown] ? src.draws[shown].url : '';
+  $('#drawCount').textContent = src.draws.length ? `${src.draws.length} sheet${src.draws.length > 1 ? 's' : ''} will be sent to the reader${src.photo ? ' + 1 photo' : ''}.` : 'No drawings yet.';
+  $('#bClear').hidden = !src.draws.length || src.isExample;
+}
+function leaveExample() { if (!src.isExample) return; src.draws = []; src.photo = null; src.isExample = false; $('#exThumbs').hidden = true; }
+async function addPdfPages(entry) {
+  const pages = parsePages($('#pdfPages').value, entry.doc.numPages);
+  for (const n of pages) {
+    if (src.draws.length >= MAX_SHEETS) { setStatus('#aiStatus', `Stopped at ${MAX_SHEETS} sheets — remove some or pick fewer pages.`, true); break; }
+    setStatus('#aiStatus', `Rendering ${entry.name} page ${n} of ${entry.doc.numPages}…`);
+    const blob = await renderPdfPage(entry.doc, n); src.draws.push({ blob, url: URL.createObjectURL(blob), label: `${entry.name} p.${n}`, pdf: entry.id, page: n });
+  }
+}
+let busy = false;
+function setBusy(b) { busy = b; ['#fDraw', '#bPages', '#bClear', '#bRead', '#bExample'].forEach((id) => { $(id).disabled = b; }); if (!b) readerUI(); }
+async function addFiles(list) {
+  const files = Array.from(list || []); if (!files.length || busy) return;
+  setBusy(true); try { await addFilesNow(files); } finally { setBusy(false); }
+}
+async function addFilesNow(files) {
+  leaveExample();
   try {
-    if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) {
-      if (!window.pdfjsLib) { await loadScript(PDFJS + 'pdf.worker.min.js'); await loadScript(PDFJS + 'pdf.min.js'); pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js'; }
-      pdfDoc = await pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
-      $('#pgWrap').hidden = false; $('#pdfPage').max = pdfDoc.numPages; $('#pdfPage').value = Math.min(+$('#pdfPage').value || 1, pdfDoc.numPages);
-      src.draw = await renderPdfPage(+$('#pdfPage').value);
-      setStatus('#aiStatus', `PDF has ${pdfDoc.numPages} page(s). Showing page ${$('#pdfPage').value}; pick the page with the drawing.`);
-    } else { pdfDoc = null; $('#pgWrap').hidden = true; src.draw = await downscale(file, 1800); setStatus('#aiStatus', 'Drawing loaded. Read it with Claude, or build from the table.'); }
-    if (src.isExample) src.photo = null;
-    src.isExample = false; $('#exThumbs').hidden = true; $('#srcImg').src = URL.createObjectURL(src.draw);
-  } catch (e) { setStatus('#aiStatus', 'Could not open that file: ' + e.message, true); }
+    for (const file of files) {
+      if (src.draws.length >= MAX_SHEETS) { setStatus('#aiStatus', `Stopped at ${MAX_SHEETS} sheets.`, true); break; }
+      if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) {
+        if (!window.pdfjsLib) { setStatus('#aiStatus', 'Loading the PDF reader…'); await loadScript(PDFJS + 'pdf.worker.min.js'); await loadScript(PDFJS + 'pdf.min.js'); pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js'; }
+        const doc = await pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+        const entry = { id: Math.random().toString(36).slice(2), name: file.name.replace(/\.pdf$/i, ''), doc }; pdfs.push(entry);
+        $('#pgWrap').hidden = false; await addPdfPages(entry);
+      } else {
+        const blob = await downscale(file, 1800); src.draws.push({ blob, url: URL.createObjectURL(blob), label: file.name });
+      }
+      renderStrip(src.draws.length - 1);
+    }
+    setStatus('#aiStatus', `${src.draws.length} sheet(s) loaded. Remove any you don't need (×), then read them.` + (pdfs.length ? ' Use "PDF pages to use" to pick pages, e.g. 1-5.' : ''));
+  } catch (e) { setStatus('#aiStatus', 'Could not open a file: ' + e.message, true); }
+  renderStrip();
 }
-$('#fDraw').addEventListener('change', (e) => takeDrawing(e.target.files[0]));
-$('#pdfPage').addEventListener('change', async () => { if (!pdfDoc) return; const n = Math.max(1, Math.min(pdfDoc.numPages, +$('#pdfPage').value || 1)); src.draw = await renderPdfPage(n); $('#srcImg').src = URL.createObjectURL(src.draw); setStatus('#aiStatus', 'Showing page ' + n + '.'); });
-$('#fPhoto').addEventListener('change', async (e) => { const f = e.target.files[0]; if (!f) return; src.photo = await downscale(f, 1000); setStatus('#aiStatus', 'Photo added; Claude will use it for proportions.'); });
+$('#fDraw').addEventListener('change', async (e) => { await addFiles(e.target.files); e.target.value = ''; });
+$('#bPages').addEventListener('click', async () => {
+  if (busy) return; setBusy(true);
+  src.draws = src.draws.filter((d) => { if (d.pdf && d.url.startsWith('blob:')) URL.revokeObjectURL(d.url); return !d.pdf; });
+  try { for (const entry of pdfs) await addPdfPages(entry); setStatus('#aiStatus', `${src.draws.length} sheet(s) loaded.`); } catch (e) { setStatus('#aiStatus', 'Could not render pages: ' + e.message, true); }
+  finally { setBusy(false); }
+  renderStrip(0);
+});
+$('#bClear').addEventListener('click', () => { src.draws.forEach((d) => d.url.startsWith('blob:') && URL.revokeObjectURL(d.url)); src.draws = []; pdfs = []; $('#pgWrap').hidden = true; renderStrip(0); setStatus('#aiStatus', ''); });
+$('#fPhoto').addEventListener('change', async (e) => { const f = e.target.files[0]; if (!f) return; if (src.isExample) leaveExample(); src.photo = await downscale(f, 1000); renderStrip(); setStatus('#aiStatus', 'Photo added; the reader will use it for proportions.'); });
 const drop = $('#drop');
 ['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('over'); }));
 ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
-drop.addEventListener('drop', (e) => takeDrawing(e.dataTransfer.files[0]));
+drop.addEventListener('drop', (e) => addFiles(e.dataTransfer.files));
 
 /* ---------- Claude reads the drawing ---------- */
 let sample = null, dl = null, abort = null;
@@ -387,11 +453,11 @@ use('sample').then((s) => {
   readerUI();
 });
 use('downloads').then((d) => { dl = d; });
-function promptFor(hints, hasPhoto) {
+function promptFor(hints, hasPhoto, nDraw, tiled) {
   const ex = clone(EXAMPLE); ex.parts = ex.parts.filter((p) => ['ductL', 'casing', 'coil', 'h21', 'n25', 'p28', 'v30', 'p35', 't42', 'c44', 'aGasIn'].includes(p.id));
   ex.flows = { gas: EXAMPLE.flows.gas, water: [{ name: 'through coil', parts: ['p28', 'n25', 'h21', 'coil', 'h22', 'n26', 'p2629', 'v30', 'p35'] }] };
   return `You read 2D engineering and patent drawings and turn them into a parts list for a parametric 3D builder of process equipment (ducts, heat-exchanger coils, headers, piping, valves, control boxes).
-The first image is the drawing${hasPhoto ? '; the second image is a photo of the real equipment — use it for proportions, counts of tubes/rows and general look' : ''}.
+${tiled ? `The first image shows ${nDraw} sheets of the same patent or drawing set tiled side by side (each tile is one sheet).` : nDraw > 1 ? `The first ${nDraw} images are sheets of the same patent or drawing set.` : 'The first image is the drawing.'} Sheets can show different figures and views (perspective, cut-away, sections, plan, elevation) and can include text pages that say what each reference numeral is. Combine all views into ONE consistent 3D layout: take depth from plan and section views, and take part names from the text.${hasPhoto ? ' The last image is a photo of the real equipment — use it for proportions, counts of tubes/rows and general look.' : ''}
 
 Return ONLY one JSON object, no prose and no code fences, with keys "meta", "parts", "flows".
 
@@ -403,16 +469,18 @@ Part fields: id (short, unique), type, label, ref, size (array), pos [x,y,z], co
 Types:
 - duct: size [w,h,d], thin open sheet duct; flue gas flows along it.
 - casing: size [w,h,d] walls around a coil; params {wall, openFront:true}.
-- finned_coil: serpentine finned tube bank with U-bends. size [straight tube length along X, vertical span from first to last pass, depth span of parallel circuits]; params {passes, circuits, tubeOD, finOD, finPitch, stub (tube extension to the headers), header:"left"|"right"}. The first pass starts at the top on the header side.
+- finned_coil: finned tube bank. Default is serpentine with U-bends. size [straight tube length along X, vertical span from first to last pass, depth span of parallel circuits]; params {passes, circuits, tubeOD, finOD, finPitch, stub (tube extension to the headers), header:"left"|"right"}. The first pass starts at the top on the header side. For straight finned tubes such as heat pipes use params {serpentine:false, tubeAxis:"x"|"y"|"z" (tube direction), tilt: degrees of the bank plane from horizontal (e.g. 45)}; then size [tube length, span across rows, depth span].
 - header: size [length, diameter]; params {axis:"x"|"y"|"z"}.
 - pipe: size [diameter]; params {points:[[x,y,z],...], material:"pipe"|"signal"|"air", flanges:true|false}. Use material "signal" for electrical lines and "air" for pneumatic lines.
 - valve3: three-way valve; size [body size]; params {ports:{in1:"-x",in2:"-y",out:"+x"}, portRefs:{in1:"29",...}, actuator:"+y", actuatorRef:"36"}.
-- box: size [w,h,d] controllers, transducers, blowers, control boxes; params {dial:true|false}.
+- box: size [w,h,d] controllers, transducers, control boxes; params {dial:true|false}. Use params {plain:true, material:"steel"|"dark"|"box"} for platforms, roofs, partitions, filters, plates.
+- blower: centrifugal blower with scroll housing, motor and spinning wheel; size [wheel diameter, width]; params {axis:"x"|"y"|"z" (shaft)}.
+- louver: louver/damper section with pivoted vanes (animated opening and closing); size [width, height, depth]; params {facing:"+x" etc. (direction of the air flowing through it), blades, angle (degrees open at rest)}.
 - fan: size [diameter]; params {axis, blades}.
 - sensor: rod sensor such as an averaging thermocouple; size [length, diameter]; params {axis, head:true|false}.
 - tank: size [diameter, height]. boiler: size [diameter, length]; params {axis}.
 - arrow: flow arrow; size [length]; params {dir:"+y" or [x,y,z], kind:"gas"|"water"|"air"}.
-flows: {"gas":{"parts":[duct/casing ids the gas passes],"dir":"+y","count":40}, "water":[{"name":"...","parts":[ids in the exact order the liquid passes them: pipe, header, finned_coil, header, pipe, valve3, pipe ...]}]}. Put a by-pass or second path in its own route.
+flows: {"gas": one stream or a list of streams [{"name","parts":[duct/casing ids] or "box":[[xmin,ymin,zmin],[xmax,ymax,zmax]],"dir":"+x","kind":"gas"|"air","count":30}] — use kind "air" for fresh or warm air, "gas" for flue/exhaust gas. "water":[{"name":"...","parts":[ids in the exact order the liquid passes them: pipe, header, finned_coil, header, pipe, valve3, pipe ...]}]}. Put a by-pass or second path in its own route. Use "water": [] when no liquid flows.
 meta: {"title","source","units":"m","notes"} — in notes list what you inferred or could not read.
 
 Example of a good answer for a different drawing (US 3,910,236 economizer), shortened:
@@ -479,12 +547,28 @@ async function nvChat(content, opts) {
     return text.replace(/<think>[\s\S]*?<\/think>/g, '').trim();
   } finally { clearTimeout(idle); if (outer) outer.removeEventListener('abort', onAbort); }
 }
-async function readWithNvidia(prompt, signal) {
-  const draw = await smallJpeg(src.draw, 175000), photo = src.photo ? await smallJpeg(src.photo, 120000) : null;
-  const ask = (withPhoto) => nvChat([{ type: 'text', text: prompt }, { type: 'image_url', image_url: { url: draw } }].concat(withPhoto ? [{ type: 'image_url', image_url: { url: photo } }] : []), {
-    signal, onText: (t, rsn) => setStatus('#aiStatus', t ? `${nv.model} is writing the parts list… ${t.length.toLocaleString()} characters` : rsn ? `${nv.model} is thinking… ${rsn.toLocaleString()} characters of reasoning` : `${nv.model} is reading the drawing… (free tier can queue for a minute)`) });
-  try { return await ask(!!photo); }
-  catch (e) { if (photo && e.status && e.status >= 400 && e.status < 500 && e.status !== 401 && e.status !== 403 && e.status !== 429) { setStatus('#aiStatus', 'The model refused two images; retrying with the drawing only…'); return await ask(false); } throw e; }
+async function tile(blobs) {
+  const bmps = await Promise.all(blobs.map((b) => createImageBitmap(b))), n = bmps.length, cols = Math.ceil(Math.sqrt(n)), rows = Math.ceil(n / cols), cw = 900, ch = 1200, gap = 12;
+  const c = document.createElement('canvas'); c.width = cols * cw + (cols - 1) * gap; c.height = rows * ch + (rows - 1) * gap;
+  const cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height); cx.fillStyle = '#888';
+  bmps.forEach((b, i) => { const x = (i % cols) * (cw + gap), y = Math.floor(i / cols) * (ch + gap), k = Math.min(cw / b.width, ch / b.height); cx.drawImage(b, x, y, b.width * k, b.height * k); if (i % cols) cx.fillRect(x - gap / 2 - 1, y, 2, ch); });
+  return canvasBlob(c);
+}
+async function readWithNvidia(hints, signal) {
+  const blobs = src.draws.map((d) => d.blob), n = blobs.length, per = n > 1 ? 160000 : 175000;
+  const sheets = []; for (let i = 0; i < n; i++) { setStatus('#aiStatus', `Preparing sheet ${i + 1} of ${n} for NVIDIA…`); sheets.push(await smallJpeg(blobs[i], per)); }
+  const photo = src.photo ? await smallJpeg(src.photo, 120000) : null;
+  const progress = (t, rsn) => setStatus('#aiStatus', t ? `${nv.model} is writing the parts list… ${t.length.toLocaleString()} characters` : rsn ? `${nv.model} is thinking… ${rsn.toLocaleString()} characters of reasoning` : `${nv.model} is reading ${n} sheet(s)… (free tier can queue for a minute)`);
+  const ask = (imgs, tiled, withPhoto) => nvChat([{ type: 'text', text: promptFor(hints, withPhoto, n, tiled) }].concat(imgs.map((u) => ({ type: 'image_url', image_url: { url: u } })), withPhoto ? [{ type: 'image_url', image_url: { url: photo } }] : []), { signal, onText: progress });
+  const refused = (e) => e.status && e.status >= 400 && e.status < 500 && ![401, 403, 404, 410, 429].includes(e.status);
+  if (n + (photo ? 1 : 0) === 1) return ask(sheets, false, !!photo);
+  try { return await ask(sheets, false, !!photo); }
+  catch (e) {
+    if (!refused(e)) throw e;
+    setStatus('#aiStatus', `The model accepts fewer images — tiling the ${n} sheet(s) into one picture and retrying…`);
+    const one = n > 1 ? await smallJpeg(await tile(blobs), 175000) : sheets[0];
+    return ask([one], n > 1, false);
+  }
 }
 $('#bNvTest').addEventListener('click', async () => {
   $('#bNvTest').disabled = true; setStatus('#aiStatus', 'Testing ' + nv.model + ' through ' + nv.base + '…');
@@ -497,19 +581,19 @@ $('#bNvTest').addEventListener('click', async () => {
 });
 $('#bRead').addEventListener('click', async () => {
   const who = $('#reader').value;
-  if (!src.draw) { setStatus('#aiStatus', 'Add a drawing first.', true); return; }
+  if (!src.draws.length) { setStatus('#aiStatus', 'Add at least one drawing first.', true); return; }
   if (who === 'claude') {
     if (!sample) return;
     const lim = await sample.limits().catch(() => ({}));
     if (!lim.images) { setStatus('#aiStatus', 'Image reading is not available in this view.', true); return; }
   }
   abort = new AbortController(); $('#bRead').disabled = true; $('#bStop').hidden = false;
-  const prompt = promptFor($('#hints').value.trim(), !!src.photo), by = who === 'nvidia' ? nv.model : 'Claude';
+  const hints = $('#hints').value.trim(), by = who === 'nvidia' ? nv.model : 'Claude';
   setStatus('#aiStatus', by + ' is reading the drawing…');
   try {
     let text;
-    if (who === 'nvidia') text = await readWithNvidia(prompt, abort.signal);
-    else text = (await sample(prompt, { images: [src.draw].concat(src.photo ? [src.photo] : []), modelTier: 'complex', signal: abort.signal, onText: ({ text: t }) => setStatus('#aiStatus', t && t !== 'Thinking...' ? `Claude is writing the parts list… ${t.length.toLocaleString()} characters` : 'Claude is reading the drawing…') })).text;
+    if (who === 'nvidia') text = await readWithNvidia(hints, abort.signal);
+    else text = (await sample(promptFor(hints, !!src.photo, src.draws.length, false), { images: src.draws.map((d) => d.blob).concat(src.photo ? [src.photo] : []), modelTier: 'complex', signal: abort.signal, onText: ({ text: t }) => setStatus('#aiStatus', t && t !== 'Thinking...' ? `Claude is writing the parts list… ${t.length.toLocaleString()} characters` : 'Claude is reading the drawing…') })).text;
     const obj = normalize(extractJSON(text));
     if (!obj.parts.length) throw new Error('no parts were found');
     data = obj; renderTable(); markDirty();
@@ -574,7 +658,7 @@ $('#bGlb').addEventListener('click', async () => {
 $('#bJson').addEventListener('click', () => save(slug() + '.parts.json', new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' })));
 
 /* ---------- start: example, no AI call ---------- */
-showExample(); renderTable(); build();
+showExample('eco'); renderTable(); build();
 window.__p2g = { exportGLB, glbSummary, get data() { return data; }, zip };
 }
 </script>
