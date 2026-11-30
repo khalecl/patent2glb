@@ -8,6 +8,7 @@ Built-in examples (load instantly, no AI call):
 
 - **US 3,910,236 — Economizer for steam boiler** (J. H. Merritt Jr., 1975): finned serpentine coil, headers, by-pass valve, controls. 4 animations.
 - **US 4,040,477 — Heat recovery apparatus** (T. K. Garberick, 1977): exhaust and fresh-air sections, 45° heat-pipe units, louvers, blowers. Hand-made test model, sizes guessed. 3 animations (no water).
+- **Gas turbine — generic single-shaft** (illustration, not a patent): built only from the general shapes — cut-away revolved casings, 10 compressor stages, 8 combustor cans, 3 turbine stages, diffuser, skid, platform and stairs. Air → combustion → exhaust flows; rotor spins.
 
 Parts are labelled with each patent's reference numbers.
 
@@ -35,6 +36,20 @@ Node names in the .glb start with the drawing's reference numbers; each part nod
 | Download .glb | ✓ plain `.glb` | ✓ `.glb` inside a `.zip` |
 | Read a drawing with Claude | — | ✓ (no API key; uses the viewer's Claude access) |
 | Read a drawing with NVIDIA (free key) | ✓ via your CORS proxy | — (outside calls are blocked inside Claude) |
+
+## General shapes
+
+For equipment the specific types don't cover:
+
+| type | what it makes | key params |
+|---|---|---|
+| `revolve` | anything round: casings (with **cut-away** and drawn section faces), shafts, drums, discs, vessels, nozzles, cones, bellmouths, diffusers | `stations: [[axial, rOuter, rInner], …]` or `profile`, `axis`, `cutaway` (degrees) |
+| `extrude` | plates, flanges, brackets, base plates | `outline`, `holes`, `circles`, `depth`, `axis` |
+| `blade_row` | compressor/turbine stages, stator vanes, axial fans | `count`, `hub`, `tip`, `chord`, `twist`, `stagger`, `rotor:false`, `hot`, `shroud` |
+| `array` | copies of any part around a circle or along a line | `of` (part template), `count`, `radius`+`axis` or `step` |
+| `structure` | steel frame, platform with handrails, stairs, ladder (with cage), handrail | `kind`, `bays`, `levels`, `member`, `rails`, `legs`, `dir` |
+
+Any part: `params.parent` (belongs to an assembly — moves and explodes with it) and `params.motion` (`spin` in the running animation, `swing` / `slide` in the moving-parts animation). Revolved parts have `end+` / `end-` ports for pipes.
 
 ## Look & flows
 

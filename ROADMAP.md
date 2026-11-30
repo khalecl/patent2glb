@@ -5,15 +5,16 @@
 - Animated .glb export; AR Quick Look (.usdz) with QR link; baked 3D labels
 - **Step 1 — Look & flows:** finishes, per-part colour/opacity, X-ray, fluid styles (water with bubbles, air streaks, gas/smoke/steam puffs, colour change along a route), explode distance, flow speed
 
-## Step 2 — general shapes (next)
+## Step 2 — general shapes (done 2026-11-30)
 - Revolve a profile (with cut-away angle): casings, rotors, vessels, nozzles, cones, bellmouths, diffusers
 - Extrude an outline with holes: plates, brackets, frames, skids
 - Blade row: count, hub/tip radius, chord, twist, lean — compressor and turbine stages
 - Arrays: radial (bolts, burners, combustor cans) and linear (stages, legs, fans)
 - Steel structure: columns, beams, braces, grating floors, handrails, ladders, stairs
-- Parent/child assemblies; animation settings on any part (spin about an axis, flow along an axis, open/close)
+- Parent/child assemblies; animation settings on any part (spin, swing, slide)
+- Proof: generic gas turbine example built only from these shapes
 
-## Step 3 — industrial parts built from step 2
+## Step 3 — industrial parts built from step 2 (next)
 Requirements from K (2026-11-30):
 - **Centrifugal pumps:** single-stage *and multi-stage* (number of stages as a parameter: impellers, diffusers and casing length follow), and *several sizes* (impeller diameter, flow/head class, suction/discharge nozzle sizes). End-suction, inline and between-bearings / ring-section multistage layouts. Animation: impellers spin; liquid swirls through the volute / stages.
 - **Turbines:** number of stages and size as parameters (gas turbine: compressor stages, combustor ring, turbine stages, shaft and bearings; steam turbine: HP/IP/LP stages with growing blade height). Cut-away casing.

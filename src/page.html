@@ -131,7 +131,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
       <label class="chip"><input type="checkbox" data-clip="Exploded"> Exploded view</label>
       <label class="chip"><input type="checkbox" data-clip="FlueGas" checked><span class="dot" style="background:var(--gas)"></span> Gas / air flow</label>
       <label class="chip"><input type="checkbox" data-clip="WaterFlow" checked><span class="dot" style="background:var(--water)"></span> Water flow</label>
-      <label class="chip"><input type="checkbox" data-clip="ValveTurn" checked> Valves / louvers</label>
+      <label class="chip"><input type="checkbox" data-clip="ValveTurn" checked> Valves / moving parts</label>
       <label class="chip"><input type="checkbox" id="tLabels" checked> Labels</label>
       <label class="chip"><input type="checkbox" id="tWire"> Wireframe</label>
       <label class="chip" title="See-through casings, ducts, pipes and housings — also in .glb and AR"><input type="checkbox" id="tXray"> X-ray</label>
@@ -142,7 +142,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
 
   <aside class="side">
     <div class="sheet">
-      <div class="row" style="justify-content:space-between"><h2>Drawings</h2><div class="row"><select id="exSel" aria-label="Example"><option value="eco">Economizer — US 3,910,236</option><option value="hr">Heat recovery — US 4,040,477</option></select><button id="bExample" type="button">Load example</button></div></div>
+      <div class="row" style="justify-content:space-between"><h2>Drawings</h2><div class="row"><select id="exSel" aria-label="Example"><option value="eco">Economizer — US 3,910,236</option><option value="hr">Heat recovery — US 4,040,477</option><option value="gt">Gas turbine — generic (new shapes)</option></select><button id="bExample" type="button">Load example</button></div></div>
       <div class="drop" id="drop" tabindex="0" aria-label="Drop a drawing here">
         <img id="srcImg" alt="Source drawing">
       </div>
@@ -203,6 +203,10 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
       <li><b>duct, casing, box</b>: size = width, height, depth (m). casing params: wall, openFront.</li>
       <li><b>finned_coil</b>: size = straight tube length, top-to-bottom pass span, front-to-back circuit span. params: passes, circuits, tubeOD, finOD, finPitch, stub, header (left/right).</li>
       <li><b>header</b>: size = length, diameter; params.axis. <b>pipe</b>: size = diameter; params.from / params.to = "partId.port" (routed automatically with elbows) or params.points (absolute); via, material, open ("start"/"end" for ends that leave the drawing).</li>
+      <li><b>revolve</b> (round parts): params.stations [[axial, outer radius, inner radius], …] or profile [[r, axial], …], axis, cutaway (degrees removed to show the inside, section faces drawn), material.</li>
+      <li><b>extrude</b>: params.outline [[x,y], …] (or size w,h,depth), holes, circles [[cx,cy,r]], depth, axis. <b>blade_row</b>: count, hub, tip, chord, twist, stagger, camber, thickness, axis, rotor (false = stator), hot, shroud, turns.</li>
+      <li><b>array</b>: params.of (a part template: type, size, params, pos), count, radius + axis (around a circle) or step [dx,dy,dz] (along a line), start angle. <b>structure</b>: params.kind frame (bays, levels, member, braces, deck) · platform (rails, legs) · stairs (dir) · ladder (cage) · handrail (points).</li>
+      <li><b>Any part</b>: params.parent = id of the part it belongs to (moves and explodes with it); params.motion = {spin:{axis,turns}} (running) · {swing:{axis,angle}} · {slide:{dir,distance}} (moving-parts animation).</li>
       <li><b>Ports</b>: header end+ / end-; valve3 in1, in2, out; pipe start, end, mid; finned_coil in, out; every part top, bottom, left, right, front, back.</li>
       <li><b>finned_coil</b> as straight heat pipes: params serpentine:false, tubeAxis (x/y/z), tilt (degrees from horizontal).</li>
       <li><b>blower</b>: size = wheel diameter, width; params.axis (shaft). <b>louver</b> (dampers): size = width, height, depth; params facing (flow direction), blades, angle. <b>box</b>: params.plain for platforms, roofs, partitions, filters.</li>
@@ -230,6 +234,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
 </dialog>
 <script type="application/json" id="example-data">/*EXAMPLE*/</script>
 <script type="application/json" id="example2-data">/*EXAMPLE2*/</script>
+<script type="application/json" id="example3-data">/*EXAMPLE3*/</script>
 <script type="application/json" id="promptex-data">/*PROMPTEX*/</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
@@ -243,7 +248,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
 const $ = (s) => document.querySelector(s);
 if (THREE.ColorManagement) THREE.ColorManagement.legacyMode = false;   // colours are sRGB in, linear in .glb (so other viewers show them right)
 const IMG = { sheet: '{{SHEET}}', photo: '{{PHOTO}}', fig2: '{{FIG2}}', hr: '{{HR}}' };
-const EXAMPLE = JSON.parse($('#example-data').textContent), EXAMPLE2 = JSON.parse($('#example2-data').textContent), PROMPT_EX = JSON.parse($('#promptex-data').textContent);
+const EXAMPLE = JSON.parse($('#example-data').textContent), EXAMPLE2 = JSON.parse($('#example2-data').textContent), EXAMPLE3 = JSON.parse($('#example3-data').textContent), PROMPT_EX = JSON.parse($('#promptex-data').textContent);
 const clone = (o) => JSON.parse(JSON.stringify(o));
 let data = clone(EXAMPLE), built = null, mixer = null, actions = {}, selId = null, selBox = null, dirty = false;
 const src = { draws: [], photo: null, isExample: true };
@@ -540,12 +545,13 @@ const b64Blob = (uri) => { const [h, b] = uri.split(','), bin = atob(b), u = new
 function showExample(which) {
   src.draws.forEach((d) => d.url && d.url.startsWith('blob:') && URL.revokeObjectURL(d.url)); pdfs = [];
   if (which === 'hr') { src.draws = [{ blob: b64Blob(IMG.hr), url: IMG.hr, label: 'US 4,040,477 sheets 1–4' }]; src.photo = null; $('#exThumbs').hidden = true; }
+  else if (which === 'gt') { src.draws = []; src.photo = null; $('#exThumbs').hidden = true; }
   else { src.draws = [{ blob: b64Blob(IMG.sheet), url: IMG.sheet, label: 'US 3,910,236 sheet' }]; src.photo = b64Blob(IMG.photo); $('#photoImg').src = IMG.photo; $('#fig2Img').src = IMG.fig2; $('#exThumbs').hidden = false; }
   src.isExample = true; $('#pgWrap').hidden = true; renderStrip(0);
 }
 $('#bExample').addEventListener('click', () => {
-  const which = $('#exSel').value; showExample(which); data = clone(which === 'hr' ? EXAMPLE2 : EXAMPLE); renderTable(); build();
-  $('#pNote').textContent = which === 'hr' ? 'Built-in reading of US 4,040,477 (hand-made test model, sizes guessed) — no AI call. Edit any cell, then Build 3D.' : 'Built-in reading of US 3,910,236 — no AI call. Edit any cell, then Build 3D.';
+  const which = $('#exSel').value; showExample(which); data = clone(which === 'hr' ? EXAMPLE2 : which === 'gt' ? EXAMPLE3 : EXAMPLE); renderTable(); build();
+  $('#pNote').textContent = which === 'hr' ? 'Built-in reading of US 4,040,477 (hand-made test model, sizes guessed) — no AI call. Edit any cell, then Build 3D.' : which === 'gt' ? 'Generic gas turbine built from the general shapes (revolve, blade rows, arrays, structures) — not a specific patent.' : 'Built-in reading of US 3,910,236 — no AI call. Edit any cell, then Build 3D.';
   setStatus('#aiStatus', '');
 });
 const loadScript = (u) => new Promise((res, rej) => { const s = document.createElement('script'); s.src = u; s.onload = res; s.onerror = () => rej(new Error('could not load ' + u)); document.head.appendChild(s); });
@@ -714,7 +720,14 @@ Types:
 - fan: axial fan; size [diameter]; params {axis, blades}.
 - sensor: rod sensor such as an averaging thermocouple; size [length, diameter]; params {axis, head:true|false}.
 - tank: size [diameter, height]. boiler: size [diameter, length]; params {axis}.
-- arrow: flow arrow; size [length]; params {dir:"+y" or [x,y,z], kind:"gas"|"water"|"air"}.
+- arrow: flow arrow; size [length]; params {dir:"+y" or [x,y,z], kind:"gas"|"water"|"air" or a fluid kind}.
+GENERAL SHAPES for anything the types above do not cover (turbines, compressors, pumps, motors, vessels, frames…):
+- revolve: round part turned about an axis. params {axis:"x"|"y"|"z", stations:[[axial position, outer radius, inner radius (0 = solid)], …] — positions relative to pos —, cutaway: degrees removed to show the inside (e.g. 110 for casings), material}. Use for casings, shafts, rotor drums, discs, vessels, nozzles, cones, bellmouths, diffusers, bearing housings.
+- extrude: flat outline with thickness. params {outline:[[x,y],…], holes:[[[x,y],…]], circles:[[cx,cy,r]], depth, axis}. Plates, flanges, brackets, base plates.
+- blade_row: ring of twisted blades. params {axis, count, hub, tip (radii), chord, twist, stagger, thickness, rotor:false for stator vanes, hot:true for turbine blades, shroud}. Compressor and turbine stages, impellers seen axially, fans.
+- array: copies of one part. params {of:{type, size, params, pos}, count, and radius + axis (ring, e.g. combustor cans, bolts) or step:[dx,dy,dz] (row)}.
+- structure: params {kind:"frame" (size w,h,d; bays:[nx,nz], levels, member, braces) | "platform" (size w, rail height, d; rails, legs) | "stairs" (size run, rise, width; dir) | "ladder" (size height, width; cage) | "handrail" (points)}.
+Any part may have params.parent (id of the assembly part it belongs to — it moves and explodes with it) and params.motion: {spin:{axis,turns}} for rotating parts, {swing:{axis,angle}} or {slide:{dir,distance}} for moving parts.
 flows: {"gas": [{"name","parts":[ids the gas passes] or "box":[[xmin,ymin,zmin],[xmax,ymax,zmax]],"dir":"+y","kind":"gas"|"air","count":30}], "water": [{"name":"...","parts":[ids in the exact order the liquid passes them: pipe, header, finned_coil, header, pipe, valve3, pipe ...]}]}. A by-pass gets its own route. Use "water": [] when no liquid flows.
 Each gas stream and liquid route may also have: "kind" (one of ${Object.keys(P2G.FLUIDS).join(', ')}), "colorOut" (hex colour when the fluid is heated or cooled on its way, e.g. cold water in, hot water out), and for liquid routes "changeAt" (id of the part where it heats or cools). Choose kinds from what the drawing says flows (flue gas, air, feedwater, steam, oil…).
 Parts may have "finish" (one of ${Object.keys(P2G.FINISHES).join(', ')}) when the drawing or photo shows the material; leave it out otherwise.
@@ -993,7 +1006,7 @@ async function unsqueeze(t) { return inflate(unb64u(t)); }
 function slim(d) { const c = clone(d); if (c.meta) { delete c.meta.legend; delete c.meta.notes; } c.parts.forEach((p) => { delete p.connections; if (p.confidence !== 'low') delete p.confidence; }); return c; }
 async function phoneLink() {   // -> { url, segs: [[text, QR mode], ...] }
   const tail = `&ar=${arMode()}&s=${arSize()}&l=${arLabels()}`, cur = JSON.stringify(data);
-  const ex = cur === JSON.stringify(EXAMPLE) ? 'eco' : cur === JSON.stringify(EXAMPLE2) ? 'hr' : '';
+  const ex = cur === JSON.stringify(EXAMPLE) ? 'eco' : cur === JSON.stringify(EXAMPLE2) ? 'hr' : cur === JSON.stringify(EXAMPLE3) ? 'gt' : '';
   if (ex) { const url = PUBLIC_URL + '#ex=' + ex + tail; return { url, segs: [[url, 'Byte']] }; }
   const z = await deflate(slim(data)), head = PUBLIC_URL + '#n=' + z.length + '&a=', body = enc42(z);
   return { url: head + body + tail, segs: [[head, 'Byte'], [body, 'Alphanumeric'], [tail, 'Byte']] };
@@ -1063,6 +1076,7 @@ async function fromHash() {
   const h = new URLSearchParams(location.hash.slice(1)); let loaded = false;
   try {
     if (h.get('ex') === 'hr') { showExample('hr'); data = clone(EXAMPLE2); loaded = true; }
+    else if (h.get('ex') === 'gt') { showExample('gt'); data = clone(EXAMPLE3); loaded = true; }
     else if (h.get('ex') === 'eco') { loaded = true; }
     else if (h.get('a') || h.get('m')) { data = normalize(h.get('a') ? await inflate(dec42(h.get('a'), +h.get('n'))) : await unsqueeze(h.get('m'))); src.draws = []; src.isExample = false; renderStrip(0); $('#exThumbs').hidden = true; loaded = true; }
   } catch (e) { setStatus('#bStatus', 'The link did not contain a readable model: ' + e.message, true); return; }

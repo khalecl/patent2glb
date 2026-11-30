@@ -1,0 +1,1511 @@
+{
+ "meta": {
+  "title": "Gas turbine \u2014 generic single-shaft (illustration)",
+  "source": "Generic illustration built from Patent2GLB general shapes (not a specific patent)",
+  "units": "m",
+  "notes": "Proportions loosely follow industrial single-shaft gas turbines; numbers 1\u201310 are section labels, not patent reference numerals."
+ },
+ "parts": [
+  {
+   "id": "shaft",
+   "type": "revolve",
+   "label": "Shaft",
+   "ref": "6",
+   "size": [],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "x",
+    "stations": [
+     [
+      -3.05,
+      0.07
+     ],
+     [
+      2.35,
+      0.07
+     ]
+    ],
+    "material": "steel",
+    "motion": {
+     "spin": {
+      "axis": "x",
+      "turns": 2
+     }
+    }
+   }
+  },
+  {
+   "id": "drum",
+   "type": "revolve",
+   "label": "Compressor rotor drum",
+   "ref": "",
+   "size": [],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "x",
+    "stations": [
+     [
+      -1.95,
+      0.26
+     ],
+     [
+      -0.35,
+      0.345
+     ]
+    ],
+    "material": "steel",
+    "parent": "shaft"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "tdisc",
+   "type": "revolve",
+   "label": "Turbine rotor discs",
+   "ref": "",
+   "size": [],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "x",
+    "stations": [
+     [
+      0.72,
+      0.34
+     ],
+     [
+      1.42,
+      0.36
+     ]
+    ],
+    "material": "steel",
+    "parent": "shaft"
+   }
+  },
+  {
+   "id": "brg0",
+   "type": "revolve",
+   "label": "Bearing housing",
+   "ref": "7",
+   "size": [],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "x",
+    "stations": [
+     [
+      -2.67,
+      0.2
+     ],
+     [
+      -2.4299999999999997,
+      0.2
+     ]
+    ],
+    "material": "dark"
+   },
+   "explode": [
+    0,
+    -0.6,
+    0
+   ]
+  },
+  {
+   "id": "brg1",
+   "type": "revolve",
+   "label": "Rear bearing",
+   "ref": "",
+   "size": [],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "x",
+    "stations": [
+     [
+      1.83,
+      0.2
+     ],
+     [
+      2.07,
+      0.2
+     ]
+    ],
+    "material": "dark"
+   },
+   "explode": [
+    0,
+    -0.6,
+    0
+   ]
+  },
+  {
+   "id": "inlet",
+   "type": "revolve",
+   "label": "Air inlet bellmouth",
+   "ref": "1",
+   "size": [],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "x",
+    "cutaway": 110,
+    "stations": [
+     [
+      -2.85,
+      1.05,
+      1.0
+     ],
+     [
+      -2.6,
+      0.86,
+      0.81
+     ],
+     [
+      -2.3,
+      0.72,
+      0.67
+     ],
+     [
+      -2.0,
+      0.66,
+      0.62
+     ]
+    ],
+    "material": "painted"
+   },
+   "explode": [
+    -0.9,
+    0,
+    0
+   ],
+   "finish": "painted_grey"
+  },
+  {
+   "id": "ccase",
+   "type": "revolve",
+   "label": "Compressor casing",
+   "ref": "2",
+   "size": [],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "x",
+    "cutaway": 110,
+    "stations": [
+     [
+      -2.0,
+      0.72,
+      0.64
+     ],
+     [
+      -1.2,
+      0.66,
+      0.58
+     ],
+     [
+      -0.35,
+      0.56,
+      0.49
+     ]
+    ],
+    "material": "steel"
+   },
+   "explode": [
+    0,
+    0.9,
+    0.4
+   ]
+  },
+  {
+   "id": "comb",
+   "type": "revolve",
+   "label": "Combustor casing",
+   "ref": "3",
+   "size": [],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "x",
+    "cutaway": 110,
+    "stations": [
+     [
+      -0.35,
+      0.62,
+      0.56
+     ],
+     [
+      -0.1,
+      0.9,
+      0.84
+     ],
+     [
+      0.55,
+      0.9,
+      0.84
+     ],
+     [
+      0.75,
+      0.7,
+      0.64
+     ]
+    ],
+    "material": "steel"
+   },
+   "explode": [
+    0,
+    1.1,
+    0.5
+   ]
+  },
+  {
+   "id": "tcase",
+   "type": "revolve",
+   "label": "Turbine casing",
+   "ref": "4",
+   "size": [],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "x",
+    "cutaway": 110,
+    "stations": [
+     [
+      0.72,
+      0.72,
+      0.66
+     ],
+     [
+      1.45,
+      0.8,
+      0.74
+     ]
+    ],
+    "material": "hot"
+   },
+   "explode": [
+    0,
+    0.9,
+    0.4
+   ]
+  },
+  {
+   "id": "diff",
+   "type": "revolve",
+   "label": "Exhaust diffuser",
+   "ref": "5",
+   "size": [],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "x",
+    "cutaway": 110,
+    "stations": [
+     [
+      1.45,
+      0.8,
+      0.75
+     ],
+     [
+      2.0,
+      0.95,
+      0.9
+     ],
+     [
+      2.7,
+      1.1,
+      1.05
+     ]
+    ],
+    "material": "steel"
+   },
+   "explode": [
+    0.9,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "cone",
+   "type": "revolve",
+   "label": "Exhaust inner cone",
+   "ref": "",
+   "size": [],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "x",
+    "stations": [
+     [
+      1.45,
+      0.36
+     ],
+     [
+      2.2,
+      0.2
+     ],
+     [
+      2.6,
+      0.0
+     ]
+    ],
+    "material": "steel"
+   },
+   "explode": [
+    0.9,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "cr0",
+   "type": "blade_row",
+   "label": "Compressor rotor stage 1",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -1.85,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "x",
+    "count": 34,
+    "hub": 0.265,
+    "tip": 0.63,
+    "chord": 0.085,
+    "twist": 35,
+    "stagger": 38,
+    "turns": 2
+   },
+   "finish": "stainless"
+  },
+  {
+   "id": "cs0",
+   "type": "blade_row",
+   "label": "Compressor stator 1",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -1.7750000000000001,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "x",
+    "rotor": false,
+    "count": 44,
+    "hub": 0.275,
+    "tip": 0.64,
+    "chord": 0.06,
+    "twist": 10,
+    "stagger": 30,
+    "disc": false,
+    "parent": "ccase"
+   },
+   "finish": "stainless"
+  },
+  {
+   "id": "cr1",
+   "type": "blade_row",
+   "label": "Compressor rotor stage 2",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -1.695,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "x",
+    "count": 35,
+    "hub": 0.273,
+    "tip": 0.616,
+    "chord": 0.082,
+    "twist": 35,
+    "stagger": 38,
+    "turns": 2
+   },
+   "finish": "stainless"
+  },
+  {
+   "id": "cs1",
+   "type": "blade_row",
+   "label": "Compressor stator 2",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -1.62,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "x",
+    "rotor": false,
+    "count": 45,
+    "hub": 0.283,
+    "tip": 0.626,
+    "chord": 0.058,
+    "twist": 10,
+    "stagger": 30,
+    "disc": false,
+    "parent": "ccase"
+   },
+   "finish": "stainless"
+  },
+  {
+   "id": "cr2",
+   "type": "blade_row",
+   "label": "Compressor rotor stage 3",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -1.54,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "x",
+    "count": 36,
+    "hub": 0.282,
+    "tip": 0.601,
+    "chord": 0.079,
+    "twist": 35,
+    "stagger": 38,
+    "turns": 2
+   },
+   "finish": "stainless"
+  },
+  {
+   "id": "cs2",
+   "type": "blade_row",
+   "label": "Compressor stator 3",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -1.465,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "x",
+    "rotor": false,
+    "count": 46,
+    "hub": 0.292,
+    "tip": 0.611,
+    "chord": 0.057,
+    "twist": 10,
+    "stagger": 30,
+    "disc": false,
+    "parent": "ccase"
+   },
+   "finish": "stainless"
+  },
+  {
+   "id": "cr3",
+   "type": "blade_row",
+   "label": "Compressor rotor stage 4",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -1.3850000000000002,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "x",
+    "count": 37,
+    "hub": 0.29,
+    "tip": 0.587,
+    "chord": 0.077,
+    "twist": 35,
+    "stagger": 38,
+    "turns": 2
+   },
+   "finish": "stainless"
+  },
+  {
+   "id": "cs3",
+   "type": "blade_row",
+   "label": "Compressor stator 4",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -1.3100000000000003,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "x",
+    "rotor": false,
+    "count": 47,
+    "hub": 0.3,
+    "tip": 0.597,
+    "chord": 0.055,
+    "twist": 10,
+    "stagger": 30,
+    "disc": false,
+    "parent": "ccase"
+   },
+   "finish": "stainless"
+  },
+  {
+   "id": "cr4",
+   "type": "blade_row",
+   "label": "Compressor rotor stage 5",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -1.23,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "x",
+    "count": 38,
+    "hub": 0.298,
+    "tip": 0.572,
+    "chord": 0.074,
+    "twist": 35,
+    "stagger": 38,
+    "turns": 2
+   },
+   "finish": "stainless"
+  },
+  {
+   "id": "cs4",
+   "type": "blade_row",
+   "label": "Compressor stator 5",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -1.155,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "x",
+    "rotor": false,
+    "count": 48,
+    "hub": 0.308,
+    "tip": 0.582,
+    "chord": 0.053,
+    "twist": 10,
+    "stagger": 30,
+    "disc": false,
+    "parent": "ccase"
+   },
+   "finish": "stainless"
+  },
+  {
+   "id": "cr5",
+   "type": "blade_row",
+   "label": "Compressor rotor stage 6",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -1.0750000000000002,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "x",
+    "count": 39,
+    "hub": 0.307,
+    "tip": 0.558,
+    "chord": 0.071,
+    "twist": 35,
+    "stagger": 38,
+    "turns": 2
+   },
+   "finish": "stainless"
+  },
+  {
+   "id": "cs5",
+   "type": "blade_row",
+   "label": "Compressor stator 6",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -1.0000000000000002,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "x",
+    "rotor": false,
+    "count": 49,
+    "hub": 0.317,
+    "tip": 0.568,
+    "chord": 0.052,
+    "twist": 10,
+    "stagger": 30,
+    "disc": false,
+    "parent": "ccase"
+   },
+   "finish": "stainless"
+  },
+  {
+   "id": "cr6",
+   "type": "blade_row",
+   "label": "Compressor rotor stage 7",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -0.9200000000000002,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "x",
+    "count": 40,
+    "hub": 0.315,
+    "tip": 0.543,
+    "chord": 0.068,
+    "twist": 35,
+    "stagger": 38,
+    "turns": 2
+   },
+   "finish": "stainless"
+  },
+  {
+   "id": "cs6",
+   "type": "blade_row",
+   "label": "Compressor stator 7",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -0.8450000000000002,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "x",
+    "rotor": false,
+    "count": 50,
+    "hub": 0.325,
+    "tip": 0.553,
+    "chord": 0.05,
+    "twist": 10,
+    "stagger": 30,
+    "disc": false,
+    "parent": "ccase"
+   },
+   "finish": "stainless"
+  },
+  {
+   "id": "cr7",
+   "type": "blade_row",
+   "label": "Compressor rotor stage 8",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -0.7650000000000001,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "x",
+    "count": 41,
+    "hub": 0.323,
+    "tip": 0.529,
+    "chord": 0.066,
+    "twist": 35,
+    "stagger": 38,
+    "turns": 2
+   },
+   "finish": "stainless"
+  },
+  {
+   "id": "cs7",
+   "type": "blade_row",
+   "label": "Compressor stator 8",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -0.6900000000000002,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "x",
+    "rotor": false,
+    "count": 51,
+    "hub": 0.333,
+    "tip": 0.539,
+    "chord": 0.048,
+    "twist": 10,
+    "stagger": 30,
+    "disc": false,
+    "parent": "ccase"
+   },
+   "finish": "stainless"
+  },
+  {
+   "id": "cr8",
+   "type": "blade_row",
+   "label": "Compressor rotor stage 9",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -0.6100000000000001,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "x",
+    "count": 42,
+    "hub": 0.332,
+    "tip": 0.514,
+    "chord": 0.063,
+    "twist": 35,
+    "stagger": 38,
+    "turns": 2
+   },
+   "finish": "stainless"
+  },
+  {
+   "id": "cs8",
+   "type": "blade_row",
+   "label": "Compressor stator 9",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -0.5350000000000001,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "x",
+    "rotor": false,
+    "count": 52,
+    "hub": 0.342,
+    "tip": 0.524,
+    "chord": 0.047,
+    "twist": 10,
+    "stagger": 30,
+    "disc": false,
+    "parent": "ccase"
+   },
+   "finish": "stainless"
+  },
+  {
+   "id": "cr9",
+   "type": "blade_row",
+   "label": "Compressor rotor stage 10",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -0.45500000000000007,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "x",
+    "count": 43,
+    "hub": 0.34,
+    "tip": 0.5,
+    "chord": 0.06,
+    "twist": 35,
+    "stagger": 38,
+    "turns": 2
+   },
+   "finish": "stainless"
+  },
+  {
+   "id": "cs9",
+   "type": "blade_row",
+   "label": "Compressor stator 10",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -0.38000000000000006,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "x",
+    "rotor": false,
+    "count": 53,
+    "hub": 0.35,
+    "tip": 0.51,
+    "chord": 0.045,
+    "twist": 10,
+    "stagger": 30,
+    "disc": false,
+    "parent": "ccase"
+   },
+   "finish": "stainless"
+  },
+  {
+   "id": "cans",
+   "type": "array",
+   "label": "Combustor cans (8)",
+   "ref": "",
+   "size": [],
+   "pos": [
+    0.22,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "count": 8,
+    "radius": 0.62,
+    "axis": "x",
+    "start": 22.5,
+    "of": {
+     "type": "revolve",
+     "params": {
+      "axis": "x",
+      "stations": [
+       [
+        -0.42,
+        0.06
+       ],
+       [
+        -0.3,
+        0.11
+       ],
+       [
+        0.25,
+        0.13
+       ],
+       [
+        0.45,
+        0.1
+       ]
+      ],
+      "material": "hot"
+     }
+    },
+    "parent": "comb"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "fuel",
+   "type": "array",
+   "label": "Fuel nozzles",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -0.25,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "count": 8,
+    "radius": 0.62,
+    "axis": "x",
+    "start": 22.5,
+    "of": {
+     "type": "revolve",
+     "params": {
+      "axis": "x",
+      "stations": [
+       [
+        -0.1,
+        0.025
+       ],
+       [
+        0.05,
+        0.025
+       ]
+      ],
+      "material": "bend"
+     }
+    },
+    "parent": "comb"
+   }
+  },
+  {
+   "id": "tn0",
+   "type": "blade_row",
+   "label": "Turbine nozzle 1",
+   "ref": "",
+   "size": [],
+   "pos": [
+    0.82,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "x",
+    "rotor": false,
+    "count": 36,
+    "hub": 0.36,
+    "tip": 0.55,
+    "chord": 0.1,
+    "twist": 12,
+    "stagger": 55,
+    "disc": false,
+    "hot": true,
+    "thickness": 0.012,
+    "parent": "tcase"
+   }
+  },
+  {
+   "id": "tr0",
+   "type": "blade_row",
+   "label": "Turbine rotor stage 1",
+   "ref": "",
+   "size": [],
+   "pos": [
+    0.9299999999999999,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "x",
+    "count": 48,
+    "hub": 0.36,
+    "tip": 0.5700000000000001,
+    "chord": 0.09,
+    "twist": 25,
+    "stagger": 50,
+    "hot": true,
+    "thickness": 0.012,
+    "turns": 2,
+    "shroud": true
+   }
+  },
+  {
+   "id": "tn1",
+   "type": "blade_row",
+   "label": "Turbine nozzle 2",
+   "ref": "",
+   "size": [],
+   "pos": [
+    1.04,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "x",
+    "rotor": false,
+    "count": 36,
+    "hub": 0.36,
+    "tip": 0.6000000000000001,
+    "chord": 0.1,
+    "twist": 12,
+    "stagger": 55,
+    "disc": false,
+    "hot": true,
+    "thickness": 0.012,
+    "parent": "tcase"
+   }
+  },
+  {
+   "id": "tr1",
+   "type": "blade_row",
+   "label": "Turbine rotor stage 2",
+   "ref": "",
+   "size": [],
+   "pos": [
+    1.1500000000000001,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "x",
+    "count": 48,
+    "hub": 0.36,
+    "tip": 0.6200000000000001,
+    "chord": 0.09,
+    "twist": 25,
+    "stagger": 50,
+    "hot": true,
+    "thickness": 0.012,
+    "turns": 2,
+    "shroud": true
+   }
+  },
+  {
+   "id": "tn2",
+   "type": "blade_row",
+   "label": "Turbine nozzle 3",
+   "ref": "",
+   "size": [],
+   "pos": [
+    1.26,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "x",
+    "rotor": false,
+    "count": 36,
+    "hub": 0.36,
+    "tip": 0.65,
+    "chord": 0.1,
+    "twist": 12,
+    "stagger": 55,
+    "disc": false,
+    "hot": true,
+    "thickness": 0.012,
+    "parent": "tcase"
+   }
+  },
+  {
+   "id": "tr2",
+   "type": "blade_row",
+   "label": "Turbine rotor stage 3",
+   "ref": "",
+   "size": [],
+   "pos": [
+    1.37,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "x",
+    "count": 48,
+    "hub": 0.36,
+    "tip": 0.67,
+    "chord": 0.09,
+    "twist": 25,
+    "stagger": 50,
+    "hot": true,
+    "thickness": 0.012,
+    "turns": 2,
+    "shroud": true
+   }
+  },
+  {
+   "id": "coup",
+   "type": "revolve",
+   "label": "Coupling to generator",
+   "ref": "8",
+   "size": [],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "x",
+    "stations": [
+     [
+      -3.2,
+      0.16
+     ],
+     [
+      -3.05,
+      0.16
+     ]
+    ],
+    "material": "dark",
+    "parent": "shaft"
+   },
+   "explode": [
+    -0.6,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "skid",
+   "type": "structure",
+   "label": "Base skid",
+   "ref": "9",
+   "size": [
+    6.2,
+    0.5,
+    2.2
+   ],
+   "pos": [
+    -0.1,
+    -1.45,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "kind": "frame",
+    "bays": [
+     4,
+     1
+    ],
+    "member": 0.14,
+    "braces": false,
+    "deck": false
+   },
+   "explode": [
+    0,
+    -0.6,
+    0
+   ],
+   "finish": "painted_blue"
+  },
+  {
+   "id": "sup0",
+   "type": "structure",
+   "label": "Casing support",
+   "ref": "",
+   "size": [
+    0.5,
+    0.48,
+    1.4
+   ],
+   "pos": [
+    -2.55,
+    -0.96,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "kind": "frame",
+    "bays": [
+     1,
+     1
+    ],
+    "member": 0.09,
+    "braces": true
+   },
+   "explode": [
+    0,
+    -0.6,
+    0
+   ],
+   "finish": "painted_blue"
+  },
+  {
+   "id": "sup1",
+   "type": "structure",
+   "label": "Casing support",
+   "ref": "",
+   "size": [
+    0.5,
+    0.48,
+    1.4
+   ],
+   "pos": [
+    0.2,
+    -0.96,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "kind": "frame",
+    "bays": [
+     1,
+     1
+    ],
+    "member": 0.09,
+    "braces": true
+   },
+   "explode": [
+    0,
+    -0.6,
+    0
+   ],
+   "finish": "painted_blue"
+  },
+  {
+   "id": "sup2",
+   "type": "structure",
+   "label": "Casing support",
+   "ref": "",
+   "size": [
+    0.5,
+    0.48,
+    1.4
+   ],
+   "pos": [
+    1.95,
+    -0.96,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "kind": "frame",
+    "bays": [
+     1,
+     1
+    ],
+    "member": 0.09,
+    "braces": true
+   },
+   "explode": [
+    0,
+    -0.6,
+    0
+   ],
+   "finish": "painted_blue"
+  },
+  {
+   "id": "walk",
+   "type": "structure",
+   "label": "Access platform",
+   "ref": "10",
+   "size": [
+    3.0,
+    1.1,
+    0.9
+   ],
+   "pos": [
+    -0.6,
+    0.0,
+    -1.75
+   ],
+   "connections": [],
+   "params": {
+    "kind": "platform",
+    "legs": 1.2,
+    "rails": [
+     "back",
+     "left",
+     "right"
+    ]
+   },
+   "explode": [
+    0,
+    0,
+    -0.9
+   ]
+  },
+  {
+   "id": "stair",
+   "type": "structure",
+   "label": "Stairs",
+   "ref": "",
+   "size": [
+    1.8,
+    1.2,
+    0.8
+   ],
+   "pos": [
+    1.8,
+    -0.6,
+    -1.75
+   ],
+   "connections": [],
+   "params": {
+    "kind": "stairs",
+    "dir": "-x"
+   },
+   "explode": [
+    0.4,
+    0,
+    -0.9
+   ]
+  },
+  {
+   "id": "aIn",
+   "type": "arrow",
+   "label": "Air in",
+   "ref": "",
+   "size": [
+    0.6
+   ],
+   "pos": [
+    -3.4,
+    0.75,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "dir": "+x",
+    "kind": "air"
+   }
+  },
+  {
+   "id": "aOut",
+   "type": "arrow",
+   "label": "Exhaust out",
+   "ref": "",
+   "size": [
+    0.6
+   ],
+   "pos": [
+    3.1,
+    0.75,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "dir": "+x",
+    "kind": "exhaust"
+   }
+  }
+ ],
+ "flows": {
+  "gas": [
+   {
+    "name": "intake air",
+    "box": [
+     [
+      -3.2,
+      0.3,
+      -0.4
+     ],
+     [
+      -2.0,
+      0.95,
+      0.4
+     ]
+    ],
+    "dir": "+x",
+    "kind": "air",
+    "count": 16
+   },
+   {
+    "name": "compressed air",
+    "box": [
+     [
+      -1.95,
+      0.3,
+      -0.35
+     ],
+     [
+      -0.35,
+      0.6,
+      0.35
+     ]
+    ],
+    "dir": "+x",
+    "kind": "air",
+    "colorOut": "#ffd0a0",
+    "count": 30
+   },
+   {
+    "name": "combustion",
+    "box": [
+     [
+      -0.3,
+      0.45,
+      -0.3
+     ],
+     [
+      0.7,
+      0.8,
+      0.3
+     ]
+    ],
+    "dir": "+x",
+    "kind": "flue_gas",
+    "count": 20,
+    "size": 1.2
+   },
+   {
+    "name": "turbine gas",
+    "box": [
+     [
+      0.72,
+      0.37,
+      -0.25
+     ],
+     [
+      1.45,
+      0.6,
+      0.25
+     ]
+    ],
+    "dir": "+x",
+    "kind": "exhaust",
+    "count": 24
+   },
+   {
+    "name": "exhaust",
+    "box": [
+     [
+      1.45,
+      0.4,
+      -0.5
+     ],
+     [
+      2.7,
+      1.0,
+      0.5
+     ]
+    ],
+    "dir": "+x",
+    "kind": "smoke",
+    "color": "#9a8a7a",
+    "count": 26
+   }
+  ],
+  "water": []
+ }
+}

@@ -3,7 +3,7 @@
 (function (G) {
 'use strict';
 const P2G = {};
-P2G.TYPES = ['duct', 'casing', 'finned_coil', 'header', 'pipe', 'valve3', 'box', 'fan', 'blower', 'louver', 'sensor', 'tank', 'boiler', 'arrow'];
+P2G.TYPES = ['duct', 'casing', 'finned_coil', 'header', 'pipe', 'valve3', 'box', 'fan', 'blower', 'louver', 'sensor', 'tank', 'boiler', 'arrow', 'revolve', 'extrude', 'blade_row', 'array', 'structure'];
 
 // Surface finishes for parts (color, metalness, roughness, optional opacity)
 P2G.FINISHES = {
@@ -57,6 +57,7 @@ P2G.build = function (THREE, data, opts) {
     valve: [0xb3342b, 0.3, 0.45], box: [0xe2ddd0, 0.1, 0.7], panel: [0x2c3036, 0.2, 0.6],
     signal: [0x222428, 0.1, 0.6], air: [0x7fa9d6, 0.2, 0.5], tank: [0x5b7f5f, 0.3, 0.55],
     boiler: [0x9aa2ab, 0.5, 0.5], gas: [0xff4d00, 0, 0.6], water: [0x0f7fe6, 0, 0.3],
+    cut: [0xe6d6b8, 0.05, 0.8], struct: [0x55626f, 0.35, 0.55], grating: [0x3b4147, 0.5, 0.6], rail: [0xf2b705, 0.2, 0.5], bladeHot: [0xd8c79a, 0.7, 0.35],
     glass: [0x9fc6e8, 0.1, 0.1], airp: [0xa8dcff, 0, 0.6], blade: [0x8d949b, 0.6, 0.4], duct: [0xc4ccd4, 0.3, 0.4], yellow: [0xf2b705, 0.2, 0.5]
   };
   function mat(k) {
@@ -66,7 +67,7 @@ P2G.build = function (THREE, data, opts) {
     m.name = k;
     if (k === 'glass') { m.transparent = true; m.opacity = 0.16; m.depthWrite = false; m.side = THREE.DoubleSide; }
     if (k === 'duct') { m.transparent = true; m.opacity = 0.28; m.depthWrite = false; m.side = THREE.DoubleSide; }
-    if (k === 'fin') m.side = THREE.DoubleSide;
+    if (k === 'fin' || k === 'cut') m.side = THREE.DoubleSide;
     if (k === 'gas') { m.emissive = new THREE.Color(0xff3000); m.emissiveIntensity = 0.8; m.transparent = true; m.opacity = 0.75; m.depthWrite = false; }
     if (k === 'airp') { m.emissive = new THREE.Color(0x2a8cff); m.emissiveIntensity = 0.55; m.transparent = true; m.opacity = 0.7; m.depthWrite = false; }
     if (k === 'water') { m.emissive = new THREE.Color(0x0060ff); m.emissiveIntensity = 0.5; }
@@ -324,6 +325,129 @@ P2G.build = function (THREE, data, opts) {
     for (let i = 0; i < n; i++) { const bl = new THREE.Group(); bl.name = 'louver blade ' + (i + 1) + ' (animated)'; bl.position.y = -h / 2 + f + ch * (i + 0.5); bl.rotation.x = a0; bl.add(box(w - 2 * f, ch * 0.96, 0.006, 'blade', 'blade')); o.add(bl); blades.push(bl); }
     return { g, louvers: blades, angle0: a0 };
   };
+  // ---------- general shapes ----------
+  const deg = Math.PI / 180;
+  function axisTo(g, ax) {           // geometry built around +Y -> turn to axis ('x' | 'y' | 'z'), keeping the cut-away facing front/up
+    if (ax === 'x') g.rotateZ(-Math.PI / 2);
+    else if (ax === 'z') { g.rotateX(Math.PI / 2); g.rotateZ(Math.PI); }
+    return g;
+  }
+  // revolve: stations [[axial, rOuter, rInner?], ...] or profile [[r, axial], ...]; cutaway = degrees removed to show the inside
+  B.revolve = (p, s, q) => {
+    const ax = (q.axis || 'x').replace(/[+-]/, ''), seg = Math.max(12, Math.round(num(q.segments, 56))), cut = Math.max(0, Math.min(340, num(q.cutaway, 0))) * deg;
+    let prof = [], closed = false;
+    if (Array.isArray(q.stations) && q.stations.length >= 2) {
+      const st = q.stations.map((x) => [num(x[0], 0), Math.max(0, num(x[1], 0.1)), Math.max(0, num(x[2], 0))]);
+      prof = st.map((x) => [x[1], x[0]]).concat(st.slice().reverse().map((x) => [x[2], x[0]])); closed = true;
+    } else if (Array.isArray(q.profile) && q.profile.length >= 2) { prof = q.profile.map((x) => [Math.max(0, num(x[0], 0)), num(x[1], 0)]); closed = q.closed === true; }
+    else { const L = num(s[0], 1), R = num(s[1], 0.6) / 2, t = num(s[2], 0.03); prof = [[R, -L / 2], [R, L / 2], [R - t, L / 2], [R - t, -L / 2]]; closed = true; }
+    const phiStart = cut / 2, phiLen = Math.PI * 2 - cut, loop = closed ? prof.concat([prof[0]]) : prof, parts = [];
+    for (let i = 0; i < loop.length - 1; i++) {
+      const a = loop[i], b = loop[i + 1];
+      if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 1e-6 || (a[0] < 1e-6 && b[0] < 1e-6)) continue;
+      parts.push(new THREE.LatheGeometry([new THREE.Vector2(a[0], a[1]), new THREE.Vector2(b[0], b[1])], seg, phiStart, phiLen));
+    }
+    const g = new THREE.Group(), body = mesh(axisTo(merge(parts), ax), q.material || 'steel', 'revolved body');
+    body.material = mat(q.material || 'steel'); g.add(body);
+    if (cut > 0 && closed) {
+      const shp = new THREE.Shape(prof.map((x) => new THREE.Vector2(x[0], x[1])));
+      [phiStart, phiStart + phiLen].forEach((ph) => { const c = new THREE.ShapeGeometry(shp); c.rotateY(ph - Math.PI / 2); g.add(mesh(axisTo(c, ax), 'cut', 'section face')); });
+    }
+    return { g, revAxis: ax };
+  };
+  // extrude: outline [[x,y],...] (or size [w,h,depth]), holes [[[x,y],...]], circles [[cx,cy,r]]; extruded along axis
+  B.extrude = (p, s, q) => {
+    const w = num(s[0], 0.6), h = num(s[1], 0.4), depth = num(q.depth, num(s[2], 0.05));
+    const pts = Array.isArray(q.outline) && q.outline.length >= 3 ? q.outline : [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]];
+    const shp = new THREE.Shape(pts.map((x) => new THREE.Vector2(num(x[0], 0), num(x[1], 0))));
+    (q.holes || []).forEach((hl) => { if (Array.isArray(hl) && hl.length >= 3) shp.holes.push(new THREE.Path(hl.map((x) => new THREE.Vector2(num(x[0], 0), num(x[1], 0))))); });
+    (q.circles || []).forEach((c) => { const pth = new THREE.Path(); pth.absarc(num(c[0], 0), num(c[1], 0), Math.max(0.001, num(c[2], 0.02)), 0, Math.PI * 2, true); shp.holes.push(pth); });
+    const geo = new THREE.ExtrudeGeometry(shp, { depth, bevelEnabled: false, curveSegments: 20 }); geo.translate(0, 0, -depth / 2);
+    const ax = (q.axis || 'z').replace(/[+-]/, ''); if (ax === 'x') geo.rotateY(Math.PI / 2); else if (ax === 'y') geo.rotateX(-Math.PI / 2);
+    const g = new THREE.Group(); g.add(mesh(geo, q.material || 'steel', 'extruded body')); return { g };
+  };
+  // blade_row: count, hub, tip (radii), chord, twist, stagger, thickness, camber; axis; rotor spins unless rotor:false
+  B.blade_row = (p, s, q) => {
+    const ax = (q.axis || 'x').replace(/[+-]/, ''), n = Math.max(2, Math.min(160, Math.round(num(q.count, 28)))), hub = num(q.hub, 0.25), tip = Math.max(hub + 0.01, num(q.tip, 0.45));
+    const span = tip - hub, chord = num(q.chord, span * 0.7), th = num(q.thickness, chord * 0.07), tw = num(q.twist, 30) * deg, sg = num(q.stagger, 35) * deg * (q.rotor === false ? -1 : 1), cam = num(q.camber, 0.08);
+    const tpl = new THREE.BoxGeometry(span, chord, th, 3, 5, 1); tpl.translate(hub + span / 2, 0, 0);
+    const P = tpl.attributes.position;
+    for (let i = 0; i < P.count; i++) {
+      const x = P.getX(i), y = P.getY(i); let z = P.getZ(i);
+      const t = (x - hub) / span, a = sg + tw * (t - 0.5), yy = y / (chord / 2);
+      z += cam * chord * (1 - yy * yy);
+      P.setXYZ(i, x, y * Math.cos(a) - z * Math.sin(a), y * Math.sin(a) + z * Math.cos(a));
+    }
+    tpl.computeVertexNormals();
+    const blades = []; for (let k = 0; k < n; k++) { const b = tpl.clone(); b.rotateY((k / n) * Math.PI * 2); blades.push(b); }
+    const o = new THREE.Group(), g = new THREE.Group(); g.add(o);
+    o.add(mesh(merge(blades), q.material || (q.hot ? 'bladeHot' : 'blade'), q.rotor === false ? 'stator vanes' : 'rotor blades'));
+    if (q.disc !== false) o.add(mesh(new THREE.CylinderGeometry(hub, hub, chord * 1.15, 40), q.rotor === false ? 'dark' : 'steel', 'hub platform'));
+    if (q.shroud) o.add(mesh(new THREE.CylinderGeometry(tip + 0.01, tip + 0.01, chord * 0.6, 48, 1, true), 'steel', 'shroud'));
+    alignY(g, dirVec(ax));
+    return q.rotor === false ? { g } : { g, rotor: o, turns: num(q.turns, 2) };
+  };
+  // array: copies of a part template around a circle (radius, axis) or along a line (step)
+  B.array = (p, s, q) => {
+    const t = q.of && typeof q.of === 'object' ? q.of : { type: 'box', size: [0.1, 0.1, 0.1] }, g = new THREE.Group(), rotors = [];
+    if (!B[t.type] || t.type === 'array') return { g };
+    const n = Math.max(1, Math.min(200, Math.round(num(q.count, 6)))), R = num(q.radius, 0), ax = (q.axis || 'x').replace(/[+-]/, ''), st = Array.isArray(q.step) ? V(q.step) : null, a0 = num(q.start, 0) * deg;
+    for (let i = 0; i < n; i++) {
+      const r = B[t.type](t, Array.isArray(t.size) ? t.size : [], t.params || {}), c = r.g; c.name = (t.label || t.type) + ' ' + (i + 1);
+      if (Array.isArray(t.pos)) c.position.copy(V(t.pos));
+      if (R > 0) {
+        const a = a0 + (i / n) * Math.PI * 2, ca = Math.cos(a) * R, sa = Math.sin(a) * R;
+        const off = ax === 'x' ? new THREE.Vector3(0, ca, sa) : ax === 'y' ? new THREE.Vector3(ca, 0, sa) : new THREE.Vector3(ca, sa, 0);
+        c.position.add(off);
+      } else if (st) c.position.add(st.clone().multiplyScalar(i));
+      g.add(c); if (r.rotor) rotors.push(r.rotor);
+    }
+    return { g, rotors };
+  };
+  // structure: steel frame, platform with handrails, stairs, ladder, handrail along points
+  B.structure = (p, s, q) => {
+    const kind = q.kind || 'frame', g = new THREE.Group(), m = num(q.member, 0.1), M = q.material || 'struct';
+    const bar = (a, b, sz, k, name) => { const d = b.clone().sub(a), L = d.length(); if (L < 1e-4) return; const o = box(sz, L, sz, k || M, name || 'member'); o.position.copy(a).add(b).multiplyScalar(0.5); alignY(o, d.normalize()); g.add(o); };
+    const tube = (pts, r, k, name) => { if (pts.length < 2) return; g.add(mesh(sweep(roundPath(pts, r * 4), r, 8), k || 'rail', name || 'rail')); };
+    const v = (x, y, z) => new THREE.Vector3(x, y, z);
+    const rails = (edges, h) => edges.forEach(([a, b]) => {
+      const L = a.distanceTo(b), np = Math.max(1, Math.ceil(L / 1.5));
+      for (let i = 0; i <= np; i++) { const pt = a.clone().lerp(b, i / np); bar(pt, pt.clone().add(v(0, h, 0)), 0.045, 'rail', 'post'); }
+      tube([a.clone().add(v(0, h, 0)), b.clone().add(v(0, h, 0))], 0.022, 'rail', 'top rail'); tube([a.clone().add(v(0, h * 0.5, 0)), b.clone().add(v(0, h * 0.5, 0))], 0.018, 'rail', 'knee rail');
+      const tb = box(L, 0.1, 0.01, 'rail', 'toe board'); tb.position.copy(a).add(b).multiplyScalar(0.5).add(v(0, 0.05, 0)); tb.rotation.y = -Math.atan2(b.z - a.z, b.x - a.x); g.add(tb);
+    });
+    if (kind === 'frame') {
+      const [w, h, d] = [num(s[0], 3), num(s[1], 2), num(s[2], 2)], bays = q.bays || [], nx = Math.max(1, Math.round(num(bays[0], Math.max(1, Math.round(w / 3))))), nz = Math.max(1, Math.round(num(bays[1], Math.max(1, Math.round(d / 3))))), lv = Math.max(1, Math.round(num(q.levels, 1)));
+      const X = (i) => -w / 2 + (w * i) / nx, Z = (k) => -d / 2 + (d * k) / nz;
+      for (let i = 0; i <= nx; i++) for (let k = 0; k <= nz; k++) bar(v(X(i), -h / 2, Z(k)), v(X(i), h / 2, Z(k)), m, M, 'column');
+      for (let l = 1; l <= lv; l++) { const y = -h / 2 + (h * l) / lv; for (let k = 0; k <= nz; k++) bar(v(-w / 2, y, Z(k)), v(w / 2, y, Z(k)), m * 0.9, M, 'beam'); for (let i = 0; i <= nx; i++) bar(v(X(i), y, -d / 2), v(X(i), y, d / 2), m * 0.9, M, 'beam'); }
+      if (q.braces !== false) { const y0 = -h / 2, y1 = -h / 2 + h / lv; [-d / 2, d / 2].forEach((z) => { bar(v(X(0), y0, z), v(X(1), y1, z), m * 0.45, M, 'brace'); bar(v(X(0), y1, z), v(X(1), y0, z), m * 0.45, M, 'brace'); }); }
+      if (q.deck) { const dk = box(w, 0.04, d, 'grating', 'deck'); dk.position.y = h / 2 + 0.02; g.add(dk); }
+    } else if (kind === 'platform') {
+      const [w, rh, d] = [num(s[0], 2), num(s[1], 1.1), num(s[2], 1.2)], legs = num(q.legs, 0);
+      const dk = box(w, 0.05, d, 'grating', 'grating deck'); g.add(dk);
+      const c = [v(-w / 2, 0.025, -d / 2), v(w / 2, 0.025, -d / 2), v(w / 2, 0.025, d / 2), v(-w / 2, 0.025, d / 2)], side = { back: [c[0], c[1]], right: [c[1], c[2]], front: [c[2], c[3]], left: [c[3], c[0]] };
+      const which = q.rails === 'none' ? [] : Array.isArray(q.rails) ? q.rails : ['back', 'right', 'front', 'left'];
+      rails(which.filter((k) => side[k]).map((k) => side[k]), rh);
+      if (legs > 0) c.forEach((pt) => bar(v(pt.x, -legs, pt.z), v(pt.x, 0, pt.z), m, M, 'leg'));
+    } else if (kind === 'stairs') {
+      const [run, rise, wd] = [num(s[0], 2), num(s[1], 1.6), num(s[2], 0.8)], n = Math.max(2, Math.round(rise / 0.2)), a = v(-run / 2, -rise / 2, 0), b = v(run / 2, rise / 2, 0);
+      [-wd / 2, wd / 2].forEach((z) => { bar(a.clone().setZ(z), b.clone().setZ(z), 0.06, M, 'stringer'); rails([[a.clone().setZ(z), b.clone().setZ(z)]].map(([x, y]) => [x, y]), 0.95); });
+      for (let i = 1; i <= n; i++) { const t = (i - 0.5) / n, tr = box(run / n * 1.1, 0.035, wd, 'grating', 'tread'); tr.position.set(-run / 2 + run * t, -rise / 2 + rise * (i / n) - 0.02, 0); g.add(tr); }
+      const dir = dirVec(q.dir || '+x'); g.rotation.y = -Math.atan2(dir.z, dir.x);
+    } else if (kind === 'ladder') {
+      const [h, wd] = [num(s[0], 3), num(s[1], 0.45)];
+      [-wd / 2, wd / 2].forEach((x) => bar(v(x, -h / 2, 0), v(x, h / 2, 0), 0.05, 'rail', 'ladder rail'));
+      for (let y = -h / 2 + 0.3; y < h / 2; y += 0.3) bar(v(-wd / 2, y, 0), v(wd / 2, y, 0), 0.025, 'rail', 'rung');
+      if (q.cage) for (let y = -h / 2 + 2.2; y < h / 2; y += 0.9) { const hoop = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.015, 6, 24, Math.PI), mat('rail')); hoop.rotation.x = Math.PI / 2; hoop.position.set(0, y, 0.36); hoop.rotation.z = Math.PI; hoop.name = 'cage hoop'; g.add(hoop); }
+      const dir = dirVec(q.facing || '+z'); g.rotation.y = Math.atan2(dir.x, dir.z);
+    } else if (kind === 'handrail') {
+      const pts = (q.points || []).map(V); const o = pts[0] ? pts[0].clone() : v(0, 0, 0); const loc = pts.map((x) => x.clone().sub(o));
+      for (let i = 0; i < loc.length - 1; i++) rails([[loc[i], loc[i + 1]]], num(q.height, 1.1));
+      return { g, origin: o };
+    }
+    return { g };
+  };
   B.sensor = (p, s, q) => {
     const L = num(s[0], 1), ax = dirVec(q.axis || 'x'), g = new THREE.Group();
     const rod = cyl(num(s[1], 0.02) / 2, L, 'y', 'yellow', 'averaging thermocouple element'); alignY(rod, ax); g.add(rod);
@@ -368,7 +492,7 @@ P2G.build = function (THREE, data, opts) {
     const g = r.g;
     g.name = ((p.ref ? p.ref + ' ' : '') + (p.label || p.type)).trim();
     g.userData = { id, type: p.type, ref: p.ref || '', label: p.label || '' };
-    if (p.type === 'pipe') g.position.copy(r.origin || new THREE.Vector3()); else g.position.copy(V(p.pos || [0, 0, 0]));
+    if (p.type === 'pipe' || (p.type === 'structure' && r.origin)) g.position.copy(r.origin || new THREE.Vector3()); else g.position.copy(V(p.pos || [0, 0, 0]));
     if (p.rot) g.rotation.set(...p.rot.map((d) => (num(d, 0) * Math.PI) / 180));
     root.add(g); g.updateMatrixWorld(true);
     info[id] = Object.assign({ p, g, q }, r);
@@ -376,6 +500,14 @@ P2G.build = function (THREE, data, opts) {
   const routed = (p) => p.type === 'pipe' && p.params && (p.params.from || p.params.to);
   // phase 1: everything except pipes that are routed from their connections
   parts.forEach((p, i) => { if (!routed(p)) buildPart(p, i); });
+  root.updateMatrixWorld(true);
+  // assemblies: params.parent puts a part inside another (it then explodes and moves with it); world position is kept
+  parts.forEach((p, i) => {
+    const par = p.params && p.params.parent, id = pid(p, i); if (!par) return;
+    if (!info[par]) { warn(id, `parent "${par}" is not a part`); return; }
+    let a = par, guard = 0; while (a && guard++ < 50) { if (a === id) { warn(id, 'parent chain loops back to itself'); return; } a = info[a] && info[a].p.params && info[a].p.params.parent; }
+    info[par].g.attach(info[id].g); info[id].parentId = par;
+  });
   root.updateMatrixWorld(true);
   const toW = (id, pts) => pts.map((v) => v.clone().applyMatrix4(info[id].g.matrixWorld));
 
@@ -391,6 +523,7 @@ P2G.build = function (THREE, data, opts) {
     const it = info[id]; if (!it) return [];
     const out = [], t = it.p.type;
     if (t === 'header' && it.axis) { const c = it.g.getWorldPosition(new THREE.Vector3()), ax = it.axis.clone().transformDirection(it.g.matrixWorld); out.push({ name: 'end+', pos: c.clone().addScaledVector(ax, it.len / 2), dir: ax.clone() }, { name: 'end-', pos: c.clone().addScaledVector(ax, -it.len / 2), dir: ax.clone().negate() }); }
+    if (t === 'revolve') { const bb = new THREE.Box3().setFromObject(it.g), c = bb.getCenter(new THREE.Vector3()), ax = it.revAxis || 'x', d = new THREE.Vector3(); d[ax] = 1; const lo = c.clone(), hi = c.clone(); lo[ax] = bb.min[ax]; hi[ax] = bb.max[ax]; out.push({ name: 'end+', pos: hi, dir: d.clone() }, { name: 'end-', pos: lo, dir: d.clone().negate() }); }
     if (t === 'valve3' && it.ports) Object.keys(it.ports).forEach((k) => { const lp = it.ports[k]; out.push({ name: k, pos: lp.clone().applyMatrix4(it.g.matrixWorld), dir: lp.clone().normalize().transformDirection(it.g.matrixWorld) }); });
     if ((t === 'pipe' || t === 'finned_coil') && it.path && it.path.length > 1) {
       const w = toW(id, it.path), n = w.length, a = t === 'pipe' ? ['start', 'end'] : ['in', 'out'];
@@ -683,11 +816,16 @@ P2G.build = function (THREE, data, opts) {
         tracks.push(...along([a, b], 1, T, (F.label || 'flow') + (stm.name ? ' ' + stm.name : ''), { geo, bands, loops, phase: i / n, scaleFn, orient: F.shape === 'streak', rad: r }));
       }
     });
+    const spin = (node, axis, turns, base) => {
+      const steps = Math.max(12, Math.ceil(Math.abs(turns) * 6)), times = [], vals = [], q = new THREE.Quaternion(), b = base || new THREE.Quaternion();
+      for (let k = 0; k <= steps; k++) { times.push((k / steps) * T); q.setFromAxisAngle(axis, (k / steps) * Math.PI * 2 * turns); const r = b.clone().multiply(q); vals.push(r.x, r.y, r.z, r.w); }
+      tracks.push(new THREE.QuaternionKeyframeTrack(node.uuid + '.quaternion', times, vals));
+    };
     Object.values(info).forEach((it) => {
-      if (!it.rotor) return;
-      const times = [], vals = [], q = new THREE.Quaternion();
-      for (let k = 0; k <= 12; k++) { times.push((k / 12) * T); q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), (k / 12) * Math.PI * 4); vals.push(q.x, q.y, q.z, q.w); }
-      tracks.push(new THREE.QuaternionKeyframeTrack(it.rotor.uuid + '.quaternion', times, vals));
+      const turns = num(it.turns, 2);
+      [it.rotor].concat(it.rotors || []).filter(Boolean).forEach((r) => spin(r, new THREE.Vector3(0, 1, 0), turns));
+      const mo = it.p.params && it.p.params.motion;
+      if (mo && mo.spin) spin(it.g, dirVec(mo.spin.axis || 'y'), num(mo.spin.turns, 2), it.g.quaternion.clone());
     });
     if (tracks.length) clips.push(new THREE.AnimationClip('FlueGas', T, tracks));
   }
@@ -761,6 +899,17 @@ P2G.build = function (THREE, data, opts) {
       const times = [], vals = [], q = new THREE.Quaternion();
       for (let k = 0; k <= 32; k++) { const t = (k / 32) * T, u = t / T, a = u < 0.5 ? ease(u / 0.5) : ease(1 - (u - 0.5) / 0.5); times.push(t); q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), a * Math.PI / 2); vals.push(q.x, q.y, q.z, q.w); }
       tracks.push(new THREE.QuaternionKeyframeTrack(it.rotNode.uuid + '.quaternion', times, vals));
+    });
+    Object.values(info).forEach((it) => {
+      const mo = it.p.params && it.p.params.motion; if (!mo) return;
+      const times = [], qv = [], pv = [], q = new THREE.Quaternion(), b = it.g.quaternion.clone();
+      for (let k = 0; k <= 32; k++) {
+        const t = (k / 32) * T, u = t / T, a = u < 0.5 ? ease(u / 0.5) : ease(1 - (u - 0.5) / 0.5); times.push(t);
+        if (mo.swing) { q.setFromAxisAngle(dirVec(mo.swing.axis || 'y'), a * num(mo.swing.angle, 60) * deg); const r = b.clone().multiply(q); qv.push(r.x, r.y, r.z, r.w); }
+        if (mo.slide) { const d = dirVec(mo.slide.dir || '+y').multiplyScalar(a * num(mo.slide.distance, 0.2)); pv.push(it.g.position.x + d.x, it.g.position.y + d.y, it.g.position.z + d.z); }
+      }
+      if (qv.length) tracks.push(new THREE.QuaternionKeyframeTrack(it.g.uuid + '.quaternion', times, qv));
+      if (pv.length) tracks.push(new THREE.VectorKeyframeTrack(it.g.uuid + '.position', times, pv));
     });
     if (tracks.length) clips.push(new THREE.AnimationClip('ValveTurn', T, tracks));
   }
