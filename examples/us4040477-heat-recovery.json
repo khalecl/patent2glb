@@ -210,7 +210,8 @@
     -0.7,
     0,
     0
-   ]
+   ],
+   "finish": "carbon_steel"
   },
   {
    "id": "l60",
@@ -368,7 +369,8 @@
     0,
     0,
     -1.3
-   ]
+   ],
+   "finish": "galvanized"
   },
   {
    "id": "l72",
@@ -575,7 +577,8 @@
     0,
     0,
     1.3
-   ]
+   ],
+   "finish": "galvanized"
   },
   {
    "id": "in82",
@@ -917,7 +920,7 @@
      ]
     ],
     "dir": "+y",
-    "kind": "gas",
+    "kind": "flue_gas",
     "count": 14
    },
    {
@@ -935,7 +938,7 @@
      ]
     ],
     "dir": "+x",
-    "kind": "gas",
+    "kind": "exhaust",
     "count": 36
    },
    {
@@ -972,7 +975,8 @@
     ],
     "dir": "+x",
     "kind": "air",
-    "count": 30
+    "count": 30,
+    "colorOut": "#ffb27a"
    },
    {
     "name": "conduit",
@@ -989,7 +993,7 @@
      ]
     ],
     "dir": "-y",
-    "kind": "air",
+    "kind": "hot_air",
     "count": 12
    }
   ],

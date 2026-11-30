@@ -83,6 +83,25 @@ details textarea{min-height:160px;font:13px/1.4 ui-monospace,Menlo,monospace;mar
 .checks li{display:flex;gap:8px;align-items:baseline}.checks li button{min-height:30px;padding:2px 8px;font-size:13px;flex:none}
 .checks li.fixed{color:var(--mute)}.checks .ok{color:var(--mute)}
 .limits{font-size:14px;color:var(--mute)}
+.lookhead{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;margin-bottom:12px}
+.lookgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,2fr);gap:14px}
+.lcard{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.lcard input[type=range]{width:100%;accent-color:var(--gas)}
+.flist{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;align-items:center;font-size:14px}
+.flist select{font-size:14px;padding:6px}
+.fcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.fcard{border:1px solid var(--line);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:8px;background:var(--field)}
+.fcard .top{display:flex;gap:8px;align-items:center}.fcard .top b{flex:1;font-size:14px}
+.fcard .sw{width:16px;height:16px;border-radius:50%;flex:none;border:1px solid var(--line)}
+.fcard .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fcard label{font-size:13px;color:var(--mute);display:flex;flex-direction:column;gap:3px}
+.fcard label.chk{flex-direction:row;align-items:center;gap:6px;color:var(--ink)}
+.fcard select,.fcard input[type=text]{font-size:14px;padding:6px}
+input[type=color]{width:100%;height:34px;padding:2px;border:1px solid var(--line);border-radius:6px;background:var(--field)}
+.look-cell{display:grid;grid-template-columns:minmax(0,1fr) 40px 60px 28px;gap:4px;align-items:center}
+.look-cell input[type=color]{height:36px}.look-cell button{min-height:32px;padding:0}
+.c-look{width:20em}
+@media(max-width:900px){.lookgrid{grid-template-columns:minmax(0,1fr)}}
 dialog{border:0;border-radius:12px;padding:0;max-width:min(720px,96vw);width:100%;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.4)}
 dialog::backdrop{background:rgba(10,12,16,.55)}
 .ar{display:flex;flex-direction:column;gap:12px;padding:18px}.ar fieldset{border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;gap:8px;padding:10px}
@@ -115,6 +134,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
       <label class="chip"><input type="checkbox" data-clip="ValveTurn" checked> Valves / louvers</label>
       <label class="chip"><input type="checkbox" id="tLabels" checked> Labels</label>
       <label class="chip"><input type="checkbox" id="tWire"> Wireframe</label>
+      <label class="chip" title="See-through casings, ducts, pipes and housings — also in .glb and AR"><input type="checkbox" id="tXray"> X-ray</label>
       <label class="chip" title="Bake number-and-name tags into the downloaded .glb"><input type="checkbox" id="tGlbLabels"> Labels in .glb</label>
       <button id="bFit" type="button">Reset view</button>
     </div>
@@ -154,6 +174,20 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
   </aside>
 </main>
 
+<section class="band look" style="padding-top:0" aria-labelledby="lookTitle">
+  <div class="lookhead"><h2 id="lookTitle">Look &amp; flows</h2><span class="small">Changes show at once and go into the .glb, the AR file and the QR link.</span></div>
+  <div class="lookgrid">
+    <div class="lcard"><h3>Whole model</h3>
+      <label class="chip"><input type="checkbox" id="sXray"> X-ray: see-through casings, ducts, pipes</label>
+      <label class="f">Exploded view distance <span class="small" id="sExplodeV"></span><input type="range" id="sExplode" min="0.4" max="2.5" step="0.1"></label>
+      <label class="f">Flow speed<select id="sSpeed"><option value="0.5">Slow</option><option value="1">Normal</option><option value="1.6">Fast</option><option value="2.5">Very fast</option></select></label>
+      <button type="button" id="sReset">Reset look to defaults</button>
+    </div>
+    <div class="lcard"><h3>Finish by part type</h3><div id="sFinishes" class="flist"></div><p class="small">A finish set on one row of the parts table wins over these.</p></div>
+    <div class="lcard wide"><h3>Flows</h3><div id="sFlows" class="fcards"></div></div>
+  </div>
+</section>
+
 <section class="band parts" style="padding-top:0">
   <div class="head">
     <div><h2>Parts list</h2><div class="small" id="pNote">Built-in reading of US 3,910,236 — no AI call. Edit any cell, then Build 3D.</div></div>
@@ -161,7 +195,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
   </div>
   <div class="status" id="bStatus" role="status"></div>
   <div class="checks" id="checks" aria-live="polite"></div>
-  <div class="scroll"><table id="tbl"><thead><tr><th>#</th><th>id</th><th>type</th><th>label</th><th>ref no.</th><th>size</th><th>position x, y, z</th><th>connections</th><th>params (JSON)</th><th>explode</th><th></th></tr></thead><tbody></tbody></table></div>
+  <div class="scroll"><table id="tbl"><thead><tr><th>#</th><th>id</th><th>type</th><th>label</th><th>ref no.</th><th>size</th><th>position x, y, z</th><th>connections</th><th>params (JSON)</th><th>look: finish · colour · opacity</th><th>explode</th><th></th></tr></thead><tbody></tbody></table></div>
   <details><summary>Flow order (water routes and flue gas)</summary><p class="small">Water routes list part ids in the order the water passes them. "gas" is one stream or a list of streams, each with parts or a box [[min],[max]], a direction and kind gas or air.</p><textarea id="flows" spellcheck="false"></textarea></details>
   <details><summary>Whole model JSON</summary><textarea id="raw" spellcheck="false"></textarea><div class="row" style="margin-top:8px"><button id="bRaw" type="button">Apply JSON</button><button id="bCopy" type="button">Copy JSON</button></div></details>
   <details class="limits"><summary>Size and params by type</summary>
@@ -207,6 +241,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
 <script>
 {
 const $ = (s) => document.querySelector(s);
+if (THREE.ColorManagement) THREE.ColorManagement.legacyMode = false;   // colours are sRGB in, linear in .glb (so other viewers show them right)
 const IMG = { sheet: '{{SHEET}}', photo: '{{PHOTO}}', fig2: '{{FIG2}}', hr: '{{HR}}' };
 const EXAMPLE = JSON.parse($('#example-data').textContent), EXAMPLE2 = JSON.parse($('#example2-data').textContent), PROMPT_EX = JSON.parse($('#promptex-data').textContent);
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -325,6 +360,105 @@ const nums = (s) => String(s).split(/[,;\s]+/).filter(Boolean).map(Number);
 function markDirty() { dirty = true; $('#bBuild').textContent = 'Build 3D •'; }
 function cell(tr, cls, el) { const td = document.createElement('td'); td.className = cls; td.appendChild(el); tr.appendChild(td); return el; }
 function inp(v, onChange, cls) { const i = document.createElement('input'); i.value = v; i.className = cls || ''; i.addEventListener('change', () => { const ok = onChange(i.value); i.classList.toggle('bad', ok === false); if (ok !== false) markDirty(); }); return i; }
+const finishOptions = (sel, withAuto) => { const s = document.createElement('select'); if (withAuto) { const o = document.createElement('option'); o.value = ''; o.textContent = 'Default'; s.appendChild(o); } Object.keys(P2G.FINISHES).forEach((k) => { const o = document.createElement('option'); o.value = k; o.textContent = P2G.FINISHES[k].label; s.appendChild(o); }); s.value = sel || ''; return s; };
+function lookCell(p) {
+  const box = document.createElement('div'); box.className = 'look-cell';
+  const f = finishOptions(p.finish, true); f.setAttribute('aria-label', 'Finish of ' + (p.label || p.id));
+  f.addEventListener('change', () => { if (f.value) p.finish = f.value; else delete p.finish; liveBuild(); });
+  const c = document.createElement('input'); c.type = 'color'; c.value = p.color || (p.finish && P2G.FINISHES[p.finish] ? P2G.FINISHES[p.finish].color : '#9aa3ab'); c.title = p.color ? 'Colour' : 'Colour (default)'; c.setAttribute('aria-label', 'Colour of ' + (p.label || p.id));
+  c.style.opacity = p.color ? 1 : 0.45;
+  c.addEventListener('input', () => { p.color = c.value; c.style.opacity = 1; x.hidden = false; liveBuild(); });
+  const o = document.createElement('input'); o.type = 'number'; o.min = '0.05'; o.max = '1'; o.step = '0.05'; o.placeholder = '1'; o.value = p.opacity != null ? p.opacity : ''; o.title = 'Opacity 0.05–1 (blank = solid)'; o.setAttribute('aria-label', 'Opacity of ' + (p.label || p.id));
+  o.addEventListener('change', () => { const v = parseFloat(o.value); if (Number.isFinite(v)) p.opacity = Math.max(0.05, Math.min(1, v)); else delete p.opacity; liveBuild(); });
+  const x = document.createElement('button'); x.type = 'button'; x.textContent = '×'; x.title = 'Back to default colour'; x.setAttribute('aria-label', 'Reset colour of ' + (p.label || p.id)); x.hidden = !p.color;
+  x.addEventListener('click', () => { delete p.color; c.style.opacity = 0.45; x.hidden = true; liveBuild(); });
+  box.append(f, c, o, x); return box;
+}
+let liveT = null;
+function liveBuild() { clearTimeout(liveT); liveT = setTimeout(() => { if (build()) { $('#flows').value = JSON.stringify(data.flows || {}, null, 1); $('#raw').value = JSON.stringify(data, null, 1); } }, 180); }
+function styleOf() { data.style = data.style || {}; return data.style; }
+function tidyStyle() { const s = data.style; if (!s) return; if (!s.xray) delete s.xray; if (s.explode === 1) delete s.explode; if (s.speed === 1) delete s.speed; if (s.finishes && !Object.keys(s.finishes).length) delete s.finishes; if (!Object.keys(s).length) delete data.style; }
+function flowsList() {   // [{kind:'gas'|'water', i, obj}]
+  const f = data.flows || (data.flows = {}), out = [];
+  if (f.gas && !Array.isArray(f.gas)) f.gas = [f.gas];
+  (f.gas || []).forEach((g, i) => g && out.push({ group: 'gas', i, obj: g }));
+  (f.water || []).forEach((w, i) => w && out.push({ group: 'water', i, obj: w }));
+  return out;
+}
+function renderLook() {
+  const s = data.style || {};
+  $('#sXray').checked = !!s.xray; $('#tXray').checked = !!s.xray;
+  $('#sExplode').value = s.explode || 1; $('#sExplodeV').textContent = '×' + (+(s.explode || 1)).toFixed(1);
+  $('#sSpeed').value = String(s.speed || 1); if (!$('#sSpeed').value) $('#sSpeed').value = '1';
+  // finishes for the part types present
+  const fl = $('#sFinishes'); fl.textContent = '';
+  [...new Set(data.parts.map((p) => p.type))].filter((t) => t !== 'arrow').forEach((t) => {
+    const lab = document.createElement('span'); lab.textContent = t.replace('_', ' ');
+    const sel = finishOptions((s.finishes || {})[t], true); sel.setAttribute('aria-label', 'Finish for ' + t);
+    sel.addEventListener('change', () => { const st = styleOf(); st.finishes = st.finishes || {}; if (sel.value) st.finishes[t] = sel.value; else delete st.finishes[t]; tidyStyle(); liveBuild(); });
+    fl.append(lab, sel);
+  });
+  // flow cards
+  const box = $('#sFlows'); box.textContent = '';
+  const list = flowsList();
+  if (!list.length) { const pz = document.createElement('p'); pz.className = 'small'; pz.textContent = 'No flows in this model. Add them under "Flow order" below the parts table.'; box.appendChild(pz); return; }
+  list.forEach(({ group, obj }) => {
+    const F = P2G.fluid(obj.kind, group === 'water' ? 'water' : obj.kind === 'air' ? 'air' : 'flue_gas');
+    const card = document.createElement('div'); card.className = 'fcard';
+    const top = document.createElement('div'); top.className = 'top';
+    const sw = document.createElement('span'); sw.className = 'sw'; sw.style.background = obj.color || F.color;
+    const nm = document.createElement('b'); nm.textContent = (obj.name || (group === 'water' ? 'Liquid route' : 'Gas / air stream'));
+    const tg = document.createElement('span'); tg.className = 'small'; tg.textContent = group === 'water' ? 'route' : 'stream';
+    top.append(sw, nm, tg); card.appendChild(top);
+    const kind = document.createElement('select'); Object.keys(P2G.FLUIDS).forEach((k) => { const o = document.createElement('option'); o.value = k; o.textContent = P2G.FLUIDS[k].label; kind.appendChild(o); });
+    kind.value = P2G.FLUIDS[obj.kind] ? obj.kind : (P2G.FLUID_ALIAS[obj.kind] || (group === 'water' ? 'water' : obj.kind === 'air' ? 'air' : 'flue_gas'));
+    const lk = document.createElement('label'); lk.append('Looks like', kind); card.appendChild(lk);
+    const two = document.createElement('div'); two.className = 'two';
+    const cIn = document.createElement('input'); cIn.type = 'color'; cIn.value = obj.color || F.color;
+    const lIn = document.createElement('label'); lIn.append('Colour in', cIn);
+    const cOut = document.createElement('input'); cOut.type = 'color'; cOut.value = obj.colorOut || F.colorOut || cIn.value;
+    const lOut = document.createElement('label'); lOut.append('Colour out', cOut);
+    two.append(lIn, lOut); card.appendChild(two);
+    const chg = document.createElement('label'); chg.className = 'chk'; const chgB = document.createElement('input'); chgB.type = 'checkbox'; chgB.checked = !!(obj.colorOut || F.colorOut); chg.append(chgB, 'Colour changes along the way'); card.appendChild(chg);
+    lOut.style.visibility = chgB.checked ? '' : 'hidden';
+    let at = null;
+    if (group === 'water') {
+      at = document.createElement('select'); const o0 = document.createElement('option'); o0.value = ''; o0.textContent = 'Gradually along the whole route'; at.appendChild(o0);
+      (obj.parts || []).forEach((id) => { const pp = data.parts.find((q) => q.id === id); if (!pp) return; const o = document.createElement('option'); o.value = id; o.textContent = 'Inside ' + (pp.ref ? pp.ref + ' ' : '') + (pp.label || id); at.appendChild(o); });
+      at.value = obj.changeAt || ''; const la = document.createElement('label'); la.append('Where it changes', at); la.hidden = !chgB.checked; card.appendChild(la); at._wrap = la;
+      const bub = document.createElement('label'); bub.className = 'chk'; const bubB = document.createElement('input'); bubB.type = 'checkbox'; bubB.checked = obj.bubbles !== undefined ? !!obj.bubbles : !!F.bubbles; bub.append(bubB, 'Bubbles'); card.appendChild(bub);
+      bubB.addEventListener('change', () => { obj.bubbles = bubB.checked; if (obj.bubbles === !!P2G.fluid(obj.kind, 'water').bubbles) delete obj.bubbles; liveBuild(); });
+    }
+    const three = document.createElement('div'); three.className = 'two';
+    const dens = document.createElement('input'); dens.type = 'range'; dens.min = '0.4'; dens.max = '2.5'; dens.step = '0.1'; dens.value = obj.density || 1;
+    const size = document.createElement('input'); size.type = 'range'; size.min = '0.5'; size.max = '2.5'; size.step = '0.1'; size.value = obj.size || 1;
+    const ld = document.createElement('label'); ld.append('Amount', dens); const ls = document.createElement('label'); ls.append('Particle size', size);
+    three.append(ld, ls); card.appendChild(three);
+    const sp = document.createElement('select'); [['1', 'Normal'], ['2', 'Twice as fast'], ['3', 'Three times']].forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; sp.appendChild(o); }); sp.value = String(obj.speed || 1);
+    const lsp = document.createElement('label'); lsp.append('Speed of this flow', sp); card.appendChild(lsp);
+    const rs = document.createElement('button'); rs.type = 'button'; rs.textContent = 'Reset this flow'; card.appendChild(rs);
+    const apply = () => {
+      obj.kind = kind.value; const Fk = P2G.FLUIDS[kind.value];
+      if (cIn.value.toLowerCase() !== Fk.color.toLowerCase()) obj.color = cIn.value; else delete obj.color;
+      if (chgB.checked) obj.colorOut = cOut.value; else delete obj.colorOut;
+      if (at) { if (chgB.checked && at.value) obj.changeAt = at.value; else delete obj.changeAt; at._wrap.hidden = !chgB.checked; }
+      if (+dens.value !== 1) obj.density = +dens.value; else delete obj.density;
+      if (+size.value !== 1) obj.size = +size.value; else delete obj.size;
+      if (sp.value !== '1') obj.speed = +sp.value; else delete obj.speed;
+      sw.style.background = cIn.value; lOut.style.visibility = chgB.checked ? '' : 'hidden';
+      liveBuild();
+    };
+    kind.addEventListener('change', () => { const Fk = P2G.FLUIDS[kind.value]; cIn.value = Fk.color; if (Fk.colorOut) { chgB.checked = true; cOut.value = Fk.colorOut; } apply(); renderLook(); });
+    [cIn, cOut, dens, size].forEach((el) => el.addEventListener('input', apply)); [chgB, sp].forEach((el) => el.addEventListener('change', apply)); if (at) at.addEventListener('change', apply);
+    rs.addEventListener('click', () => { ['color', 'colorOut', 'changeAt', 'density', 'size', 'speed', 'bubbles', 'opacity'].forEach((k) => delete obj[k]); liveBuild(); renderLook(); });
+    box.appendChild(card);
+  });
+}
+$('#sXray').addEventListener('change', (e) => { styleOf().xray = e.target.checked; tidyStyle(); $('#tXray').checked = e.target.checked; liveBuild(); });
+$('#tXray').addEventListener('change', (e) => { styleOf().xray = e.target.checked; tidyStyle(); $('#sXray').checked = e.target.checked; liveBuild(); });
+$('#sExplode').addEventListener('input', (e) => { styleOf().explode = +e.target.value; $('#sExplodeV').textContent = '×' + (+e.target.value).toFixed(1); tidyStyle(); liveBuild(); });
+$('#sSpeed').addEventListener('change', (e) => { styleOf().speed = +e.target.value; tidyStyle(); liveBuild(); });
+$('#sReset').addEventListener('click', () => { delete data.style; data.parts.forEach((p) => { delete p.finish; delete p.color; delete p.opacity; }); flowsList().forEach(({ obj }) => ['color', 'colorOut', 'changeAt', 'density', 'size', 'speed', 'bubbles', 'opacity'].forEach((k) => delete obj[k])); renderTable(); liveBuild(); });
 function renderTable() {
   const tb = $('#tbl tbody'); tb.textContent = '';
   data.parts.forEach((p, i) => {
@@ -344,6 +478,7 @@ function renderTable() {
     }));
     cell(tr, 'c-con', inp((p.connections || []).join(', '), (v) => { p.connections = v.split(',').map((s) => s.trim()).filter(Boolean); }));
     cell(tr, 'c-par', parI);
+    cell(tr, 'c-look', lookCell(p));
     cell(tr, 'c-exp', inp(p.explode ? fmt(p.explode) : '', (v) => { if (!v.trim()) { delete p.explode; return; } const a = nums(v); if (a.length !== 3 || a.some((x) => !Number.isFinite(x))) return false; p.explode = a; }));
     const del = document.createElement('button'); del.type = 'button'; del.textContent = 'Remove'; del.setAttribute('aria-label', 'Remove part ' + (p.label || p.id));
     del.addEventListener('click', () => { data.parts.splice(data.parts.indexOf(p), 1); renderTable(); markDirty(); }); cell(tr, '', del);
@@ -352,6 +487,7 @@ function renderTable() {
   });
   $('#flows').value = JSON.stringify(data.flows || {}, null, 1);
   $('#raw').value = JSON.stringify(data, null, 1);
+  renderLook();
 }
 function renameId(a, b) {
   data.parts.forEach((q) => { q.connections = (q.connections || []).map((c) => (c === a ? b : c)); });
@@ -382,11 +518,21 @@ function normalize(o) {
     if (type === 'pipe' && q.points && q.points.length) out.pos = q.points[0].slice();
     if (Array.isArray(p.explode)) out.explode = n3(p.explode);
     if (p.confidence) out.confidence = String(p.confidence);
+    if (p.finish && P2G.FINISHES[p.finish]) out.finish = p.finish;
+    if (/^#[0-9a-f]{6}$/i.test(String(p.color || ''))) out.color = String(p.color).toLowerCase();
+    if (p.opacity !== undefined && p.opacity !== null && p.opacity !== '' && Number.isFinite(+p.opacity)) out.opacity = Math.max(0.05, Math.min(1, +p.opacity));
     return out;
   });
   const f = o.flows && typeof o.flows === 'object' ? clone(o.flows) : {};
   if (f.water && !Array.isArray(f.water)) f.water = [f.water];
-  return { meta: Object.assign({ units: 'm' }, o.meta && typeof o.meta === 'object' ? o.meta : {}), parts, flows: f };
+  const st = o.style && typeof o.style === 'object' ? o.style : {}, style = {};
+  if (st.xray) style.xray = true;
+  if (Number.isFinite(+st.explode) && +st.explode !== 1) style.explode = Math.max(0.2, Math.min(4, +st.explode));
+  if (Number.isFinite(+st.speed) && +st.speed !== 1) style.speed = Math.max(0.25, Math.min(4, +st.speed));
+  if (st.finishes && typeof st.finishes === 'object') { const fz = {}; Object.keys(st.finishes).forEach((k) => { if (P2G.FINISHES[st.finishes[k]]) fz[k] = st.finishes[k]; }); if (Object.keys(fz).length) style.finishes = fz; }
+  const out = { meta: Object.assign({ units: 'm' }, o.meta && typeof o.meta === 'object' ? o.meta : {}), parts, flows: f };
+  if (Object.keys(style).length) out.style = style;
+  return out;
 }
 
 /* ---------- drawing input ---------- */
@@ -570,6 +716,8 @@ Types:
 - tank: size [diameter, height]. boiler: size [diameter, length]; params {axis}.
 - arrow: flow arrow; size [length]; params {dir:"+y" or [x,y,z], kind:"gas"|"water"|"air"}.
 flows: {"gas": [{"name","parts":[ids the gas passes] or "box":[[xmin,ymin,zmin],[xmax,ymax,zmax]],"dir":"+y","kind":"gas"|"air","count":30}], "water": [{"name":"...","parts":[ids in the exact order the liquid passes them: pipe, header, finned_coil, header, pipe, valve3, pipe ...]}]}. A by-pass gets its own route. Use "water": [] when no liquid flows.
+Each gas stream and liquid route may also have: "kind" (one of ${Object.keys(P2G.FLUIDS).join(', ')}), "colorOut" (hex colour when the fluid is heated or cooled on its way, e.g. cold water in, hot water out), and for liquid routes "changeAt" (id of the part where it heats or cools). Choose kinds from what the drawing says flows (flue gas, air, feedwater, steam, oil…).
+Parts may have "finish" (one of ${Object.keys(P2G.FINISHES).join(', ')}) when the drawing or photo shows the material; leave it out otherwise.
 meta: {"title","source","units":"m","notes"} — in notes list what you inferred or could not read.
 
 FORMAT EXAMPLE — a MADE-UP drawing, not the one you are reading. Copy its structure only; never copy its numbers, names, sizes or positions:

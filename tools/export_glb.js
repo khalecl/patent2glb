@@ -4,7 +4,7 @@ const ctx={console,setTimeout,clearTimeout,Blob,TextEncoder,TextDecoder,Uint8Arr
  FileReader:class{readAsArrayBuffer(b){b.arrayBuffer().then(r=>{this.result=r;this.onloadend&&this.onloadend()})}readAsDataURL(b){b.arrayBuffer().then(r=>{this.result='data:application/octet-stream;base64,'+Buffer.from(r).toString('base64');this.onloadend&&this.onloadend()})}}};
 ctx.globalThis=ctx;ctx.self=ctx;ctx.window=ctx;vm.createContext(ctx);
 for(const f of ['three/build/three.min.js','three/examples/js/exporters/GLTFExporter.js'])vm.runInContext(fs.readFileSync(NM+f,'utf8'),ctx);
-vm.runInContext(fs.readFileSync(ROOT+'/src/model.js','utf8'),ctx);
+vm.runInContext('THREE.ColorManagement.legacyMode=false',ctx);vm.runInContext(fs.readFileSync(ROOT+'/src/model.js','utf8'),ctx);
 const data=JSON.parse(fs.readFileSync(process.argv[2]||ROOT+'/src/example.json','utf8'));
 ctx.__data=data;
 const out=vm.runInContext(`(()=>{const r=P2G.build(THREE,__data);let tris=0;r.root.traverse(o=>{if(o.isMesh){const g=o.geometry;tris+=(g.index?g.index.count:g.attributes.position.count)/3}});

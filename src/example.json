@@ -958,7 +958,8 @@
         "ductU"
       ],
       "dir": "+y",
-      "count": 42
+      "count": 42,
+      "kind": "exhaust"
     },
     "water": [
       {
@@ -974,7 +975,10 @@
           "v30",
           "p35"
         ],
-        "spacing": 0.45
+        "spacing": 0.45,
+        "kind": "cold_water",
+        "colorOut": "#ff6a3d",
+        "changeAt": "coil"
       },
       {
         "name": "by-pass",
@@ -983,7 +987,8 @@
           "v30",
           "p35"
         ],
-        "spacing": 0.9
+        "spacing": 0.9,
+        "kind": "cold_water"
       }
     ]
   }

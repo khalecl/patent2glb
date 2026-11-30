@@ -5,6 +5,47 @@
 const P2G = {};
 P2G.TYPES = ['duct', 'casing', 'finned_coil', 'header', 'pipe', 'valve3', 'box', 'fan', 'blower', 'louver', 'sensor', 'tank', 'boiler', 'arrow'];
 
+// Surface finishes for parts (color, metalness, roughness, optional opacity)
+P2G.FINISHES = {
+  painted_grey: { label: 'Painted grey', color: '#7b8792', metal: 0.15, rough: 0.55 },
+  painted_blue: { label: 'Painted blue', color: '#2e5f8a', metal: 0.15, rough: 0.5 },
+  painted_green: { label: 'Painted green', color: '#4f7a54', metal: 0.15, rough: 0.55 },
+  painted_red: { label: 'Painted red', color: '#b3342b', metal: 0.15, rough: 0.5 },
+  safety_yellow: { label: 'Safety yellow', color: '#f2b705', metal: 0.1, rough: 0.5 },
+  galvanized: { label: 'Galvanized steel', color: '#b9c0c6', metal: 0.75, rough: 0.45 },
+  stainless: { label: 'Stainless steel', color: '#d8dce0', metal: 0.9, rough: 0.25 },
+  carbon_steel: { label: 'Carbon steel', color: '#5c6168', metal: 0.6, rough: 0.5 },
+  cast_iron: { label: 'Cast iron', color: '#3d4044', metal: 0.4, rough: 0.8 },
+  aluminium: { label: 'Aluminium', color: '#c4c9ce', metal: 0.8, rough: 0.4 },
+  copper: { label: 'Copper', color: '#c5743b', metal: 0.9, rough: 0.35 },
+  brass: { label: 'Brass', color: '#c9a54a', metal: 0.9, rough: 0.35 },
+  insulation: { label: 'Insulation cladding', color: '#e4e2dc', metal: 0.3, rough: 0.6 },
+  refractory: { label: 'Refractory brick', color: '#a5583a', metal: 0, rough: 0.9 },
+  concrete: { label: 'Concrete', color: '#9a9a96', metal: 0, rough: 0.95 },
+  rubber: { label: 'Rubber / plastic', color: '#26282b', metal: 0, rough: 0.9 },
+  glass: { label: 'Glass (see-through)', color: '#9fc6e8', metal: 0.1, rough: 0.1, opacity: 0.2 }
+};
+// Fluids for flow particles. shape: drop (liquid), puff (gas/smoke/steam, grows), streak (air, stretched along the flow)
+P2G.FLUIDS = {
+  water: { label: 'Water', color: '#1e8bff', opacity: 0.62, shape: 'drop', bubbles: true, glow: 0.6 },
+  cold_water: { label: 'Cold water', color: '#38b6ff', opacity: 0.62, shape: 'drop', bubbles: true, glow: 0.6 },
+  hot_water: { label: 'Hot water', color: '#ff6a3d', opacity: 0.62, shape: 'drop', bubbles: true, glow: 0.6 },
+  chilled_water: { label: 'Chilled water', color: '#5fd3ff', opacity: 0.62, shape: 'drop', bubbles: true, glow: 0.6 },
+  steam: { label: 'Steam', color: '#ffffff', opacity: 0.5, shape: 'puff', grow: 1.8, glow: 0.2 },
+  air: { label: 'Air', color: '#d9f0ff', opacity: 0.38, shape: 'streak', glow: 0.25 },
+  hot_air: { label: 'Warm air', color: '#ffb27a', opacity: 0.42, shape: 'streak', glow: 0.3 },
+  cold_air: { label: 'Cold air', color: '#a9dcff', opacity: 0.4, shape: 'streak', glow: 0.25 },
+  flue_gas: { label: 'Hot flue gas', color: '#ff4d00', opacity: 0.8, shape: 'puff', grow: 1.4, glow: 0.8 },
+  exhaust: { label: 'Exhaust (hot → cooled)', color: '#ff4d00', colorOut: '#8a8a8a', opacity: 0.78, shape: 'puff', grow: 1.6, glow: 0.6 },
+  smoke: { label: 'Smoke', color: '#6f6f6f', opacity: 0.55, shape: 'puff', grow: 2.0, glow: 0 },
+  fuel_gas: { label: 'Fuel gas', color: '#b6e34a', opacity: 0.45, shape: 'puff', grow: 1.2, glow: 0.3 },
+  oil: { label: 'Oil', color: '#c88a12', opacity: 0.88, shape: 'drop', glow: 0.2 },
+  fuel_oil: { label: 'Fuel oil', color: '#4a2f12', opacity: 0.92, shape: 'drop', glow: 0.1 },
+  refrigerant: { label: 'Refrigerant', color: '#3fe0c8', opacity: 0.6, shape: 'drop', bubbles: true, glow: 0.6 },
+  slurry: { label: 'Slurry', color: '#8a6a4a', opacity: 0.9, shape: 'drop', glow: 0 }
+};
+P2G.FLUID_ALIAS = { gas: 'flue_gas', hot_gas: 'flue_gas', liquid: 'water', feedwater: 'water', warm_air: 'hot_air', vapour: 'steam', vapor: 'steam' };
+P2G.fluid = (k, fallback) => P2G.FLUIDS[k] || P2G.FLUIDS[P2G.FLUID_ALIAS[k]] || P2G.FLUIDS[fallback] || P2G.FLUIDS.water;
 P2G.build = function (THREE, data, opts) {
   opts = opts || {};
   const V = (a) => new THREE.Vector3(a[0] || 0, a[1] || 0, a[2] || 0);
@@ -32,6 +73,14 @@ P2G.build = function (THREE, data, opts) {
     return (mats[k] = m);
   }
   function mesh(geo, k, name) { const m = new THREE.Mesh(geo, mat(k)); m.name = name || k; return m; }
+  function fluidMat(hex, opacity, glow, name) {
+    const key = 'fluid|' + hex + '|' + opacity + '|' + glow; if (mats[key]) return mats[key];
+    const m = new THREE.MeshStandardMaterial({ color: hex, metalness: 0, roughness: 0.35 });
+    m.name = name || ('fluid ' + hex);
+    if (glow) { m.emissive = new THREE.Color(hex); m.emissiveIntensity = glow; }
+    if (opacity < 1) { m.transparent = true; m.opacity = opacity; m.depthWrite = false; }
+    return (mats[key] = m);
+  }
 
   // ---------- geometry helpers ----------
   function merge(geos) {
@@ -295,10 +344,11 @@ P2G.build = function (THREE, data, opts) {
     return { g };
   };
   B.arrow = (p, s, q) => {
-    const L = num(s[0], 0.6), dir = dirVec(q.dir || '+y'), k = q.kind === 'water' ? 'water' : q.kind === 'air' ? 'air' : 'gas', g = new THREE.Group(), o = new THREE.Group();
+    const L = num(s[0], 0.6), dir = dirVec(q.dir || '+y'), g = new THREE.Group(), o = new THREE.Group();
+    const F = P2G.fluid(q.kind, q.kind === 'air' ? 'air' : q.kind === 'water' ? 'water' : 'flue_gas'), am = fluidMat(q.color || F.color, 1, 0.25, 'arrow ' + (q.kind || 'flow'));
     alignY(o, dir); g.add(o);
-    const sh = cyl(L * 0.06, L * 0.7, 'y', k, 'shaft', 12); sh.position.y = -L * 0.15; o.add(sh);
-    const hd = new THREE.Mesh(new THREE.ConeGeometry(L * 0.15, L * 0.3, 16), mat(k)); hd.name = 'head'; hd.position.y = L * 0.35; o.add(hd);
+    const sh = new THREE.Mesh(new THREE.CylinderGeometry(L * 0.06, L * 0.06, L * 0.7, 12), am); sh.name = 'shaft'; sh.position.y = -L * 0.15; o.add(sh);
+    const hd = new THREE.Mesh(new THREE.ConeGeometry(L * 0.15, L * 0.3, 16), am); hd.name = 'head'; hd.position.y = L * 0.35; o.add(hd);
     return { g };
   };
 
@@ -469,6 +519,34 @@ P2G.build = function (THREE, data, opts) {
     root.updateMatrixWorld(true);
   }
 
+  // ---------- looks: finish, colour, opacity, x-ray ----------
+  const style = data.style || {};
+  {
+    const ACCENT = new Set(['yellow', 'panel', 'signal']), XRAY = new Set(['casing', 'duct', 'box', 'tank', 'boiler', 'blower', 'header', 'valve3', 'fan', 'louver', 'pipe']);
+    const cache = {}, setOp = (m, v) => { m.transparent = true; m.opacity = v; m.depthWrite = false; m.side = THREE.DoubleSide; };
+    Object.values(info).forEach((it) => {
+      const p = it.p, fin = p.finish || (style.finishes && style.finishes[p.type]) || '', col = p.color || '';
+      const op = p.opacity !== undefined && p.opacity !== null && p.opacity !== '' ? Math.max(0.05, Math.min(1, num(p.opacity, 1))) : null;
+      const xr = !!style.xray && XRAY.has(p.type) && op === null;
+      if (!fin && !col && op === null && !xr) return;
+      const F = P2G.FINISHES[fin];
+      it.g.traverse((o) => {
+        if (!o.isMesh || !o.material || ACCENT.has(o.material.name) || /^(label|fluid|arrow)/.test(o.material.name)) return;
+        const key = o.material.uuid + '|' + fin + '|' + col + '|' + op + '|' + xr;
+        let m = cache[key];
+        if (!m) {
+          m = o.material.clone(); m.name = o.material.name + (fin ? ' ' + fin : '') + (col ? ' ' + col : '');
+          if (F) { m.color.set(F.color); m.metalness = F.metal; m.roughness = F.rough; if (F.opacity != null) setOp(m, F.opacity); }
+          if (col) m.color.set(col);
+          if (op !== null) { if (op < 1) setOp(m, op); else { m.transparent = false; m.opacity = 1; m.depthWrite = true; } }
+          if (xr) setOp(m, Math.min(m.transparent ? m.opacity : 1, 0.2));
+          cache[key] = m;
+        }
+        o.material = m;
+      });
+    });
+  }
+
   // labels + explode vectors
   const all = new THREE.Box3().setFromObject(root), center = all.getCenter(new THREE.Vector3()), diag = all.getSize(new THREE.Vector3()).length();
   parts.forEach((p, i) => {
@@ -481,6 +559,7 @@ P2G.build = function (THREE, data, opts) {
     (it.subLabels || []).forEach((sl) => labels.push({ obj: it.g, local: sl.local, text: sl.text, id, sub: true }));
     if (Array.isArray(p.explode)) it.explode = V(p.explode);
     else { const c = bb.getCenter(new THREE.Vector3()).sub(center); it.explode = c.lengthSq() < 1e-4 ? new THREE.Vector3() : c.normalize().multiplyScalar(diag * (p.type === 'pipe' ? 0.06 : 0.12)); }
+    it.explode.multiplyScalar(num(style.explode, 1));
   });
 
   // ---------- animation clips ----------
@@ -499,33 +578,85 @@ P2G.build = function (THREE, data, opts) {
     if (tracks.length) clips.push(new THREE.AnimationClip('Exploded', T, tracks));
   }
   const flows = new THREE.Group(); flows.name = 'Flow particles'; root.add(flows);
-  // helper: loop particles along a polyline
-  function along(pts, count, T, k, rad, name, scaleFn, phase) {
+  const speed = Math.max(0.25, Math.min(4, num(style.speed, 1)));
+  const UP = new THREE.Vector3(0, 1, 0);
+  const lerpHex = (a, b, t) => '#' + new THREE.Color(a).lerp(new THREE.Color(b), t).getHexString();
+  // geometry per fluid shape and size
+  const geoCache = {};
+  function fluidGeo(shape, r) {
+    const key = shape + '|' + r.toFixed(4); if (geoCache[key]) return geoCache[key];
+    let g;
+    if (shape === 'streak') { g = new THREE.SphereGeometry(r * 0.55, 8, 6); g.scale(1, 4.2, 1); }
+    else if (shape === 'bubble') g = new THREE.SphereGeometry(r, 8, 6);
+    else g = new THREE.SphereGeometry(r, 10, 8);
+    return (geoCache[key] = g);
+  }
+  // Particles that loop along a polyline. Each particle is a moving holder; its children are one mesh per colour band,
+  // shown only while the particle is inside that band (colour cannot be animated in glTF/USDZ, visibility via scale can).
+  // o: { geo, bands:[{u0,u1,mat}], loops, phase, scaleFn(u), wobble:{amp,freq}, orient }
+  function along(pts, count, T, name, o) {
     const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + pts[i].distanceTo(pts[i - 1]));
     const L = cum[cum.length - 1];
     if (!(L > 0) || count < 1) return [];
-    const at = (u) => { const d = u * L; let i = 1; while (i < cum.length - 1 && cum[i] < d) i++; const a = (d - cum[i - 1]) / Math.max(cum[i] - cum[i - 1], 1e-9); return pts[i - 1].clone().lerp(pts[i], a); };
-    const geo = new THREE.SphereGeometry(rad, 10, 8), tracks = [], NK = pts.length === 2 ? 30 : Math.max(40, Math.min(360, Math.round(L / (rad * 1.5))));
+    const at = (u) => { const d = Math.min(Math.max(u, 0), 1) * L; let i = 1; while (i < cum.length - 1 && cum[i] < d) i++; const a = (d - cum[i - 1]) / Math.max(cum[i] - cum[i - 1], 1e-9); return pts[i - 1].clone().lerp(pts[i], a); };
+    const tan = (u) => { const e = Math.min(0.004, 0.5 / L); const d = at(Math.min(1, u + e)).sub(at(Math.max(0, u - e))); return d.lengthSq() > 1e-12 ? d.normalize() : UP.clone(); };
+    const loops = Math.max(1, Math.round(o.loops || 1)), bands = o.bands, straight = pts.length === 2;
+    const NK = Math.min(420, (straight && !o.wobble ? 24 : Math.max(40, Math.round(L / ((o.rad || 0.03) * 1.5)))) * loops);
+    const tracks = [], ph0 = o.phase || 0;
     for (let b = 0; b < count; b++) {
-      const m = new THREE.Mesh(geo, mat(k)); m.name = name + ' ' + (b + 1); m.scale.setScalar(tiny); m.position.copy(pts[0]); flows.add(m);
-      const off = (b / count + (phase || 0)) % 1, times = [], vals = [], st = [], sv = [];
-      const wrapT = (1 - off) * T, hasWrap = off > 1e-6;
+      const grp = new THREE.Group(); grp.name = name + ' ' + (b + 1); grp.scale.setScalar(tiny); grp.position.copy(pts[0]); flows.add(grp);
+      const kids = bands.map((bd, k) => { const m = new THREE.Mesh(o.geo, bd.mat); m.name = 'band ' + (k + 1); grp.add(m); return m; });
+      const off = (b / count + ph0) % 1, cyc = (t) => (t / T) * loops + off;
+      const uAt = (t) => { const c = cyc(t); if (loops === 1 && off < 1e-6) return Math.min(c, 1); return c - Math.floor(c); };
+      // event times: wraps (u jumps 1 -> 0) and band edges
+      const ev = [];
+      for (let w = 1; w <= loops + 1; w++) { const t = ((w - off) / loops) * T; if (t > 1e-3 && t < T - 1e-3 && !(loops === 1 && off < 1e-6)) ev.push(t); }
+      const wraps = ev.slice();
+      bands.forEach((bd) => { if (bd.u0 <= 1e-6) return; for (let w = 0; w <= loops + 1; w++) { const t = ((w + bd.u0 - off) / loops) * T; if (t > 1e-3 && t < T - 1e-3) ev.push(t); } });
       let ts = []; for (let j = 0; j <= NK; j++) ts.push((j / NK) * T);
-      if (hasWrap) ts = ts.filter((t) => Math.abs(t - wrapT) > 1e-3).concat([wrapT - 5e-4, wrapT + 5e-4]).filter((t) => t >= 0 && t <= T).sort((a, c) => a - c);
+      ts = ts.filter((t) => wraps.every((w) => Math.abs(t - w) > 1e-3));
+      wraps.forEach((w) => ts.push(w - 5e-4, w + 5e-4));
+      ts = [...new Set(ts.map((t) => +t.toFixed(6)))].filter((t) => t >= 0 && t <= T).sort((x, y) => x - y);
+      const times = [], vals = [], st = [], sv = [], qt = [], qv = [], q = new THREE.Quaternion();
       ts.forEach((t) => {
-        let u = t / T + off; if (hasWrap) u -= Math.floor(u);
-        u = Math.min(Math.max(u, 0), 1);
-        const p = at(u); times.push(t); vals.push(p.x, p.y, p.z);
-        if (scaleFn) { const sc = scaleFn(u); st.push(t); sv.push(sc, sc, sc); }
+        const u = uAt(t); let pt = at(u);
+        if (o.wobble) {
+          const tg = tan(u), p1 = new THREE.Vector3().crossVectors(tg, Math.abs(tg.y) > 0.9 ? new THREE.Vector3(1, 0, 0) : UP).normalize(), p2 = new THREE.Vector3().crossVectors(tg, p1);
+          const a = 2 * Math.PI * (u * o.wobble.freq * L + b * 0.37);
+          pt = pt.addScaledVector(p1, o.wobble.amp * Math.sin(a)).addScaledVector(p2, o.wobble.amp * Math.cos(a * 0.73));
+        }
+        times.push(t); vals.push(pt.x, pt.y, pt.z);
+        if (o.scaleFn) { const sc = o.scaleFn(u) + tiny; st.push(t); sv.push(sc, sc, sc); }
+        if (o.orient && !straight) { q.setFromUnitVectors(UP, tan(u)); qt.push(t); qv.push(q.x, q.y, q.z, q.w); }
       });
-      if (!scaleFn) { st.push(0, T); sv.push(1, 1, 1, 1, 1, 1); }
-      tracks.push(new THREE.VectorKeyframeTrack(m.uuid + '.position', times, vals), new THREE.VectorKeyframeTrack(m.uuid + '.scale', st, sv));
+      if (!o.scaleFn) { st.push(0, T); sv.push(1, 1, 1, 1, 1, 1); }
+      tracks.push(new THREE.VectorKeyframeTrack(grp.uuid + '.position', times, vals), new THREE.VectorKeyframeTrack(grp.uuid + '.scale', st, sv));
+      if (o.orient && straight) grp.quaternion.setFromUnitVectors(UP, tan(0.5));
+      if (qt.length) tracks.push(new THREE.QuaternionKeyframeTrack(grp.uuid + '.quaternion', qt, qv));
+      if (bands.length > 1) {
+        const kt = [...new Set([0, T].concat(...ev.map((t) => [t - 5e-4, t + 5e-4])).map((t) => +t.toFixed(6)))].filter((t) => t >= 0 && t <= T).sort((x, y) => x - y);
+        kids.forEach((m, k) => {
+          const bd = bands[k], v = [];
+          kt.forEach((t) => { const u = uAt(t), inside = u >= bd.u0 - 1e-9 && (u < bd.u1 || (k === bands.length - 1 && u <= 1)); const sc = inside ? 1 : tiny; v.push(sc, sc, sc); });
+          tracks.push(new THREE.VectorKeyframeTrack(m.uuid + '.scale', kt, v));
+          m.scale.setScalar(k === 0 ? 1 : tiny);
+        });
+      }
     }
     return tracks;
   }
-  // 2 Flue gas (and any other air streams)
+  // colour bands along a route: before u0 colour in, from u0 to u1 a gradient in nb steps, after u1 colour out
+  function makeBands(F, cin, cout, u0, u1, nb, op) {
+    const mk = (hex) => fluidMat(hex, op, F.glow || 0, 'fluid ' + hex);
+    if (!cout || cout.toLowerCase() === cin.toLowerCase()) return [{ u0: 0, u1: 1, mat: mk(cin) }];
+    const out = []; if (u0 > 0.01) out.push({ u0: 0, u1: u0, mat: mk(cin) });
+    for (let k = 0; k < nb; k++) out.push({ u0: u0 + ((u1 - u0) * k) / nb, u1: u0 + ((u1 - u0) * (k + 1)) / nb, mat: mk(lerpHex(cin, cout, (k + 0.5) / nb)) });
+    if (u1 < 0.99) out.push({ u0: u1, u1: 1, mat: mk(cout) });
+    return out;
+  }
+  // 2 Flue gas and other air / gas streams
   {
-    const tracks = [], T = 4;
+    const T = Math.max(1.5, Math.min(16, 4 / speed)), tracks = [];
     let streams = data.flows && data.flows.gas;
     if (!streams) streams = { parts: parts.filter((p) => p.type === 'duct' || p.type === 'casing').map((p) => p.id) };
     if (!Array.isArray(streams)) streams = [streams];
@@ -536,15 +667,20 @@ P2G.build = function (THREE, data, opts) {
       if (Array.isArray(stm.box) && stm.box.length === 2) { bb.expandByPoint(V(stm.box[0])); bb.expandByPoint(V(stm.box[1])); }
       (stm.parts || []).forEach((id) => { if (!info[id]) warn('', `gas stream "${stm.name || ''}" mentions unknown part "${id}"`); if (info[id]) { const it = info[id]; const sz0 = (it.p.size || []).map((x) => num(x, 1)); const c = it.g.position; if (sz0.length >= 3) { bb.expandByPoint(new THREE.Vector3(c.x - sz0[0] / 2, c.y - sz0[1] / 2, c.z - sz0[2] / 2)); bb.expandByPoint(new THREE.Vector3(c.x + sz0[0] / 2, c.y + sz0[1] / 2, c.z + sz0[2] / 2)); } else bb.expandByObject(it.g); } });
       if (bb.isEmpty()) return;
-      const dir = dirVec(stm.dir || '+y'), n = Math.max(1, Math.min(200, Math.round(num(stm.count, 42)))), kind = stm.kind === 'air' ? 'airp' : 'gas';
+      const F = P2G.fluid(stm.kind, stm.kind === 'air' ? 'air' : 'flue_gas'), cin = stm.color || F.color, cout = stm.colorOut || F.colorOut || '';
+      const dir = dirVec(stm.dir || '+y'), n = Math.max(1, Math.min(240, Math.round(num(stm.count, 42) * num(stm.density, 1))));
       const sz = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
       const ax = Math.abs(dir.x) >= Math.abs(dir.y) && Math.abs(dir.x) >= Math.abs(dir.z) ? 'x' : Math.abs(dir.z) >= Math.abs(dir.y) ? 'z' : 'y', sg = dir[ax] < 0 ? -1 : 1;
+      const r = Math.max(0.012, Math.min(sz.x, sz.z, sz.y) * (F.shape === 'puff' ? 0.055 : 0.045)) * num(stm.size, 1), op = num(stm.opacity, F.opacity);
+      const bands = makeBands(F, cin, cout, 0, 1, 5, op), grow = F.grow || 1;
+      const scaleFn = F.shape === 'puff' ? (u) => (u < 0.1 ? u / 0.1 : u > 0.85 ? Math.max((1 - u) / 0.15, 0) : 1) * (1 + (grow - 1) * u) * 0.8
+        : (u) => (u < 0.06 ? u / 0.06 : u > 0.94 ? Math.max((1 - u) / 0.06, 0) : 1);
+      const geo = fluidGeo(F.shape === 'streak' ? 'streak' : 'drop', r), loops = Math.max(1, Math.round(num(stm.speed, 1)));
       for (let i = 0; i < n; i++) {
         const a = c.clone(), b = c.clone();
         ['x', 'y', 'z'].forEach((k) => { if (k !== ax) { const v = c[k] + (rnd() - 0.5) * sz[k] * 0.8; a[k] = v; b[k] = v + (rnd() - 0.5) * sz[k] * 0.1; } });
         a[ax] = c[ax] - (sg * sz[ax]) / 2; b[ax] = c[ax] + (sg * sz[ax]) / 2;
-        const r = Math.max(0.01, Math.min(sz.x, sz.z, sz.y) * 0.035);
-        tracks.push(...along([a, b], 1, T, kind, r, (kind === 'gas' ? 'flue gas puff' : 'air puff') + (stm.name ? ' ' + stm.name : ''), (u) => (u < 0.1 ? u / 0.1 : u > 0.85 ? Math.max((1 - u) / 0.15, 0) : 1) * (kind === 'gas' ? 1.4 - 0.7 * u : 1) + tiny, i / n));
+        tracks.push(...along([a, b], 1, T, (F.label || 'flow') + (stm.name ? ' ' + stm.name : ''), { geo, bands, loops, phase: i / n, scaleFn, orient: F.shape === 'streak', rad: r }));
       }
     });
     Object.values(info).forEach((it) => {
@@ -559,10 +695,11 @@ P2G.build = function (THREE, data, opts) {
   {
     let routes = (data.flows && data.flows.water) || [];
     if (!(data.flows && 'water' in data.flows) && !routes.length) { const ch = parts.filter((p) => ['pipe', 'header', 'finned_coil', 'valve3'].includes(p.type)).map((p) => p.id); if (ch.length) routes = [{ name: 'main', parts: ch }]; }
-    const tracks = []; let T = 0; const built = [];
+    const tracks = []; const built = [];
     routes.forEach((rt) => {
       (rt.parts || []).forEach((id) => { if (!info[id]) warn('', `water route "${rt.name || ''}" mentions unknown part "${id}"`); });
-      const ids = (rt.parts || []).filter((id) => info[id]), pts = [];
+      const ids = (rt.parts || []).filter((id) => info[id]), pts = [], spans = {};
+      let Lrun = 0;
       ids.forEach((id, i) => {
         const it = info[id], prev = pts.length ? pts[pts.length - 1] : null;
         let seg = null;
@@ -581,15 +718,32 @@ P2G.build = function (THREE, data, opts) {
           if (prev && seg[seg.length - 1].distanceTo(prev) < seg[0].distanceTo(prev)) seg.reverse();
         }
         if (seg && prev && seg[0].distanceTo(prev) > 0.3) warn(id, `water route "${rt.name || ''}" jumps ${seg[0].distanceTo(prev).toFixed(2)} m from ${ids[i - 1]} to ${id} — they do not touch`);
-        if (seg) pts.push(...seg);
+        if (seg) {
+          if (prev) Lrun += prev.distanceTo(seg[0]);
+          const s0 = Lrun; for (let k = 1; k < seg.length; k++) Lrun += seg[k].distanceTo(seg[k - 1]);
+          spans[id] = [s0, Lrun]; pts.push(...seg);
+        }
       });
-      if (pts.length > 1) { let L = 0; for (let i = 1; i < pts.length; i++) L += pts[i].distanceTo(pts[i - 1]); built.push({ rt, pts, L }); }
+      if (pts.length > 1) built.push({ rt, pts, L: Lrun, spans });
     });
     const Lmax = Math.max(0, ...built.map((b) => b.L));
-    T = Math.max(6, Math.min(20, Lmax / 1.8));
+    const T = Math.max(3, Math.min(30, Math.max(6, Math.min(20, Lmax / 1.8)) / speed));
     built.forEach((b) => {
-      const spacing = num(b.rt.spacing, 0.45), n = Math.max(3, Math.min(120, Math.round(b.L / spacing)));
-      tracks.push(...along(b.pts, n, T, 'water', num(b.rt.radius, 0.032), 'water ' + (b.rt.name || 'flow'), null, 0));
+      const rt = b.rt, F = P2G.fluid(rt.kind, 'water'), cin = rt.color || F.color, cout = rt.colorOut || F.colorOut || '';
+      let u0 = 0, u1 = 1;
+      if (cout && rt.changeAt) { if (b.spans[rt.changeAt]) { u0 = b.spans[rt.changeAt][0] / b.L; u1 = b.spans[rt.changeAt][1] / b.L; } else warn('', `water route "${rt.name || ''}": changeAt part "${rt.changeAt}" is not on the route`); }
+      const op = num(rt.opacity, F.opacity), bands = makeBands(F, cin, cout, u0, u1, 6, op), size = num(rt.size, 1);
+      const pr = (rt.parts || []).map((id) => info[id] && info[id].p.type === 'pipe' && info[id].p.params && info[id].p.params.material !== 'signal' ? num((info[id].p.size || [])[0], 0) / 2 : 0).filter((x) => x > 0);
+      const pipeR = pr.length ? pr.reduce((a, c) => a + c, 0) / pr.length : 0.03;
+      const r = num(rt.radius, pipeR * (style.xray ? 0.8 : 1.35)) * size, dens = num(rt.density, 1), spacing = num(rt.spacing, 0.45) / dens / (style.xray ? 1.8 : 1), loops = Math.max(1, Math.round(num(rt.speed, 1)));
+      const n = Math.max(3, Math.min(160, Math.round(b.L / spacing))), name = (F.label || 'flow') + ' ' + (rt.name || '');
+      const shape = F.shape === 'streak' ? 'streak' : 'drop';
+      tracks.push(...along(b.pts, n, T, name, { geo: fluidGeo(shape, r), bands, loops, phase: 0, orient: shape === 'streak', rad: r, scaleFn: F.shape === 'puff' ? (u) => 0.8 + 0.6 * Math.sin(u * Math.PI * 6) ** 2 : null }));
+      const wantBubbles = rt.bubbles !== undefined ? !!rt.bubbles : !!F.bubbles;
+      if (wantBubbles) {
+        const bm = fluidMat('#ffffff', 0.75, 0.3, 'fluid bubble'), nb = Math.max(2, Math.min(120, Math.round(n * 0.7)));
+        tracks.push(...along(b.pts, nb, T, 'bubble ' + (rt.name || ''), { geo: fluidGeo('bubble', r * 0.38), bands: [{ u0: 0, u1: 1, mat: bm }], loops, phase: 0.5 / nb, rad: r, wobble: { amp: r * 0.9, freq: 1.6 } }));
+      }
     });
     if (tracks.length) clips.push(new THREE.AnimationClip('WaterFlow', T, tracks));
     P2G.lastWaterRoutes = built.map((b) => ({ name: b.rt.name, length: +b.L.toFixed(2) }));

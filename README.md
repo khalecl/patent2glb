@@ -36,6 +36,17 @@ Node names in the .glb start with the drawing's reference numbers; each part nod
 | Read a drawing with Claude | — | ✓ (no API key; uses the viewer's Claude access) |
 | Read a drawing with NVIDIA (free key) | ✓ via your CORS proxy | — (outside calls are blocked inside Claude) |
 
+## Look & flows
+
+The **Look & flows** panel (under the viewer) changes appearance live; everything goes into the .glb, the AR file and the QR link (`style`, part `finish`/`color`/`opacity`, and flow fields in the parts JSON).
+
+- **Whole model:** X-ray (see-through casings, ducts, pipes, housings; liquids are then drawn inside the pipes), exploded-view distance, flow speed.
+- **Finish by part type:** painted grey/blue/green/red, safety yellow, galvanized, stainless, carbon steel, cast iron, aluminium, copper, brass, insulation cladding, refractory, concrete, rubber, glass.
+- **Per part** (parts table, "look" column): finish, colour, opacity.
+- **Per flow:** what it looks like — water, cold/hot/chilled water, steam, air, warm/cold air, hot flue gas, exhaust (hot → cooled), smoke, fuel gas, oil, fuel oil, refrigerant, slurry; colour in and out (for liquid routes, *where* it changes: e.g. inside the coil); bubbles; amount; particle size; speed.
+
+How it is drawn (glTF and USDZ can only animate position, rotation and size): liquids are translucent droplets with wobbling bubbles, sized from the pipe diameter; air is stretched streaks turned along the flow; gas, smoke and steam are puffs that grow as they rise. A colour change is made by giving each particle one child per colour band and switching which one is visible as the particle passes.
+
 ## AR on iPhone / iPad (Apple AR Quick Look)
 
 Press **AR on iPhone**:
@@ -77,6 +88,8 @@ All sheets are sent in one request. If the model accepts only one image, the pag
 ## Part types
 
 `duct`, `casing`, `finned_coil` (serpentine finned tube bank with U-bends, or straight heat pipes with `serpentine:false`, `tubeAxis`, `tilt`), `header`, `pipe` (polyline with automatic elbows), `valve3`, `box` (`plain:true` for platforms, partitions, filters), `fan`, `blower` (scroll housing + spinning wheel), `louver` (animated dampers), `sensor`, `tank`, `boiler`, `arrow`. Gas/air flow can be several streams, each `kind: gas|air`. Size and params per type are listed in the page under "Size and params by type". Units are metres, +Y up.
+
+See [ROADMAP.md](ROADMAP.md) for the next steps.
 
 ## Repository layout
 
