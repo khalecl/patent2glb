@@ -53,7 +53,9 @@ figcaption,.small{font-size:13px;color:var(--mute)}
 label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
 input,select,textarea{font:16px Barlow,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:6px;padding:8px}
 textarea{width:100%;min-height:70px;resize:vertical;font-size:14px}
-.status{font-size:14px;min-height:1.5em}.status.err{color:var(--bad)}
+.status{font-size:14px;min-height:1.5em}
+.nv{display:flex;flex-direction:column;gap:10px;border-left:3px solid #76b900;padding-left:10px}
+.nv input{width:100%}.status.err{color:var(--bad)}
 .parts .head{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;justify-content:space-between;margin-bottom:12px}
 .scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
 table{border-collapse:collapse;width:100%;font-size:14px}
@@ -116,6 +118,14 @@ details textarea{min-height:160px;font:13px/1.4 ui-monospace,Menlo,monospace;mar
       </div>
       <label class="f">Optional photo of the real unit<input type="file" id="fPhoto" accept="image/png,image/jpeg"></label>
       <label class="f">Hints for Claude (optional)<textarea id="hints" placeholder="e.g. flue gas flows upward; tubes are horizontal; 8 passes; duct is 1.9 m wide"></textarea></label>
+      <label class="f">Reader<select id="reader"><option value="claude">Claude (when this page is opened inside Claude)</option><option value="nvidia">NVIDIA build — free, your own key</option></select></label>
+      <div id="nvBox" class="nv" hidden>
+        <label class="f">Proxy base URL (forwards to integrate.api.nvidia.com)<input id="nvBase" spellcheck="false" autocomplete="off"></label>
+        <label class="f">NVIDIA API key (kept only in this browser)<input id="nvKey" type="password" spellcheck="false" autocomplete="off" placeholder="nvapi-…"></label>
+        <label class="f">Vision model<input id="nvModel" list="nvModels" spellcheck="false" autocomplete="off"></label>
+        <datalist id="nvModels"><option value="nvidia/nemotron-3.5-super-vl-120b-a12b"><option value="google/gemma-3-12b-it"><option value="google/gemma-3-4b-it"></datalist>
+        <div class="row"><button id="bNvTest" type="button">Test connection</button><span class="small">Images are shrunk to under ~175 KB for NVIDIA's inline-image limit.</span></div>
+      </div>
       <div class="row"><button class="go" id="bRead" type="button">Read drawing with Claude</button><button id="bStop" type="button" hidden>Stop</button></div>
       <div class="status" id="aiStatus" role="status"></div>
     </div>
@@ -356,7 +366,26 @@ drop.addEventListener('drop', (e) => takeDrawing(e.dataTransfer.files[0]));
 /* ---------- Claude reads the drawing ---------- */
 let sample = null, dl = null, abort = null;
 const use = (n) => (window.claude && typeof window.claude.use === 'function' ? window.claude.use(n).catch(() => null) : Promise.resolve(null));
-use('sample').then((s) => { sample = s; if (!s) { $('#bRead').disabled = true; setStatus('#aiStatus', 'Reading drawings with Claude works when this tool is opened inside Claude. Here you can still edit the parts list, build and download.'); } });
+/* reader choice + NVIDIA settings (stored only in this browser) */
+const NV_DEF = { base: 'https://nvidia-proxy.khaled-mohamed-rady.workers.dev/v1', key: '', model: 'nvidia/nemotron-3.5-super-vl-120b-a12b' };
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+let nv = Object.assign({}, NV_DEF); try { Object.assign(nv, JSON.parse(store.get('p2g.nvidia') || '{}')); } catch (e) {}
+$('#nvBase').value = nv.base; $('#nvKey').value = nv.key; $('#nvModel').value = nv.model;
+['nvBase', 'nvKey', 'nvModel'].forEach((id) => $('#' + id).addEventListener('change', () => { nv = { base: $('#nvBase').value.trim().replace(/\/+$/, ''), key: $('#nvKey').value.trim(), model: $('#nvModel').value.trim() }; store.set('p2g.nvidia', JSON.stringify(nv)); }));
+const savedReader = store.get('p2g.reader');
+if (savedReader === 'nvidia' || savedReader === 'claude') $('#reader').value = savedReader;
+function readerUI() {
+  const r = $('#reader').value; $('#nvBox').hidden = r !== 'nvidia';
+  $('#bRead').textContent = r === 'nvidia' ? 'Read drawing with NVIDIA' : 'Read drawing with Claude';
+  $('#bRead').disabled = r === 'claude' && !sample;
+}
+$('#reader').addEventListener('change', () => { store.set('p2g.reader', $('#reader').value); readerUI(); setStatus('#aiStatus', ''); });
+readerUI();
+use('sample').then((s) => {
+  sample = s;
+  if (!s && $('#reader').value === 'claude') { $('#reader').value = 'nvidia'; setStatus('#aiStatus', 'Claude reading only works inside Claude, so the NVIDIA reader is selected. Add your key, then Test connection.'); }
+  readerUI();
+});
 use('downloads').then((d) => { dl = d; });
 function promptFor(hints, hasPhoto) {
   const ex = clone(EXAMPLE); ex.parts = ex.parts.filter((p) => ['ductL', 'casing', 'coil', 'h21', 'n25', 'p28', 'v30', 'p35', 't42', 'c44', 'aGasIn'].includes(p.id));
@@ -391,30 +420,111 @@ ${JSON.stringify(ex)}
 ${hints ? '\nThe user adds: ' + hints : ''}`;
 }
 function extractJSON(t) { const a = t.indexOf('{'), b = t.lastIndexOf('}'); if (a < 0 || b <= a) throw new Error('the answer had no JSON object'); return JSON.parse(t.slice(a, b + 1)); }
-$('#bRead').addEventListener('click', async () => {
-  if (!sample) return;
-  if (!src.draw) { setStatus('#aiStatus', 'Add a drawing first.', true); return; }
-  const lim = await sample.limits().catch(() => ({}));
-  if (!lim.images) { setStatus('#aiStatus', 'Image reading is not available in this view.', true); return; }
-  abort = new AbortController(); $('#bRead').disabled = true; $('#bStop').hidden = false;
-  setStatus('#aiStatus', 'Claude is reading the drawing…');
-  const imgs = [src.draw].concat(src.photo ? [src.photo] : []);
+async function smallJpeg(blob, maxLen) {
+  const bmp = await createImageBitmap(blob); let side = Math.min(1600, Math.max(bmp.width, bmp.height)), q = 0.85, url = '';
+  for (let i = 0; i < 14; i++) {
+    const k = side / Math.max(bmp.width, bmp.height), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(bmp.width * k)); c.height = Math.max(1, Math.round(bmp.height * k));
+    const cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height); cx.drawImage(bmp, 0, 0, c.width, c.height);
+    url = c.toDataURL('image/jpeg', q); if (url.length <= maxLen) return url;
+    if (q > 0.55) q -= 0.1; else side = Math.round(side * 0.85);
+  }
+  return url;
+}
+function nvError(status, body) {
+  const b = String(body || '').slice(0, 240), e = new Error(
+    status === 401 || status === 403 ? 'NVIDIA rejected the key (' + status + '). Check the key in the NVIDIA box.' :
+    status === 404 && /function/i.test(b) ? 'This model has no free endpoint for your key (404 "Function not found"). Pick another vision model.' :
+    status === 404 ? 'Not found (404) — check the proxy base URL ends with /v1. ' + b :
+    status === 410 ? 'NVIDIA has retired this model (410). Pick another vision model.' :
+    status === 413 || /too large|payload/i.test(b) ? 'The image is too large for NVIDIA (' + status + ').' :
+    status === 429 ? 'NVIDIA rate limit (429) — wait a minute and retry.' :
+    'NVIDIA error ' + status + ': ' + b);
+  e.status = status; return e;
+}
+async function nvChat(content, opts) {
+  if (!nv.key) throw new Error('Add your NVIDIA API key first.');
+  if (!nv.base) throw new Error('Add the proxy base URL first.');
+  const ctl = new AbortController(), outer = opts.signal; let idle = null;
+  const onAbort = () => ctl.abort(); if (outer) outer.addEventListener('abort', onAbort);
+  const kick = () => { clearTimeout(idle); idle = setTimeout(() => { ctl.stalled = true; ctl.abort(); }, opts.idleMs || 180000); };
+  kick();
   try {
-    const res = await sample(promptFor($('#hints').value.trim(), !!src.photo), { images: imgs, modelTier: 'complex', signal: abort.signal, onText: ({ text }) => setStatus('#aiStatus', text && text !== 'Thinking...' ? `Claude is writing the parts list… ${text.length.toLocaleString()} characters` : 'Claude is reading the drawing…') });
-    const obj = normalize(extractJSON(res.text));
+    let r;
+    try {
+      r = await fetch(nv.base + '/chat/completions', { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream', Authorization: 'Bearer ' + nv.key },
+        body: JSON.stringify({ model: nv.model, messages: [{ role: 'user', content }], max_tokens: opts.maxTokens || 8192, temperature: 0.2, top_p: 0.9, stream: true }) });
+    } catch (e) {
+      if (ctl.stalled) throw new Error('No answer from NVIDIA for 3 minutes (free-tier queue?). Try again or pick another model.');
+      if (e.name === 'AbortError') throw e;
+      throw new Error('Could not reach the proxy at ' + nv.base + '. Check the address and that the proxy is running. (Inside Claude this page cannot call outside servers — use the GitHub Pages version.)');
+    }
+    if (!r.ok) throw nvError(r.status, await r.text().catch(() => ''));
+    const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '', text = '', reason = 0;
+    for (;;) {
+      let chunk;
+      try { chunk = await rd.read(); } catch (e) { if (ctl.stalled) throw new Error('NVIDIA stopped sending for 3 minutes. Try again or pick another model.'); throw e; }
+      if (chunk.done) break; kick();
+      buf += dec.decode(chunk.value, { stream: true }); let i;
+      while ((i = buf.indexOf('\n')) >= 0) {
+        const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+        if (!line.startsWith('data:')) continue; const d = line.slice(5).trim(); if (!d || d === '[DONE]') continue;
+        try {
+          const j = JSON.parse(d); if (j.error) throw nvError(j.error.code || 500, j.error.message || JSON.stringify(j.error));
+          const de = (j.choices && j.choices[0] && (j.choices[0].delta || j.choices[0].message)) || {};
+          if (de.content) text += de.content; const rc = de.reasoning_content || de.reasoning; if (rc) reason += rc.length;
+          if (opts.onText) opts.onText(text, reason);
+        } catch (e) { if (e.status) throw e; }
+      }
+    }
+    return text.replace(/<think>[\s\S]*?<\/think>/g, '').trim();
+  } finally { clearTimeout(idle); if (outer) outer.removeEventListener('abort', onAbort); }
+}
+async function readWithNvidia(prompt, signal) {
+  const draw = await smallJpeg(src.draw, 175000), photo = src.photo ? await smallJpeg(src.photo, 120000) : null;
+  const ask = (withPhoto) => nvChat([{ type: 'text', text: prompt }, { type: 'image_url', image_url: { url: draw } }].concat(withPhoto ? [{ type: 'image_url', image_url: { url: photo } }] : []), {
+    signal, onText: (t, rsn) => setStatus('#aiStatus', t ? `${nv.model} is writing the parts list… ${t.length.toLocaleString()} characters` : rsn ? `${nv.model} is thinking… ${rsn.toLocaleString()} characters of reasoning` : `${nv.model} is reading the drawing… (free tier can queue for a minute)`) });
+  try { return await ask(!!photo); }
+  catch (e) { if (photo && e.status && e.status >= 400 && e.status < 500 && e.status !== 401 && e.status !== 403 && e.status !== 429) { setStatus('#aiStatus', 'The model refused two images; retrying with the drawing only…'); return await ask(false); } throw e; }
+}
+$('#bNvTest').addEventListener('click', async () => {
+  $('#bNvTest').disabled = true; setStatus('#aiStatus', 'Testing ' + nv.model + ' through ' + nv.base + '…');
+  try {
+    const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 64, 64); x.fillStyle = '#000'; x.fillRect(16, 16, 32, 32);
+    const t = await nvChat([{ type: 'text', text: 'What shape is in this image? Answer in at most five words.' }, { type: 'image_url', image_url: { url: c.toDataURL('image/jpeg', 0.9) } }], { maxTokens: 512, idleMs: 90000 });
+    setStatus('#aiStatus', 'Connected. ' + nv.model + ' answered: "' + (t || '(empty)').slice(0, 80) + '"');
+  } catch (e) { setStatus('#aiStatus', 'Test failed: ' + e.message, true); }
+  finally { $('#bNvTest').disabled = false; }
+});
+$('#bRead').addEventListener('click', async () => {
+  const who = $('#reader').value;
+  if (!src.draw) { setStatus('#aiStatus', 'Add a drawing first.', true); return; }
+  if (who === 'claude') {
+    if (!sample) return;
+    const lim = await sample.limits().catch(() => ({}));
+    if (!lim.images) { setStatus('#aiStatus', 'Image reading is not available in this view.', true); return; }
+  }
+  abort = new AbortController(); $('#bRead').disabled = true; $('#bStop').hidden = false;
+  const prompt = promptFor($('#hints').value.trim(), !!src.photo), by = who === 'nvidia' ? nv.model : 'Claude';
+  setStatus('#aiStatus', by + ' is reading the drawing…');
+  try {
+    let text;
+    if (who === 'nvidia') text = await readWithNvidia(prompt, abort.signal);
+    else text = (await sample(prompt, { images: [src.draw].concat(src.photo ? [src.photo] : []), modelTier: 'complex', signal: abort.signal, onText: ({ text: t }) => setStatus('#aiStatus', t && t !== 'Thinking...' ? `Claude is writing the parts list… ${t.length.toLocaleString()} characters` : 'Claude is reading the drawing…') })).text;
+    const obj = normalize(extractJSON(text));
     if (!obj.parts.length) throw new Error('no parts were found');
     data = obj; renderTable(); markDirty();
     const low = obj.parts.filter((p) => p.confidence === 'low').length;
-    $('#pNote').textContent = 'Read by Claude from your drawing' + (obj.meta.notes ? ' — notes: ' + obj.meta.notes : '') + '. Check it, then Build 3D.';
+    $('#pNote').textContent = 'Read by ' + by + ' from your drawing' + (obj.meta.notes ? ' — notes: ' + obj.meta.notes : '') + '. Check it, then Build 3D.';
     setStatus('#aiStatus', `Found ${obj.parts.length} parts${low ? `, ${low} marked as guesses (amber edge)` : ''}. Correct the table, then press Build 3D.`);
     $('#bBuild').focus();
   } catch (e) {
     const code = e && e.code;
-    if (code === 'not_granted') { $('#bRead').hidden = true; setStatus('#aiStatus', 'Claude access was not granted for this page.', true); }
+    if (code === 'not_granted') setStatus('#aiStatus', 'Claude access was not granted for this page. Switch the reader to NVIDIA to use your own key.', true);
     else if (code === 'rate_limited') setStatus('#aiStatus', 'Too many requests just now; wait a minute and try again.', true);
     else if (e && e.name === 'AbortError') setStatus('#aiStatus', 'Stopped.');
+    else if (e instanceof SyntaxError) setStatus('#aiStatus', by + ' did not return valid JSON (' + e.message + '). Try again, add hints, or try another model.', true);
     else setStatus('#aiStatus', 'Could not read the drawing: ' + ((e && e.message) || e), true);
-  } finally { $('#bRead').disabled = false; $('#bStop').hidden = true; abort = null; }
+  } finally { $('#bStop').hidden = true; abort = null; readerUI(); }
 });
 $('#bStop').addEventListener('click', () => { if (abort) abort.abort(); });
 

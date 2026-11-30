@@ -29,6 +29,17 @@ Node names in the .glb start with the drawing's reference numbers; each part nod
 | Edit parts list, Build 3D | ✓ | ✓ |
 | Download .glb | ✓ plain `.glb` | ✓ `.glb` inside a `.zip` |
 | Read a drawing with Claude | — | ✓ (no API key; uses the viewer's Claude access) |
+| Read a drawing with NVIDIA (free key) | ✓ via your CORS proxy | — (outside calls are blocked inside Claude) |
+
+## Reading drawings with NVIDIA's free endpoints
+
+On the GitHub Pages version choose **Reader → NVIDIA build**, then fill in:
+
+- **Proxy base URL** — a CORS proxy that forwards to `https://integrate.api.nvidia.com/v1` (default: the `nvidia-proxy` Cloudflare Worker; `http://localhost:8080/v1` works with a local `proxy1.mjs`). NVIDIA's API cannot be called from a web page directly.
+- **API key** — your `nvapi-…` key from build.nvidia.com. Stored only in this browser's localStorage.
+- **Vision model** — must accept images. Default `nvidia/nemotron-3.5-super-vl-120b-a12b`. Text-only models (Kimi, GLM, MiniMax, Mistral …) cannot read drawings.
+
+**Test connection** sends a tiny image and shows the model's answer. The drawing is re-encoded as JPEG under ~175 KB for NVIDIA's inline-image limit; if the model refuses a second image (the photo), the page retries with the drawing only. Free-tier models can queue; the page gives up after 3 minutes without data. Errors 404 "Function not found" (no free endpoint for your key) and 410 (retired) mean: pick another model.
 
 ## Part types
 
