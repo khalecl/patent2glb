@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patent2GLB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a workshop tool — exact, calm, drafting-office plain.
+   IDEA: the patent sheet beside its built model: ink drawing on paper, the 3D "Fig. 3" on a steel-dark bench.
+   PICTURE: the live orbit viewer of the economizer, flue gas rising and feedwater running, filling the first screen.
+   COLOUR and TYPE: white paper, graphite ink, steel-night stage; flue-gas orange accent, feedwater blue support. Barlow Semi Condensed titles, Barlow body.
+   LAYOUT: viewer left and wide, drawing sheet right; editable parts table full width below; stacks under 900px. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#15181c,#e8ebee);--mute:light-dark(#5b636c,#9aa4ae);--line:light-dark(#d9dde2,#2a3138);--card:light-dark(#f6f7f8,#171c21);--stage:#161b20;--gas:#ff6a1a;--water:#1e9bff;--bad:#d4380d;--field:light-dark(#fff,#0f1316)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:600;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4vw,44px)}h2{font-size:24px}h3{font-size:17px}
+.band{padding:clamp(18px,3vw,36px) max(4vw,16px)}
+.top{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between;padding-bottom:12px}
+.top p{margin:0;color:var(--mute);max-width:62ch}
+.work{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:20px;padding-top:0}
+.stage{position:relative;background:var(--stage);border-radius:10px;height:min(78vh,760px);min-height:420px;align-self:start;position:sticky;top:12px;overflow:hidden}
+.stage canvas{display:block;position:absolute;inset:0;width:100%;height:100%}
+.labels{position:absolute;inset:0;pointer-events:none}
+.lbl{font:600 11.5px/1.2 Barlow,sans-serif;color:#fff;background:rgba(18,22,26,.78);border:1px solid rgba(255,255,255,.18);padding:2px 6px;border-radius:4px;white-space:nowrap;transform:translateY(-6px)}
+.lbl.sub{background:#ffd24a;color:#1a1a1a;border:0;padding:1px 5px}
+.hud{position:absolute;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;z-index:2}
+.hud.t{top:12px;justify-content:space-between;color:#dfe4e8;font-size:13px}.hud.b{bottom:12px}
+.hud .meta{background:rgba(16,20,24,.72);padding:6px 10px;border-radius:6px;max-width:60%}
+.hud .meta b{display:block;font:600 15px "Barlow Semi Condensed",sans-serif;color:#fff}
+button,.chip{font:600 14px Barlow,sans-serif;min-height:40px;padding:8px 14px;border-radius:7px;border:1px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer}
+button:focus-visible,.chip:focus-within,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--water);outline-offset:2px}
+button.go{background:var(--gas);border-color:var(--gas);color:#1b0d04}
+button:disabled{opacity:.5;cursor:not-allowed}
+.stage button,.stage .chip{background:rgba(22,27,32,.85);color:#eef1f3;border-color:rgba(255,255,255,.2)}
+.stage .go{background:var(--gas);color:#1b0d04;border-color:var(--gas)}
+.chip{display:inline-flex;align-items:center;gap:6px;user-select:none}
+.chip input{width:16px;height:16px;margin:0;accent-color:var(--gas)}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.side{display:flex;flex-direction:column;gap:14px}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.drop{position:relative;border:1.5px dashed var(--line);border-radius:8px;background:#fff;min-height:220px;display:grid;place-items:center;overflow:hidden}
+.drop img{max-width:100%;max-height:380px;display:block}
+.drop.over{border-color:var(--gas)}
+.thumbs{display:flex;gap:10px;align-items:flex-start}
+.thumbs figure{margin:0;flex:1}.thumbs img{width:100%;border-radius:6px;display:block;border:1px solid var(--line)}
+figcaption,.small{font-size:13px;color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+input,select,textarea{font:16px Barlow,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:6px;padding:8px}
+textarea{width:100%;min-height:70px;resize:vertical;font-size:14px}
+.status{font-size:14px;min-height:1.5em}.status.err{color:var(--bad)}
+.parts .head{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;justify-content:space-between;margin-bottom:12px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{position:sticky;top:0;background:var(--card);text-align:left;font-weight:600;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:4px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+td input,td select{width:100%;font-size:14px;padding:6px;min-height:36px}
+td.n{color:var(--mute);padding-top:12px;text-align:right}
+tr.sel td{background:color-mix(in srgb,var(--gas) 12%,transparent)}
+tr.low td:first-child{box-shadow:inset 3px 0 0 #e8a400}
+input.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--field))}
+.c-id{width:7em}.c-type{width:9.5em}.c-label{width:15em}.c-ref{width:4.5em}.c-size{width:9em}.c-pos{width:11em}.c-con{width:11em}.c-par{width:20em}.c-exp{width:8em}
+td button{min-height:36px;padding:4px 10px}
+details{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-top:12px}
+summary{cursor:pointer;font-weight:600}
+details textarea{min-height:160px;font:13px/1.4 ui-monospace,Menlo,monospace;margin-top:8px}
+.limits{font-size:14px;color:var(--mute)}.limits ul{margin:6px 0 0;padding-left:18px}
+@media(max-width:900px){.work{grid-template-columns:minmax(0,1fr)}.stage{height:66vh;position:relative;top:0}.hud .meta{max-width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <h1>Patent2GLB</h1>
+  <p>Turn a 2D engineering or patent drawing into an animated 3D model you can download as .glb. The built-in example is US 3,910,236, an economizer for a steam boiler.</p>
+</header>
+
+<main class="band work">
+  <section class="stage" id="stage" aria-label="3D viewer">
+    <div class="hud t">
+      <div class="meta"><b id="mTitle">Economizer</b><span id="mStats">—</span></div>
+      <div class="row">
+        <button class="go" id="bGlb" type="button">Download .glb</button>
+        <button id="bJson" type="button">Parts JSON</button>
+      </div>
+    </div>
+    <div class="hud b" id="anims">
+      <label class="chip"><input type="checkbox" data-clip="Exploded"> Exploded view</label>
+      <label class="chip"><input type="checkbox" data-clip="FlueGas" checked><span class="dot" style="background:var(--gas)"></span> Flue gas</label>
+      <label class="chip"><input type="checkbox" data-clip="WaterFlow" checked><span class="dot" style="background:var(--water)"></span> Water flow</label>
+      <label class="chip"><input type="checkbox" data-clip="ValveTurn" checked> Valve</label>
+      <label class="chip"><input type="checkbox" id="tLabels" checked> Labels</label>
+      <label class="chip"><input type="checkbox" id="tWire"> Wireframe</label>
+      <button id="bFit" type="button">Reset view</button>
+    </div>
+  </section>
+
+  <aside class="side">
+    <div class="sheet">
+      <div class="row" style="justify-content:space-between"><h2>Drawing</h2><button id="bExample" type="button">Load example</button></div>
+      <div class="drop" id="drop" tabindex="0" aria-label="Drop a drawing here">
+        <img id="srcImg" alt="Source drawing">
+      </div>
+      <div class="thumbs" id="exThumbs">
+        <figure><img id="photoImg" alt="Photo of a built economizer unit"><figcaption>Photo used for proportions and the finned-tube look.</figcaption></figure>
+        <figure><img id="fig2Img" alt="Fig. 2 schematic"><figcaption>Fig. 2 — reference numbers come from here.</figcaption></figure>
+      </div>
+      <div class="row">
+        <label class="f">Drawing (PNG, JPG or PDF)<input type="file" id="fDraw" accept="image/png,image/jpeg,application/pdf"></label>
+        <label class="f" id="pgWrap" hidden>PDF page<input type="number" id="pdfPage" min="1" value="1" style="width:6em"></label>
+      </div>
+      <label class="f">Optional photo of the real unit<input type="file" id="fPhoto" accept="image/png,image/jpeg"></label>
+      <label class="f">Hints for Claude (optional)<textarea id="hints" placeholder="e.g. flue gas flows upward; tubes are horizontal; 8 passes; duct is 1.9 m wide"></textarea></label>
+      <div class="row"><button class="go" id="bRead" type="button">Read drawing with Claude</button><button id="bStop" type="button" hidden>Stop</button></div>
+      <div class="status" id="aiStatus" role="status"></div>
+    </div>
+  </aside>
+</main>
+
+<section class="band parts" style="padding-top:0">
+  <div class="head">
+    <div><h2>Parts list</h2><div class="small" id="pNote">Built-in reading of US 3,910,236 — no AI call. Edit any cell, then Build 3D.</div></div>
+    <div class="row"><button id="bAdd" type="button">Add part</button><button class="go" id="bBuild" type="button">Build 3D</button></div>
+  </div>
+  <div class="status" id="bStatus" role="status"></div>
+  <div class="scroll"><table id="tbl"><thead><tr><th>#</th><th>id</th><th>type</th><th>label</th><th>ref no.</th><th>size</th><th>position x, y, z</th><th>connections</th><th>params (JSON)</th><th>explode</th><th></th></tr></thead><tbody></tbody></table></div>
+  <details><summary>Flow order (water routes and flue gas)</summary><p class="small">Water routes list part ids in the order the water passes them. Flue gas rises through the listed duct and casing parts.</p><textarea id="flows" spellcheck="false"></textarea></details>
+  <details><summary>Whole model JSON</summary><textarea id="raw" spellcheck="false"></textarea><div class="row" style="margin-top:8px"><button id="bRaw" type="button">Apply JSON</button><button id="bCopy" type="button">Copy JSON</button></div></details>
+  <details class="limits"><summary>Size and params by type</summary>
+    <ul>
+      <li><b>duct, casing, box</b>: size = width, height, depth (m). casing params: wall, openFront.</li>
+      <li><b>finned_coil</b>: size = straight tube length, top-to-bottom pass span, front-to-back circuit span. params: passes, circuits, tubeOD, finOD, finPitch, stub, header (left/right).</li>
+      <li><b>header</b>: size = length, diameter; params.axis. <b>pipe</b>: size = diameter; params.points (absolute), material.</li>
+      <li><b>valve3</b>: size = body size; params.ports, portRefs, actuator, actuatorRef. <b>fan</b>: diameter. <b>sensor</b>: length, diameter. <b>tank</b>: diameter, height. <b>boiler</b>: diameter, length. <b>arrow</b>: length; params.dir, kind (gas/water/air).</li>
+    </ul>
+  </details>
+</section>
+
+<script type="application/json" id="example-data">/*EXAMPLE*/</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/renderers/CSS2DRenderer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/exporters/GLTFExporter.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
+<script>/*MODEL*/</script>
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const IMG = { sheet: '{{SHEET}}', photo: '{{PHOTO}}', fig2: '{{FIG2}}' };
+const EXAMPLE = JSON.parse($('#example-data').textContent);
+const clone = (o) => JSON.parse(JSON.stringify(o));
+let data = clone(EXAMPLE), built = null, mixer = null, actions = {}, selId = null, selBox = null, dirty = false;
+const src = { draw: null, photo: null, isExample: true };
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- viewer ---------- */
+const host = $('#stage');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+host.prepend(renderer.domElement);
+const lr = new THREE.CSS2DRenderer(); lr.domElement.className = 'labels'; host.insertBefore(lr.domElement, host.children[1]);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x161b20);
+const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new THREE.RoomEnvironment(), 0.04).texture;
+const cam = new THREE.PerspectiveCamera(38, 1, 0.05, 300);
+const ctl = new THREE.OrbitControls(cam, renderer.domElement); ctl.enableDamping = true;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x2a3440, 0.55));
+const sun = new THREE.DirectionalLight(0xffffff, 1.0); sun.position.set(5, 9, 7); scene.add(sun);
+const grid = new THREE.GridHelper(24, 48, 0x3c4752, 0x252c33); scene.add(grid);
+const clock = new THREE.Clock();
+const ro = new ResizeObserver(() => { const w = host.clientWidth, h = host.clientHeight; renderer.setSize(w, h, false); lr.setSize(w, h); cam.aspect = w / Math.max(h, 1); cam.updateProjectionMatrix(); });
+ro.observe(host);
+renderer.setAnimationLoop(() => { const dt = clock.getDelta(); if (mixer) mixer.update(dt); if (selBox) selBox.update(); ctl.update(); renderer.render(scene, cam); lr.render(scene, cam); });
+
+function fit() {
+  if (!built) return;
+  const bb = new THREE.Box3().setFromObject(built.root), c = bb.getCenter(new THREE.Vector3()), rad = bb.getSize(new THREE.Vector3()).length() / 2;
+  const fov = (cam.fov * Math.PI) / 180, hf = Math.min(fov, 2 * Math.atan(Math.tan(fov / 2) * cam.aspect));
+  cam.position.copy(c).add(new THREE.Vector3(0.5, 0.35, 1).normalize().multiplyScalar((rad / Math.sin(hf / 2)) * 0.82));
+  ctl.target.copy(c); ctl.update();
+  grid.position.y = bb.min.y - 0.01;
+}
+function disposeBuilt() {
+  if (!built) return;
+  built.root.traverse((o) => { if (o.isCSS2DObject && o.element) o.element.remove(); if (o.geometry) o.geometry.dispose(); });
+  scene.remove(built.root); if (mixer) mixer.stopAllAction();
+  if (selBox) { scene.remove(selBox); selBox = null; }
+}
+function build() {
+  let r;
+  try { r = P2G.build(THREE, data); } catch (e) { setStatus('#bStatus', 'Build failed: ' + e.message, true); return false; }
+  disposeBuilt();
+  built = r;
+  r.labels.forEach((l) => { const pp = r.info[l.id] && r.info[l.id].p; if (!l.sub && pp && !pp.ref && pp.type !== 'arrow') return; const d = document.createElement('div'); d.className = 'lbl' + (l.sub ? ' sub' : ''); d.textContent = l.text; const o = new THREE.CSS2DObject(d); o.position.copy(l.local); l.obj.add(o); });
+  scene.add(r.root);
+  mixer = new THREE.AnimationMixer(r.root); actions = {};
+  r.clips.forEach((c) => (actions[c.name] = mixer.clipAction(c)));
+  document.querySelectorAll('#anims [data-clip]').forEach((cb) => { cb.disabled = !actions[cb.dataset.clip]; playClip(cb.dataset.clip, cb.checked); });
+  applyWire(); fit();
+  let tris = 0; r.root.traverse((o) => { if (o.isMesh) tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; });
+  $('#mTitle').textContent = (data.meta && data.meta.title) || 'Model';
+  $('#mStats').textContent = `${data.parts.length} parts · ${Math.round(tris / 1000)}k triangles · ${r.clips.length} animations`;
+  dirty = false; $('#bBuild').textContent = 'Build 3D';
+  if (selId) select(selId, false);
+  return true;
+}
+function playClip(name, on) { const a = actions[name]; if (!a) return; if (on) { a.reset(); a.play(); } else a.stop(); }
+function applyWire() { const w = $('#tWire').checked; if (built) built.root.traverse((o) => { if (o.material) o.material.wireframe = w; }); }
+document.querySelectorAll('#anims [data-clip]').forEach((cb) => { if (reduce) cb.checked = false; cb.addEventListener('change', () => playClip(cb.dataset.clip, cb.checked)); });
+$('#tLabels').addEventListener('change', (e) => { lr.domElement.style.display = e.target.checked ? '' : 'none'; });
+$('#tWire').addEventListener('change', applyWire);
+$('#bFit').addEventListener('click', fit);
+
+// click a part in 3D to find its row
+const ray = new THREE.Raycaster(); let down = null;
+renderer.domElement.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerup', (e) => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 4 || !built) return;
+  const r = renderer.domElement.getBoundingClientRect();
+  ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), cam);
+  const hit = ray.intersectObject(built.root, true).find((h) => h.object.visible && h.object.scale.x > 0.01);
+  let o = hit && hit.object; while (o && !(o.userData && o.userData.id)) o = o.parent;
+  if (o) select(o.userData.id, true);
+});
+function select(id, scroll) {
+  selId = id;
+  document.querySelectorAll('#tbl tbody tr').forEach((tr) => tr.classList.toggle('sel', tr.dataset.id === id));
+  if (selBox) { scene.remove(selBox); selBox = null; }
+  const it = built && built.info[id];
+  if (it) { selBox = new THREE.BoxHelper(it.g, 0xffb000); scene.add(selBox); }
+  if (scroll) { const tr = document.querySelector(`#tbl tbody tr[data-id="${CSS.escape(id)}"]`); if (tr) tr.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' }); }
+}
+
+/* ---------- parts table ---------- */
+const fmt = (a) => (Array.isArray(a) ? a.map((v) => +(+v).toFixed(4)).join(', ') : '');
+const nums = (s) => String(s).split(/[,;\s]+/).filter(Boolean).map(Number);
+function markDirty() { dirty = true; $('#bBuild').textContent = 'Build 3D •'; }
+function cell(tr, cls, el) { const td = document.createElement('td'); td.className = cls; td.appendChild(el); tr.appendChild(td); return el; }
+function inp(v, onChange, cls) { const i = document.createElement('input'); i.value = v; i.className = cls || ''; i.addEventListener('change', () => { const ok = onChange(i.value); i.classList.toggle('bad', ok === false); if (ok !== false) markDirty(); }); return i; }
+function renderTable() {
+  const tb = $('#tbl tbody'); tb.textContent = '';
+  data.parts.forEach((p, i) => {
+    const tr = document.createElement('tr'); tr.dataset.id = p.id; if (p.confidence === 'low') { tr.className = 'low'; tr.title = 'Claude marked this part as a guess'; }
+    const n = document.createElement('span'); n.textContent = i + 1; cell(tr, 'n', n);
+    cell(tr, 'c-id', inp(p.id, (v) => { v = v.trim().replace(/[^\w-]/g, '_'); if (!v || data.parts.some((q) => q !== p && q.id === v)) return false; renameId(p.id, v); p.id = v; tr.dataset.id = v; }));
+    const sel = document.createElement('select'); P2G.TYPES.forEach((t) => { const o = document.createElement('option'); o.value = o.textContent = t; sel.appendChild(o); }); sel.value = p.type;
+    sel.addEventListener('change', () => { p.type = sel.value; markDirty(); }); cell(tr, 'c-type', sel);
+    cell(tr, 'c-label', inp(p.label || '', (v) => { p.label = v; }));
+    cell(tr, 'c-ref', inp(p.ref || '', (v) => { p.ref = v.trim(); }));
+    cell(tr, 'c-size', inp(fmt(p.size), (v) => { const a = nums(v); if (!a.length || a.some((x) => !Number.isFinite(x))) return false; p.size = a; }));
+    const parI = inp(JSON.stringify(p.params || {}), (v) => { try { const o = JSON.parse(v || '{}'); if (typeof o !== 'object' || Array.isArray(o)) return false; p.params = o; } catch (e) { return false; } });
+    cell(tr, 'c-pos', inp(fmt(p.pos), (v) => {
+      const a = nums(v); if (a.length !== 3 || a.some((x) => !Number.isFinite(x))) return false;
+      if (p.type === 'pipe' && p.params && Array.isArray(p.params.points)) { const d = a.map((x, k) => x - (p.pos ? +p.pos[k] || 0 : 0)); p.params.points = p.params.points.map((pt) => pt.map((x, k) => +(+x + d[k]).toFixed(4))); parI.value = JSON.stringify(p.params); }
+      p.pos = a;
+    }));
+    cell(tr, 'c-con', inp((p.connections || []).join(', '), (v) => { p.connections = v.split(',').map((s) => s.trim()).filter(Boolean); }));
+    cell(tr, 'c-par', parI);
+    cell(tr, 'c-exp', inp(p.explode ? fmt(p.explode) : '', (v) => { if (!v.trim()) { delete p.explode; return; } const a = nums(v); if (a.length !== 3 || a.some((x) => !Number.isFinite(x))) return false; p.explode = a; }));
+    const del = document.createElement('button'); del.type = 'button'; del.textContent = 'Remove'; del.setAttribute('aria-label', 'Remove part ' + (p.label || p.id));
+    del.addEventListener('click', () => { data.parts.splice(data.parts.indexOf(p), 1); renderTable(); markDirty(); }); cell(tr, '', del);
+    tr.addEventListener('focusin', () => select(p.id, false));
+    tb.appendChild(tr);
+  });
+  $('#flows').value = JSON.stringify(data.flows || {}, null, 1);
+  $('#raw').value = JSON.stringify(data, null, 1);
+}
+function renameId(a, b) {
+  data.parts.forEach((q) => { q.connections = (q.connections || []).map((c) => (c === a ? b : c)); });
+  const f = data.flows || {}; if (f.gas && f.gas.parts) f.gas.parts = f.gas.parts.map((c) => (c === a ? b : c));
+  (f.water || []).forEach((r) => { r.parts = (r.parts || []).map((c) => (c === a ? b : c)); });
+  $('#flows').value = JSON.stringify(data.flows || {}, null, 1);
+}
+$('#flows').addEventListener('input', markDirty);
+$('#bAdd').addEventListener('click', () => { let k = data.parts.length + 1; while (data.parts.some((p) => p.id === 'part' + k)) k++; data.parts.push({ id: 'part' + k, type: 'box', label: 'New part', ref: '', size: [0.4, 0.3, 0.3], pos: [0, 0, 0], connections: [], params: {} }); renderTable(); markDirty(); const rows = document.querySelectorAll('#tbl tbody tr'); rows[rows.length - 1].querySelector('input').focus(); });
+$('#bBuild').addEventListener('click', () => {
+  try { data.flows = JSON.parse($('#flows').value || '{}'); } catch (e) { setStatus('#bStatus', 'Flow order is not valid JSON: ' + e.message, true); return; }
+  if (document.querySelector('#tbl input.bad')) { setStatus('#bStatus', 'Fix the red cells first.', true); return; }
+  if (build()) { setStatus('#bStatus', 'Built ' + new Date().toLocaleTimeString() + '.'); $('#raw').value = JSON.stringify(data, null, 1); }
+});
+$('#bRaw').addEventListener('click', () => { try { data = normalize(JSON.parse($('#raw').value)); renderTable(); build(); setStatus('#bStatus', 'JSON applied and built.'); } catch (e) { setStatus('#bStatus', 'JSON not applied: ' + e.message, true); } });
+$('#bCopy').addEventListener('click', () => { navigator.clipboard.writeText(JSON.stringify(data, null, 1)).then(() => setStatus('#bStatus', 'JSON copied.'), () => setStatus('#bStatus', 'Copy was blocked — select the text and copy it.', true)); });
+function setStatus(sel, msg, err) { const el = $(sel); el.textContent = msg; el.classList.toggle('err', !!err); }
+
+function normalize(o) {
+  if (!o || !Array.isArray(o.parts)) throw new Error('no "parts" array');
+  const ids = new Set(), n3 = (a) => (Array.isArray(a) ? [0, 1, 2].map((k) => (Number.isFinite(+a[k]) ? +a[k] : 0)) : [0, 0, 0]);
+  const parts = o.parts.filter((p) => p && typeof p === 'object').map((p, i) => {
+    let id = String(p.id || (p.type || 'part') + '_' + (i + 1)).replace(/[^\w-]/g, '_'); while (ids.has(id)) id += '_'; ids.add(id);
+    const q = p.params && typeof p.params === 'object' && !Array.isArray(p.params) ? clone(p.params) : {};
+    const type = P2G.TYPES.includes(p.type) ? p.type : 'box';
+    if (Array.isArray(q.points)) q.points = q.points.filter(Array.isArray).map(n3);
+    const out = { id, type, label: String(p.label || ''), ref: p.ref == null ? '' : String(p.ref), size: (Array.isArray(p.size) ? p.size : [p.size]).map(Number).filter(Number.isFinite), pos: n3(p.pos), connections: Array.isArray(p.connections) ? p.connections.map(String) : [], params: q };
+    if (type === 'pipe' && q.points && q.points.length) out.pos = q.points[0].slice();
+    if (Array.isArray(p.explode)) out.explode = n3(p.explode);
+    if (p.confidence) out.confidence = String(p.confidence);
+    return out;
+  });
+  const f = o.flows && typeof o.flows === 'object' ? clone(o.flows) : {};
+  if (f.water && !Array.isArray(f.water)) f.water = [f.water];
+  return { meta: Object.assign({ units: 'm' }, o.meta && typeof o.meta === 'object' ? o.meta : {}), parts, flows: f };
+}
+
+/* ---------- drawing input ---------- */
+const b64Blob = (uri) => { const [h, b] = uri.split(','), bin = atob(b), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Blob([u], { type: h.slice(5, h.indexOf(';')) }); };
+function showExample() {
+  $('#srcImg').src = IMG.sheet; $('#photoImg').src = IMG.photo; $('#fig2Img').src = IMG.fig2; $('#exThumbs').hidden = false;
+  src.draw = b64Blob(IMG.sheet); src.photo = b64Blob(IMG.photo); src.isExample = true;
+}
+$('#bExample').addEventListener('click', () => { showExample(); data = clone(EXAMPLE); renderTable(); build(); $('#pNote').textContent = 'Built-in reading of US 3,910,236 — no AI call. Edit any cell, then Build 3D.'; setStatus('#aiStatus', ''); });
+const loadScript = (u) => new Promise((res, rej) => { const s = document.createElement('script'); s.src = u; s.onload = res; s.onerror = () => rej(new Error('could not load ' + u)); document.head.appendChild(s); });
+const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+let pdfDoc = null;
+async function renderPdfPage(n) {
+  const page = await pdfDoc.getPage(n), v0 = page.getViewport({ scale: 1 }), sc = 1800 / Math.max(v0.width, v0.height), vp = page.getViewport({ scale: sc });
+  const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+  const cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height);
+  await page.render({ canvasContext: cx, viewport: vp }).promise;
+  return new Promise((res) => c.toBlob(res, 'image/png'));
+}
+async function downscale(file, max) {
+  const bmp = await createImageBitmap(file), k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  const cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height); cx.drawImage(bmp, 0, 0, c.width, c.height);
+  return new Promise((res) => c.toBlob(res, 'image/png'));
+}
+async function takeDrawing(file) {
+  if (!file) return;
+  setStatus('#aiStatus', 'Opening ' + file.name + '…');
+  try {
+    if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) {
+      if (!window.pdfjsLib) { await loadScript(PDFJS + 'pdf.worker.min.js'); await loadScript(PDFJS + 'pdf.min.js'); pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js'; }
+      pdfDoc = await pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+      $('#pgWrap').hidden = false; $('#pdfPage').max = pdfDoc.numPages; $('#pdfPage').value = Math.min(+$('#pdfPage').value || 1, pdfDoc.numPages);
+      src.draw = await renderPdfPage(+$('#pdfPage').value);
+      setStatus('#aiStatus', `PDF has ${pdfDoc.numPages} page(s). Showing page ${$('#pdfPage').value}; pick the page with the drawing.`);
+    } else { pdfDoc = null; $('#pgWrap').hidden = true; src.draw = await downscale(file, 1800); setStatus('#aiStatus', 'Drawing loaded. Read it with Claude, or build from the table.'); }
+    if (src.isExample) src.photo = null;
+    src.isExample = false; $('#exThumbs').hidden = true; $('#srcImg').src = URL.createObjectURL(src.draw);
+  } catch (e) { setStatus('#aiStatus', 'Could not open that file: ' + e.message, true); }
+}
+$('#fDraw').addEventListener('change', (e) => takeDrawing(e.target.files[0]));
+$('#pdfPage').addEventListener('change', async () => { if (!pdfDoc) return; const n = Math.max(1, Math.min(pdfDoc.numPages, +$('#pdfPage').value || 1)); src.draw = await renderPdfPage(n); $('#srcImg').src = URL.createObjectURL(src.draw); setStatus('#aiStatus', 'Showing page ' + n + '.'); });
+$('#fPhoto').addEventListener('change', async (e) => { const f = e.target.files[0]; if (!f) return; src.photo = await downscale(f, 1000); setStatus('#aiStatus', 'Photo added; Claude will use it for proportions.'); });
+const drop = $('#drop');
+['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', (e) => takeDrawing(e.dataTransfer.files[0]));
+
+/* ---------- Claude reads the drawing ---------- */
+let sample = null, dl = null, abort = null;
+const use = (n) => (window.claude && typeof window.claude.use === 'function' ? window.claude.use(n).catch(() => null) : Promise.resolve(null));
+use('sample').then((s) => { sample = s; if (!s) { $('#bRead').disabled = true; setStatus('#aiStatus', 'Reading drawings with Claude works when this tool is opened inside Claude. Here you can still edit the parts list, build and download.'); } });
+use('downloads').then((d) => { dl = d; });
+function promptFor(hints, hasPhoto) {
+  const ex = clone(EXAMPLE); ex.parts = ex.parts.filter((p) => ['ductL', 'casing', 'coil', 'h21', 'n25', 'p28', 'v30', 'p35', 't42', 'c44', 'aGasIn'].includes(p.id));
+  ex.flows = { gas: EXAMPLE.flows.gas, water: [{ name: 'through coil', parts: ['p28', 'n25', 'h21', 'coil', 'h22', 'n26', 'p2629', 'v30', 'p35'] }] };
+  return `You read 2D engineering and patent drawings and turn them into a parts list for a parametric 3D builder of process equipment (ducts, heat-exchanger coils, headers, piping, valves, control boxes).
+The first image is the drawing${hasPhoto ? '; the second image is a photo of the real equipment — use it for proportions, counts of tubes/rows and general look' : ''}.
+
+Return ONLY one JSON object, no prose and no code fences, with keys "meta", "parts", "flows".
+
+Conventions: metres; +Y is up; the drawing sheet's horizontal is X and vertical is Y; +Z points out of the sheet toward the viewer (depth). Put the main equipment near the origin. Where the drawing gives no dimension, estimate realistic sizes for this kind of equipment. "pos" is the part centre, except for pipes: a pipe's geometry is params.points (absolute points; elbows are added automatically at corners) and its pos equals its first point. Every pipe must start and end exactly where it connects: a header end, a valve port (valve pos + 0.5*size along the port direction), a box face or another pipe. Route pipes in a plane in front of the equipment (z about +0.3 m beyond its front face) so they do not pass through solids.
+
+Use the drawing's reference numerals as "ref" (string, e.g. "11", "D", "FS") and the drawing's own words for "label". Never invent numerals; leave ref "" when a part has none. When you guess a part or a dimension, add "confidence":"low" to that part.
+
+Part fields: id (short, unique), type, label, ref, size (array), pos [x,y,z], connections (ids), params (object), optional explode [dx,dy,dz] for the exploded view.
+Types:
+- duct: size [w,h,d], thin open sheet duct; flue gas flows along it.
+- casing: size [w,h,d] walls around a coil; params {wall, openFront:true}.
+- finned_coil: serpentine finned tube bank with U-bends. size [straight tube length along X, vertical span from first to last pass, depth span of parallel circuits]; params {passes, circuits, tubeOD, finOD, finPitch, stub (tube extension to the headers), header:"left"|"right"}. The first pass starts at the top on the header side.
+- header: size [length, diameter]; params {axis:"x"|"y"|"z"}.
+- pipe: size [diameter]; params {points:[[x,y,z],...], material:"pipe"|"signal"|"air", flanges:true|false}. Use material "signal" for electrical lines and "air" for pneumatic lines.
+- valve3: three-way valve; size [body size]; params {ports:{in1:"-x",in2:"-y",out:"+x"}, portRefs:{in1:"29",...}, actuator:"+y", actuatorRef:"36"}.
+- box: size [w,h,d] controllers, transducers, blowers, control boxes; params {dial:true|false}.
+- fan: size [diameter]; params {axis, blades}.
+- sensor: rod sensor such as an averaging thermocouple; size [length, diameter]; params {axis, head:true|false}.
+- tank: size [diameter, height]. boiler: size [diameter, length]; params {axis}.
+- arrow: flow arrow; size [length]; params {dir:"+y" or [x,y,z], kind:"gas"|"water"|"air"}.
+flows: {"gas":{"parts":[duct/casing ids the gas passes],"dir":"+y","count":40}, "water":[{"name":"...","parts":[ids in the exact order the liquid passes them: pipe, header, finned_coil, header, pipe, valve3, pipe ...]}]}. Put a by-pass or second path in its own route.
+meta: {"title","source","units":"m","notes"} — in notes list what you inferred or could not read.
+
+Example of a good answer for a different drawing (US 3,910,236 economizer), shortened:
+${JSON.stringify(ex)}
+${hints ? '\nThe user adds: ' + hints : ''}`;
+}
+function extractJSON(t) { const a = t.indexOf('{'), b = t.lastIndexOf('}'); if (a < 0 || b <= a) throw new Error('the answer had no JSON object'); return JSON.parse(t.slice(a, b + 1)); }
+$('#bRead').addEventListener('click', async () => {
+  if (!sample) return;
+  if (!src.draw) { setStatus('#aiStatus', 'Add a drawing first.', true); return; }
+  const lim = await sample.limits().catch(() => ({}));
+  if (!lim.images) { setStatus('#aiStatus', 'Image reading is not available in this view.', true); return; }
+  abort = new AbortController(); $('#bRead').disabled = true; $('#bStop').hidden = false;
+  setStatus('#aiStatus', 'Claude is reading the drawing…');
+  const imgs = [src.draw].concat(src.photo ? [src.photo] : []);
+  try {
+    const res = await sample(promptFor($('#hints').value.trim(), !!src.photo), { images: imgs, modelTier: 'complex', signal: abort.signal, onText: ({ text }) => setStatus('#aiStatus', text && text !== 'Thinking...' ? `Claude is writing the parts list… ${text.length.toLocaleString()} characters` : 'Claude is reading the drawing…') });
+    const obj = normalize(extractJSON(res.text));
+    if (!obj.parts.length) throw new Error('no parts were found');
+    data = obj; renderTable(); markDirty();
+    const low = obj.parts.filter((p) => p.confidence === 'low').length;
+    $('#pNote').textContent = 'Read by Claude from your drawing' + (obj.meta.notes ? ' — notes: ' + obj.meta.notes : '') + '. Check it, then Build 3D.';
+    setStatus('#aiStatus', `Found ${obj.parts.length} parts${low ? `, ${low} marked as guesses (amber edge)` : ''}. Correct the table, then press Build 3D.`);
+    $('#bBuild').focus();
+  } catch (e) {
+    const code = e && e.code;
+    if (code === 'not_granted') { $('#bRead').hidden = true; setStatus('#aiStatus', 'Claude access was not granted for this page.', true); }
+    else if (code === 'rate_limited') setStatus('#aiStatus', 'Too many requests just now; wait a minute and try again.', true);
+    else if (e && e.name === 'AbortError') setStatus('#aiStatus', 'Stopped.');
+    else setStatus('#aiStatus', 'Could not read the drawing: ' + ((e && e.message) || e), true);
+  } finally { $('#bRead').disabled = false; $('#bStop').hidden = true; abort = null; }
+});
+$('#bStop').addEventListener('click', () => { if (abort) abort.abort(); });
+
+/* ---------- export ---------- */
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = (u) => { let c = 0xffffffff; for (let i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+function zip(files) {
+  const enc = new TextEncoder(), chunks = [], cen = []; let off = 0;
+  files.forEach((f) => {
+    const name = enc.encode(f.name), crc = crc32(f.data), h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(8, 0, true); h.setUint32(14, crc, true); h.setUint32(18, f.data.length, true); h.setUint32(22, f.data.length, true); h.setUint16(26, name.length, true);
+    chunks.push(new Uint8Array(h.buffer), name, f.data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint32(16, crc, true); c.setUint32(20, f.data.length, true); c.setUint32(24, f.data.length, true); c.setUint16(28, name.length, true); c.setUint32(42, off, true);
+    cen.push(new Uint8Array(c.buffer), name);
+    off += 30 + name.length + f.data.length;
+  });
+  const csz = cen.reduce((s, a) => s + a.length, 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, csz, true); e.setUint32(16, off, true);
+  return new Blob(chunks.concat(cen, [new Uint8Array(e.buffer)]), { type: 'application/zip' });
+}
+const slug = () => (((data.meta && data.meta.title) || 'model').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 48) || 'model');
+function exportGLB() { const r = P2G.build(THREE, data); return new Promise((res, rej) => new THREE.GLTFExporter().parse(r.root, (b) => res(new Uint8Array(b)), rej, { binary: true, animations: r.clips })); }
+function glbSummary(u) { const dv = new DataView(u.buffer, u.byteOffset), len = dv.getUint32(12, true), j = JSON.parse(new TextDecoder().decode(u.subarray(20, 20 + len))); return { magic: dv.getUint32(0, true) === 0x46546c67, anims: (j.animations || []).map((a) => a.name), nodes: (j.nodes || []).length }; }
+function browserSave(filename, blob, note) {
+  try { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); setStatus('#bStatus', note || 'Saved ' + filename + '.'); }
+  catch (e) { setStatus('#bStatus', 'Download failed: ' + e.message, true); }
+}
+async function save(filename, blob, note) {
+  if (!dl) { browserSave(filename, blob, note); return; }
+  try { await dl.save({ filename, data: blob }); setStatus('#bStatus', note || 'Saved ' + filename + '.'); }
+  catch (e) { const c = e && e.code; setStatus('#bStatus', c === 'declined' ? 'Download cancelled.' : c === 'rate_limited' ? 'A download prompt is already open.' : c === 'host_unavailable' ? 'This app cannot save files; open the page in a browser.' : 'Download failed: ' + ((e && e.message) || c), c !== 'declined'); }
+}
+$('#bGlb').addEventListener('click', async () => {
+  $('#bGlb').disabled = true; setStatus('#bStatus', 'Exporting .glb with animations…');
+  try {
+    const glb = await exportGLB(), s = glbSummary(glb), name = slug();
+    if (!s.magic) throw new Error('exporter did not return a binary glTF');
+    const json = new TextEncoder().encode(JSON.stringify(data, null, 1));
+    const readme = new TextEncoder().encode(`${name}.glb — made with Patent2GLB\nAnimations: ${s.anims.join(', ')}\nUnits: metres, +Y up. Node names start with the drawing's reference numbers; node extras carry id/type/ref/label.\n`);
+    if (!dl) { browserSave(name + '.glb', new Blob([glb], { type: 'model/gltf-binary' }), `Saved ${name}.glb (${(glb.length / 1048576).toFixed(1)} MB, animations: ${s.anims.join(', ')}).`); return; }
+    const z = zip([{ name: name + '.glb', data: glb }, { name: name + '.parts.json', data: json }, { name: 'README.txt', data: readme }]);
+    await save(name + '-glb.zip', z, `Saved ${name}.glb (${(glb.length / 1048576).toFixed(1)} MB, animations: ${s.anims.join(', ')}) inside a .zip — unzip to get the .glb.`);
+  } catch (e) { setStatus('#bStatus', 'Export failed: ' + e.message, true); }
+  finally { $('#bGlb').disabled = false; }
+});
+$('#bJson').addEventListener('click', () => save(slug() + '.parts.json', new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' })));
+
+/* ---------- start: example, no AI call ---------- */
+showExample(); renderTable(); build();
+window.__p2g = { exportGLB, glbSummary, get data() { return data; }, zip };
+}
+</script>
+</body>
+</html>

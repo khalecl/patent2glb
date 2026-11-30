@@ -1,0 +1,46 @@
+{
+  "meta": {
+    "title": "Economizer for steam boiler — US 3,910,236",
+    "source": "US Patent 3,910,236 (J. H. Merritt Jr., 1975), Fig. 1 and Fig. 2, plus photo of a built unit for proportions",
+    "units": "m",
+    "notes": "Fig. 2 is schematic; depth (Z), circuit count and dimensions are inferred from the photo. Flue gas rises through duct D; feedwater enters the top header (counter-flow) and leaves at the bottom. Control unit 41 = controller 44 + I/P transducer 45."
+  },
+  "parts": [
+    {"id":"ductL","type":"duct","label":"Flue gas duct (inlet)","ref":"D","size":[1.9,0.8,1.0],"pos":[0,-1.05,0],"connections":["casing"],"explode":[0,-0.9,0]},
+    {"id":"casing","type":"casing","label":"Side wall 15 / passage 16","ref":"15","size":[1.9,1.3,1.0],"pos":[0,0,0],"connections":["ductL","ductU","coil"],"params":{"wall":0.03,"openFront":true},"explode":[0,0,-1.4]},
+    {"id":"ductU","type":"duct","label":"Flue gas duct (outlet)","ref":"D","size":[1.9,0.8,1.0],"pos":[0,1.05,0],"connections":["casing","fan"],"explode":[0,0.9,0]},
+    {"id":"fan","type":"fan","label":"Fan unit","ref":"14","size":[0.85],"pos":[0,1.05,0],"connections":["ductU"],"params":{"axis":"y","blades":6},"explode":[0,1.8,0]},
+    {"id":"coil","type":"finned_coil","label":"Economizer coil (tubes 20, fins 24)","ref":"11","size":[2.0,1.125,0.8],"pos":[0,0,0],"connections":["h21","h22"],"params":{"passes":8,"circuits":5,"tubeOD":0.038,"finOD":0.085,"finPitch":0.028,"stub":0.12,"header":"left"},"explode":[0,0,0]},
+    {"id":"h21","type":"header","label":"Inlet header","ref":"21","size":[1.0,0.11],"pos":[-1.12,0.5625,0.02],"connections":["coil","n25"],"params":{"axis":"z"},"explode":[-0.55,0.15,0]},
+    {"id":"h22","type":"header","label":"Exit header","ref":"22","size":[1.0,0.11],"pos":[-1.12,-0.5625,0.02],"connections":["coil","n26"],"params":{"axis":"z"},"explode":[-0.55,-0.15,0]},
+    {"id":"n25","type":"pipe","label":"Feedwater inlet","ref":"25","size":[0.06],"pos":[-1.12,0.5625,0.52],"connections":["h21","p28"],"params":{"points":[[-1.12,0.5625,0.52],[-1.12,0.5625,0.78]]},"explode":[-0.55,0.15,0.3]},
+    {"id":"n26","type":"pipe","label":"Feedwater outlet","ref":"26","size":[0.06],"pos":[-1.12,-0.5625,0.52],"connections":["h22","p2629"],"params":{"points":[[-1.12,-0.5625,0.52],[-1.12,-0.5625,0.78]]},"explode":[-0.55,-0.15,0.3]},
+    {"id":"fs","type":"tank","label":"Feedwater source","ref":"FS","size":[0.6,0.7],"pos":[-2.6,-1.7,0.78],"connections":["p28"],"explode":[-0.8,-0.3,0.6]},
+    {"id":"p28","type":"pipe","label":"Supply pipe from FS","ref":"28","size":[0.06],"pos":[-2.6,-1.2,0.78],"connections":["fs","n25","p34"],"params":{"points":[[-2.6,-1.2,0.78],[-2.6,0.5625,0.78],[-1.12,0.5625,0.78]]},"explode":[-0.8,0.1,0.6]},
+    {"id":"p34","type":"pipe","label":"By-pass pipe","ref":"34","size":[0.05],"pos":[-1.9,0.5625,0.78],"connections":["p28","v30"],"params":{"points":[[-1.9,0.5625,0.78],[-1.9,-2.05,0.78],[1.58,-2.05,0.78],[1.58,-1.76,0.78]]},"explode":[-0.2,-0.4,0.9]},
+    {"id":"p2629","type":"pipe","label":"Coil outlet line to valve inlet 29","ref":"","size":[0.06],"pos":[-1.12,-0.5625,0.78],"connections":["n26","v30"],"params":{"points":[[-1.12,-0.5625,0.78],[-1.12,-1.6,0.78],[1.42,-1.6,0.78]]},"explode":[-0.3,-0.25,0.6]},
+    {"id":"v30","type":"valve3","label":"Three-way by-pass valve","ref":"30","size":[0.32],"pos":[1.58,-1.6,0.78],"connections":["p2629","p34","p35","pn"],"params":{"ports":{"in1":"-x","in2":"-y","out":"+x"},"portRefs":{"in1":"29","in2":"32","out":"31"},"actuator":"+y","actuatorRef":"36"},"explode":[0.5,-0.35,0.9]},
+    {"id":"p35","type":"pipe","label":"Outlet pipe to FC","ref":"35","size":[0.06],"pos":[1.74,-1.6,0.78],"connections":["v30","boiler"],"params":{"points":[[1.74,-1.6,0.78],[3.25,-1.6,0.78]]},"explode":[0.9,-0.35,0.8]},
+    {"id":"boiler","type":"boiler","label":"Steam boiler","ref":"B","size":[1.3,2.2],"pos":[3.9,-1.35,0],"connections":["p35"],"params":{"axis":"z"},"explode":[1.3,0,0]},
+    {"id":"t42","type":"sensor","label":"Averaging thermocouple","ref":"42","size":[1.86,0.02],"pos":[0.02,0.64,0],"connections":["s40"],"params":{"axis":"x","head":false},"explode":[0.5,0.45,0.5]},
+    {"id":"s40","type":"box","label":"Temperature sensor","ref":"40","size":[0.16,0.14,0.14],"pos":[1.06,0.64,0],"connections":["t42","w4044"],"params":{"dial":false},"explode":[0.8,0.45,0.5]},
+    {"id":"w4044","type":"pipe","label":"Thermocouple signal","ref":"","size":[0.016],"pos":[1.14,0.64,0],"connections":["s40","c44"],"params":{"points":[[1.14,0.64,0],[1.4,0.64,0],[1.4,1.0,0],[1.4,1.0,0.78],[1.8,1.0,0.78]],"material":"signal","flanges":false},"explode":[0.85,0.45,0.5]},
+    {"id":"c44","type":"box","label":"Thermocouple controller (control unit 41)","ref":"44","size":[0.5,0.36,0.25],"pos":[2.05,1.0,0.78],"connections":["w4044","w4445"],"explode":[0.9,0.6,0.6]},
+    {"id":"w4445","type":"pipe","label":"Control signal","ref":"","size":[0.016],"pos":[2.3,1.0,0.78],"connections":["c44","t45"],"params":{"points":[[2.3,1.0,0.78],[2.74,1.0,0.78]],"material":"signal","flanges":false},"explode":[0.95,0.6,0.6]},
+    {"id":"t45","type":"box","label":"Current-to-pneumatic transducer","ref":"45","size":[0.42,0.32,0.25],"pos":[2.95,1.0,0.78],"connections":["w4445","air","pn"],"params":{"dial":false},"explode":[1.0,0.6,0.6]},
+    {"id":"air","type":"pipe","label":"Instrument air in","ref":"","size":[0.02],"pos":[3.7,1.0,0.78],"connections":["t45"],"params":{"points":[[3.7,1.0,0.78],[3.16,1.0,0.78]],"material":"air","flanges":false},"explode":[1.0,0.6,0.6]},
+    {"id":"pn","type":"pipe","label":"Pneumatic line to actuator 36","ref":"","size":[0.02],"pos":[2.95,0.84,0.78],"connections":["t45","v30"],"params":{"points":[[2.95,0.84,0.78],[2.95,-0.95,0.78],[1.58,-0.95,0.78],[1.58,-1.15,0.78]],"material":"air","flanges":false},"explode":[0.75,0.1,0.75]},
+    {"id":"aGasIn","type":"arrow","label":"Flue gas in","ref":"","size":[0.6],"pos":[0,-1.8,0],"connections":["ductL"],"params":{"dir":"+y","kind":"gas"},"explode":[0,-1.2,0]},
+    {"id":"aGasOut","type":"arrow","label":"Flue gas out","ref":"","size":[0.6],"pos":[0,1.8,0],"connections":["ductU"],"params":{"dir":"+y","kind":"gas"},"explode":[0,2.1,0]},
+    {"id":"aFS","type":"arrow","label":"From FS","ref":"","size":[0.35],"pos":[-2.6,-0.75,0.95],"connections":["p28"],"params":{"dir":"+y","kind":"water"},"explode":[-0.8,0.1,0.6]},
+    {"id":"aFC","type":"arrow","label":"To FC","ref":"FC","size":[0.35],"pos":[2.55,-1.45,0.95],"connections":["p35"],"params":{"dir":"+x","kind":"water"},"explode":[0.9,-0.35,0.8]},
+    {"id":"aAir","type":"arrow","label":"Air in","ref":"","size":[0.3],"pos":[3.5,1.15,0.78],"connections":["air"],"params":{"dir":"-x","kind":"air"},"explode":[1.0,0.6,0.6]}
+  ],
+  "flows": {
+    "gas": {"parts":["ductL","casing","ductU"],"dir":"+y","count":42},
+    "water": [
+      {"name":"through coil","parts":["p28","n25","h21","coil","h22","n26","p2629","v30","p35"],"spacing":0.45},
+      {"name":"by-pass","parts":["p34","v30","p35"],"spacing":0.9}
+    ]
+  }
+}
