@@ -115,6 +115,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
       <label class="chip"><input type="checkbox" data-clip="ValveTurn" checked> Valves / louvers</label>
       <label class="chip"><input type="checkbox" id="tLabels" checked> Labels</label>
       <label class="chip"><input type="checkbox" id="tWire"> Wireframe</label>
+      <label class="chip" title="Bake number-and-name tags into the downloaded .glb"><input type="checkbox" id="tGlbLabels"> Labels in .glb</label>
       <button id="bFit" type="button">Reset view</button>
     </div>
   </section>
@@ -183,6 +184,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
       <label class="chip"><input type="radio" name="arMode" value="explode" checked> Exploded view — drag Apple's timeline slider to take it apart</label>
       <label class="chip"><input type="radio" name="arMode" value="run"> Running — gas, air and water flowing, fans and valves turning</label>
     </fieldset>
+    <label class="f">Labels in AR<select id="arLabels"><option value="full">Tags with number and name</option><option value="num">Number tags + legend board beside the model</option><option value="none">No labels</option></select></label>
     <label class="f">Size on the table<select id="arSize"><option value="0.6">60 cm long</option><option value="0.3">30 cm long</option><option value="1.2">1.2 m long</option><option value="0">Real size</option></select></label>
     <div id="arPhone" hidden><button class="go" id="arGo" type="button">Prepare AR</button></div>
     <div id="arDesk"><div id="qrBox" class="qr"></div><p class="small" id="qrNote"></p>
@@ -798,7 +800,7 @@ function zip(files) {
   return new Blob(chunks.concat(cen, [new Uint8Array(e.buffer)]), { type: 'application/zip' });
 }
 const slug = () => (((data.meta && data.meta.title) || 'model').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 48) || 'model');
-function exportGLB() { const r = P2G.build(THREE, data); return new Promise((res, rej) => new THREE.GLTFExporter().parse(r.root, (b) => res(new Uint8Array(b)), rej, { binary: true, animations: r.clips })); }
+function exportGLB() { const r = P2G.build(THREE, data); if ($('#tGlbLabels').checked) P2G.addTags(THREE, r, { mode: 'full' }); return new Promise((res, rej) => new THREE.GLTFExporter().parse(r.root, (b) => res(new Uint8Array(b)), rej, { binary: true, animations: r.clips })); }
 function glbSummary(u) { const dv = new DataView(u.buffer, u.byteOffset), len = dv.getUint32(12, true), j = JSON.parse(new TextDecoder().decode(u.subarray(20, 20 + len))); return { magic: dv.getUint32(0, true) === 0x46546c67, anims: (j.animations || []).map((a) => a.name), nodes: (j.nodes || []).length }; }
 function browserSave(filename, blob, note) {
   try { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); setStatus('#bStatus', note || 'Saved ' + filename + '.'); }
@@ -830,6 +832,7 @@ const canAR = (() => { try { return document.createElement('a').relList.supports
 const arState = { blob: null, key: '', link: null };
 const arMode = () => (document.querySelector('input[name=arMode]:checked') || {}).value || 'explode';
 const arSize = () => +$('#arSize').value;
+const arLabels = () => $('#arLabels').value;
 const b64u = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 32768) s += String.fromCharCode.apply(null, u8.subarray(i, i + 32768)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const unb64u = (t) => { const s = atob(t.replace(/-/g, '+').replace(/_/g, '/')); const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
 // QR alphanumeric mode packs these 42 characters at 5.5 bits each (space, % and + are left out so the link stays clean)
@@ -841,7 +844,7 @@ async function inflate(u8) { const out = new Response(new Blob([u8]).stream().pi
 async function unsqueeze(t) { return inflate(unb64u(t)); }
 function slim(d) { const c = clone(d); if (c.meta) { delete c.meta.legend; delete c.meta.notes; } c.parts.forEach((p) => { delete p.connections; if (p.confidence !== 'low') delete p.confidence; }); return c; }
 async function phoneLink() {   // -> { url, segs: [[text, QR mode], ...] }
-  const tail = `&ar=${arMode()}&s=${arSize()}`, cur = JSON.stringify(data);
+  const tail = `&ar=${arMode()}&s=${arSize()}&l=${arLabels()}`, cur = JSON.stringify(data);
   const ex = cur === JSON.stringify(EXAMPLE) ? 'eco' : cur === JSON.stringify(EXAMPLE2) ? 'hr' : '';
   if (ex) { const url = PUBLIC_URL + '#ex=' + ex + tail; return { url, segs: [[url, 'Byte']] }; }
   const z = await deflate(slim(data)), head = PUBLIC_URL + '#n=' + z.length + '&a=', body = enc42(z);
@@ -855,17 +858,19 @@ async function drawQR() {
   box.innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
   $('#qrNote').textContent = `Scan with the iPhone camera. Hold the phone so the whole code fills the camera view. The model travels inside the link (${url.length} characters); nothing is uploaded. Opens the public GitHub copy of this tool.`;
 }
-async function makeUSDZ(mode, size) {
+async function makeUSDZ(mode, size, labels) {
   const T = await import('three'), { USDZExporter } = await import('three/addons/exporters/USDZExporter.js');
-  const b = P2G.build(T, data, { finSpacing: 2 }), clip = P2G.arClip(T, b, mode), scene = P2G.arWrap(T, b, size);
+  const b = P2G.build(T, data, { finSpacing: 2 });
+  P2G.addTags(T, b, { mode: labels, title: (data.meta && data.meta.title) || '' });
+  const clip = P2G.arClip(T, b, mode), scene = P2G.arWrap(T, b, size);
   const buf = await new USDZExporter().parseAsync(scene, { quickLookCompatible: true, animations: [clip] });
   return new Blob([buf], { type: 'model/vnd.usdz+zip' });
 }
 async function prepareAR() {
-  const key = JSON.stringify(data) + '|' + arMode() + '|' + arSize();
+  const key = JSON.stringify(data) + '|' + arMode() + '|' + arSize() + '|' + arLabels();
   if (arState.blob && arState.key === key) return arState.blob;
   setStatus('#arStatus', 'Building the AR file…');
-  const t0 = performance.now(); arState.blob = await makeUSDZ(arMode(), arSize()); arState.key = key;
+  const t0 = performance.now(); arState.blob = await makeUSDZ(arMode(), arSize(), arLabels()); arState.key = key;
   setStatus('#arStatus', `AR file ready (${(arState.blob.size / 1048576).toFixed(1)} MB, ${((performance.now() - t0) / 1000).toFixed(1)} s).`);
   return arState.blob;
 }
@@ -886,6 +891,7 @@ $('#arGo').addEventListener('click', () => {
 });
 document.querySelectorAll('input[name=arMode]').forEach((r) => r.addEventListener('change', () => { resetAR(); if (!canAR) drawQR(); }));
 $('#arSize').addEventListener('change', () => { resetAR(); if (!canAR) drawQR(); });
+$('#arLabels').addEventListener('change', () => { resetAR(); if (!canAR) drawQR(); });
 $('#bAR').addEventListener('click', () => {
   $('#arPhone').hidden = !canAR; $('#arDesk').hidden = canAR; setStatus('#arStatus', '');
   if (!canAR) drawQR().catch((e) => { $('#qrNote').textContent = 'Could not make the link: ' + e.message; });
@@ -917,6 +923,7 @@ async function fromHash() {
   if (h.get('ar')) {
     const m = document.querySelector(`input[name=arMode][value="${h.get('ar') === 'run' ? 'run' : 'explode'}"]`); if (m) m.checked = true;
     if (h.get('s') && [...$('#arSize').options].some((o) => o.value === h.get('s'))) $('#arSize').value = h.get('s');
+    if (h.get('l') && [...$('#arLabels').options].some((o) => o.value === h.get('l'))) $('#arLabels').value = h.get('l');
     $('#bAR').click();
   }
 }

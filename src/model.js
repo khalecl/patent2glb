@@ -477,7 +477,7 @@ P2G.build = function (THREE, data, opts) {
     let anchor;
     if (p.type === 'pipe' && it.path) { const w = toW(id, it.path); anchor = w[Math.floor(w.length / 2)].clone(); anchor.y += 0.08; }
     else anchor = new THREE.Vector3((bb.min.x + bb.max.x) / 2, bb.max.y + 0.06, (bb.min.z + bb.max.z) / 2);
-    labels.push({ obj: it.g, local: it.g.worldToLocal(anchor.clone()), text: (p.ref ? p.ref + ' · ' : '') + (p.label || p.type), id });
+    labels.push({ obj: it.g, local: it.g.worldToLocal(anchor.clone()), text: (p.ref ? p.ref + ' \u00b7 ' : '') + (p.label || p.type), id });
     (it.subLabels || []).forEach((sl) => labels.push({ obj: it.g, local: sl.local, text: sl.text, id, sub: true }));
     if (Array.isArray(p.explode)) it.explode = V(p.explode);
     else { const c = bb.getCenter(new THREE.Vector3()).sub(center); it.explode = c.lengthSq() < 1e-4 ? new THREE.Vector3() : c.normalize().multiplyScalar(diag * (p.type === 'pipe' ? 0.06 : 0.12)); }
@@ -640,6 +640,99 @@ P2G.arClip = function (THREE, built, mode) {
     });
   });
   return new THREE.AnimationClip('ARRun', D, tracks);
+};
+// Baked 3D labels: two-sided text tags on leader lines, parented to their parts (so they follow the exploded view),
+// turned to face outward from the model. mode 'full' = "21 · Inlet header", 'num' = "21" plus a legend board beside the model.
+P2G.addTags = function (THREE, built, o) {
+  o = o || {}; const mode = o.mode || 'full'; if (mode === 'none') return 0;
+  const mk = o.makeCanvas || (() => document.createElement('canvas'));
+  built.root.updateMatrixWorld(true);
+  const bb = new THREE.Box3().setFromObject(built.root), size = bb.getSize(new THREE.Vector3()), ctr = bb.getCenter(new THREE.Vector3());
+  const L = Math.max(size.x, size.y, size.z), H = L * (mode === 'num' ? 0.028 : 0.024);
+  const srgb = (t) => { if ('colorSpace' in t) t.colorSpace = THREE.SRGBColorSpace; else t.encoding = THREE.sRGBEncoding; t.needsUpdate = true; return t; };
+  const lineMat = new THREE.MeshStandardMaterial({ color: 0x20252b, roughness: 0.8 }); lineMat.name = 'label leader';
+  function texCanvas(text, badge) {
+    const c = mk(), x = c.getContext('2d'), fs = 64, pad = badge ? 22 : 30;
+    x.font = `600 ${fs}px Arial, Helvetica, sans-serif`;
+    const w = Math.max(badge ? 112 : 160, Math.ceil(x.measureText(text).width) + pad * 2), h = 104;
+    c.width = w; c.height = h;
+    x.font = `600 ${fs}px Arial, Helvetica, sans-serif`;
+    const r = badge ? h / 2 : 22;
+    x.beginPath(); x.moveTo(r, 4); x.lineTo(w - r, 4); x.arcTo(w - 4, 4, w - 4, r, r - 4); x.lineTo(w - 4, h - r); x.arcTo(w - 4, h - 4, w - r, h - 4, r - 4); x.lineTo(r, h - 4); x.arcTo(4, h - 4, 4, h - r, r - 4); x.lineTo(4, r); x.arcTo(4, 4, r, 4, r - 4); x.closePath();
+    x.fillStyle = badge ? '#ffb000' : '#14181c'; x.fill(); x.lineWidth = 6; x.strokeStyle = badge ? '#14181c' : '#ffb000'; x.stroke();
+    x.fillStyle = badge ? '#14181c' : '#ffffff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, w / 2, h / 2 + 3);
+    return c;
+  }
+  function plate(canvas, height, name) {
+    const tex = srgb(new THREE.CanvasTexture(canvas));
+    const m = new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.85, roughness: 1, metalness: 0, alphaTest: 0.5 }); m.name = 'label ' + name;
+    const w = height * canvas.width / canvas.height, g = new THREE.Group(); g.name = 'label: ' + name;
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(w, height), m); f.name = 'label front';
+    const b = new THREE.Mesh(new THREE.PlaneGeometry(w, height), m); b.name = 'label back'; b.rotation.y = Math.PI;
+    g.add(f, b); g.userData.w = w; return g;
+  }
+  const placed = [], items = [];
+  built.labels.forEach((l) => {
+    const it = built.info[l.id]; if (!it) return; const p = it.p;
+    if (!l.sub && !p.ref && p.type !== 'arrow') return;
+    if (mode === 'num' && !l.sub && !p.ref) return;                    // arrows have no number
+    const text = l.sub || mode === 'num' ? String(l.sub ? l.text : p.ref) : (p.ref ? p.ref + ' \u00b7 ' : '') + String(p.label || p.type).slice(0, 30);
+    items.push({ l, it, text, small: !!l.sub, world: l.obj.localToWorld(l.local.clone()), cv: texCanvas(text, mode === 'num' || !!l.sub) });
+  });
+  if (!items.length) return 0;
+  // pack every tag into one texture sheet (one image in the file instead of one per tag)
+  const W = 2048, gap = 6; let x = 0, y = 0, rowH = 0;
+  items.forEach((t) => { const w = Math.min(t.cv.width, W - gap); if (x + w + gap > W) { x = 0; y += rowH + gap; rowH = 0; } t.ax = x; t.ay = y; x += w + gap; rowH = Math.max(rowH, t.cv.height); });
+  const atlas = mk(); atlas.width = W; atlas.height = Math.max(8, Math.pow(2, Math.ceil(Math.log2(y + rowH + gap))));
+  const ax = atlas.getContext('2d'); items.forEach((t) => ax.drawImage(t.cv, t.ax, t.ay));
+  const tex = srgb(new THREE.CanvasTexture(atlas)); tex.generateMipmaps = true;
+  const tagMat = new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.85, roughness: 1, metalness: 0, alphaTest: 0.5 }); tagMat.name = 'labels';
+  const AH = atlas.height;
+  function tagMesh(t, h) {
+    const w = h * t.cv.width / t.cv.height, g = new THREE.Group(); g.name = 'label: ' + t.text; g.userData.w = w;
+    [0, Math.PI].forEach((ry, k) => {
+      const geo = new THREE.PlaneGeometry(w, h), uv = geo.attributes.uv;
+      for (let i = 0; i < uv.count; i++) uv.setXY(i, (t.ax + uv.getX(i) * t.cv.width) / W, 1 - (t.ay + t.cv.height) / AH + uv.getY(i) * (t.cv.height / AH));
+      const m = new THREE.Mesh(geo, tagMat); m.name = k ? 'label back' : 'label front'; m.rotation.y = ry; g.add(m);
+    });
+    return g;
+  }
+  items.sort((a, b) => a.world.y - b.world.y || a.world.x - b.world.x);
+  items.forEach((t) => {
+    const { l, small, world, text } = t, h = small ? H * 0.75 : H, tag = tagMesh(t, h), w = tag.userData.w;
+    let lift = small ? 0 : h * 0.9;
+    const boxAt = (yy) => new THREE.Box3(new THREE.Vector3(world.x - w / 2, world.y + yy - h / 2, world.z - w / 2), new THREE.Vector3(world.x + w / 2, world.y + yy + h / 2, world.z + w / 2));
+    for (let k = 0; k < 8 && placed.some((bx) => bx.intersectsBox(boxAt(lift))); k++) lift += h * 1.15;
+    placed.push(boxAt(lift));
+    const holder = new THREE.Group(); holder.name = 'label ' + text;
+    holder.position.copy(l.local); l.obj.add(holder);
+    tag.position.y = lift; const d = new THREE.Vector3(world.x - ctr.x, 0, world.z - ctr.z);
+    tag.rotation.y = d.lengthSq() > 1e-6 ? Math.max(-0.52, Math.min(0.52, Math.atan2(d.x, d.z))) : 0; holder.add(tag);
+    if (lift > h * 0.55) { const len = lift - h / 2, stem = new THREE.Mesh(new THREE.CylinderGeometry(H * 0.035, H * 0.035, len, 6), lineMat); stem.name = 'label leader'; stem.position.y = len / 2; holder.add(stem); }
+  });
+  if (mode === 'num') {   // legend board beside the model
+    const rows = []; const seen = new Set();
+    built.labels.forEach((l) => { const it = built.info[l.id]; if (!it) return; const ref = l.sub ? l.text : it.p.ref; if (!ref || seen.has(ref)) return; seen.add(ref); rows.push([String(ref), l.sub ? (it.p.label || it.p.type) + ' — port' : String(it.p.label || it.p.type)]); });
+    rows.sort((a, b) => (parseFloat(a[0]) || 1e9) - (parseFloat(b[0]) || 1e9) || a[0].localeCompare(b[0]));
+    if (rows.length) {
+      const cols = rows.length > 14 ? 2 : 1, per = Math.ceil(rows.length / cols), lh = 64, colW = 820, c = mk();
+      c.width = cols * colW + 48; c.height = 120 + per * lh + 36; const x = c.getContext('2d');
+      x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height); x.strokeStyle = '#14181c'; x.lineWidth = 10; x.strokeRect(5, 5, c.width - 10, c.height - 10);
+      x.fillStyle = '#14181c'; x.textBaseline = 'middle';
+      x.font = '700 52px Arial, Helvetica, sans-serif'; x.fillText(String((o.title || built.root.name || 'Legend')).slice(0, 44), 30, 64);
+      rows.forEach(([r, t], i) => {
+        const cx = 30 + Math.floor(i / per) * colW, cy = 128 + (i % per) * lh + lh / 2;
+        x.fillStyle = '#ffb000'; x.beginPath(); x.arc(cx + 34, cy, 28, 0, Math.PI * 2); x.fill(); x.fillStyle = '#14181c';
+        x.font = '700 ' + (r.length > 2 ? 26 : 34) + 'px Arial, Helvetica, sans-serif'; x.textAlign = 'center'; x.fillText(r, cx + 34, cy + 2); x.textAlign = 'left';
+        x.font = '600 40px Arial, Helvetica, sans-serif'; x.fillText(t.slice(0, 30), cx + 82, cy + 2);
+      });
+      const bh = Math.max(size.y * 0.55, H * 7), board = plate(c, bh, 'legend board'), bw = board.userData.w;
+      board.name = 'legend board'; board.position.set(bb.max.x + bw / 2 + L * 0.03, bb.min.y + bh / 2 + L * 0.01, ctr.z + size.z * 0.3); board.rotation.y = -0.3;
+      built.root.add(board);
+    }
+  }
+  built.root.updateMatrixWorld(true);
+  return items.length;
 };
 // Wrap the model for AR: sitting on the floor (y = 0), centred, scaled so its longest side is `size` metres (0 = real size).
 P2G.arWrap = function (THREE, built, size) {

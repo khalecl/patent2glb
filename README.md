@@ -47,7 +47,9 @@ Apple's viewer plays one animation per file, so choose:
 - **Exploded view** — a 12-second assemble → explode animation. Because it is longer than 10 s, Quick Look shows its timeline slider: drag it to take the model apart and put it back together on your table.
 - **Running** — gas/air particles, water flow, fans and valves merged into one 12-second loop.
 
-Size: 60 cm, 30 cm, 1.2 m or real size; the model sits on the floor plane, and you can pinch to resize. **Download .usdz** saves the file for AirDrop. Labels and page buttons are not available inside Apple's viewer. (Safari on iOS has no WebXR AR, so page-controlled AR is not possible on iPhone.)
+Labels in AR: **tags with number and name** (two-sided signs on leader lines, turned toward the viewer, that move with their parts in the exploded view), **number tags + a legend board** standing beside the model (patent-figure style, good for quizzing students), or none. All tags share one texture sheet. The **Labels in .glb** toggle bakes the same tags into the downloaded .glb.
+
+Size: 60 cm, 30 cm, 1.2 m or real size; the model sits on the floor plane, and you can pinch to resize. **Download .usdz** saves the file for AirDrop. Page buttons are not available inside Apple's viewer, and the tags don't turn to follow you (Quick Look has no billboarding) — they are readable from front, back and at an angle. (Safari on iOS has no WebXR AR, so page-controlled AR is not possible on iPhone.)
 
 ## How the reading works
 
