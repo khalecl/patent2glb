@@ -36,6 +36,15 @@ Node names in the .glb start with the drawing's reference numbers; each part nod
 | Read a drawing with Claude | — | ✓ (no API key; uses the viewer's Claude access) |
 | Read a drawing with NVIDIA (free key) | ✓ via your CORS proxy | — (outside calls are blocked inside Claude) |
 
+## How the reading works
+
+1. **Step 1 — reference legend.** The reader lists every reference number on the sheets with the patent's own name for it (`21 — inlet header`) and a sentence on what flows where. The legend appears in an editable panel; correct it against the patent if needed. Untick "Two steps" to skip this.
+2. **Step 2 — parts list.** The reader gets the legend and must use exactly those numbers. "Make parts list from this legend" re-runs only this step after you edit the legend.
+3. **Pipes are routed by the builder.** The reader says what a pipe connects (`"from": "h21.end+", "to": "v30.in1"`); the builder draws it with elbows so it always meets the parts. Ports: header `end+`/`end-`; valve3 `in1`/`in2`/`out`; pipe `start`/`end`/`mid` (tee); finned_coil `in`/`out`; every part `top`/`bottom`/`left`/`right`/`front`/`back`. Explicit `points` still work.
+4. **Checks** under the 3D view: pipe ends that float (ends within 0.3 m of a port are snapped and reported as fixed), pipes whose ends name unknown parts, water routes that jump between parts, a reference number used for different kinds of part, legend numbers with no part, and parts with numbers not in the legend.
+
+The worked example inside the reader's instructions is a made-up air preheater (`examples/prompt-example.json`), so readers cannot copy the real examples' numbers or coordinates.
+
 ## Reading drawings with NVIDIA's free endpoints
 
 On the GitHub Pages version choose **Reader → NVIDIA build**, then fill in:
@@ -61,7 +70,7 @@ index.html          built single-file page (served by GitHub Pages)
 src/page.html       page template (UI, viewer, Claude reading, export)
 src/model.js        parametric builder: P2G.build(THREE, data) -> { root, clips, labels }
 src/example.json    the economizer parts list (read from US 3,910,236 + photo)
-examples/           more parts lists (US 4,040,477 heat recovery unit)
+examples/           US 4,040,477 heat recovery parts list; prompt-example.json (made-up format example given to the reader)
 src/img/            example drawing sheet, Fig. 2 and unit photo
 tools/build.py      inlines src/ into index.html
 tools/export_glb.js builds a parts JSON in Node and exports a .glb (same exporter as the page)

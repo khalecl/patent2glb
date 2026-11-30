@@ -305,21 +305,168 @@ P2G.build = function (THREE, data) {
   const root = new THREE.Group(); root.name = (data.meta && data.meta.title) || 'Patent2GLB model';
   root.userData = { generator: 'Patent2GLB', source: (data.meta && data.meta.source) || '' };
   const parts = (data.parts || []).filter((p) => p && P2G.TYPES.includes(p.type));
-  const info = {}, labels = [];
-  parts.forEach((p, i) => {
-    const id = p.id || 'p' + i, q = p.params || {}, s = Array.isArray(p.size) ? p.size : [];
+  const info = {}, labels = [], warnings = [];
+  const warnSeen = new Set();
+  const warn = (id, msg, fixed) => { const k = (id || '') + '|' + msg; if (warnSeen.has(k)) return; warnSeen.add(k); warnings.push({ id: id || '', msg, fixed: !!fixed }); };
+  const pid = (p, i) => p.id || 'p' + i;
+  function buildPart(p, i, qOverride) {
+    const id = pid(p, i), q = qOverride || p.params || {}, s = Array.isArray(p.size) ? p.size : [];
+    if (info[id]) { root.remove(info[id].g); }
     let r;
-    try { r = B[p.type](p, s, q); } catch (e) { r = { g: new THREE.Group(), err: e.message }; }
+    try { r = B[p.type](p, s, q); } catch (e) { r = { g: new THREE.Group(), err: e.message }; warn(id, 'could not be built: ' + e.message); }
     const g = r.g;
     g.name = ((p.ref ? p.ref + ' ' : '') + (p.label || p.type)).trim();
     g.userData = { id, type: p.type, ref: p.ref || '', label: p.label || '' };
     if (p.type === 'pipe') g.position.copy(r.origin || new THREE.Vector3()); else g.position.copy(V(p.pos || [0, 0, 0]));
     if (p.rot) g.rotation.set(...p.rot.map((d) => (num(d, 0) * Math.PI) / 180));
-    root.add(g);
-    info[id] = Object.assign({ p, g }, r);
-  });
+    root.add(g); g.updateMatrixWorld(true);
+    info[id] = Object.assign({ p, g, q }, r);
+  }
+  const routed = (p) => p.type === 'pipe' && p.params && (p.params.from || p.params.to);
+  // phase 1: everything except pipes that are routed from their connections
+  parts.forEach((p, i) => { if (!routed(p)) buildPart(p, i); });
   root.updateMatrixWorld(true);
   const toW = (id, pts) => pts.map((v) => v.clone().applyMatrix4(info[id].g.matrixWorld));
+
+  // ---------- ports: named connection points on every part ----------
+  const axisName = (d) => (!d ? 'y' : Math.abs(d.x) >= Math.abs(d.y) && Math.abs(d.x) >= Math.abs(d.z) ? 'x' : Math.abs(d.y) >= Math.abs(d.z) ? 'y' : 'z');
+  function facePorts(it) {
+    const bb = new THREE.Box3().setFromObject(it.g); if (bb.isEmpty()) return [];
+    const c = bb.getCenter(new THREE.Vector3()), mn = bb.min, mx = bb.max;
+    return [['top', [c.x, mx.y, c.z], [0, 1, 0]], ['bottom', [c.x, mn.y, c.z], [0, -1, 0]], ['left', [mn.x, c.y, c.z], [-1, 0, 0]], ['right', [mx.x, c.y, c.z], [1, 0, 0]], ['front', [c.x, c.y, mx.z], [0, 0, 1]], ['back', [c.x, c.y, mn.z], [0, 0, -1]]]
+      .map(([name, pp, d]) => ({ name, pos: V(pp), dir: V(d) }));
+  }
+  function portsOf(id) {
+    const it = info[id]; if (!it) return [];
+    const out = [], t = it.p.type;
+    if (t === 'header' && it.axis) { const c = it.g.getWorldPosition(new THREE.Vector3()), ax = it.axis.clone().transformDirection(it.g.matrixWorld); out.push({ name: 'end+', pos: c.clone().addScaledVector(ax, it.len / 2), dir: ax.clone() }, { name: 'end-', pos: c.clone().addScaledVector(ax, -it.len / 2), dir: ax.clone().negate() }); }
+    if (t === 'valve3' && it.ports) Object.keys(it.ports).forEach((k) => { const lp = it.ports[k]; out.push({ name: k, pos: lp.clone().applyMatrix4(it.g.matrixWorld), dir: lp.clone().normalize().transformDirection(it.g.matrixWorld) }); });
+    if ((t === 'pipe' || t === 'finned_coil') && it.path && it.path.length > 1) {
+      const w = toW(id, it.path), n = w.length, a = t === 'pipe' ? ['start', 'end'] : ['in', 'out'];
+      out.push({ name: a[0], pos: w[0], dir: w[0].clone().sub(w[1]).normalize() }, { name: a[1], pos: w[n - 1], dir: w[n - 1].clone().sub(w[n - 2]).normalize() });
+      if (t === 'pipe') { out.push({ name: 'mid', pos: w[Math.floor(n / 2)].clone(), dir: null }); return out; }
+    }
+    return out.concat(facePorts(it));
+  }
+  const centreOf = (spec) => { if (Array.isArray(spec)) return V(spec); const it = info[String(spec).split('.')[0]]; return it ? new THREE.Box3().setFromObject(it.g).getCenter(new THREE.Vector3()) : null; };
+  function resolveEnd(spec, towards, pipeId, which) {
+    if (Array.isArray(spec)) return { pos: V(spec), dir: null };
+    const [part, port] = String(spec).split('.');
+    if (!info[part]) { warn(pipeId, `${which} "${spec}": there is no part with id "${part}"`); return null; }
+    const ps = portsOf(part); if (!ps.length) { warn(pipeId, `${which} "${spec}": part has no connection points`); return null; }
+    let cand = port ? ps.filter((x) => x.name === port) : ps.filter((x) => x.name !== 'mid');
+    if (port && !cand.length) { warn(pipeId, `${which} "${spec}": "${part}" has no port "${port}" — it has ${[...new Set(ps.map((x) => x.name))].join(', ')}; used the nearest one`, true); cand = ps.filter((x) => x.name !== 'mid'); }
+    if (towards) cand = cand.slice().sort((a, b) => a.pos.distanceTo(towards) - b.pos.distanceTo(towards));
+    return cand[0];
+  }
+  function route(A, B, r, via) {
+    const lead = Math.max(0.12, r * 6), pts = [A.pos.clone()];
+    const a1 = A.dir ? A.pos.clone().addScaledVector(A.dir, lead) : A.pos.clone(), b1 = B.dir ? B.pos.clone().addScaledVector(B.dir, lead) : B.pos.clone();
+    pts.push(a1);
+    const go = (target, lastAx) => { const order = ['y', 'x', 'z'].filter((k) => k !== lastAx); if (lastAx) order.unshift(lastAx); let p = pts[pts.length - 1].clone(); order.forEach((k) => { if (Math.abs(p[k] - target[k]) > 1e-4) { p = p.clone(); p[k] = target[k]; pts.push(p); } }); };
+    (via || []).forEach((v) => go(V(v), null));
+    go(b1, B.dir ? axisName(B.dir) : null);
+    pts.push(B.pos.clone());
+    const clean = [];
+    pts.forEach((p) => { if (!clean.length || clean[clean.length - 1].distanceTo(p) > 1e-4) clean.push(p); });
+    for (let k = clean.length - 2; k > 0; k--) { const a = clean[k].clone().sub(clean[k - 1]).normalize(), b = clean[k + 1].clone().sub(clean[k]).normalize(); if (a.dot(b) > 0.9999) clean.splice(k, 1); }
+    return clean.map((v) => [+v.x.toFixed(4), +v.y.toFixed(4), +v.z.toFixed(4)]);
+  }
+  // phase 2: route pipes from their connections (pipes that start on other pipes wait for them)
+  {
+    let todo = parts.map((p, i) => [p, i]).filter(([p]) => routed(p));
+    const isWaiting = (d) => parts.some((pp, j) => pid(pp, j) === d && routed(pp) && !info[d]);
+    const depsOf = (q) => [q.from, q.to].filter((x) => typeof x === 'string').map((x) => x.split('.')[0]);
+    for (let pass = 0; pass < 8 && todo.length; pass++) {
+      const left = [];
+      todo.forEach(([p, i]) => {
+        const q = p.params, deps = depsOf(q);
+        if (pass < 7 && deps.some(isWaiting)) { left.push([p, i]); return; }
+        const id = pid(p, i), r = num((p.size || [])[0], 0.06) / 2;
+        if (!q.from || !q.to) { warn(id, 'routed pipe needs both "from" and "to"'); buildPart(p, i, Object.assign({}, q, { points: q.points || [] })); return; }
+        const A = resolveEnd(q.from, centreOf(q.to), id, 'from'), Bq = A && resolveEnd(q.to, A.pos, id, 'to');
+        if (!A || !Bq) { buildPart(p, i, Object.assign({}, q, { points: [] })); return; }
+        const points = route(A, Bq, r, q.via);
+        buildPart(p, i, Object.assign({}, q, { points }));
+        info[id].routedPoints = points;
+      });
+      if (left.length && left.length === todo.length) {
+        // no progress: pairs of pipes that point at each other form one run — route it once and split at the first bend
+        left.slice().forEach(([p, i]) => {
+          const id = pid(p, i); if (info[id]) return;
+          const q = p.params, keyP = ['from', 'to'].find((k) => typeof q[k] === 'string' && isWaiting(q[k].split('.')[0]));
+          if (!keyP) return;
+          const qid = q[keyP].split('.')[0], qe = left.find(([pp, j]) => pid(pp, j) === qid); if (!qe) return;
+          const [Q, qi] = qe, qq = Q.params, keyQ = ['from', 'to'].find((k) => typeof qq[k] === 'string' && qq[k].split('.')[0] === id);
+          if (!keyQ) return;
+          const xSpec = q[keyP === 'from' ? 'to' : 'from'], ySpec = qq[keyQ === 'from' ? 'to' : 'from'];
+          if (!xSpec || !ySpec || [xSpec, ySpec].some((sp) => typeof sp === 'string' && isWaiting(sp.split('.')[0]))) return;
+          const r = num((p.size || [])[0], 0.06) / 2, X = resolveEnd(xSpec, centreOf(ySpec), id, keyP === 'from' ? 'to' : 'from'), Y = X && resolveEnd(ySpec, X.pos, qid, keyQ === 'from' ? 'to' : 'from');
+          if (!X || !Y) return;
+          const path = route(X, Y, r, q.via), k = Math.min(1, path.length - 2) || 1;
+          const mine = path.slice(0, k + 1), theirs = path.slice(k);
+          buildPart(p, i, Object.assign({}, q, { points: keyP === 'to' ? mine : mine.slice().reverse() })); info[id].routedPoints = info[id].q.points;
+          buildPart(Q, qi, Object.assign({}, qq, { points: keyQ === 'from' ? theirs : theirs.slice().reverse() })); info[qid].routedPoints = info[qid].q.points;
+        });
+        todo = left.filter(([p, i]) => !info[pid(p, i)]);
+        if (todo.length === left.length) {
+          // still stuck: build each remaining pipe as a short stub from whichever end can be found, so pipes attached to it can connect
+          todo.forEach(([p, i]) => {
+            const id = pid(p, i), q = p.params, r = num((p.size || [])[0], 0.06) / 2;
+            const ok = (sp) => sp && !(typeof sp === 'string' && isWaiting(sp.split('.')[0])) && (Array.isArray(sp) || info[String(sp).split('.')[0]]);
+            if (ok(q.from) && ok(q.to)) {
+              const A2 = resolveEnd(q.from, centreOf(q.to), id, 'from'), B2 = A2 && resolveEnd(q.to, A2.pos, id, 'to');
+              if (A2 && B2) { buildPart(p, i, Object.assign({}, q, { points: route(A2, B2, r, q.via) })); return; }
+            }
+            const key = ok(q.from) ? 'from' : ok(q.to) ? 'to' : null;
+            if (!key) { buildPart(p, i, Object.assign({}, q, { points: [] })); warn(id, 'could not be placed — neither end connects to a known part'); return; }
+            const other = key === 'from' ? q.to : q.from, A = resolveEnd(q[key], centreOf(other), id, key);
+            if (!A) { buildPart(p, i, Object.assign({}, q, { points: [] })); return; }
+            const d = A.dir || new THREE.Vector3(0, 1, 0), E = A.pos.clone().addScaledVector(d, Math.max(0.4, r * 10));
+            const pts = [[A.pos.x, A.pos.y, A.pos.z], [E.x, E.y, E.z]];
+            buildPart(p, i, Object.assign({}, q, { points: key === 'from' ? pts : pts.reverse() }));
+            warn(id, `drawn as a short stub from its ${key === 'from' ? '"from"' : '"to"'} end because the other end could not be found`);
+          });
+          todo = [];
+        }
+        continue;
+      }
+      todo = left;
+    }
+    root.updateMatrixWorld(true);
+  }
+  // phase 3: checks — pipe ends that float, snapped when a port is close
+  {
+    const solid = Object.keys(info).filter((id) => info[id].p.type !== 'arrow' || true);
+    const boxes = {}; solid.forEach((id) => { boxes[id] = new THREE.Box3().setFromObject(info[id].g); });
+    parts.forEach((p, i) => {
+      const id = pid(p, i), it = info[id];
+      if (p.type !== 'pipe' || !it || !it.path || routed(p)) return;
+      const w = toW(id, it.path); let ends = [w[0], w[w.length - 1]], moved = false;
+      const pts = ((it.q && it.q.points) || []).map((a) => a.slice());
+      if (pts.length < 2) return;
+      const open = it.q.open === true ? ['start', 'end'] : Array.isArray(it.q.open) ? it.q.open : typeof it.q.open === 'string' ? [it.q.open] : [];
+      [0, 1].forEach((k) => {
+        const e = ends[k];
+        if (open.includes(k ? 'end' : 'start')) return;
+        let near = Infinity, nearId = '';
+        Object.keys(boxes).forEach((o) => { if (o === id || boxes[o].isEmpty()) return; const d = boxes[o].distanceToPoint(e); if (d < near) { near = d; nearId = o; } });
+        if (near <= 0.02) return;
+        let best = null;
+        if (info[nearId] && info[nearId].p.type === 'arrow' && near <= 0.3) return;
+        Object.keys(info).forEach((o) => { if (o === id || info[o].p.type === 'arrow') return; portsOf(o).forEach((pt) => { if (pt.name === 'mid') return; const d = pt.pos.distanceTo(e); if (d <= 0.3 && (!best || d < best.d)) best = { d, o, pt }; }); });
+        if (best) { pts[k ? pts.length - 1 : 0] = [best.pt.pos.x, best.pt.pos.y, best.pt.pos.z]; moved = true; warn(id, `${k ? 'end' : 'start'} was ${best.d.toFixed(2)} m from ${best.o}.${best.pt.name} — snapped onto it`, true); }
+        else warn(id, `${k ? 'end' : 'start'} floats ${near.toFixed(2)} m from the nearest part${nearId ? ' (' + nearId + ')' : ''}`);
+      });
+      if (moved) buildPart(p, i, Object.assign({}, it.q, { points: pts }));
+    });
+    // the same reference number on different kinds of part
+    const byRef = {};
+    parts.forEach((p, i) => { if (!p.ref) return; (byRef[p.ref] = byRef[p.ref] || []).push(p); });
+    Object.keys(byRef).forEach((r) => { const ts = [...new Set(byRef[r].map((p) => p.type))]; if (ts.length > 1) warn(byRef[r][0].id, `ref ${r} is used for different kinds of part: ${byRef[r].map((p) => p.id + ' (' + p.type + ')').join(', ')}`); });
+    parts.forEach((p, i) => (p.connections || []).forEach((c) => { if (!info[c] && !parts.some((pp, j) => pid(pp, j) === c)) warn(pid(p, i), `connections mention unknown part "${c}"`); }));
+    root.updateMatrixWorld(true);
+  }
 
   // labels + explode vectors
   const all = new THREE.Box3().setFromObject(root), center = all.getCenter(new THREE.Vector3()), diag = all.getSize(new THREE.Vector3()).length();
@@ -386,7 +533,7 @@ P2G.build = function (THREE, data) {
       if (!stm) return;
       const bb = new THREE.Box3();
       if (Array.isArray(stm.box) && stm.box.length === 2) { bb.expandByPoint(V(stm.box[0])); bb.expandByPoint(V(stm.box[1])); }
-      (stm.parts || []).forEach((id) => { if (info[id]) { const it = info[id]; const sz0 = (it.p.size || []).map((x) => num(x, 1)); const c = it.g.position; if (sz0.length >= 3) { bb.expandByPoint(new THREE.Vector3(c.x - sz0[0] / 2, c.y - sz0[1] / 2, c.z - sz0[2] / 2)); bb.expandByPoint(new THREE.Vector3(c.x + sz0[0] / 2, c.y + sz0[1] / 2, c.z + sz0[2] / 2)); } else bb.expandByObject(it.g); } });
+      (stm.parts || []).forEach((id) => { if (!info[id]) warn('', `gas stream "${stm.name || ''}" mentions unknown part "${id}"`); if (info[id]) { const it = info[id]; const sz0 = (it.p.size || []).map((x) => num(x, 1)); const c = it.g.position; if (sz0.length >= 3) { bb.expandByPoint(new THREE.Vector3(c.x - sz0[0] / 2, c.y - sz0[1] / 2, c.z - sz0[2] / 2)); bb.expandByPoint(new THREE.Vector3(c.x + sz0[0] / 2, c.y + sz0[1] / 2, c.z + sz0[2] / 2)); } else bb.expandByObject(it.g); } });
       if (bb.isEmpty()) return;
       const dir = dirVec(stm.dir || '+y'), n = Math.max(1, Math.min(200, Math.round(num(stm.count, 42)))), kind = stm.kind === 'air' ? 'airp' : 'gas';
       const sz = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
@@ -413,6 +560,7 @@ P2G.build = function (THREE, data) {
     if (!(data.flows && 'water' in data.flows) && !routes.length) { const ch = parts.filter((p) => ['pipe', 'header', 'finned_coil', 'valve3'].includes(p.type)).map((p) => p.id); if (ch.length) routes = [{ name: 'main', parts: ch }]; }
     const tracks = []; let T = 0; const built = [];
     routes.forEach((rt) => {
+      (rt.parts || []).forEach((id) => { if (!info[id]) warn('', `water route "${rt.name || ''}" mentions unknown part "${id}"`); });
       const ids = (rt.parts || []).filter((id) => info[id]), pts = [];
       ids.forEach((id, i) => {
         const it = info[id], prev = pts.length ? pts[pts.length - 1] : null;
@@ -431,6 +579,7 @@ P2G.build = function (THREE, data) {
           seg = toW(id, it.path);
           if (prev && seg[seg.length - 1].distanceTo(prev) < seg[0].distanceTo(prev)) seg.reverse();
         }
+        if (seg && prev && seg[0].distanceTo(prev) > 0.3) warn(id, `water route "${rt.name || ''}" jumps ${seg[0].distanceTo(prev).toFixed(2)} m from ${ids[i - 1]} to ${id} — they do not touch`);
         if (seg) pts.push(...seg);
       });
       if (pts.length > 1) { let L = 0; for (let i = 1; i < pts.length; i++) L += pts[i].distanceTo(pts[i - 1]); built.push({ rt, pts, L }); }
@@ -460,7 +609,7 @@ P2G.build = function (THREE, data) {
     });
     if (tracks.length) clips.push(new THREE.AnimationClip('ValveTurn', T, tracks));
   }
-  return { root, clips, labels, info };
+  return { root, clips, labels, info, warnings, ports: (id) => portsOf(id).map((x) => x.name) };
 };
 G.P2G = P2G;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

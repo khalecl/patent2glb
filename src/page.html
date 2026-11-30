@@ -77,6 +77,10 @@ td button{min-height:36px;padding:4px 10px}
 details{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-top:12px}
 summary{cursor:pointer;font-weight:600}
 details textarea{min-height:160px;font:13px/1.4 ui-monospace,Menlo,monospace;margin-top:8px}
+.checks{margin:0 0 12px;font-size:14px}.checks:empty{display:none}
+.checks h3{font-size:16px;margin:0 0 6px}.checks ul{margin:0;padding-left:0;list-style:none;display:grid;gap:4px}
+.checks li{display:flex;gap:8px;align-items:baseline}.checks li button{min-height:30px;padding:2px 8px;font-size:13px;flex:none}
+.checks li.fixed{color:var(--mute)}.checks .ok{color:var(--mute)}
 .limits{font-size:14px;color:var(--mute)}.limits ul{margin:6px 0 0;padding-left:18px}
 @media(max-width:900px){.work{grid-template-columns:minmax(0,1fr)}.stage{height:66vh;position:relative;top:0}.hud .meta{max-width:100%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -133,8 +137,10 @@ details textarea{min-height:160px;font:13px/1.4 ui-monospace,Menlo,monospace;mar
         <datalist id="nvModels"><option value="nvidia/nemotron-3.5-super-vl-120b-a12b"><option value="google/gemma-3-12b-it"><option value="google/gemma-3-4b-it"></datalist>
         <div class="row"><button id="bNvTest" type="button">Test connection</button><span class="small">Images are shrunk to under ~175 KB for NVIDIA's inline-image limit.</span></div>
       </div>
+      <label class="chip"><input type="checkbox" id="twoPass" checked> Two steps: list the reference numbers first, then the parts</label>
       <div class="row"><button class="go" id="bRead" type="button">Read drawing with Claude</button><button id="bStop" type="button" hidden>Stop</button></div>
       <div class="status" id="aiStatus" role="status"></div>
+      <details id="legWrap" hidden><summary>Reference legend (step 1)</summary><p class="small">One line per number: <code>ref — name</code>. Add <code>(not a part)</code> for numbers that are not separate parts. Correct it against the patent, then make the parts list from it.</p><textarea id="legText" spellcheck="false"></textarea><label class="f">What flows where<textarea id="legFlow" spellcheck="false" style="min-height:52px"></textarea></label><div class="row" style="margin-top:8px"><button id="bLegRun" type="button">Make parts list from this legend</button></div></details>
       <details id="ansWrap" hidden><summary>Last answer from the reader</summary><p class="small" id="ansInfo"></p><textarea id="ansText" spellcheck="false"></textarea><div class="row" style="margin-top:8px"><button id="bUseAns" type="button">Use this answer</button><span class="small">Fix the JSON here if needed, then use it.</span></div></details>
     </div>
   </aside>
@@ -146,6 +152,7 @@ details textarea{min-height:160px;font:13px/1.4 ui-monospace,Menlo,monospace;mar
     <div class="row"><button id="bAdd" type="button">Add part</button><button class="go" id="bBuild" type="button">Build 3D</button></div>
   </div>
   <div class="status" id="bStatus" role="status"></div>
+  <div class="checks" id="checks" aria-live="polite"></div>
   <div class="scroll"><table id="tbl"><thead><tr><th>#</th><th>id</th><th>type</th><th>label</th><th>ref no.</th><th>size</th><th>position x, y, z</th><th>connections</th><th>params (JSON)</th><th>explode</th><th></th></tr></thead><tbody></tbody></table></div>
   <details><summary>Flow order (water routes and flue gas)</summary><p class="small">Water routes list part ids in the order the water passes them. "gas" is one stream or a list of streams, each with parts or a box [[min],[max]], a direction and kind gas or air.</p><textarea id="flows" spellcheck="false"></textarea></details>
   <details><summary>Whole model JSON</summary><textarea id="raw" spellcheck="false"></textarea><div class="row" style="margin-top:8px"><button id="bRaw" type="button">Apply JSON</button><button id="bCopy" type="button">Copy JSON</button></div></details>
@@ -153,7 +160,8 @@ details textarea{min-height:160px;font:13px/1.4 ui-monospace,Menlo,monospace;mar
     <ul>
       <li><b>duct, casing, box</b>: size = width, height, depth (m). casing params: wall, openFront.</li>
       <li><b>finned_coil</b>: size = straight tube length, top-to-bottom pass span, front-to-back circuit span. params: passes, circuits, tubeOD, finOD, finPitch, stub, header (left/right).</li>
-      <li><b>header</b>: size = length, diameter; params.axis. <b>pipe</b>: size = diameter; params.points (absolute), material.</li>
+      <li><b>header</b>: size = length, diameter; params.axis. <b>pipe</b>: size = diameter; params.from / params.to = "partId.port" (routed automatically with elbows) or params.points (absolute); via, material, open ("start"/"end" for ends that leave the drawing).</li>
+      <li><b>Ports</b>: header end+ / end-; valve3 in1, in2, out; pipe start, end, mid; finned_coil in, out; every part top, bottom, left, right, front, back.</li>
       <li><b>finned_coil</b> as straight heat pipes: params serpentine:false, tubeAxis (x/y/z), tilt (degrees from horizontal).</li>
       <li><b>blower</b>: size = wheel diameter, width; params.axis (shaft). <b>louver</b> (dampers): size = width, height, depth; params facing (flow direction), blades, angle. <b>box</b>: params.plain for platforms, roofs, partitions, filters.</li>
       <li><b>valve3</b>: size = body size; params.ports, portRefs, actuator, actuatorRef. <b>fan</b>: diameter. <b>sensor</b>: length, diameter. <b>tank</b>: diameter, height. <b>boiler</b>: diameter, length. <b>arrow</b>: length; params.dir, kind (gas/water/air).</li>
@@ -163,6 +171,7 @@ details textarea{min-height:160px;font:13px/1.4 ui-monospace,Menlo,monospace;mar
 
 <script type="application/json" id="example-data">/*EXAMPLE*/</script>
 <script type="application/json" id="example2-data">/*EXAMPLE2*/</script>
+<script type="application/json" id="promptex-data">/*PROMPTEX*/</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/renderers/CSS2DRenderer.js"></script>
@@ -173,7 +182,7 @@ details textarea{min-height:160px;font:13px/1.4 ui-monospace,Menlo,monospace;mar
 {
 const $ = (s) => document.querySelector(s);
 const IMG = { sheet: '{{SHEET}}', photo: '{{PHOTO}}', fig2: '{{FIG2}}', hr: '{{HR}}' };
-const EXAMPLE = JSON.parse($('#example-data').textContent), EXAMPLE2 = JSON.parse($('#example2-data').textContent);
+const EXAMPLE = JSON.parse($('#example-data').textContent), EXAMPLE2 = JSON.parse($('#example2-data').textContent), PROMPT_EX = JSON.parse($('#promptex-data').textContent);
 const clone = (o) => JSON.parse(JSON.stringify(o));
 let data = clone(EXAMPLE), built = null, mixer = null, actions = {}, selId = null, selBox = null, dirty = false;
 const src = { draws: [], photo: null, isExample: true };
@@ -230,7 +239,32 @@ function build() {
   $('#mStats').textContent = `${data.parts.length} parts · ${Math.round(tris / 1000)}k triangles · ${r.clips.length} animations`;
   dirty = false; $('#bBuild').textContent = 'Build 3D';
   if (selId) select(selId, false);
+  renderChecks(r.warnings || []);
   return true;
+}
+function legendChecks() {
+  const lg = data.meta && data.meta.legend, out = [];
+  if (!lg || !Array.isArray(lg.items)) return out;
+  const used = new Set(data.parts.map((p) => String(p.ref || '').trim()).filter(Boolean)), known = new Set(lg.items.map((x) => x.ref));
+  data.parts.forEach((p) => p.params && p.params.portRefs && Object.values(p.params.portRefs).forEach((r) => used.add(String(r))));
+  data.parts.forEach((p) => p.params && p.params.actuatorRef && used.add(String(p.params.actuatorRef)));
+  lg.items.filter((x) => x.physical !== false && !used.has(x.ref)).forEach((x) => out.push({ id: '', msg: `no part for ref ${x.ref} (${x.name})` }));
+  [...used].filter((r) => !known.has(r)).forEach((r) => { const p = data.parts.find((q) => q.ref === r); out.push({ id: p ? p.id : '', msg: `ref ${r} is not in the legend — check it on the drawing` }); });
+  return out;
+}
+function renderChecks(ws) {
+  const all = ws.concat(legendChecks()), box = $('#checks'); box.textContent = '';
+  const open = all.filter((w) => !w.fixed), h = document.createElement('h3');
+  h.textContent = open.length ? `Checks — ${open.length} thing${open.length > 1 ? 's' : ''} to look at` : 'Checks';
+  box.appendChild(h);
+  if (!all.length) { const ok = document.createElement('p'); ok.className = 'ok'; ok.textContent = 'All pipes connect, water routes are continuous, references are consistent.'; ok.style.margin = '0'; box.appendChild(ok); return; }
+  const ul = document.createElement('ul');
+  open.concat(all.filter((w) => w.fixed)).forEach((w) => {
+    const li = document.createElement('li'); if (w.fixed) li.className = 'fixed';
+    if (w.id && data.parts.some((p) => p.id === w.id)) { const b = document.createElement('button'); b.type = 'button'; b.textContent = w.id; b.addEventListener('click', () => select(w.id, true)); li.appendChild(b); }
+    const t = document.createElement('span'); t.textContent = (w.fixed ? 'fixed: ' : '') + w.msg; li.appendChild(t); ul.appendChild(li);
+  });
+  box.appendChild(ul);
 }
 function playClip(name, on) { const a = actions[name]; if (!a) return; if (on) { a.reset(); a.play(); } else a.stop(); }
 function applyWire() { const w = $('#tWire').checked; if (built) built.root.traverse((o) => { if (o.material) o.material.wireframe = w; }); }
@@ -456,38 +490,64 @@ use('sample').then((s) => {
   readerUI();
 });
 use('downloads').then((d) => { dl = d; });
-function promptFor(hints, hasPhoto, nDraw, tiled) {
-  const ex = clone(EXAMPLE); ex.parts = ex.parts.filter((p) => ['ductL', 'casing', 'coil', 'h21', 'n25', 'p28', 'v30', 'p35', 't42', 'c44', 'aGasIn'].includes(p.id));
-  ex.flows = { gas: EXAMPLE.flows.gas, water: [{ name: 'through coil', parts: ['p28', 'n25', 'h21', 'coil', 'h22', 'n26', 'p2629', 'v30', 'p35'] }] };
-  return `You read 2D engineering and patent drawings and turn them into a parts list for a parametric 3D builder of process equipment (ducts, heat-exchanger coils, headers, piping, valves, control boxes).
-${tiled ? `The first image shows ${nDraw} sheets of the same patent or drawing set tiled side by side (each tile is one sheet).` : nDraw > 1 ? `The first ${nDraw} images are sheets of the same patent or drawing set.` : 'The first image is the drawing.'} Sheets can show different figures and views (perspective, cut-away, sections, plan, elevation) and can include text pages that say what each reference numeral is. Combine all views into ONE consistent 3D layout: take depth from plan and section views, and take part names from the text.${hasPhoto ? ' The last image is a photo of the real equipment — use it for proportions, counts of tubes/rows and general look.' : ''}
+function sheetsLine(nDraw, tiled, hasPhoto) {
+  return (tiled ? `The first image shows ${nDraw} sheets of the same patent or drawing set tiled side by side (each tile is one sheet).` : nDraw > 1 ? `The first ${nDraw} images are sheets of the same patent or drawing set.` : 'The first image is the drawing.')
+    + ' Sheets can show different figures and views (perspective, cut-away, sections, plan, elevation) and can include text pages that say what each reference numeral is.'
+    + (hasPhoto ? ' The last image is a photo of the real equipment — use it for proportions, counts of tubes/rows and general look.' : '');
+}
+function legendPrompt(hints, hasPhoto, nDraw, tiled) {
+  return `You read engineering and patent drawings. This is step 1 of 2: build the REFERENCE LEGEND only.
+${sheetsLine(nDraw, tiled, hasPhoto)}
 
+Find every reference numeral or letter written on the drawings or in the text (for example 11, 21, 30, D, FS, B). For each, give the name the patent itself uses. Read the text pages carefully — they say "a coil 11", "header 21" etc.
+Return ONLY one JSON object, no prose, no code fences:
+{"title": "short name of the invention", "source": "patent number and figures if visible", "legend": [{"ref": "11", "name": "economizer coil", "physical": true}], "flows": "1–3 sentences: what flows where and in which direction, using the reference numbers"}
+Set "physical": false for numbers that are not separate parts (the whole apparatus, an area, a passage, a line of section, a direction).
+If you cannot read a name, write "?" — never invent a number or a name. List each number once, sorted.
+${hints ? '\nThe user adds: ' + hints : ''}`;
+}
+function legendLines(lg) { return (lg.items || []).map((x) => `${x.ref} — ${x.name}${x.physical === false ? ' (not a part)' : ''}`).join('\n'); }
+function parseLegend(text, flows) {
+  const items = [];
+  String(text || '').split('\n').forEach((line) => { const m = line.match(/^\s*([^\s—–:-][^—–:]*?)\s*[—–:-]+\s*(.+?)\s*$/); if (!m) return; const notPart = /\(not a part\)\s*$/i.test(m[2]); items.push({ ref: m[1].trim(), name: m[2].replace(/\(not a part\)\s*$/i, '').trim(), physical: !notPart }); });
+  return { items, flows: String(flows || '').trim() };
+}
+function promptFor(hints, hasPhoto, nDraw, tiled, legend) {
+  const lgText = legend && legend.items && legend.items.length ? `
+REFERENCE LEGEND (from step 1, checked by the user). Use exactly these reference numbers with these names. Make a part for every physical number (several parts may share a number only when they are the same thing, e.g. two duct sections D). Do not use numbers that are not in this list.
+${legendLines(legend)}${legend.flows ? '\nWhat flows where: ' + legend.flows : ''}
+` : '';
+  return `You read 2D engineering and patent drawings and turn them into a parts list for a parametric 3D builder of process equipment (ducts, heat-exchanger coils, headers, piping, valves, blowers, louvers, control boxes).
+${sheetsLine(nDraw, tiled, hasPhoto)} Combine all views into ONE consistent 3D layout: take depth from plan and section views, and part names from the text.
+${lgText}
 Return ONLY one JSON object, no prose and no code fences, with keys "meta", "parts", "flows".
 
-Conventions: metres; +Y is up; the drawing sheet's horizontal is X and vertical is Y; +Z points out of the sheet toward the viewer (depth). Put the main equipment near the origin. Where the drawing gives no dimension, estimate realistic sizes for this kind of equipment. "pos" is the part centre, except for pipes: a pipe's geometry is params.points (absolute points; elbows are added automatically at corners) and its pos equals its first point. Every pipe must start and end exactly where it connects: a header end, a valve port (valve pos + 0.5*size along the port direction), a box face or another pipe. Route pipes in a plane in front of the equipment (z about +0.3 m beyond its front face) so they do not pass through solids.
+Conventions: metres; +Y is up; the drawing sheet's horizontal is X and vertical is Y; +Z points out of the sheet toward the viewer. Put the main equipment near the origin. Where the drawing gives no dimension, estimate realistic sizes for this kind of equipment — measure positions from THIS drawing. "pos" is the part centre.
 
-Use the drawing's reference numerals as "ref" (string, e.g. "11", "D", "FS") and the drawing's own words for "label". Never invent numerals; leave ref "" when a part has none. When you guess a part or a dimension, add "confidence":"low" to that part.
+PIPES: do not give coordinates. Give params.from and params.to as "partId.port"; the builder routes the pipe with elbows so it always meets the parts. Ports: header → "end+", "end-"; valve3 → its port names (in1, in2, out); pipe → "start", "end", "mid" (mid makes a tee); finned_coil → "in", "out"; every part also has "top", "bottom", "left", "right", "front", "back". Writing just "partId" lets the builder pick the nearest port. Optional params.via: [[x,y,z], …] waypoints. A pipe that comes from or leaves to outside the drawing connects to an arrow part placed where it leaves. Two pipes may join each other ("p1.end").
+
+Use the drawing's reference numerals as "ref" (string) and the drawing's own words for "label". Never invent numerals; leave ref "" when a part has none. When you guess a part or a dimension, add "confidence":"low" to that part.
 
 Part fields: id (short, unique), type, label, ref, size (array), pos [x,y,z], connections (ids), params (object), optional explode [dx,dy,dz] for the exploded view.
 Types:
-- duct: size [w,h,d], thin open sheet duct; flue gas flows along it.
+- duct: size [w,h,d], thin open sheet duct; gas flows along it.
 - casing: size [w,h,d] walls around a coil; params {wall, openFront:true}.
-- finned_coil: finned tube bank. Default is serpentine with U-bends. size [straight tube length along X, vertical span from first to last pass, depth span of parallel circuits]; params {passes, circuits, tubeOD, finOD, finPitch, stub (tube extension to the headers), header:"left"|"right"}. The first pass starts at the top on the header side. For straight finned tubes such as heat pipes use params {serpentine:false, tubeAxis:"x"|"y"|"z" (tube direction), tilt: degrees of the bank plane from horizontal (e.g. 45)}; then size [tube length, span across rows, depth span].
+- finned_coil: finned tube bank. size [straight tube length along X, vertical span from first to last pass, depth span of parallel circuits]; params {passes, circuits, tubeOD, finOD, finPitch, stub (tube extension to the headers), header:"left"|"right"}. Serpentine with U-bends by default; the first pass starts at the top on the header side. For straight finned tubes such as heat pipes use {serpentine:false, tubeAxis:"x"|"y"|"z", tilt: degrees of the bank plane from horizontal}.
 - header: size [length, diameter]; params {axis:"x"|"y"|"z"}.
-- pipe: size [diameter]; params {points:[[x,y,z],...], material:"pipe"|"signal"|"air", flanges:true|false}. Use material "signal" for electrical lines and "air" for pneumatic lines.
+- pipe: size [diameter]; params {from, to, via, material:"pipe"|"hot"|"signal"|"air", flanges:true|false}. "signal" for electrical lines, "air" for pneumatic lines.
 - valve3: three-way valve; size [body size]; params {ports:{in1:"-x",in2:"-y",out:"+x"}, portRefs:{in1:"29",...}, actuator:"+y", actuatorRef:"36"}.
-- box: size [w,h,d] controllers, transducers, control boxes; params {dial:true|false}. Use params {plain:true, material:"steel"|"dark"|"box"} for platforms, roofs, partitions, filters, plates.
-- blower: centrifugal blower with scroll housing, motor and spinning wheel; size [wheel diameter, width]; params {axis:"x"|"y"|"z" (shaft)}.
-- louver: louver/damper section with pivoted vanes (animated opening and closing); size [width, height, depth]; params {facing:"+x" etc. (direction of the air flowing through it), blades, angle (degrees open at rest)}.
-- fan: size [diameter]; params {axis, blades}.
+- box: size [w,h,d] controllers, transducers, control boxes; params {dial:true|false}. With {plain:true, material:"steel"|"dark"|"box"} for platforms, roofs, partitions, filters, plates.
+- blower: centrifugal blower; size [wheel diameter, width]; params {axis:"x"|"y"|"z" (shaft)}.
+- louver: louver/damper with pivoted vanes; size [width, height, depth]; params {facing:"+x" etc. (air flow direction through it), blades, angle}.
+- fan: axial fan; size [diameter]; params {axis, blades}.
 - sensor: rod sensor such as an averaging thermocouple; size [length, diameter]; params {axis, head:true|false}.
 - tank: size [diameter, height]. boiler: size [diameter, length]; params {axis}.
 - arrow: flow arrow; size [length]; params {dir:"+y" or [x,y,z], kind:"gas"|"water"|"air"}.
-flows: {"gas": one stream or a list of streams [{"name","parts":[duct/casing ids] or "box":[[xmin,ymin,zmin],[xmax,ymax,zmax]],"dir":"+x","kind":"gas"|"air","count":30}] — use kind "air" for fresh or warm air, "gas" for flue/exhaust gas. "water":[{"name":"...","parts":[ids in the exact order the liquid passes them: pipe, header, finned_coil, header, pipe, valve3, pipe ...]}]}. Put a by-pass or second path in its own route. Use "water": [] when no liquid flows.
+flows: {"gas": [{"name","parts":[ids the gas passes] or "box":[[xmin,ymin,zmin],[xmax,ymax,zmax]],"dir":"+y","kind":"gas"|"air","count":30}], "water": [{"name":"...","parts":[ids in the exact order the liquid passes them: pipe, header, finned_coil, header, pipe, valve3, pipe ...]}]}. A by-pass gets its own route. Use "water": [] when no liquid flows.
 meta: {"title","source","units":"m","notes"} — in notes list what you inferred or could not read.
 
-Example of a good answer for a different drawing (US 3,910,236 economizer), shortened:
-${JSON.stringify(ex)}
+FORMAT EXAMPLE — a MADE-UP drawing, not the one you are reading. Copy its structure only; never copy its numbers, names, sizes or positions:
+${JSON.stringify(PROMPT_EX)}
 ${hints ? '\nThe user adds: ' + hints : ''}`;
 }
 function cleanAnswer(t) {
@@ -591,12 +651,12 @@ async function tile(blobs) {
   bmps.forEach((b, i) => { const x = (i % cols) * (cw + gap), y = Math.floor(i / cols) * (ch + gap), k = Math.min(cw / b.width, ch / b.height); cx.drawImage(b, x, y, b.width * k, b.height * k); if (i % cols) cx.fillRect(x - gap / 2 - 1, y, 2, ch); });
   return canvasBlob(c);
 }
-async function readWithNvidia(hints, signal) {
+async function readWithNvidia(makePrompt, signal, what) {
   const blobs = src.draws.map((d) => d.blob), n = blobs.length, per = n > 1 ? 160000 : 175000;
   const sheets = []; for (let i = 0; i < n; i++) { setStatus('#aiStatus', `Preparing sheet ${i + 1} of ${n} for NVIDIA…`); sheets.push(await smallJpeg(blobs[i], per)); }
   const photo = src.photo ? await smallJpeg(src.photo, 120000) : null;
-  const progress = (t, rsn) => setStatus('#aiStatus', t ? `${nv.model} is writing the parts list… ${t.length.toLocaleString()} characters` : rsn ? `${nv.model} is thinking… ${rsn.toLocaleString()} characters of reasoning` : `${nv.model} is reading ${n} sheet(s)… (free tier can queue for a minute)`);
-  const ask = (imgs, tiled, withPhoto) => nvChat([{ type: 'text', text: promptFor(hints, withPhoto, n, tiled) }].concat(imgs.map((u) => ({ type: 'image_url', image_url: { url: u } })), withPhoto ? [{ type: 'image_url', image_url: { url: photo } }] : []), { signal, onText: progress });
+  const progress = (t, rsn) => setStatus('#aiStatus', t ? `${nv.model} is writing the ${what}… ${t.length.toLocaleString()} characters` : rsn ? `${nv.model} is thinking… ${rsn.toLocaleString()} characters of reasoning` : `${nv.model} is reading ${n} sheet(s) for the ${what}… (free tier can queue for a minute)`);
+  const ask = (imgs, tiled, withPhoto) => nvChat([{ type: 'text', text: makePrompt(withPhoto, n, tiled) }].concat(imgs.map((u) => ({ type: 'image_url', image_url: { url: u } })), withPhoto ? [{ type: 'image_url', image_url: { url: photo } }] : []), { signal, onText: progress });
   const refused = (e) => e.status && e.status >= 400 && e.status < 500 && ![401, 403, 404, 410, 429].includes(e.status);
   if (n + (photo ? 1 : 0) === 1) return ask(sheets, false, !!photo);
   try { return await ask(sheets, false, !!photo); }
@@ -623,7 +683,7 @@ function showAnswer(ans, by) {
   $('#ansInfo').textContent = `${by}: ${String(ans.text || '').length.toLocaleString()} characters of answer` + (ans.reasonChars ? `, ${ans.reasonChars.toLocaleString()} characters of thinking` : '') + (ans.finish ? ` · finish reason: ${ans.finish}` : '') + '.';
   $('#ansText').value = content || (ans.reasoning ? '[No answer text — the model only produced thinking. Its last thinking:]\n…' + ans.reasoning.slice(-3000) : String(ans.text || '(empty)'));
 }
-function applyAnswer(text, by, finish) {
+function applyAnswer(text, by, finish, lg) {
   let ex;
   try { ex = extractJSON(text); }
   catch (e) {
@@ -634,31 +694,50 @@ function applyAnswer(text, by, finish) {
     err.noJson = true; throw err;
   }
   const obj = normalize(ex.value);
+  if (lg && lg.items && lg.items.length) obj.meta.legend = { items: lg.items, flows: lg.flows || '' };
   if (!obj.parts.length) { const err = new Error(`${by}'s answer had no parts. See "Last answer" below.`); err.noJson = true; throw err; }
-  data = obj; renderTable(); markDirty();
+  data = obj; renderTable(); markDirty(); build();
   const low = obj.parts.filter((p) => p.confidence === 'low').length;
   $('#pNote').textContent = 'Read by ' + by + ' from your drawing' + (obj.meta.notes ? ' — notes: ' + obj.meta.notes : '') + '. Check it, then Build 3D.';
-  setStatus('#aiStatus', (ex.salvaged ? `The answer was cut off; kept the ${obj.parts.length} complete parts (flow order may be missing). ` : `Found ${obj.parts.length} parts. `) + (low ? `${low} marked as guesses (amber edge). ` : '') + 'Correct the table, then press Build 3D.', ex.salvaged);
+  setStatus('#aiStatus', (ex.salvaged ? `The answer was cut off; kept the ${obj.parts.length} complete parts (flow order may be missing). ` : `Found ${obj.parts.length} parts. `) + (low ? `${low} marked as guesses (amber edge). ` : '') + 'Look at "Checks" under the 3D view, correct the table, then press Build 3D.', ex.salvaged);
   $('#bBuild').focus();
 }
-$('#bUseAns').addEventListener('click', () => { try { applyAnswer($('#ansText').value, 'Edited answer', ''); } catch (e) { setStatus('#aiStatus', e.message, true); } });
-$('#bRead').addEventListener('click', async () => {
-  const who = $('#reader').value;
+$('#bUseAns').addEventListener('click', () => { try { applyAnswer($('#ansText').value, 'Edited answer', '', legend); } catch (e) { setStatus('#aiStatus', e.message, true); } });
+async function askReader(who, makePrompt, what, signal) {
+  if (who === 'nvidia') return readWithNvidia(makePrompt, signal, what);
+  const res = await sample(makePrompt(!!src.photo, src.draws.length, false), { images: src.draws.map((d) => d.blob).concat(src.photo ? [src.photo] : []), modelTier: 'complex', signal,
+    onText: ({ text: t }) => setStatus('#aiStatus', t && t !== 'Thinking...' ? `Claude is writing the ${what}… ${t.length.toLocaleString()} characters` : `Claude is reading the sheets for the ${what}…`) });
+  return { text: res.text, finish: '' };
+}
+let legend = null;
+function showLegend(lg) {
+  legend = lg; $('#legWrap').hidden = false; $('#legWrap').open = true;
+  $('#legText').value = legendLines(lg); $('#legFlow').value = lg.flows || '';
+}
+async function runReading(who, useLegend) {
   if (!src.draws.length) { setStatus('#aiStatus', 'Add at least one drawing first.', true); return; }
   if (who === 'claude') {
     if (!sample) return;
     const lim = await sample.limits().catch(() => ({}));
     if (!lim.images) { setStatus('#aiStatus', 'Image reading is not available in this view.', true); return; }
   }
-  abort = new AbortController(); $('#bRead').disabled = true; $('#bStop').hidden = false;
+  abort = new AbortController(); $('#bRead').disabled = true; $('#bLegRun').disabled = true; $('#bStop').hidden = false;
   const hints = $('#hints').value.trim(), by = who === 'nvidia' ? nv.model : 'Claude';
-  setStatus('#aiStatus', by + ' is reading the drawing…');
   try {
-    let ans;
-    if (who === 'nvidia') ans = await readWithNvidia(hints, abort.signal);
-    else ans = { text: (await sample(promptFor(hints, !!src.photo, src.draws.length, false), { images: src.draws.map((d) => d.blob).concat(src.photo ? [src.photo] : []), modelTier: 'complex', signal: abort.signal, onText: ({ text: t }) => setStatus('#aiStatus', t && t !== 'Thinking...' ? `Claude is writing the parts list… ${t.length.toLocaleString()} characters` : 'Claude is reading the drawing…') })).text, finish: '' };
-    showAnswer(ans, by);
-    applyAnswer(ans.text, by, ans.finish);
+    let lg = useLegend;
+    if (!lg && $('#twoPass').checked) {
+      setStatus('#aiStatus', `Step 1 of 2: ${by} is listing the reference numbers…`);
+      const a1 = await askReader(who, (ph, n, tl) => legendPrompt(hints, ph, n, tl), 'reference legend', abort.signal);
+      showAnswer(a1, by + ' (step 1)');
+      let v;
+      try { v = extractJSON(a1.text).value; } catch (e) { $('#ansWrap').open = true; const err = new Error(`Step 1: ${by} did not return a legend (${e.message}). See "Last answer"; you can type the legend yourself in "Reference legend" and press "Make parts list from this legend".`); err.noJson = true; showLegend({ items: [], flows: '' }); throw err; }
+      lg = { items: (Array.isArray(v.legend) ? v.legend : []).filter((x) => x && x.ref != null).map((x) => ({ ref: String(x.ref).trim(), name: String(x.name || '?').trim(), physical: x.physical !== false })), flows: String(v.flows || '').trim(), title: v.title || '', source: v.source || '' };
+      showLegend(lg);
+      setStatus('#aiStatus', `Step 1 done: ${lg.items.length} reference numbers. Step 2 of 2: ${by} is making the parts list…`);
+    }
+    const a2 = await askReader(who, (ph, n, tl) => promptFor(hints, ph, n, tl, lg), 'parts list', abort.signal);
+    showAnswer(a2, by + (lg ? ' (step 2)' : ''));
+    applyAnswer(a2.text, by, a2.finish, lg);
   } catch (e) {
     const code = e && e.code;
     if (code === 'not_granted') setStatus('#aiStatus', 'Claude access was not granted for this page. Switch the reader to NVIDIA to use your own key.', true);
@@ -666,7 +745,13 @@ $('#bRead').addEventListener('click', async () => {
     else if (e && e.name === 'AbortError') setStatus('#aiStatus', 'Stopped.');
     else if (e instanceof SyntaxError || e.noJson) setStatus('#aiStatus', e.message, true);
     else setStatus('#aiStatus', 'Could not read the drawing: ' + ((e && e.message) || e), true);
-  } finally { $('#bStop').hidden = true; abort = null; readerUI(); }
+  } finally { $('#bStop').hidden = true; $('#bLegRun').disabled = false; abort = null; readerUI(); }
+}
+$('#bRead').addEventListener('click', () => runReading($('#reader').value, null));
+$('#bLegRun').addEventListener('click', () => {
+  const lg = parseLegend($('#legText').value, $('#legFlow').value);
+  if (!lg.items.length) { setStatus('#aiStatus', 'The legend is empty — write one line per number, like "21 — inlet header".', true); return; }
+  runReading($('#reader').value, lg);
 });
 $('#bStop').addEventListener('click', () => { if (abort) abort.abort(); });
 

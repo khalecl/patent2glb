@@ -1,0 +1,17 @@
+{"meta":{"title":"Air preheater (made-up example)","source":"example only","units":"m","notes":"Dimensions estimated; fan position guessed."},
+"parts":[
+{"id":"duct","type":"duct","label":"hot gas duct","ref":"101","size":[1.6,1.0,0.8],"pos":[0,1.2,0],"connections":["coil","fan"]},
+{"id":"coil","type":"finned_coil","label":"heating coil","ref":"102","size":[1.4,0.7,0.5],"pos":[0,0,0],"connections":["hdrA","hdrB"],"params":{"passes":6,"circuits":3,"tubeOD":0.03,"finOD":0.07,"finPitch":0.025,"stub":0.1,"header":"right"}},
+{"id":"hdrA","type":"header","label":"supply header","ref":"103","size":[0.6,0.09],"pos":[0.8,0.35,0],"connections":["coil","pIn"],"params":{"axis":"z"}},
+{"id":"hdrB","type":"header","label":"return header","ref":"104","size":[0.6,0.09],"pos":[0.8,-0.35,0],"connections":["coil","pRet"],"params":{"axis":"z"}},
+{"id":"vessel","type":"tank","label":"buffer vessel","ref":"105","size":[0.5,0.7],"pos":[2.4,-0.9,0.7],"connections":["pSup","pRet"]},
+{"id":"v","type":"valve3","label":"mixing valve","ref":"106","size":[0.26],"pos":[1.7,0.6,0.7],"connections":["pSup","pIn"],"params":{"ports":{"in1":"-x","in2":"-y","out":"+x"},"portRefs":{"in2":"107","out":"108"}}},
+{"id":"pSup","type":"pipe","label":"supply line","ref":"110","size":[0.05],"connections":["vessel","v"],"params":{"from":"vessel.top","to":"v.in2"}},
+{"id":"pIn","type":"pipe","label":"coil feed","ref":"","size":[0.05],"connections":["v","hdrA"],"params":{"from":"v.out","to":"hdrA.end+"}},
+{"id":"pRet","type":"pipe","label":"return line","ref":"111","size":[0.05],"connections":["hdrB","vessel"],"params":{"from":"hdrB.end+","to":"vessel.left"}},
+{"id":"fan","type":"blower","label":"induced draft fan","ref":"112","size":[0.6,0.4],"pos":[0,2.2,0],"connections":["duct"],"params":{"axis":"z"},"confidence":"low"},
+{"id":"ctl","type":"box","label":"controller","ref":"113","size":[0.35,0.3,0.2],"pos":[2.4,1.3,0.7],"connections":["v"]},
+{"id":"sig","type":"pipe","label":"control signal","ref":"","size":[0.015],"connections":["ctl","v"],"params":{"from":"ctl.bottom","to":"v.top","material":"signal","flanges":false}},
+{"id":"aIn","type":"arrow","label":"hot gas in","ref":"","size":[0.5],"pos":[0,-0.9,0],"connections":["coil"],"params":{"dir":"+y","kind":"gas"}}
+],
+"flows":{"gas":[{"name":"hot gas","parts":["coil","duct"],"dir":"+y","kind":"gas","count":30}],"water":[{"name":"loop","parts":["pSup","v","pIn","hdrA","coil","hdrB","pRet"]}]}}
