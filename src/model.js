@@ -5,7 +5,8 @@
 const P2G = {};
 P2G.TYPES = ['duct', 'casing', 'finned_coil', 'header', 'pipe', 'valve3', 'box', 'fan', 'blower', 'louver', 'sensor', 'tank', 'boiler', 'arrow'];
 
-P2G.build = function (THREE, data) {
+P2G.build = function (THREE, data, opts) {
+  opts = opts || {};
   const V = (a) => new THREE.Vector3(a[0] || 0, a[1] || 0, a[2] || 0);
   const num = (x, d) => (Number.isFinite(+x) && x !== '' && x !== null ? +x : d);
   const mats = {};
@@ -147,7 +148,7 @@ P2G.build = function (THREE, data) {
   B.finned_coil = (p, s, q) => {
     const w = num(s[0], 1.5), h = num(s[1], 1), d = num(s[2], 0.8);
     const passes = Math.max(2, Math.round(num(q.passes, 8))), circuits = Math.max(1, Math.round(num(q.circuits, 4)));
-    const tr = num(q.tubeOD, 0.038) / 2, fr = Math.max(num(q.finOD, 0.08) / 2, tr * 1.3), pitch = num(q.finPitch, 0.03);
+    const tr = num(q.tubeOD, 0.038) / 2, fr = Math.max(num(q.finOD, 0.08) / 2, tr * 1.3), pitch = Math.max(num(q.finPitch, 0.03), 0.004) * (opts.finSpacing || 1);
     const stub = num(q.stub, 0.12), side = q.header === 'right' ? 1 : -1, finSpan = num(q.finSpan, w - 0.08);
     const dy = passes > 1 ? h / (passes - 1) : 0, br = dy / 2;
     const straights = [], bends = [], fins = [];
@@ -283,7 +284,7 @@ P2G.build = function (THREE, data) {
   B.tank = (p, s) => {
     const D = num(s[0], 0.6), h = num(s[1], 0.8), g = new THREE.Group();
     g.add(cyl(D / 2, h, 'y', 'tank', 'tank shell', 28));
-    [-1, 1].forEach((k) => { const c = new THREE.Mesh(new THREE.SphereGeometry(D / 2, 28, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat('tank')); c.scale.y = 0.35 * k; c.position.y = (k * h) / 2; c.name = 'head'; g.add(c); });
+    [-1, 1].forEach((k) => { const c = new THREE.Mesh(new THREE.SphereGeometry(D / 2, 28, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat('tank')); c.scale.y = 0.35; if (k < 0) c.rotation.x = Math.PI; c.position.y = (k * h) / 2; c.name = 'head'; g.add(c); });
     return { g };
   };
   B.boiler = (p, s, q) => {
@@ -610,6 +611,56 @@ P2G.build = function (THREE, data) {
     if (tracks.length) clips.push(new THREE.AnimationClip('ValveTurn', T, tracks));
   }
   return { root, clips, labels, info, warnings, ports: (id) => portsOf(id).map((x) => x.name) };
+};
+// One animation for Apple AR Quick Look (it plays only the first clip).
+// 'explode': assembled -> exploded over 12 s (>= 10 s so Quick Look shows a scrubber you can drag).
+// 'run': flows, fans and valves merged into one 12 s loop.
+P2G.arClip = function (THREE, built, mode) {
+  const D = 12, tracks = [];
+  if (mode === 'explode') {
+    const times = []; for (let k = 0; k <= 48; k++) times.push((k / 48) * D);
+    const a = (t) => (t <= 1 ? 0 : t >= 9 ? 1 : ((u) => u * u * (3 - 2 * u))((t - 1) / 8));
+    Object.values(built.info).forEach((it) => {
+      if (!it.explode || it.explode.lengthSq() < 1e-8) return;
+      const v = []; times.forEach((t) => { const k = a(t); v.push(it.g.position.x + it.explode.x * k, it.g.position.y + it.explode.y * k, it.g.position.z + it.explode.z * k); });
+      tracks.push(new THREE.VectorKeyframeTrack(it.g.uuid + '.position', times, v));
+    });
+    return new THREE.AnimationClip('ARExplode', D, tracks);
+  }
+  built.clips.filter((c) => c.name !== 'Exploded').forEach((c) => {
+    const k = Math.max(1, Math.round(D / c.duration)), seg = D / k, sc = seg / c.duration;
+    c.tracks.forEach((tr) => {
+      const n = tr.getValueSize(), times = [], vals = [];
+      for (let r = 0; r < k; r++) for (let i = 0; i < tr.times.length; i++) {
+        const t = r * seg + tr.times[i] * sc;
+        if (times.length && t <= times[times.length - 1] + 1e-5) continue;
+        times.push(t); for (let j = 0; j < n; j++) vals.push(tr.values[i * n + j]);
+      }
+      tracks.push(new tr.constructor(tr.name, times, vals));
+    });
+  });
+  return new THREE.AnimationClip('ARRun', D, tracks);
+};
+// Wrap the model for AR: sitting on the floor (y = 0), centred, scaled so its longest side is `size` metres (0 = real size).
+P2G.arWrap = function (THREE, built, size) {
+  const bb = new THREE.Box3().setFromObject(built.root), c = bb.getCenter(new THREE.Vector3()), dim = bb.getSize(new THREE.Vector3());
+  const k = size > 0 ? size / Math.max(dim.x, dim.y, dim.z) : 1, w = new THREE.Group();
+  w.name = built.root.name; w.add(built.root);
+  const twin = new Map();
+  built.root.traverse((o) => {
+    if (!o.isMesh || !o.material || o.material.side !== THREE.DoubleSide) return;
+    const g = o.geometry, idx = g.index ? Array.from(g.index.array) : Array.from({ length: g.attributes.position.count }, (_, i) => i), n = g.attributes.position.count;
+    const pos = g.attributes.position.array, nor = g.attributes.normal ? g.attributes.normal.array : null;
+    const P = new Float32Array(n * 6), N = new Float32Array(n * 6); P.set(pos); P.set(pos, n * 3);
+    if (nor) { N.set(nor); for (let i = 0; i < n * 3; i++) N[n * 3 + i] = -nor[i]; }
+    const I = idx.slice(); for (let i = 0; i < idx.length; i += 3) I.push(idx[i] + n, idx[i + 2] + n, idx[i + 1] + n);
+    const ng = new THREE.BufferGeometry(); ng.setAttribute('position', new THREE.BufferAttribute(P, 3)); if (nor) ng.setAttribute('normal', new THREE.BufferAttribute(N, 3)); ng.setIndex(I);
+    if (!twin.has(o.material)) { const m = o.material.clone(); m.side = THREE.FrontSide; twin.set(o.material, m); }
+    o.geometry = ng; o.material = twin.get(o.material);
+  });
+  built.root.position.set(-c.x * k, -bb.min.y * k, -c.z * k); built.root.scale.setScalar(k);
+  w.updateMatrixWorld(true);
+  return w;
 };
 G.P2G = P2G;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

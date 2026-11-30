@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Patent2GLB</title>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -81,7 +82,12 @@ details textarea{min-height:160px;font:13px/1.4 ui-monospace,Menlo,monospace;mar
 .checks h3{font-size:16px;margin:0 0 6px}.checks ul{margin:0;padding-left:0;list-style:none;display:grid;gap:4px}
 .checks li{display:flex;gap:8px;align-items:baseline}.checks li button{min-height:30px;padding:2px 8px;font-size:13px;flex:none}
 .checks li.fixed{color:var(--mute)}.checks .ok{color:var(--mute)}
-.limits{font-size:14px;color:var(--mute)}.limits ul{margin:6px 0 0;padding-left:18px}
+.limits{font-size:14px;color:var(--mute)}
+dialog{border:0;border-radius:12px;padding:0;max-width:min(720px,96vw);width:100%;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.4)}
+dialog::backdrop{background:rgba(10,12,16,.55)}
+.ar{display:flex;flex-direction:column;gap:12px;padding:18px}.ar fieldset{border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;gap:8px;padding:10px}
+.ar legend{font-size:13px;color:var(--mute);padding:0 4px}.ar .chip{justify-content:flex-start;text-align:left}
+.qr{display:grid;place-items:center;background:#fff;border-radius:8px;padding:10px;min-height:120px}.qr svg{width:min(640px,86vw);height:auto;display:block}.limits ul{margin:6px 0 0;padding-left:18px}
 @media(max-width:900px){.work{grid-template-columns:minmax(0,1fr)}.stage{height:66vh;position:relative;top:0}.hud .meta{max-width:100%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -97,6 +103,7 @@ details textarea{min-height:160px;font:13px/1.4 ui-monospace,Menlo,monospace;mar
     <div class="hud t">
       <div class="meta"><b id="mTitle">Economizer</b><span id="mStats">—</span></div>
       <div class="row">
+        <button id="bAR" type="button">AR on iPhone</button>
         <button class="go" id="bGlb" type="button">Download .glb</button>
         <button id="bJson" type="button">Parts JSON</button>
       </div>
@@ -149,7 +156,7 @@ details textarea{min-height:160px;font:13px/1.4 ui-monospace,Menlo,monospace;mar
 <section class="band parts" style="padding-top:0">
   <div class="head">
     <div><h2>Parts list</h2><div class="small" id="pNote">Built-in reading of US 3,910,236 — no AI call. Edit any cell, then Build 3D.</div></div>
-    <div class="row"><button id="bAdd" type="button">Add part</button><button class="go" id="bBuild" type="button">Build 3D</button></div>
+    <div class="row"><label class="chip" style="cursor:pointer">Open parts JSON<input type="file" id="fJson" accept=".json,application/json" hidden></label><button id="bAdd" type="button">Add part</button><button class="go" id="bBuild" type="button">Build 3D</button></div>
   </div>
   <div class="status" id="bStatus" role="status"></div>
   <div class="checks" id="checks" aria-live="polite"></div>
@@ -169,6 +176,22 @@ details textarea{min-height:160px;font:13px/1.4 ui-monospace,Menlo,monospace;mar
   </details>
 </section>
 
+<dialog id="arDlg" aria-labelledby="arTitle">
+  <form method="dialog" class="ar">
+    <div class="row" style="justify-content:space-between"><h2 id="arTitle">Put it on your table</h2><button type="submit" aria-label="Close">Close</button></div>
+    <fieldset><legend>Animation in AR (Apple's viewer plays one)</legend>
+      <label class="chip"><input type="radio" name="arMode" value="explode" checked> Exploded view — drag Apple's timeline slider to take it apart</label>
+      <label class="chip"><input type="radio" name="arMode" value="run"> Running — gas, air and water flowing, fans and valves turning</label>
+    </fieldset>
+    <label class="f">Size on the table<select id="arSize"><option value="0.6">60 cm long</option><option value="0.3">30 cm long</option><option value="1.2">1.2 m long</option><option value="0">Real size</option></select></label>
+    <div id="arPhone" hidden><button class="go" id="arGo" type="button">Prepare AR</button></div>
+    <div id="arDesk"><div id="qrBox" class="qr"></div><p class="small" id="qrNote"></p>
+      <div class="row"><input id="qrUrl" readonly aria-label="Link for the phone" style="flex:1;min-width:0"><button id="qrCopy" type="button">Copy link</button></div></div>
+    <div class="row"><button id="arUsdz" type="button">Download .usdz</button><span class="small">For AirDrop or Files on the iPhone.</span></div>
+    <p class="status" id="arStatus" role="status"></p>
+    <p class="small">Apple's AR viewer shows the model with one animation and its own controls; the page's labels and buttons are not available inside it. Pinch to resize, twist to rotate.</p>
+  </form>
+</dialog>
 <script type="application/json" id="example-data">/*EXAMPLE*/</script>
 <script type="application/json" id="example2-data">/*EXAMPLE2*/</script>
 <script type="application/json" id="promptex-data">/*PROMPTEX*/</script>
@@ -177,6 +200,7 @@ details textarea{min-height:160px;font:13px/1.4 ui-monospace,Menlo,monospace;mar
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/renderers/CSS2DRenderer.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/exporters/GLTFExporter.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>/*MODEL*/</script>
 <script>
 {
@@ -800,8 +824,108 @@ $('#bGlb').addEventListener('click', async () => {
 });
 $('#bJson').addEventListener('click', () => save(slug() + '.parts.json', new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' })));
 
+/* ---------- AR (Apple AR Quick Look) + QR ---------- */
+const PUBLIC_URL = 'https://khalecl.github.io/patent2glb/';
+const canAR = (() => { try { return document.createElement('a').relList.supports('ar'); } catch (e) { return false; } })();
+const arState = { blob: null, key: '', link: null };
+const arMode = () => (document.querySelector('input[name=arMode]:checked') || {}).value || 'explode';
+const arSize = () => +$('#arSize').value;
+const b64u = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 32768) s += String.fromCharCode.apply(null, u8.subarray(i, i + 32768)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const unb64u = (t) => { const s = atob(t.replace(/-/g, '+').replace(/_/g, '/')); const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
+// QR alphanumeric mode packs these 42 characters at 5.5 bits each (space, % and + are left out so the link stays clean)
+const A42 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ$*-./:';
+function enc42(u8) { let o = ''; for (let i = 0; i < u8.length; i += 4) { let n = 0; for (let j = 0; j < 4; j++) n = n * 256 + (i + j < u8.length ? u8[i + j] : 0); let c = ''; for (let j = 0; j < 6; j++) { c = A42[n % 42] + c; n = Math.floor(n / 42); } o += c; } return o; }
+function dec42(t, len) { const u = new Uint8Array(Math.ceil(t.length / 6) * 4); for (let i = 0, k = 0; i < t.length; i += 6, k += 4) { let n = 0; for (let j = 0; j < 6; j++) { const v = A42.indexOf(t[i + j]); if (v < 0) throw new Error('bad character in link'); n = n * 42 + v; } for (let j = 3; j >= 0; j--) { u[k + j] = n % 256; n = Math.floor(n / 256); } } return u.subarray(0, len); }
+async function deflate(obj) { const out = new Response(new Blob([JSON.stringify(obj)]).stream().pipeThrough(new CompressionStream('deflate-raw'))); return new Uint8Array(await out.arrayBuffer()); }
+async function inflate(u8) { const out = new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate-raw'))); return JSON.parse(await out.text()); }
+async function unsqueeze(t) { return inflate(unb64u(t)); }
+function slim(d) { const c = clone(d); if (c.meta) { delete c.meta.legend; delete c.meta.notes; } c.parts.forEach((p) => { delete p.connections; if (p.confidence !== 'low') delete p.confidence; }); return c; }
+async function phoneLink() {   // -> { url, segs: [[text, QR mode], ...] }
+  const tail = `&ar=${arMode()}&s=${arSize()}`, cur = JSON.stringify(data);
+  const ex = cur === JSON.stringify(EXAMPLE) ? 'eco' : cur === JSON.stringify(EXAMPLE2) ? 'hr' : '';
+  if (ex) { const url = PUBLIC_URL + '#ex=' + ex + tail; return { url, segs: [[url, 'Byte']] }; }
+  const z = await deflate(slim(data)), head = PUBLIC_URL + '#n=' + z.length + '&a=', body = enc42(z);
+  return { url: head + body + tail, segs: [[head, 'Byte'], [body, 'Alphanumeric'], [tail, 'Byte']] };
+}
+async function drawQR() {
+  const { url, segs } = await phoneLink(); $('#qrUrl').value = url; const box = $('#qrBox'); box.textContent = '';
+  if (url.length > 3600 || typeof qrcode !== 'function') { $('#qrNote').textContent = typeof qrcode !== 'function' ? 'The QR library did not load — copy the link instead.' : `This model is too big for one QR code (${url.length} characters). Download the .usdz and AirDrop it, or open this page on the iPhone and use "Open parts JSON".`; return; }
+  const q = qrcode(0, 'L'); segs.forEach(([t, m]) => q.addData(t, m));
+  try { q.make(); } catch (e) { $('#qrNote').textContent = 'This model is too big for one QR code. Download the .usdz and AirDrop it, or AirDrop the link.'; return; }
+  box.innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+  $('#qrNote').textContent = `Scan with the iPhone camera. Hold the phone so the whole code fills the camera view. The model travels inside the link (${url.length} characters); nothing is uploaded. Opens the public GitHub copy of this tool.`;
+}
+async function makeUSDZ(mode, size) {
+  const T = await import('three'), { USDZExporter } = await import('three/addons/exporters/USDZExporter.js');
+  const b = P2G.build(T, data, { finSpacing: 2 }), clip = P2G.arClip(T, b, mode), scene = P2G.arWrap(T, b, size);
+  const buf = await new USDZExporter().parseAsync(scene, { quickLookCompatible: true, animations: [clip] });
+  return new Blob([buf], { type: 'model/vnd.usdz+zip' });
+}
+async function prepareAR() {
+  const key = JSON.stringify(data) + '|' + arMode() + '|' + arSize();
+  if (arState.blob && arState.key === key) return arState.blob;
+  setStatus('#arStatus', 'Building the AR file…');
+  const t0 = performance.now(); arState.blob = await makeUSDZ(arMode(), arSize()); arState.key = key;
+  setStatus('#arStatus', `AR file ready (${(arState.blob.size / 1048576).toFixed(1)} MB, ${((performance.now() - t0) / 1000).toFixed(1)} s).`);
+  return arState.blob;
+}
+function arLink(blob) {
+  if (arState.link) { URL.revokeObjectURL(arState.link.href); arState.link.remove(); }
+  const a = document.createElement('a'); a.rel = 'ar'; a.href = URL.createObjectURL(blob); a.appendChild(document.createElement('img')); a.style.display = 'none'; document.body.appendChild(a);
+  arState.link = a; return a;
+}
+function resetAR() { arState.blob = null; arState.key = ''; if (canAR) { $('#arGo').textContent = 'Prepare AR'; $('#arGo').dataset.ready = ''; } }
+async function arPrepareButton() {
+  try { $('#arGo').disabled = true; await prepareAR(); $('#arGo').textContent = 'Open in AR ▸'; $('#arGo').dataset.ready = '1'; }
+  catch (e) { setStatus('#arStatus', 'Could not build the AR file: ' + e.message, true); }
+  finally { $('#arGo').disabled = false; }
+}
+$('#arGo').addEventListener('click', () => {
+  if ($('#arGo').dataset.ready && arState.blob) { arLink(arState.blob).click(); return; }   // a tap that opens Quick Look must not wait
+  arPrepareButton();
+});
+document.querySelectorAll('input[name=arMode]').forEach((r) => r.addEventListener('change', () => { resetAR(); if (!canAR) drawQR(); }));
+$('#arSize').addEventListener('change', () => { resetAR(); if (!canAR) drawQR(); });
+$('#bAR').addEventListener('click', () => {
+  $('#arPhone').hidden = !canAR; $('#arDesk').hidden = canAR; setStatus('#arStatus', '');
+  if (!canAR) drawQR().catch((e) => { $('#qrNote').textContent = 'Could not make the link: ' + e.message; });
+  else if (!$('#arGo').dataset.ready) arPrepareButton();
+  $('#arDlg').showModal();
+});
+$('#qrCopy').addEventListener('click', () => navigator.clipboard.writeText($('#qrUrl').value).then(() => setStatus('#arStatus', 'Link copied.'), () => { $('#qrUrl').select(); setStatus('#arStatus', 'Copy was blocked — the link is selected, copy it by hand.', true); }));
+$('#arUsdz').addEventListener('click', async () => {
+  try {
+    $('#arUsdz').disabled = true; const blob = await prepareAR(), name = slug() + '-' + arMode() + '.usdz';
+    if (dl) { const z = zip([{ name, data: new Uint8Array(await blob.arrayBuffer()) }]); await dl.save({ filename: slug() + '-usdz.zip', data: z }); setStatus('#arStatus', 'Saved ' + name + ' inside a .zip.'); }
+    else browserSave(name, blob, 'Saved ' + name + '.');
+  } catch (e) { setStatus('#arStatus', 'Could not save: ' + ((e && e.message) || e.code), true); }
+  finally { $('#arUsdz').disabled = false; }
+});
+$('#fJson').addEventListener('change', async (e) => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try { data = normalize(JSON.parse(await f.text())); renderTable(); build(); resetAR(); setStatus('#bStatus', 'Loaded ' + f.name + '.'); } catch (err) { setStatus('#bStatus', 'Not a parts JSON: ' + err.message, true); }
+});
+async function fromHash() {
+  const h = new URLSearchParams(location.hash.slice(1)); let loaded = false;
+  try {
+    if (h.get('ex') === 'hr') { showExample('hr'); data = clone(EXAMPLE2); loaded = true; }
+    else if (h.get('ex') === 'eco') { loaded = true; }
+    else if (h.get('a') || h.get('m')) { data = normalize(h.get('a') ? await inflate(dec42(h.get('a'), +h.get('n'))) : await unsqueeze(h.get('m'))); src.draws = []; src.isExample = false; renderStrip(0); $('#exThumbs').hidden = true; loaded = true; }
+  } catch (e) { setStatus('#bStatus', 'The link did not contain a readable model: ' + e.message, true); return; }
+  if (!loaded) return;
+  renderTable(); build();
+  if (h.get('ar')) {
+    const m = document.querySelector(`input[name=arMode][value="${h.get('ar') === 'run' ? 'run' : 'explode'}"]`); if (m) m.checked = true;
+    if (h.get('s') && [...$('#arSize').options].some((o) => o.value === h.get('s'))) $('#arSize').value = h.get('s');
+    $('#bAR').click();
+  }
+}
+const _origBuild = build;
+build = function () { const ok = _origBuild(); resetAR(); return ok; };
+
 /* ---------- start: example, no AI call ---------- */
 showExample('eco'); renderTable(); build();
+fromHash();
 window.__p2g = { exportGLB, glbSummary, get data() { return data; }, zip };
 }
 </script>

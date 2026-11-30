@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Patent2GLB</title>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -81,7 +82,12 @@ details textarea{min-height:160px;font:13px/1.4 ui-monospace,Menlo,monospace;mar
 .checks h3{font-size:16px;margin:0 0 6px}.checks ul{margin:0;padding-left:0;list-style:none;display:grid;gap:4px}
 .checks li{display:flex;gap:8px;align-items:baseline}.checks li button{min-height:30px;padding:2px 8px;font-size:13px;flex:none}
 .checks li.fixed{color:var(--mute)}.checks .ok{color:var(--mute)}
-.limits{font-size:14px;color:var(--mute)}.limits ul{margin:6px 0 0;padding-left:18px}
+.limits{font-size:14px;color:var(--mute)}
+dialog{border:0;border-radius:12px;padding:0;max-width:min(720px,96vw);width:100%;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.4)}
+dialog::backdrop{background:rgba(10,12,16,.55)}
+.ar{display:flex;flex-direction:column;gap:12px;padding:18px}.ar fieldset{border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;gap:8px;padding:10px}
+.ar legend{font-size:13px;color:var(--mute);padding:0 4px}.ar .chip{justify-content:flex-start;text-align:left}
+.qr{display:grid;place-items:center;background:#fff;border-radius:8px;padding:10px;min-height:120px}.qr svg{width:min(640px,86vw);height:auto;display:block}.limits ul{margin:6px 0 0;padding-left:18px}
 @media(max-width:900px){.work{grid-template-columns:minmax(0,1fr)}.stage{height:66vh;position:relative;top:0}.hud .meta{max-width:100%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -97,6 +103,7 @@ details textarea{min-height:160px;font:13px/1.4 ui-monospace,Menlo,monospace;mar
     <div class="hud t">
       <div class="meta"><b id="mTitle">Economizer</b><span id="mStats">—</span></div>
       <div class="row">
+        <button id="bAR" type="button">AR on iPhone</button>
         <button class="go" id="bGlb" type="button">Download .glb</button>
         <button id="bJson" type="button">Parts JSON</button>
       </div>
@@ -149,7 +156,7 @@ details textarea{min-height:160px;font:13px/1.4 ui-monospace,Menlo,monospace;mar
 <section class="band parts" style="padding-top:0">
   <div class="head">
     <div><h2>Parts list</h2><div class="small" id="pNote">Built-in reading of US 3,910,236 — no AI call. Edit any cell, then Build 3D.</div></div>
-    <div class="row"><button id="bAdd" type="button">Add part</button><button class="go" id="bBuild" type="button">Build 3D</button></div>
+    <div class="row"><label class="chip" style="cursor:pointer">Open parts JSON<input type="file" id="fJson" accept=".json,application/json" hidden></label><button id="bAdd" type="button">Add part</button><button class="go" id="bBuild" type="button">Build 3D</button></div>
   </div>
   <div class="status" id="bStatus" role="status"></div>
   <div class="checks" id="checks" aria-live="polite"></div>
@@ -169,6 +176,22 @@ details textarea{min-height:160px;font:13px/1.4 ui-monospace,Menlo,monospace;mar
   </details>
 </section>
 
+<dialog id="arDlg" aria-labelledby="arTitle">
+  <form method="dialog" class="ar">
+    <div class="row" style="justify-content:space-between"><h2 id="arTitle">Put it on your table</h2><button type="submit" aria-label="Close">Close</button></div>
+    <fieldset><legend>Animation in AR (Apple's viewer plays one)</legend>
+      <label class="chip"><input type="radio" name="arMode" value="explode" checked> Exploded view — drag Apple's timeline slider to take it apart</label>
+      <label class="chip"><input type="radio" name="arMode" value="run"> Running — gas, air and water flowing, fans and valves turning</label>
+    </fieldset>
+    <label class="f">Size on the table<select id="arSize"><option value="0.6">60 cm long</option><option value="0.3">30 cm long</option><option value="1.2">1.2 m long</option><option value="0">Real size</option></select></label>
+    <div id="arPhone" hidden><button class="go" id="arGo" type="button">Prepare AR</button></div>
+    <div id="arDesk"><div id="qrBox" class="qr"></div><p class="small" id="qrNote"></p>
+      <div class="row"><input id="qrUrl" readonly aria-label="Link for the phone" style="flex:1;min-width:0"><button id="qrCopy" type="button">Copy link</button></div></div>
+    <div class="row"><button id="arUsdz" type="button">Download .usdz</button><span class="small">For AirDrop or Files on the iPhone.</span></div>
+    <p class="status" id="arStatus" role="status"></p>
+    <p class="small">Apple's AR viewer shows the model with one animation and its own controls; the page's labels and buttons are not available inside it. Pinch to resize, twist to rotate.</p>
+  </form>
+</dialog>
 <script type="application/json" id="example-data">{"meta":{"title":"Economizer for steam boiler \u2014 US 3,910,236","source":"US Patent 3,910,236 (J. H. Merritt Jr., 1975), Fig. 1 and Fig. 2, plus photo of a built unit for proportions","units":"m","notes":"Fig. 2 is schematic; depth (Z), circuit count and dimensions are inferred from the photo. Flue gas rises through duct D; feedwater enters the top header (counter-flow) and leaves at the bottom. Control unit 41 = controller 44 + I/P transducer 45."},"parts":[{"id":"ductL","type":"duct","label":"Flue gas duct (inlet)","ref":"D","size":[1.9,0.8,1.0],"pos":[0,-1.05,0],"connections":["casing"],"explode":[0,-0.9,0]},{"id":"casing","type":"casing","label":"Side wall 15 / passage 16","ref":"15","size":[1.9,1.3,1.0],"pos":[0,0,0],"connections":["ductL","ductU","coil"],"params":{"wall":0.03,"openFront":true},"explode":[0,0,-1.4]},{"id":"ductU","type":"duct","label":"Flue gas duct (outlet)","ref":"D","size":[1.9,0.8,1.0],"pos":[0,1.05,0],"connections":["casing","fan"],"explode":[0,0.9,0]},{"id":"fan","type":"fan","label":"Fan unit","ref":"14","size":[0.85],"pos":[0,1.05,0],"connections":["ductU"],"params":{"axis":"y","blades":6},"explode":[0,1.8,0]},{"id":"coil","type":"finned_coil","label":"Economizer coil (tubes 20, fins 24)","ref":"11","size":[2.0,1.125,0.8],"pos":[0,0,0],"connections":["h21","h22"],"params":{"passes":8,"circuits":5,"tubeOD":0.038,"finOD":0.085,"finPitch":0.028,"stub":0.12,"header":"left"},"explode":[0,0,0]},{"id":"h21","type":"header","label":"Inlet header","ref":"21","size":[1.0,0.11],"pos":[-1.12,0.5625,0.02],"connections":["coil","n25"],"params":{"axis":"z"},"explode":[-0.55,0.15,0]},{"id":"h22","type":"header","label":"Exit header","ref":"22","size":[1.0,0.11],"pos":[-1.12,-0.5625,0.02],"connections":["coil","n26"],"params":{"axis":"z"},"explode":[-0.55,-0.15,0]},{"id":"n25","type":"pipe","label":"Feedwater inlet","ref":"25","size":[0.06],"pos":[-1.12,0.5625,0.52],"connections":["h21","p28"],"params":{"points":[[-1.12,0.5625,0.52],[-1.12,0.5625,0.78]]},"explode":[-0.55,0.15,0.3]},{"id":"n26","type":"pipe","label":"Feedwater outlet","ref":"26","size":[0.06],"pos":[-1.12,-0.5625,0.52],"connections":["h22","p2629"],"params":{"points":[[-1.12,-0.5625,0.52],[-1.12,-0.5625,0.78]]},"explode":[-0.55,-0.15,0.3]},{"id":"fs","type":"tank","label":"Feedwater source","ref":"FS","size":[0.6,0.7],"pos":[-2.6,-1.7,0.78],"connections":["p28"],"explode":[-0.8,-0.3,0.6]},{"id":"p28","type":"pipe","label":"Supply pipe from FS","ref":"28","size":[0.06],"pos":[-2.6,-1.245,0.78],"connections":["fs","n25","p34"],"params":{"points":[[-2.6,-1.245,0.78],[-2.6,0.5625,0.78],[-1.12,0.5625,0.78]]},"explode":[-0.8,0.1,0.6]},{"id":"p34","type":"pipe","label":"By-pass pipe","ref":"34","size":[0.05],"pos":[-1.9,0.5625,0.78],"connections":["p28","v30"],"params":{"points":[[-1.9,0.5625,0.78],[-1.9,-2.05,0.78],[1.58,-2.05,0.78],[1.58,-1.76,0.78]]},"explode":[-0.2,-0.4,0.9]},{"id":"p2629","type":"pipe","label":"Coil outlet line to valve inlet 29","ref":"","size":[0.06],"pos":[-1.12,-0.5625,0.78],"connections":["n26","v30"],"params":{"points":[[-1.12,-0.5625,0.78],[-1.12,-1.6,0.78],[1.42,-1.6,0.78]]},"explode":[-0.3,-0.25,0.6]},{"id":"v30","type":"valve3","label":"Three-way by-pass valve","ref":"30","size":[0.32],"pos":[1.58,-1.6,0.78],"connections":["p2629","p34","p35","pn"],"params":{"ports":{"in1":"-x","in2":"-y","out":"+x"},"portRefs":{"in1":"29","in2":"32","out":"31"},"actuator":"+y","actuatorRef":"36"},"explode":[0.5,-0.35,0.9]},{"id":"p35","type":"pipe","label":"Outlet pipe to FC","ref":"35","size":[0.06],"pos":[1.74,-1.6,0.78],"connections":["v30","boiler"],"params":{"points":[[1.74,-1.6,0.78],[3.25,-1.6,0.78]]},"explode":[0.9,-0.35,0.8]},{"id":"boiler","type":"boiler","label":"Steam boiler","ref":"B","size":[1.3,2.2],"pos":[3.9,-1.35,0],"connections":["p35"],"params":{"axis":"z"},"explode":[1.3,0,0]},{"id":"t42","type":"sensor","label":"Averaging thermocouple","ref":"42","size":[1.86,0.02],"pos":[0.02,0.64,0],"connections":["s40"],"params":{"axis":"x","head":false},"explode":[0.5,0.45,0.5]},{"id":"s40","type":"box","label":"Temperature sensor","ref":"40","size":[0.16,0.14,0.14],"pos":[1.06,0.64,0],"connections":["t42","w4044"],"params":{"dial":false},"explode":[0.8,0.45,0.5]},{"id":"w4044","type":"pipe","label":"Thermocouple signal","ref":"","size":[0.016],"pos":[1.14,0.64,0],"connections":["s40","c44"],"params":{"points":[[1.14,0.64,0],[1.4,0.64,0],[1.4,1.0,0],[1.4,1.0,0.78],[1.8,1.0,0.78]],"material":"signal","flanges":false},"explode":[0.85,0.45,0.5]},{"id":"c44","type":"box","label":"Thermocouple controller (control unit 41)","ref":"44","size":[0.5,0.36,0.25],"pos":[2.05,1.0,0.78],"connections":["w4044","w4445"],"explode":[0.9,0.6,0.6]},{"id":"w4445","type":"pipe","label":"Control signal","ref":"","size":[0.016],"pos":[2.3,1.0,0.78],"connections":["c44","t45"],"params":{"points":[[2.3,1.0,0.78],[2.74,1.0,0.78]],"material":"signal","flanges":false},"explode":[0.95,0.6,0.6]},{"id":"t45","type":"box","label":"Current-to-pneumatic transducer","ref":"45","size":[0.42,0.32,0.25],"pos":[2.95,1.0,0.78],"connections":["w4445","air","pn"],"params":{"dial":false},"explode":[1.0,0.6,0.6]},{"id":"air","type":"pipe","label":"Instrument air in","ref":"","size":[0.02],"pos":[3.7,1.0,0.78],"connections":["t45"],"params":{"points":[[3.7,1.0,0.78],[3.16,1.0,0.78]],"material":"air","flanges":false},"explode":[1.0,0.6,0.6]},{"id":"pn","type":"pipe","label":"Pneumatic line to actuator 36","ref":"","size":[0.02],"pos":[2.95,0.84,0.78],"connections":["t45","v30"],"params":{"points":[[2.95,0.84,0.78],[2.95,-0.95,0.78],[1.58,-0.95,0.78],[1.58,-1.15,0.78]],"material":"air","flanges":false},"explode":[0.75,0.1,0.75]},{"id":"aGasIn","type":"arrow","label":"Flue gas in","ref":"","size":[0.6],"pos":[0,-1.8,0],"connections":["ductL"],"params":{"dir":"+y","kind":"gas"},"explode":[0,-1.2,0]},{"id":"aGasOut","type":"arrow","label":"Flue gas out","ref":"","size":[0.6],"pos":[0,1.8,0],"connections":["ductU"],"params":{"dir":"+y","kind":"gas"},"explode":[0,2.1,0]},{"id":"aFS","type":"arrow","label":"From FS","ref":"","size":[0.35],"pos":[-2.6,-0.75,0.95],"connections":["p28"],"params":{"dir":"+y","kind":"water"},"explode":[-0.8,0.1,0.6]},{"id":"aFC","type":"arrow","label":"To FC","ref":"FC","size":[0.35],"pos":[2.55,-1.45,0.95],"connections":["p35"],"params":{"dir":"+x","kind":"water"},"explode":[0.9,-0.35,0.8]},{"id":"aAir","type":"arrow","label":"Air in","ref":"","size":[0.3],"pos":[3.5,1.15,0.78],"connections":["air"],"params":{"dir":"-x","kind":"air"},"explode":[1.0,0.6,0.6]}],"flows":{"gas":{"parts":["ductL","casing","ductU"],"dir":"+y","count":42},"water":[{"name":"through coil","parts":["p28","n25","h21","coil","h22","n26","p2629","v30","p35"],"spacing":0.45},{"name":"by-pass","parts":["p34","v30","p35"],"spacing":0.9}]}}</script>
 <script type="application/json" id="example2-data">{"meta":{"title":"Heat recovery apparatus \u2014 US 4,040,477","source":"US Patent 4,040,477 (T. K. Garberick, 1977), Figs. 1\u20135 and description","units":"m","notes":"Hand-made test model. Sizes are guesses (the patent gives none). Exhaust section 30 and fresh air section 32 sit side by side on platform 20; straight finned heat-pipe units 120/122 at 45\u00b0 run across both sections. Louvers 88 position is a guess."},"parts":[{"id":"roof","type":"box","label":"Roof","ref":"12","size":[7,0.1,5],"pos":[0,-1.25,0],"connections":["stack","legs1"],"params":{"plain":true,"material":"dark"},"explode":[0,-0.6,0]},{"id":"platform","type":"box","label":"Platform","ref":"20","size":[3.8,0.08,2.8],"pos":[0,0.04,0],"connections":["legs1","h34","h80"],"params":{"plain":true},"explode":[0,-0.3,0]},{"id":"legs1","type":"box","label":"Leg","ref":"22","size":[0.1,1.25,0.1],"pos":[1.8,-0.6,1.3],"connections":["platform"],"params":{"plain":true},"explode":[0,-0.3,0]},{"id":"legs2","type":"box","label":"Leg","ref":"","size":[0.1,1.25,0.1],"pos":[-1.8,-0.6,1.3],"connections":["platform"],"params":{"plain":true},"explode":[0,-0.3,0]},{"id":"legs3","type":"box","label":"Leg","ref":"","size":[0.1,1.25,0.1],"pos":[1.8,-0.6,-1.3],"connections":["platform"],"params":{"plain":true},"explode":[0,-0.3,0]},{"id":"legs4","type":"box","label":"Leg","ref":"","size":[0.1,1.25,0.1],"pos":[-1.8,-0.6,-1.3],"connections":["platform"],"params":{"plain":true},"explode":[0,-0.3,0]},{"id":"stack","type":"pipe","label":"Stack (lower portion 16, extension 18)","ref":"14","size":[0.5],"pos":[-2.6,-2.0,-0.65],"connections":["roof","p42","l60"],"params":{"points":[[-2.6,-2.0,-0.65],[-2.6,3.2,-0.65]],"material":"hot","open":true},"explode":[-0.7,0,0]},{"id":"l60","type":"louver","label":"Stack louver section","ref":"60","size":[0.46,0.46,0.04],"pos":[-2.6,1.6,-0.65],"connections":["stack"],"params":{"facing":"+y","blades":4,"angle":10},"explode":[-0.7,0.3,0]},{"id":"p42","type":"pipe","label":"Pipe to blower","ref":"42","size":[0.3],"pos":[-2.35,1.15,-0.65],"connections":["stack","b40"],"params":{"points":[[-2.35,1.15,-0.65],[-1.95,1.15,-0.65],[-1.95,0.98,-0.65]],"material":"hot"},"explode":[-0.6,0.2,0]},{"id":"l62","type":"louver","label":"Pipe inlet louver section","ref":"62","size":[0.3,0.3,0.04],"pos":[-2.25,1.15,-0.65],"connections":["p42"],"params":{"facing":"+x","blades":3,"angle":20},"explode":[-0.6,0.2,0]},{"id":"b40","type":"blower","label":"Exhaust blower (rotor 44, motor 46, housing 50)","ref":"40","size":[0.7,0.45],"pos":[-1.95,0.62,-0.65],"connections":["p42","h34"],"params":{"axis":"z"},"explode":[-0.9,0,0]},{"id":"h34","type":"casing","label":"Exhaust section housing (section 30)","ref":"34","size":[3.0,1.2,1.1],"pos":[0,0.7,-0.65],"connections":["b40","l72","hp120","hp122"],"params":{"legs":false},"explode":[0,0,-1.3]},{"id":"l72","type":"louver","label":"Heat exchange chamber 70 inlet louvers","ref":"72","size":[1.0,0.9,0.05],"pos":[-1.1,0.62,-0.65],"connections":["h34"],"params":{"facing":"+x","blades":6,"angle":15},"explode":[0,0,-1.3]},{"id":"bp76","type":"duct","label":"Exhaust by-pass","ref":"76","size":[1.8,0.3,0.9],"pos":[0.4,1.47,-0.65],"connections":["h34","l74"],"explode":[0,0.5,-1.3]},{"id":"l74","type":"louver","label":"By-pass louvers","ref":"74","size":[0.85,0.28,0.04],"pos":[-0.5,1.47,-0.65],"connections":["bp76"],"params":{"facing":"+x","blades":2,"angle":70},"explode":[0,0.5,-1.3]},{"id":"o38","type":"duct","label":"Hot gas outlet end","ref":"38","size":[0.4,1.0,1.0],"pos":[1.72,0.7,-0.65],"connections":["h34"],"explode":[0.6,0,-1.3]},{"id":"hp120","type":"finned_coil","label":"Heat pipe unit","ref":"120","size":[2.3,0.75,0],"pos":[-0.35,0.7,0],"connections":["h34","h80"],"params":{"serpentine":false,"passes":7,"circuits":1,"tubeOD":0.025,"finOD":0.07,"finPitch":0.02,"tubeAxis":"z","tilt":45},"explode":[0,0.9,0]},{"id":"hp122","type":"finned_coil","label":"Heat pipe unit","ref":"122","size":[2.3,0.75,0],"pos":[0.45,0.7,0],"connections":["h34","h80"],"params":{"serpentine":false,"passes":7,"circuits":1,"tubeOD":0.025,"finOD":0.07,"finPitch":0.02,"tubeAxis":"z","tilt":45},"explode":[0.4,0.9,0]},{"id":"h80","type":"casing","label":"Fresh air section housing (section 32)","ref":"80","size":[3.0,1.2,1.1],"pos":[0,0.7,0.65],"connections":["hp120","hp122","in82","d110"],"params":{"legs":false},"explode":[0,0,1.3]},{"id":"in82","type":"duct","label":"Fresh air inlet","ref":"82","size":[0.9,0.6,0.9],"pos":[-1.0,1.62,0.65],"connections":["h80","l86"],"explode":[0,0.6,1.3]},{"id":"l86","type":"louver","label":"Inlet louver section (louvers 90)","ref":"86","size":[0.88,0.88,0.04],"pos":[-1.0,1.33,0.65],"connections":["in82"],"params":{"facing":"+y","blades":6,"angle":20},"explode":[0,0.6,1.3]},{"id":"l88","type":"louver","label":"Louver section","ref":"88","size":[0.6,0.88,0.04],"pos":[0.2,1.33,0.65],"connections":["h80"],"params":{"facing":"+y","blades":5,"angle":60},"confidence":"low","explode":[0,0.6,1.3]},{"id":"p92","type":"box","label":"Horizontal partition (main passage 94 / by-pass 96)","ref":"92","size":[1.3,0.03,1.08],"pos":[0.85,0.8,0.65],"connections":["h80"],"params":{"plain":true},"explode":[0.3,0.3,1.3]},{"id":"l100","type":"louver","label":"By-pass passage louvers (louvers 102)","ref":"100","size":[1.0,0.45,0.04],"pos":[0.85,1.05,0.65],"connections":["p92"],"params":{"facing":"+x","blades":3,"angle":40},"explode":[0.3,0.3,1.3]},{"id":"f106","type":"box","label":"Filter","ref":"106","size":[0.05,0.55,1.0],"pos":[1.2,0.42,0.65],"connections":["h80"],"params":{"plain":true,"material":"box"},"explode":[0.5,0,1.3]},{"id":"d110","type":"duct","label":"Conduit","ref":"110","size":[0.6,1.6,0.6],"pos":[1.2,-0.75,0.65],"connections":["h80","b112"],"explode":[0.6,-0.5,1.0]},{"id":"b112","type":"blower","label":"Fresh air blower (rotor 113)","ref":"112","size":[0.8,0.5],"pos":[1.2,-1.95,0.65],"connections":["d110","o114"],"params":{"axis":"z"},"explode":[0.6,-0.9,1.0]},{"id":"o114","type":"duct","label":"Warm air outlet conduit","ref":"114","size":[0.8,0.45,0.5],"pos":[2.05,-1.95,0.53],"connections":["b112"],"explode":[1.0,-0.9,1.0]},{"id":"aEx","type":"arrow","label":"Exhaust","ref":"","size":[0.6],"pos":[2.3,0.7,-0.65],"connections":["o38"],"params":{"dir":"+x","kind":"gas"},"explode":[1.0,0,-1.3]},{"id":"aFresh","type":"arrow","label":"Fresh air","ref":"","size":[0.6],"pos":[-1.0,2.4,0.65],"connections":["in82"],"params":{"dir":"-y","kind":"air"},"explode":[0,1.0,1.3]},{"id":"aWarm","type":"arrow","label":"Warm air","ref":"","size":[0.5],"pos":[2.8,-1.95,0.53],"connections":["o114"],"params":{"dir":"+x","kind":"air"},"explode":[1.2,-0.9,1.0]}],"flows":{"gas":[{"name":"stack","box":[[-2.8,-2.0,-0.85],[-2.4,1.2,-0.45]],"dir":"+y","kind":"gas","count":14},{"name":"exhaust section","box":[[-1.5,0.15,-1.15],[1.9,1.25,-0.15]],"dir":"+x","kind":"gas","count":36},{"name":"fresh air in","box":[[-1.4,1.3,0.25],[-0.6,2.2,1.05]],"dir":"-y","kind":"air","count":12},{"name":"fresh air section","box":[[-1.5,0.15,0.15],[1.5,1.25,1.15]],"dir":"+x","kind":"air","count":30},{"name":"conduit","box":[[0.95,-1.6,0.4],[1.45,0.1,0.9]],"dir":"-y","kind":"air","count":12}],"water":[]}}</script>
 <script type="application/json" id="promptex-data">{"meta":{"title":"Air preheater (made-up example)","source":"example only","units":"m","notes":"Dimensions estimated; fan position guessed."},"parts":[{"id":"duct","type":"duct","label":"hot gas duct","ref":"101","size":[1.6,1.0,0.8],"pos":[0,1.2,0],"connections":["coil","fan"]},{"id":"coil","type":"finned_coil","label":"heating coil","ref":"102","size":[1.4,0.7,0.5],"pos":[0,0,0],"connections":["hdrA","hdrB"],"params":{"passes":6,"circuits":3,"tubeOD":0.03,"finOD":0.07,"finPitch":0.025,"stub":0.1,"header":"right"}},{"id":"hdrA","type":"header","label":"supply header","ref":"103","size":[0.6,0.09],"pos":[0.8,0.35,0],"connections":["coil","pIn"],"params":{"axis":"z"}},{"id":"hdrB","type":"header","label":"return header","ref":"104","size":[0.6,0.09],"pos":[0.8,-0.35,0],"connections":["coil","pRet"],"params":{"axis":"z"}},{"id":"vessel","type":"tank","label":"buffer vessel","ref":"105","size":[0.5,0.7],"pos":[2.4,-0.9,0.7],"connections":["pSup","pRet"]},{"id":"v","type":"valve3","label":"mixing valve","ref":"106","size":[0.26],"pos":[1.7,0.6,0.7],"connections":["pSup","pIn"],"params":{"ports":{"in1":"-x","in2":"-y","out":"+x"},"portRefs":{"in2":"107","out":"108"}}},{"id":"pSup","type":"pipe","label":"supply line","ref":"110","size":[0.05],"connections":["vessel","v"],"params":{"from":"vessel.top","to":"v.in2"}},{"id":"pIn","type":"pipe","label":"coil feed","ref":"","size":[0.05],"connections":["v","hdrA"],"params":{"from":"v.out","to":"hdrA.end+"}},{"id":"pRet","type":"pipe","label":"return line","ref":"111","size":[0.05],"connections":["hdrB","vessel"],"params":{"from":"hdrB.end+","to":"vessel.left"}},{"id":"fan","type":"blower","label":"induced draft fan","ref":"112","size":[0.6,0.4],"pos":[0,2.2,0],"connections":["duct"],"params":{"axis":"z"},"confidence":"low"},{"id":"ctl","type":"box","label":"controller","ref":"113","size":[0.35,0.3,0.2],"pos":[2.4,1.3,0.7],"connections":["v"]},{"id":"sig","type":"pipe","label":"control signal","ref":"","size":[0.015],"connections":["ctl","v"],"params":{"from":"ctl.bottom","to":"v.top","material":"signal","flanges":false}},{"id":"aIn","type":"arrow","label":"hot gas in","ref":"","size":[0.5],"pos":[0,-0.9,0],"connections":["coil"],"params":{"dir":"+y","kind":"gas"}}],"flows":{"gas":[{"name":"hot gas","parts":["coil","duct"],"dir":"+y","kind":"gas","count":30}],"water":[{"name":"loop","parts":["pSup","v","pIn","hdrA","coil","hdrB","pRet"]}]}}</script>
@@ -177,6 +200,7 @@ details textarea{min-height:160px;font:13px/1.4 ui-monospace,Menlo,monospace;mar
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/renderers/CSS2DRenderer.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/exporters/GLTFExporter.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>/* Patent2GLB parametric builder. Pure: P2G.build(THREE, data) -> {root, clips, labels}
    Units metres, Y up. Works in the browser and in Node (vm) for validation. */
 (function (G) {
@@ -184,7 +208,8 @@ details textarea{min-height:160px;font:13px/1.4 ui-monospace,Menlo,monospace;mar
 const P2G = {};
 P2G.TYPES = ['duct', 'casing', 'finned_coil', 'header', 'pipe', 'valve3', 'box', 'fan', 'blower', 'louver', 'sensor', 'tank', 'boiler', 'arrow'];
 
-P2G.build = function (THREE, data) {
+P2G.build = function (THREE, data, opts) {
+  opts = opts || {};
   const V = (a) => new THREE.Vector3(a[0] || 0, a[1] || 0, a[2] || 0);
   const num = (x, d) => (Number.isFinite(+x) && x !== '' && x !== null ? +x : d);
   const mats = {};
@@ -326,7 +351,7 @@ P2G.build = function (THREE, data) {
   B.finned_coil = (p, s, q) => {
     const w = num(s[0], 1.5), h = num(s[1], 1), d = num(s[2], 0.8);
     const passes = Math.max(2, Math.round(num(q.passes, 8))), circuits = Math.max(1, Math.round(num(q.circuits, 4)));
-    const tr = num(q.tubeOD, 0.038) / 2, fr = Math.max(num(q.finOD, 0.08) / 2, tr * 1.3), pitch = num(q.finPitch, 0.03);
+    const tr = num(q.tubeOD, 0.038) / 2, fr = Math.max(num(q.finOD, 0.08) / 2, tr * 1.3), pitch = Math.max(num(q.finPitch, 0.03), 0.004) * (opts.finSpacing || 1);
     const stub = num(q.stub, 0.12), side = q.header === 'right' ? 1 : -1, finSpan = num(q.finSpan, w - 0.08);
     const dy = passes > 1 ? h / (passes - 1) : 0, br = dy / 2;
     const straights = [], bends = [], fins = [];
@@ -462,7 +487,7 @@ P2G.build = function (THREE, data) {
   B.tank = (p, s) => {
     const D = num(s[0], 0.6), h = num(s[1], 0.8), g = new THREE.Group();
     g.add(cyl(D / 2, h, 'y', 'tank', 'tank shell', 28));
-    [-1, 1].forEach((k) => { const c = new THREE.Mesh(new THREE.SphereGeometry(D / 2, 28, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat('tank')); c.scale.y = 0.35 * k; c.position.y = (k * h) / 2; c.name = 'head'; g.add(c); });
+    [-1, 1].forEach((k) => { const c = new THREE.Mesh(new THREE.SphereGeometry(D / 2, 28, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat('tank')); c.scale.y = 0.35; if (k < 0) c.rotation.x = Math.PI; c.position.y = (k * h) / 2; c.name = 'head'; g.add(c); });
     return { g };
   };
   B.boiler = (p, s, q) => {
@@ -789,6 +814,56 @@ P2G.build = function (THREE, data) {
     if (tracks.length) clips.push(new THREE.AnimationClip('ValveTurn', T, tracks));
   }
   return { root, clips, labels, info, warnings, ports: (id) => portsOf(id).map((x) => x.name) };
+};
+// One animation for Apple AR Quick Look (it plays only the first clip).
+// 'explode': assembled -> exploded over 12 s (>= 10 s so Quick Look shows a scrubber you can drag).
+// 'run': flows, fans and valves merged into one 12 s loop.
+P2G.arClip = function (THREE, built, mode) {
+  const D = 12, tracks = [];
+  if (mode === 'explode') {
+    const times = []; for (let k = 0; k <= 48; k++) times.push((k / 48) * D);
+    const a = (t) => (t <= 1 ? 0 : t >= 9 ? 1 : ((u) => u * u * (3 - 2 * u))((t - 1) / 8));
+    Object.values(built.info).forEach((it) => {
+      if (!it.explode || it.explode.lengthSq() < 1e-8) return;
+      const v = []; times.forEach((t) => { const k = a(t); v.push(it.g.position.x + it.explode.x * k, it.g.position.y + it.explode.y * k, it.g.position.z + it.explode.z * k); });
+      tracks.push(new THREE.VectorKeyframeTrack(it.g.uuid + '.position', times, v));
+    });
+    return new THREE.AnimationClip('ARExplode', D, tracks);
+  }
+  built.clips.filter((c) => c.name !== 'Exploded').forEach((c) => {
+    const k = Math.max(1, Math.round(D / c.duration)), seg = D / k, sc = seg / c.duration;
+    c.tracks.forEach((tr) => {
+      const n = tr.getValueSize(), times = [], vals = [];
+      for (let r = 0; r < k; r++) for (let i = 0; i < tr.times.length; i++) {
+        const t = r * seg + tr.times[i] * sc;
+        if (times.length && t <= times[times.length - 1] + 1e-5) continue;
+        times.push(t); for (let j = 0; j < n; j++) vals.push(tr.values[i * n + j]);
+      }
+      tracks.push(new tr.constructor(tr.name, times, vals));
+    });
+  });
+  return new THREE.AnimationClip('ARRun', D, tracks);
+};
+// Wrap the model for AR: sitting on the floor (y = 0), centred, scaled so its longest side is `size` metres (0 = real size).
+P2G.arWrap = function (THREE, built, size) {
+  const bb = new THREE.Box3().setFromObject(built.root), c = bb.getCenter(new THREE.Vector3()), dim = bb.getSize(new THREE.Vector3());
+  const k = size > 0 ? size / Math.max(dim.x, dim.y, dim.z) : 1, w = new THREE.Group();
+  w.name = built.root.name; w.add(built.root);
+  const twin = new Map();
+  built.root.traverse((o) => {
+    if (!o.isMesh || !o.material || o.material.side !== THREE.DoubleSide) return;
+    const g = o.geometry, idx = g.index ? Array.from(g.index.array) : Array.from({ length: g.attributes.position.count }, (_, i) => i), n = g.attributes.position.count;
+    const pos = g.attributes.position.array, nor = g.attributes.normal ? g.attributes.normal.array : null;
+    const P = new Float32Array(n * 6), N = new Float32Array(n * 6); P.set(pos); P.set(pos, n * 3);
+    if (nor) { N.set(nor); for (let i = 0; i < n * 3; i++) N[n * 3 + i] = -nor[i]; }
+    const I = idx.slice(); for (let i = 0; i < idx.length; i += 3) I.push(idx[i] + n, idx[i + 2] + n, idx[i + 1] + n);
+    const ng = new THREE.BufferGeometry(); ng.setAttribute('position', new THREE.BufferAttribute(P, 3)); if (nor) ng.setAttribute('normal', new THREE.BufferAttribute(N, 3)); ng.setIndex(I);
+    if (!twin.has(o.material)) { const m = o.material.clone(); m.side = THREE.FrontSide; twin.set(o.material, m); }
+    o.geometry = ng; o.material = twin.get(o.material);
+  });
+  built.root.position.set(-c.x * k, -bb.min.y * k, -c.z * k); built.root.scale.setScalar(k);
+  w.updateMatrixWorld(true);
+  return w;
 };
 G.P2G = P2G;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
@@ -1415,8 +1490,108 @@ $('#bGlb').addEventListener('click', async () => {
 });
 $('#bJson').addEventListener('click', () => save(slug() + '.parts.json', new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' })));
 
+/* ---------- AR (Apple AR Quick Look) + QR ---------- */
+const PUBLIC_URL = 'https://khalecl.github.io/patent2glb/';
+const canAR = (() => { try { return document.createElement('a').relList.supports('ar'); } catch (e) { return false; } })();
+const arState = { blob: null, key: '', link: null };
+const arMode = () => (document.querySelector('input[name=arMode]:checked') || {}).value || 'explode';
+const arSize = () => +$('#arSize').value;
+const b64u = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 32768) s += String.fromCharCode.apply(null, u8.subarray(i, i + 32768)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const unb64u = (t) => { const s = atob(t.replace(/-/g, '+').replace(/_/g, '/')); const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
+// QR alphanumeric mode packs these 42 characters at 5.5 bits each (space, % and + are left out so the link stays clean)
+const A42 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ$*-./:';
+function enc42(u8) { let o = ''; for (let i = 0; i < u8.length; i += 4) { let n = 0; for (let j = 0; j < 4; j++) n = n * 256 + (i + j < u8.length ? u8[i + j] : 0); let c = ''; for (let j = 0; j < 6; j++) { c = A42[n % 42] + c; n = Math.floor(n / 42); } o += c; } return o; }
+function dec42(t, len) { const u = new Uint8Array(Math.ceil(t.length / 6) * 4); for (let i = 0, k = 0; i < t.length; i += 6, k += 4) { let n = 0; for (let j = 0; j < 6; j++) { const v = A42.indexOf(t[i + j]); if (v < 0) throw new Error('bad character in link'); n = n * 42 + v; } for (let j = 3; j >= 0; j--) { u[k + j] = n % 256; n = Math.floor(n / 256); } } return u.subarray(0, len); }
+async function deflate(obj) { const out = new Response(new Blob([JSON.stringify(obj)]).stream().pipeThrough(new CompressionStream('deflate-raw'))); return new Uint8Array(await out.arrayBuffer()); }
+async function inflate(u8) { const out = new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate-raw'))); return JSON.parse(await out.text()); }
+async function unsqueeze(t) { return inflate(unb64u(t)); }
+function slim(d) { const c = clone(d); if (c.meta) { delete c.meta.legend; delete c.meta.notes; } c.parts.forEach((p) => { delete p.connections; if (p.confidence !== 'low') delete p.confidence; }); return c; }
+async function phoneLink() {   // -> { url, segs: [[text, QR mode], ...] }
+  const tail = `&ar=${arMode()}&s=${arSize()}`, cur = JSON.stringify(data);
+  const ex = cur === JSON.stringify(EXAMPLE) ? 'eco' : cur === JSON.stringify(EXAMPLE2) ? 'hr' : '';
+  if (ex) { const url = PUBLIC_URL + '#ex=' + ex + tail; return { url, segs: [[url, 'Byte']] }; }
+  const z = await deflate(slim(data)), head = PUBLIC_URL + '#n=' + z.length + '&a=', body = enc42(z);
+  return { url: head + body + tail, segs: [[head, 'Byte'], [body, 'Alphanumeric'], [tail, 'Byte']] };
+}
+async function drawQR() {
+  const { url, segs } = await phoneLink(); $('#qrUrl').value = url; const box = $('#qrBox'); box.textContent = '';
+  if (url.length > 3600 || typeof qrcode !== 'function') { $('#qrNote').textContent = typeof qrcode !== 'function' ? 'The QR library did not load — copy the link instead.' : `This model is too big for one QR code (${url.length} characters). Download the .usdz and AirDrop it, or open this page on the iPhone and use "Open parts JSON".`; return; }
+  const q = qrcode(0, 'L'); segs.forEach(([t, m]) => q.addData(t, m));
+  try { q.make(); } catch (e) { $('#qrNote').textContent = 'This model is too big for one QR code. Download the .usdz and AirDrop it, or AirDrop the link.'; return; }
+  box.innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+  $('#qrNote').textContent = `Scan with the iPhone camera. Hold the phone so the whole code fills the camera view. The model travels inside the link (${url.length} characters); nothing is uploaded. Opens the public GitHub copy of this tool.`;
+}
+async function makeUSDZ(mode, size) {
+  const T = await import('three'), { USDZExporter } = await import('three/addons/exporters/USDZExporter.js');
+  const b = P2G.build(T, data, { finSpacing: 2 }), clip = P2G.arClip(T, b, mode), scene = P2G.arWrap(T, b, size);
+  const buf = await new USDZExporter().parseAsync(scene, { quickLookCompatible: true, animations: [clip] });
+  return new Blob([buf], { type: 'model/vnd.usdz+zip' });
+}
+async function prepareAR() {
+  const key = JSON.stringify(data) + '|' + arMode() + '|' + arSize();
+  if (arState.blob && arState.key === key) return arState.blob;
+  setStatus('#arStatus', 'Building the AR file…');
+  const t0 = performance.now(); arState.blob = await makeUSDZ(arMode(), arSize()); arState.key = key;
+  setStatus('#arStatus', `AR file ready (${(arState.blob.size / 1048576).toFixed(1)} MB, ${((performance.now() - t0) / 1000).toFixed(1)} s).`);
+  return arState.blob;
+}
+function arLink(blob) {
+  if (arState.link) { URL.revokeObjectURL(arState.link.href); arState.link.remove(); }
+  const a = document.createElement('a'); a.rel = 'ar'; a.href = URL.createObjectURL(blob); a.appendChild(document.createElement('img')); a.style.display = 'none'; document.body.appendChild(a);
+  arState.link = a; return a;
+}
+function resetAR() { arState.blob = null; arState.key = ''; if (canAR) { $('#arGo').textContent = 'Prepare AR'; $('#arGo').dataset.ready = ''; } }
+async function arPrepareButton() {
+  try { $('#arGo').disabled = true; await prepareAR(); $('#arGo').textContent = 'Open in AR ▸'; $('#arGo').dataset.ready = '1'; }
+  catch (e) { setStatus('#arStatus', 'Could not build the AR file: ' + e.message, true); }
+  finally { $('#arGo').disabled = false; }
+}
+$('#arGo').addEventListener('click', () => {
+  if ($('#arGo').dataset.ready && arState.blob) { arLink(arState.blob).click(); return; }   // a tap that opens Quick Look must not wait
+  arPrepareButton();
+});
+document.querySelectorAll('input[name=arMode]').forEach((r) => r.addEventListener('change', () => { resetAR(); if (!canAR) drawQR(); }));
+$('#arSize').addEventListener('change', () => { resetAR(); if (!canAR) drawQR(); });
+$('#bAR').addEventListener('click', () => {
+  $('#arPhone').hidden = !canAR; $('#arDesk').hidden = canAR; setStatus('#arStatus', '');
+  if (!canAR) drawQR().catch((e) => { $('#qrNote').textContent = 'Could not make the link: ' + e.message; });
+  else if (!$('#arGo').dataset.ready) arPrepareButton();
+  $('#arDlg').showModal();
+});
+$('#qrCopy').addEventListener('click', () => navigator.clipboard.writeText($('#qrUrl').value).then(() => setStatus('#arStatus', 'Link copied.'), () => { $('#qrUrl').select(); setStatus('#arStatus', 'Copy was blocked — the link is selected, copy it by hand.', true); }));
+$('#arUsdz').addEventListener('click', async () => {
+  try {
+    $('#arUsdz').disabled = true; const blob = await prepareAR(), name = slug() + '-' + arMode() + '.usdz';
+    if (dl) { const z = zip([{ name, data: new Uint8Array(await blob.arrayBuffer()) }]); await dl.save({ filename: slug() + '-usdz.zip', data: z }); setStatus('#arStatus', 'Saved ' + name + ' inside a .zip.'); }
+    else browserSave(name, blob, 'Saved ' + name + '.');
+  } catch (e) { setStatus('#arStatus', 'Could not save: ' + ((e && e.message) || e.code), true); }
+  finally { $('#arUsdz').disabled = false; }
+});
+$('#fJson').addEventListener('change', async (e) => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try { data = normalize(JSON.parse(await f.text())); renderTable(); build(); resetAR(); setStatus('#bStatus', 'Loaded ' + f.name + '.'); } catch (err) { setStatus('#bStatus', 'Not a parts JSON: ' + err.message, true); }
+});
+async function fromHash() {
+  const h = new URLSearchParams(location.hash.slice(1)); let loaded = false;
+  try {
+    if (h.get('ex') === 'hr') { showExample('hr'); data = clone(EXAMPLE2); loaded = true; }
+    else if (h.get('ex') === 'eco') { loaded = true; }
+    else if (h.get('a') || h.get('m')) { data = normalize(h.get('a') ? await inflate(dec42(h.get('a'), +h.get('n'))) : await unsqueeze(h.get('m'))); src.draws = []; src.isExample = false; renderStrip(0); $('#exThumbs').hidden = true; loaded = true; }
+  } catch (e) { setStatus('#bStatus', 'The link did not contain a readable model: ' + e.message, true); return; }
+  if (!loaded) return;
+  renderTable(); build();
+  if (h.get('ar')) {
+    const m = document.querySelector(`input[name=arMode][value="${h.get('ar') === 'run' ? 'run' : 'explode'}"]`); if (m) m.checked = true;
+    if (h.get('s') && [...$('#arSize').options].some((o) => o.value === h.get('s'))) $('#arSize').value = h.get('s');
+    $('#bAR').click();
+  }
+}
+const _origBuild = build;
+build = function () { const ok = _origBuild(); resetAR(); return ok; };
+
 /* ---------- start: example, no AI call ---------- */
 showExample('eco'); renderTable(); build();
+fromHash();
 window.__p2g = { exportGLB, glbSummary, get data() { return data; }, zip };
 }
 </script>

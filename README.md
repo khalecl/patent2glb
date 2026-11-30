@@ -36,6 +36,19 @@ Node names in the .glb start with the drawing's reference numbers; each part nod
 | Read a drawing with Claude | — | ✓ (no API key; uses the viewer's Claude access) |
 | Read a drawing with NVIDIA (free key) | ✓ via your CORS proxy | — (outside calls are blocked inside Claude) |
 
+## AR on iPhone / iPad (Apple AR Quick Look)
+
+Press **AR on iPhone**:
+
+- **On a computer** the page shows a QR code. Scan it with the iPhone camera: it opens this tool on GitHub Pages with the model inside the link (deflate-compressed, packed into the QR code's alphanumeric mode — nothing is uploaded), builds the model on the phone and offers **Open in AR**. Built-in examples get a short link.
+- **On the iPhone** the page builds a `.usdz` (three.js r186 USDZExporter) and opens Apple's AR viewer.
+
+Apple's viewer plays one animation per file, so choose:
+- **Exploded view** — a 12-second assemble → explode animation. Because it is longer than 10 s, Quick Look shows its timeline slider: drag it to take the model apart and put it back together on your table.
+- **Running** — gas/air particles, water flow, fans and valves merged into one 12-second loop.
+
+Size: 60 cm, 30 cm, 1.2 m or real size; the model sits on the floor plane, and you can pinch to resize. **Download .usdz** saves the file for AirDrop. Labels and page buttons are not available inside Apple's viewer. (Safari on iOS has no WebXR AR, so page-controlled AR is not possible on iPhone.)
+
 ## How the reading works
 
 1. **Step 1 — reference legend.** The reader lists every reference number on the sheets with the patent's own name for it (`21 — inlet header`) and a sentence on what flows where. The legend appears in an editable panel; correct it against the patent if needed. Untick "Two steps" to skip this.
