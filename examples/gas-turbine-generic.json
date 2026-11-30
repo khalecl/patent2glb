@@ -31,12 +31,13 @@
      ]
     ],
     "material": "steel",
-    "motion": {
-     "spin": {
+    "motion": [
+     {
+      "type": "rotate",
       "axis": "x",
       "turns": 2
      }
-    }
+    ]
    }
   },
   {
@@ -945,7 +946,8 @@
         0.1
        ]
       ],
-      "material": "hot"
+      "material": "hot",
+      "cutaway": 150
      }
     },
     "parent": "comb"
@@ -991,6 +993,43 @@
      }
     },
     "parent": "comb"
+   }
+  },
+  {
+   "id": "flames",
+   "type": "array",
+   "label": "Combustion flames",
+   "ref": "",
+   "size": [],
+   "pos": [
+    0.2,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "count": 8,
+    "radius": 0.62,
+    "axis": "x",
+    "start": 22.5,
+    "parent": "comb",
+    "of": {
+     "type": "flame",
+     "size": [
+      0.6,
+      0.2
+     ],
+     "pos": [
+      -0.33,
+      0,
+      0
+     ],
+     "params": {
+      "dir": "+x",
+      "fuel": "gas",
+      "sparks": 3
+     }
+    }
    }
   },
   {

@@ -3,7 +3,8 @@
 (function (G) {
 'use strict';
 const P2G = {};
-P2G.TYPES = ['duct', 'casing', 'finned_coil', 'header', 'pipe', 'valve3', 'box', 'fan', 'blower', 'louver', 'sensor', 'tank', 'boiler', 'arrow', 'revolve', 'extrude', 'blade_row', 'array', 'structure'];
+P2G.TYPES = ['duct', 'casing', 'finned_coil', 'header', 'pipe', 'valve3', 'box', 'fan', 'blower', 'louver', 'sensor', 'tank', 'boiler', 'arrow', 'revolve', 'extrude', 'blade_row', 'array', 'structure', 'flame'];
+P2G.MOTIONS = ['rotate', 'pendulum', 'reciprocate', 'travel', 'orbit', 'swing', 'slide'];
 
 // Surface finishes for parts (color, metalness, roughness, optional opacity)
 P2G.FINISHES = {
@@ -389,7 +390,7 @@ P2G.build = function (THREE, data, opts) {
   };
   // array: copies of a part template around a circle (radius, axis) or along a line (step)
   B.array = (p, s, q) => {
-    const t = q.of && typeof q.of === 'object' ? q.of : { type: 'box', size: [0.1, 0.1, 0.1] }, g = new THREE.Group(), rotors = [];
+    const t = q.of && typeof q.of === 'object' ? q.of : { type: 'box', size: [0.1, 0.1, 0.1] }, g = new THREE.Group(), rotors = [], flameSets = [];
     if (!B[t.type] || t.type === 'array') return { g };
     const n = Math.max(1, Math.min(200, Math.round(num(q.count, 6)))), R = num(q.radius, 0), ax = (q.axis || 'x').replace(/[+-]/, ''), st = Array.isArray(q.step) ? V(q.step) : null, a0 = num(q.start, 0) * deg;
     for (let i = 0; i < n; i++) {
@@ -400,9 +401,9 @@ P2G.build = function (THREE, data, opts) {
         const off = ax === 'x' ? new THREE.Vector3(0, ca, sa) : ax === 'y' ? new THREE.Vector3(ca, 0, sa) : new THREE.Vector3(ca, sa, 0);
         c.position.add(off);
       } else if (st) c.position.add(st.clone().multiplyScalar(i));
-      g.add(c); if (r.rotor) rotors.push(r.rotor);
+      g.add(c); if (r.rotor) rotors.push(r.rotor); if (r.flameSets) flameSets.push(...r.flameSets);
     }
-    return { g, rotors };
+    return { g, rotors, flameSets };
   };
   // structure: steel frame, platform with handrails, stairs, ladder, handrail along points
   B.structure = (p, s, q) => {
@@ -447,6 +448,24 @@ P2G.build = function (THREE, data, opts) {
       return { g, origin: o };
     }
     return { g };
+  };
+  // flame: nested glowing teardrop shells (blue root -> yellow -> orange -> red tip), flicker and sparks in the running animation
+  P2G.FLAME_SCHEMES = {
+    gas: [['#1f5bff', 0.92, 0.32, 0.4], ['#ffc21a', 0.85, 0.6, 0.6], ['#ff7a00', 0.7, 0.85, 0.82], ['#e63200', 0.5, 1.0, 1.0]],
+    oil: [['#ffd21f', 0.92, 0.4, 0.45], ['#ff9a00', 0.8, 0.65, 0.66], ['#f05a00', 0.66, 0.88, 0.86], ['#8a2a08', 0.45, 1.06, 1.0]],
+    hydrogen: [['#7fbaff', 0.7, 0.45, 0.45], ['#4f8fff', 0.5, 0.75, 0.7], ['#a8cfff', 0.3, 1.0, 1.0]],
+    flare: [['#ffe14d', 0.92, 0.3, 0.45], ['#ff9a00', 0.82, 0.6, 0.7], ['#e84a00', 0.68, 0.9, 0.95], ['#3a2a22', 0.4, 1.1, 1.0]]
+  };
+  B.flame = (p, s, q) => {
+    const L = num(s[0], 0.6), D = num(s[1], L * 0.35), g = new THREE.Group(), o = new THREE.Group(); alignY(o, dirVec(q.dir || '+y')); g.add(o);
+    const fuel = String(q.fuel || 'gas').toLowerCase(), scheme = P2G.FLAME_SCHEMES[fuel] || (/oil|diesel|coal|wood/.test(fuel) ? P2G.FLAME_SCHEMES.oil : P2G.FLAME_SCHEMES.gas);
+    const layers = scheme.map(([hex, op, kh, kr], i) => {
+      const h = L * kh, r = (D / 2) * kr, pts = [];
+      for (let k = 0; k <= 14; k++) { const t = k / 14, rad = t < 0.22 ? r * Math.sqrt(t / 0.22) : r * Math.pow(Math.max(0, 1 - t) / 0.78, 1.3); pts.push(new THREE.Vector2(k === 0 || k === 14 ? 0 : Math.max(rad, 1e-4), t * h)); }
+      const m = new THREE.Mesh(new THREE.LatheGeometry(pts, 20), fluidMat(q.color && i === scheme.length - 1 ? q.color : hex, op, 1.0, 'flame ' + hex)); m.name = 'flame shell';
+      const lg = new THREE.Group(); lg.name = 'flame layer ' + (i + 1); lg.add(m); o.add(lg); return lg;
+    });
+    return { g, flameSets: [{ layers, L, node: o, sparks: Math.round(num(q.sparks, 8)), oil: fuel !== 'gas' && fuel !== 'hydrogen' }] };
   };
   B.sensor = (p, s, q) => {
     const L = num(s[0], 1), ax = dirVec(q.axis || 'x'), g = new THREE.Group();
@@ -787,6 +806,59 @@ P2G.build = function (THREE, data, opts) {
     if (u1 < 0.99) out.push({ u0: u1, u1: 1, mat: mk(cout) });
     return out;
   }
+  // ---------- motion engine: params.motion = one motion or a list ----------
+  // rotate (turns, pivot) · pendulum (angle ±, pivot, cycles) · reciprocate (dir, distance = stroke, cycles) · travel (dir, distance, cycles: moves then repeats)
+  // orbit (axis, radius, cycles) · swing (axis, angle, pivot: open-close) · slide (dir, distance: out-back); all take phase 0–1 and clip 'running' | 'moving'
+  const motionTracks = { running: [], moving: [] };
+  function motionList(p) {
+    let m = p.params && p.params.motion; if (!m) return [];
+    if (!Array.isArray(m)) {
+      if (m.type) m = [m];
+      else { const a = []; if (m.spin) a.push({ type: 'rotate', axis: m.spin.axis, turns: m.spin.turns }); if (m.swing) a.push({ type: 'swing', axis: m.swing.axis, angle: m.swing.angle }); if (m.slide) a.push({ type: 'slide', dir: m.slide.dir, distance: m.slide.distance }); m = a; }
+    }
+    return m.filter((x) => x && P2G.MOTIONS.includes(x.type));
+  }
+  function buildMotion(it, Trun, Tmov) {
+    const ms = motionList(it.p); if (!ms.length) return;
+    const first = ms[0], clipName = first.clip === 'moving' || (first.clip === undefined && /^(swing|slide)$/.test(first.type)) ? 'moving' : 'running', T = clipName === 'moving' ? Tmov : Trun;
+    if (ms.some((m) => m.clip && m.clip !== first.clip)) warn(it.p.id, 'motions of one part all play in the "' + clipName + '" animation');
+    it.g.updateMatrixWorld(true);
+    const wb = new THREE.Box3().setFromObject(it.g), lb = new THREE.Box3();
+    if (!wb.isEmpty()) { const inv = it.g.matrixWorld.clone().invert(); for (let k = 0; k < 8; k++) lb.expandByPoint(new THREE.Vector3(k & 1 ? wb.max.x : wb.min.x, k & 2 ? wb.max.y : wb.min.y, k & 4 ? wb.max.z : wb.min.z).applyMatrix4(inv)); }
+    const piv = (m, def) => {
+      const pv = m.pivot !== undefined && m.pivot !== '' ? m.pivot : def; if (Array.isArray(pv)) return V(pv); if (lb.isEmpty()) return new THREE.Vector3();
+      const c = lb.getCenter(new THREE.Vector3());
+      if (pv === 'top') c.y = lb.max.y; else if (pv === 'bottom' || pv === 'base') c.y = lb.min.y; else if (pv === 'left') c.x = lb.min.x; else if (pv === 'right') c.x = lb.max.x; else if (pv === 'front') c.z = lb.max.z; else if (pv === 'back') c.z = lb.min.z;
+      return c;
+    };
+    const turnsOf = (m) => { const t = Math.round(num(m.turns, 1)); return t === 0 ? 1 : t; };
+    const steps = Math.max(48, Math.min(600, Math.round(12 * Math.max(...ms.map((m) => (m.type === 'rotate' ? Math.abs(turnsOf(m)) * 1.2 : Math.max(1, Math.round(num(m.cycles, 1)))))) * 4)));
+    let ts = []; for (let k = 0; k <= steps; k++) ts.push((k / steps) * T);
+    const wraps = [];
+    ms.forEach((m) => { if (m.type !== 'travel') return; const cyc = Math.max(1, Math.round(num(m.cycles, 1))), ph = num(m.phase, 0); for (let w = 0; w <= cyc + 1; w++) { const t = ((w - ph) / cyc) * T; if (t > 1e-3 && t < T - 1e-3) wraps.push(t); } });
+    ts = ts.filter((t) => wraps.every((w) => Math.abs(t - w) > 1e-3)); wraps.forEach((w) => ts.push(w - 5e-4, w + 5e-4)); ts.sort((a, b) => a - b);
+    const basePos = it.g.position.clone(), baseQ = it.g.quaternion.clone(), qv = [], pv = [];
+    let usesRot = false, usesPos = false;
+    ts.forEach((t) => {
+      const u = t / T, pos = basePos.clone(), quat = baseQ.clone();
+      const rotAbout = (axis, ang, c) => { const R = new THREE.Quaternion().setFromAxisAngle(axis, ang), d = c.clone().sub(c.clone().applyQuaternion(R)).applyQuaternion(quat); pos.add(d); quat.multiply(R); usesRot = true; if (d.lengthSq() > 1e-14) usesPos = true; };
+      const ez = (x) => (x < 0.5 ? ease(x / 0.5) : ease(1 - (x - 0.5) / 0.5));
+      ms.forEach((m) => {
+        const cyc = Math.max(1, Math.round(num(m.cycles, 1))), ph = num(m.phase, 0), w = 2 * Math.PI * (cyc * u + ph), ax = dirVec(m.axis || (m.type === 'pendulum' ? 'z' : 'y')), dir = dirVec(m.dir || '+y');
+        if (m.type === 'rotate') rotAbout(ax, 2 * Math.PI * (turnsOf(m) * u + ph), piv(m, 'center'));
+        else if (m.type === 'pendulum') rotAbout(ax, num(m.angle, 20) * deg * Math.sin(w), piv(m, 'top'));
+        else if (m.type === 'swing') rotAbout(ax, num(m.angle, 60) * deg * ez((cyc * u + ph) % 1), piv(m, 'center'));
+        else if (m.type === 'reciprocate') { pos.addScaledVector(dir, (num(m.distance, 0.3) / 2) * Math.sin(w)); usesPos = true; }
+        else if (m.type === 'slide') { pos.addScaledVector(dir, num(m.distance, 0.2) * ez((cyc * u + ph) % 1)); usesPos = true; }
+        else if (m.type === 'travel') { const f = cyc * u + ph; pos.addScaledVector(dir, num(m.distance, 1) * (f - Math.floor(f))); usesPos = true; }
+        else if (m.type === 'orbit') { const e1 = new THREE.Vector3().crossVectors(ax, Math.abs(ax.y) > 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0)).normalize(), e2 = new THREE.Vector3().crossVectors(ax, e1), r = num(m.radius, 0.1); pos.addScaledVector(e1, r * Math.cos(w)).addScaledVector(e2, r * Math.sin(w)); usesPos = true; }
+      });
+      qv.push(quat.x, quat.y, quat.z, quat.w); pv.push(pos.x, pos.y, pos.z);
+    });
+    const out = motionTracks[clipName];
+    if (usesRot) out.push(new THREE.QuaternionKeyframeTrack(it.g.uuid + '.quaternion', ts, qv));
+    if (usesPos) out.push(new THREE.VectorKeyframeTrack(it.g.uuid + '.position', ts, pv));
+  }
   // 2 Flue gas and other air / gas streams
   {
     const T = Math.max(1.5, Math.min(16, 4 / speed)), tracks = [];
@@ -821,11 +893,30 @@ P2G.build = function (THREE, data, opts) {
       for (let k = 0; k <= steps; k++) { times.push((k / steps) * T); q.setFromAxisAngle(axis, (k / steps) * Math.PI * 2 * turns); const r = b.clone().multiply(q); vals.push(r.x, r.y, r.z, r.w); }
       tracks.push(new THREE.QuaternionKeyframeTrack(node.uuid + '.quaternion', times, vals));
     };
+    Object.values(info).forEach((it) => buildMotion(it, T, 4));
+    tracks.push(...motionTracks.running);
+    let fseed = 3; const frnd = () => ((fseed = (fseed * 16807) % 2147483647) / 2147483647);
+    Object.values(info).forEach((it) => (it.flameSets || []).forEach((fs) => {
+      fs.layers.forEach((lg, i) => {
+        const N = 72, times = [], sv = [], qv = [], q = new THREE.Quaternion(), ph = frnd() * 6.28, cy = (f) => Math.max(1, Math.round(f * T));
+        const a = cy(3.1 + i * 0.4), b = cy(5.3 - i * 0.3), c = cy(2.3 + i * 0.2), d = cy(1.7);
+        for (let k = 0; k <= N; k++) {
+          const t = (k / N) * T, u = t / T, sy = 1 + 0.13 * Math.sin(2 * Math.PI * a * u + ph) + 0.06 * Math.sin(2 * Math.PI * b * u + ph * 1.7), sx = 1 + 0.07 * Math.sin(2 * Math.PI * c * u + ph * 0.6);
+          times.push(t); sv.push(sx, sy, sx);
+          q.setFromEuler(new THREE.Euler(0.06 * Math.sin(2 * Math.PI * d * u + ph), 0, 0.06 * Math.cos(2 * Math.PI * d * u + ph * 1.3))); qv.push(q.x, q.y, q.z, q.w);
+        }
+        tracks.push(new THREE.VectorKeyframeTrack(lg.uuid + '.scale', times, sv), new THREE.QuaternionKeyframeTrack(lg.uuid + '.quaternion', times, qv));
+      });
+      if (fs.sparks > 0) {
+        fs.node.updateMatrixWorld(true);
+        const tip = fs.node.localToWorld(new THREE.Vector3(0, fs.L * 0.85, 0)), end = fs.node.localToWorld(new THREE.Vector3(0, fs.L * 1.9, 0)), r = fs.L * 0.02;
+        const sm = fluidMat(fs.oil ? '#ff9a2a' : '#ffd060', 0.95, 1.6, 'spark');
+        tracks.push(...along([tip, end], fs.sparks, T, 'spark', { geo: fluidGeo('drop', r), bands: [{ u0: 0, u1: 1, mat: sm }], loops: 2, phase: frnd(), scaleFn: (u) => Math.max(0, 1 - u) * 1.2, wobble: { amp: fs.L * 0.08, freq: 1.2 / fs.L }, rad: r }));
+      }
+    }));
     Object.values(info).forEach((it) => {
       const turns = num(it.turns, 2);
       [it.rotor].concat(it.rotors || []).filter(Boolean).forEach((r) => spin(r, new THREE.Vector3(0, 1, 0), turns));
-      const mo = it.p.params && it.p.params.motion;
-      if (mo && mo.spin) spin(it.g, dirVec(mo.spin.axis || 'y'), num(mo.spin.turns, 2), it.g.quaternion.clone());
     });
     if (tracks.length) clips.push(new THREE.AnimationClip('FlueGas', T, tracks));
   }
@@ -900,17 +991,7 @@ P2G.build = function (THREE, data, opts) {
       for (let k = 0; k <= 32; k++) { const t = (k / 32) * T, u = t / T, a = u < 0.5 ? ease(u / 0.5) : ease(1 - (u - 0.5) / 0.5); times.push(t); q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), a * Math.PI / 2); vals.push(q.x, q.y, q.z, q.w); }
       tracks.push(new THREE.QuaternionKeyframeTrack(it.rotNode.uuid + '.quaternion', times, vals));
     });
-    Object.values(info).forEach((it) => {
-      const mo = it.p.params && it.p.params.motion; if (!mo) return;
-      const times = [], qv = [], pv = [], q = new THREE.Quaternion(), b = it.g.quaternion.clone();
-      for (let k = 0; k <= 32; k++) {
-        const t = (k / 32) * T, u = t / T, a = u < 0.5 ? ease(u / 0.5) : ease(1 - (u - 0.5) / 0.5); times.push(t);
-        if (mo.swing) { q.setFromAxisAngle(dirVec(mo.swing.axis || 'y'), a * num(mo.swing.angle, 60) * deg); const r = b.clone().multiply(q); qv.push(r.x, r.y, r.z, r.w); }
-        if (mo.slide) { const d = dirVec(mo.slide.dir || '+y').multiplyScalar(a * num(mo.slide.distance, 0.2)); pv.push(it.g.position.x + d.x, it.g.position.y + d.y, it.g.position.z + d.z); }
-      }
-      if (qv.length) tracks.push(new THREE.QuaternionKeyframeTrack(it.g.uuid + '.quaternion', times, qv));
-      if (pv.length) tracks.push(new THREE.VectorKeyframeTrack(it.g.uuid + '.position', times, pv));
-    });
+    tracks.push(...motionTracks.moving);
     if (tracks.length) clips.push(new THREE.AnimationClip('ValveTurn', T, tracks));
   }
   return { root, clips, labels, info, warnings, ports: (id) => portsOf(id).map((x) => x.name) };
