@@ -1,0 +1,744 @@
+{
+ "meta": {
+  "title": "Pumps, motors and a steam turbine (step 3)",
+  "source": "Generic illustration built from published layouts (API 610 OH1 / BB3, ring-section, vertical in-line; IEC 60072-1 motor frames). Not a specific patent.",
+  "units": "m"
+ },
+ "parts": [
+  {
+   "id": "baseA",
+   "type": "box",
+   "label": "Baseplate",
+   "size": [
+    1.944,
+    0.08,
+    0.75
+   ],
+   "pos": [
+    0.37200000000000005,
+    0.04,
+    0
+   ],
+   "params": {
+    "plain": true
+   },
+   "finish": "painted_grey",
+   "ref": "",
+   "connections": []
+  },
+  {
+   "id": "es",
+   "type": "pump",
+   "label": "End-suction pump (OH1)",
+   "ref": "1",
+   "pos": [
+    0,
+    0.36600000000000005,
+    0
+   ],
+   "params": {
+    "kind": "end_suction",
+    "impeller": 0.26
+   },
+   "size": [],
+   "connections": []
+  },
+  {
+   "id": "padA",
+   "type": "box",
+   "label": "Motor pad",
+   "size": [
+    0.55,
+    0.12600000000000006,
+    0.36
+   ],
+   "pos": [
+    0.894,
+    0.14300000000000002,
+    0
+   ],
+   "params": {
+    "plain": true
+   },
+   "finish": "painted_grey",
+   "ref": "",
+   "connections": []
+  },
+  {
+   "id": "mA",
+   "type": "motor",
+   "label": "Motor 15 kW (IEC 160L)",
+   "ref": "2",
+   "pos": [
+    0.894,
+    0.36600000000000005,
+    0
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "params": {
+    "frame": "160L"
+   },
+   "size": [],
+   "connections": []
+  },
+  {
+   "id": "cgA",
+   "type": "box",
+   "label": "Coupling guard",
+   "size": [
+    0.12100000000000001,
+    0.154,
+    0.154
+   ],
+   "pos": [
+    0.45899999999999996,
+    0.36600000000000005,
+    0
+   ],
+   "params": {
+    "plain": true
+   },
+   "finish": "safety_yellow",
+   "opacity": 0.55,
+   "ref": "",
+   "connections": []
+  },
+  {
+   "id": "aInA",
+   "type": "arrow",
+   "label": "Water in",
+   "size": [
+    0.4
+   ],
+   "pos": [
+    -1.3,
+    0.36600000000000005,
+    0
+   ],
+   "params": {
+    "dir": "+x",
+    "kind": "water"
+   },
+   "ref": "",
+   "connections": []
+  },
+  {
+   "id": "psA",
+   "type": "pipe",
+   "label": "Suction pipe",
+   "size": [
+    0.1
+   ],
+   "params": {
+    "from": "aInA",
+    "to": "es.suction"
+   },
+   "ref": "",
+   "connections": []
+  },
+  {
+   "id": "pdA",
+   "type": "pipe",
+   "label": "Discharge pipe",
+   "size": [
+    0.08
+   ],
+   "params": {
+    "from": "es.discharge",
+    "to": "aOutA"
+   },
+   "ref": "",
+   "connections": []
+  },
+  {
+   "id": "aOutA",
+   "type": "arrow",
+   "label": "Water out",
+   "size": [
+    0.4
+   ],
+   "pos": [
+    0.19,
+    1.266,
+    0
+   ],
+   "params": {
+    "dir": "+y",
+    "kind": "water"
+   },
+   "ref": "",
+   "connections": []
+  },
+  {
+   "id": "baseB",
+   "type": "box",
+   "label": "Baseplate",
+   "size": [
+    3.328,
+    0.08,
+    1.0
+   ],
+   "pos": [
+    0.389,
+    0.04,
+    -2.4
+   ],
+   "params": {
+    "plain": true
+   },
+   "finish": "painted_grey",
+   "ref": "",
+   "connections": []
+  },
+  {
+   "id": "rs",
+   "type": "pump",
+   "label": "Ring-section multistage pump, 5 stages",
+   "ref": "3",
+   "pos": [
+    0,
+    0.404,
+    -2.4
+   ],
+   "params": {
+    "kind": "ring_section",
+    "impeller": 0.3,
+    "stages": 5
+   },
+   "size": [],
+   "connections": []
+  },
+  {
+   "id": "padB",
+   "type": "box",
+   "label": "Motor pad",
+   "size": [
+    0.8,
+    0.07400000000000002,
+    0.55
+   ],
+   "pos": [
+    1.453,
+    0.11700000000000002,
+    -2.4
+   ],
+   "params": {
+    "plain": true
+   },
+   "finish": "painted_grey",
+   "ref": "",
+   "connections": []
+  },
+  {
+   "id": "mB",
+   "type": "motor",
+   "label": "Motor 55 kW (IEC 250M)",
+   "ref": "4",
+   "pos": [
+    1.453,
+    0.404,
+    -2.4
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "params": {
+    "frame": "250M"
+   },
+   "size": [],
+   "connections": []
+  },
+  {
+   "id": "cgB",
+   "type": "box",
+   "label": "Coupling guard",
+   "size": [
+    0.17600000000000002,
+    0.22399999999999998,
+    0.22399999999999998
+   ],
+   "pos": [
+    0.86,
+    0.404,
+    -2.4
+   ],
+   "params": {
+    "plain": true
+   },
+   "finish": "safety_yellow",
+   "opacity": 0.55,
+   "ref": "",
+   "connections": []
+  },
+  {
+   "id": "aInB",
+   "type": "arrow",
+   "label": "Water in",
+   "size": [
+    0.4
+   ],
+   "pos": [
+    -0.42000000000000004,
+    1.854,
+    -2.4
+   ],
+   "params": {
+    "dir": "-y",
+    "kind": "water"
+   },
+   "ref": "",
+   "connections": []
+  },
+  {
+   "id": "psB",
+   "type": "pipe",
+   "label": "Suction pipe",
+   "size": [
+    0.11
+   ],
+   "params": {
+    "from": "aInB",
+    "to": "rs.suction"
+   },
+   "ref": "",
+   "connections": []
+  },
+  {
+   "id": "pdB",
+   "type": "pipe",
+   "label": "Discharge pipe",
+   "size": [
+    0.09
+   ],
+   "params": {
+    "from": "rs.discharge",
+    "to": "aOutB"
+   },
+   "ref": "",
+   "connections": []
+  },
+  {
+   "id": "aOutB",
+   "type": "arrow",
+   "label": "High-pressure water out",
+   "size": [
+    0.4
+   ],
+   "pos": [
+    0.42000000000000004,
+    1.854,
+    -2.4
+   ],
+   "params": {
+    "dir": "+y",
+    "kind": "water"
+   },
+   "ref": "",
+   "connections": []
+  },
+  {
+   "id": "vi",
+   "type": "pump",
+   "label": "Vertical in-line multistage pump, 8 stages",
+   "ref": "5",
+   "pos": [
+    3.4,
+    0.08,
+    0
+   ],
+   "params": {
+    "kind": "vertical_inline",
+    "impeller": 0.14,
+    "stages": 8
+   },
+   "size": [],
+   "connections": []
+  },
+  {
+   "id": "baseC",
+   "type": "box",
+   "label": "Baseplate",
+   "size": [
+    0.9000000000000004,
+    0.08,
+    0.5
+   ],
+   "pos": [
+    3.4,
+    0.04,
+    0
+   ],
+   "params": {
+    "plain": true
+   },
+   "finish": "painted_grey",
+   "ref": "",
+   "connections": []
+  },
+  {
+   "id": "mC",
+   "type": "motor",
+   "label": "Motor 4 kW (IEC 112M, V1 vertical)",
+   "ref": "6",
+   "pos": [
+    3.4,
+    0.7436,
+    0
+   ],
+   "params": {
+    "kw": 4,
+    "mount": "vertical"
+   },
+   "size": [],
+   "connections": []
+  },
+  {
+   "id": "aInC",
+   "type": "arrow",
+   "label": "Water in",
+   "size": [
+    0.3
+   ],
+   "pos": [
+    2.5,
+    0.11234000000000001,
+    0
+   ],
+   "params": {
+    "dir": "+x",
+    "kind": "water"
+   },
+   "ref": "",
+   "connections": []
+  },
+  {
+   "id": "psC",
+   "type": "pipe",
+   "label": "Suction pipe",
+   "size": [
+    0.045
+   ],
+   "params": {
+    "from": "aInC",
+    "to": "vi.suction"
+   },
+   "ref": "",
+   "connections": []
+  },
+  {
+   "id": "pdC",
+   "type": "pipe",
+   "label": "Discharge pipe",
+   "size": [
+    0.045
+   ],
+   "params": {
+    "from": "vi.discharge",
+    "to": "aOutC"
+   },
+   "ref": "",
+   "connections": []
+  },
+  {
+   "id": "aOutC",
+   "type": "arrow",
+   "label": "Water out",
+   "size": [
+    0.3
+   ],
+   "pos": [
+    4.3,
+    0.11234000000000001,
+    0
+   ],
+   "params": {
+    "dir": "+x",
+    "kind": "water"
+   },
+   "ref": "",
+   "connections": []
+  },
+  {
+   "id": "deck1",
+   "type": "box",
+   "label": "Turbine foundation",
+   "size": [
+    0.35,
+    0.42500000000000004,
+    0.9
+   ],
+   "pos": [
+    -1.928,
+    0.21250000000000002,
+    -5.6000000000000005
+   ],
+   "params": {
+    "plain": true
+   },
+   "color": "#a8a49b",
+   "ref": "",
+   "connections": []
+  },
+  {
+   "id": "deck2",
+   "type": "box",
+   "label": "Turbine foundation",
+   "size": [
+    0.25,
+    0.42500000000000004,
+    0.9
+   ],
+   "pos": [
+    0.20799999999999996,
+    0.21250000000000002,
+    -5.6000000000000005
+   ],
+   "params": {
+    "plain": true
+   },
+   "color": "#a8a49b",
+   "ref": "",
+   "connections": []
+  },
+  {
+   "id": "st",
+   "type": "turbine",
+   "label": "Steam turbine, 9 stages (driver)",
+   "ref": "7",
+   "pos": [
+    -0.8,
+    1.25,
+    -5.6000000000000005
+   ],
+   "params": {
+    "stages": 9,
+    "length": 2.4,
+    "diameter": 1.1
+   },
+   "size": [],
+   "connections": []
+  },
+  {
+   "id": "deck3",
+   "type": "box",
+   "label": "Pump plinth",
+   "size": [
+    1.1760000000000002,
+    0.9490000000000001,
+    0.7
+   ],
+   "pos": [
+    1.37,
+    0.47450000000000003,
+    -5.6000000000000005
+   ],
+   "params": {
+    "plain": true
+   },
+   "color": "#a8a49b",
+   "ref": "",
+   "connections": []
+  },
+  {
+   "id": "bb3",
+   "type": "pump",
+   "label": "Boiler-feed pump, axially split (BB3), 6 stages",
+   "ref": "8",
+   "pos": [
+    1.37,
+    1.25,
+    -5.6000000000000005
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "params": {
+    "kind": "split_case",
+    "impeller": 0.28,
+    "stages": 6
+   },
+   "size": [],
+   "connections": []
+  },
+  {
+   "id": "cgD",
+   "type": "box",
+   "label": "Coupling guard",
+   "size": [
+    0.22000000000000003,
+    0.27999999999999997,
+    0.27999999999999997
+   ],
+   "pos": [
+    0.56,
+    1.25,
+    -5.6000000000000005
+   ],
+   "params": {
+    "plain": true
+   },
+   "finish": "safety_yellow",
+   "opacity": 0.55,
+   "ref": "",
+   "connections": []
+  },
+  {
+   "id": "aSteam",
+   "type": "arrow",
+   "label": "Live steam",
+   "size": [
+    0.4
+   ],
+   "pos": [
+    -1.3952,
+    3.25,
+    -5.6000000000000005
+   ],
+   "params": {
+    "dir": "-y",
+    "kind": "steam"
+   },
+   "ref": "",
+   "connections": []
+  },
+  {
+   "id": "pSt",
+   "type": "pipe",
+   "label": "Steam line",
+   "size": [
+    0.14
+   ],
+   "params": {
+    "from": "aSteam",
+    "to": "st.steam_in"
+   },
+   "ref": "",
+   "connections": []
+  },
+  {
+   "id": "aFwIn",
+   "type": "arrow",
+   "label": "Feedwater in",
+   "size": [
+    0.4
+   ],
+   "pos": [
+    1.9700000000000002,
+    1.15,
+    -6.600000000000001
+   ],
+   "params": {
+    "dir": "+z",
+    "kind": "water"
+   },
+   "ref": "",
+   "connections": []
+  },
+  {
+   "id": "psD",
+   "type": "pipe",
+   "label": "Feedwater suction",
+   "size": [
+    0.1
+   ],
+   "params": {
+    "from": "aFwIn",
+    "to": "bb3.suction"
+   },
+   "ref": "",
+   "connections": []
+  },
+  {
+   "id": "pdD",
+   "type": "pipe",
+   "label": "Feedwater to boiler",
+   "size": [
+    0.09
+   ],
+   "params": {
+    "from": "bb3.discharge",
+    "to": "aFwOut"
+   },
+   "ref": "",
+   "connections": []
+  },
+  {
+   "id": "aFwOut",
+   "type": "arrow",
+   "label": "Feedwater to boiler",
+   "size": [
+    0.4
+   ],
+   "pos": [
+    1.27,
+    2.45,
+    -6.6000000000000005
+   ],
+   "params": {
+    "dir": "+y",
+    "kind": "water"
+   },
+   "ref": "",
+   "connections": []
+  }
+ ],
+ "flows": {
+  "gas": [],
+  "water": [
+   {
+    "name": "end-suction pump",
+    "kind": "water",
+    "parts": [
+     "psA",
+     "es",
+     "pdA"
+    ]
+   },
+   {
+    "name": "ring-section pump",
+    "kind": "water",
+    "parts": [
+     "psB",
+     "rs",
+     "pdB"
+    ]
+   },
+   {
+    "name": "vertical in-line pump",
+    "kind": "water",
+    "parts": [
+     "psC",
+     "vi",
+     "pdC"
+    ]
+   },
+   {
+    "name": "boiler feed",
+    "kind": "cold_water",
+    "colorOut": "#ff8a5a",
+    "changeAt": "bb3",
+    "parts": [
+     "psD",
+     "bb3",
+     "pdD"
+    ]
+   },
+   {
+    "name": "steam through the turbine",
+    "kind": "steam",
+    "parts": [
+     "pSt",
+     "st"
+    ]
+   }
+  ]
+ }
+}

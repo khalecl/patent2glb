@@ -142,7 +142,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
 
   <aside class="side">
     <div class="sheet">
-      <div class="row" style="justify-content:space-between"><h2>Drawings</h2><div class="row"><select id="exSel" aria-label="Example"><option value="eco">Economizer — US 3,910,236</option><option value="hr">Heat recovery — US 4,040,477</option><option value="gt">Gas turbine — generic (new shapes)</option><option value="pj">Oil-well pump jack — motions</option></select><button id="bExample" type="button">Load example</button></div></div>
+      <div class="row" style="justify-content:space-between"><h2>Drawings</h2><div class="row"><select id="exSel" aria-label="Example"><option value="eco">Economizer — US 3,910,236</option><option value="hr">Heat recovery — US 4,040,477</option><option value="gt">Gas turbine — generic (new shapes)</option><option value="pj">Oil-well pump jack — motions</option><option value="pm">Pumps, motors &amp; steam turbine</option></select><button id="bExample" type="button">Load example</button></div></div>
       <div class="drop" id="drop" tabindex="0" aria-label="Drop a drawing here">
         <img id="srcImg" alt="Source drawing">
       </div>
@@ -208,6 +208,9 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
       <li><b>extrude</b>: params.outline [[x,y], …] (or size w,h,depth), holes, circles [[cx,cy,r]], depth, axis. <b>blade_row</b>: count, hub, tip, chord, twist, stagger, camber, thickness, axis, rotor (false = stator), hot, shroud, turns.</li>
       <li><b>array</b>: params.of (a part template: type, size, params, pos), count, radius + axis (around a circle) or step [dx,dy,dz] (along a line), start angle. <b>structure</b>: params.kind frame (bays, levels, member, braces, deck) · platform (rails, legs) · stairs (dir) · ladder (cage) · handrail (points).</li>
       <li><b>Any part</b>: params.parent = id of the part it belongs to (moves and explodes with it); params.motion = one motion or a list: {type:"rotate", axis, turns, pivot} · {type:"pendulum", axis, angle (±deg), pivot (default top), cycles} · {type:"reciprocate", dir, distance (stroke), cycles} · {type:"travel", dir, distance, cycles} · {type:"orbit", axis, radius, cycles} play in the running animation; {type:"swing", axis, angle} · {type:"slide", dir, distance} play in the moving-parts animation. All take phase 0–1; pivot is center/top/bottom/left/right/front/back or [x,y,z] in the part's own frame.</li>
+      <li><b>pump</b>: params kind (end_suction · ring_section · split_case · vertical_inline), impeller (diameter, m), stages; ports suction, discharge, shaft (motor for vertical_inline). pos = shaft centre (vertical: bottom of the foot). Drive end +x. The exploded view opens it: back pull-out, stages apart, upper half lifted, sleeve lifted.</li>
+      <li><b>motor</b>: TEFC induction motor sized by IEC frame (params frame, e.g. "160L") or rated power (kw, typical 4-pole frame); mount foot · flange · vertical (shaft down, pos = flange face). Shaft height and foot spacing follow IEC 60072-1. Port shaft. Exploded: fan cover, end shield and rotor come out.</li>
+      <li><b>turbine</b>: steam turbine; params stages, length, diameter (exhaust end). Horizontally split casing, nozzle diaphragms, blades longer towards the exhaust; ports steam_in, exhaust, shaft.</li>
       <li><b>flame</b>: size [length, diameter]; params dir, fuel (gas = blue root, yellow-orange body · oil = smoky yellow-orange · hydrogen = pale blue · flare), sparks (count), color (outer tint). Flickers in the running animation.</li>
       <li><b>Ports</b>: header end+ / end-; valve3 in1, in2, out; pipe start, end, mid; finned_coil in, out; every part top, bottom, left, right, front, back.</li>
       <li><b>finned_coil</b> as straight heat pipes: params serpentine:false, tubeAxis (x/y/z), tilt (degrees from horizontal).</li>
@@ -238,6 +241,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
 <script type="application/json" id="example2-data">/*EXAMPLE2*/</script>
 <script type="application/json" id="example3-data">/*EXAMPLE3*/</script>
 <script type="application/json" id="example4-data">/*EXAMPLE4*/</script>
+<script type="application/json" id="example5-data">/*EXAMPLE5*/</script>
 <script type="application/json" id="promptex-data">/*PROMPTEX*/</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
@@ -251,7 +255,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
 const $ = (s) => document.querySelector(s);
 if (THREE.ColorManagement) THREE.ColorManagement.legacyMode = false;   // colours are sRGB in, linear in .glb (so other viewers show them right)
 const IMG = { sheet: '{{SHEET}}', photo: '{{PHOTO}}', fig2: '{{FIG2}}', hr: '{{HR}}' };
-const EXAMPLE = JSON.parse($('#example-data').textContent), EXAMPLE2 = JSON.parse($('#example2-data').textContent), EXAMPLE3 = JSON.parse($('#example3-data').textContent), EXAMPLE4 = JSON.parse($('#example4-data').textContent), PROMPT_EX = JSON.parse($('#promptex-data').textContent);
+const EXAMPLE = JSON.parse($('#example-data').textContent), EXAMPLE2 = JSON.parse($('#example2-data').textContent), EXAMPLE3 = JSON.parse($('#example3-data').textContent), EXAMPLE4 = JSON.parse($('#example4-data').textContent), EXAMPLE5 = JSON.parse($('#example5-data').textContent), PROMPT_EX = JSON.parse($('#promptex-data').textContent);
 const clone = (o) => JSON.parse(JSON.stringify(o));
 let data = clone(EXAMPLE), built = null, mixer = null, actions = {}, selId = null, selBox = null, dirty = false;
 const src = { draws: [], photo: null, isExample: true };
@@ -604,13 +608,13 @@ const b64Blob = (uri) => { const [h, b] = uri.split(','), bin = atob(b), u = new
 function showExample(which) {
   src.draws.forEach((d) => d.url && d.url.startsWith('blob:') && URL.revokeObjectURL(d.url)); pdfs = [];
   if (which === 'hr') { src.draws = [{ blob: b64Blob(IMG.hr), url: IMG.hr, label: 'US 4,040,477 sheets 1–4' }]; src.photo = null; $('#exThumbs').hidden = true; }
-  else if (which === 'gt' || which === 'pj') { src.draws = []; src.photo = null; $('#exThumbs').hidden = true; }
+  else if (which === 'gt' || which === 'pj' || which === 'pm') { src.draws = []; src.photo = null; $('#exThumbs').hidden = true; }
   else { src.draws = [{ blob: b64Blob(IMG.sheet), url: IMG.sheet, label: 'US 3,910,236 sheet' }]; src.photo = b64Blob(IMG.photo); $('#photoImg').src = IMG.photo; $('#fig2Img').src = IMG.fig2; $('#exThumbs').hidden = false; }
   src.isExample = true; $('#pgWrap').hidden = true; renderStrip(0);
 }
 $('#bExample').addEventListener('click', () => {
-  const which = $('#exSel').value; showExample(which); data = clone(which === 'hr' ? EXAMPLE2 : which === 'gt' ? EXAMPLE3 : which === 'pj' ? EXAMPLE4 : EXAMPLE); renderTable(); build();
-  $('#pNote').textContent = which === 'hr' ? 'Built-in reading of US 4,040,477 (hand-made test model, sizes guessed) — no AI call. Edit any cell, then Build 3D.' : which === 'gt' ? 'Generic gas turbine built from the general shapes (revolve, blade rows, arrays, structures) with flames in the combustor cans — not a specific patent.' : which === 'pj' ? 'Generic beam pump: motor and cranks rotate, the walking beam rocks like a pendulum, the pitman arms and polished rod move up and down — all in step. Edit them under Look & flows → Motions.' : 'Built-in reading of US 3,910,236 — no AI call. Edit any cell, then Build 3D.';
+  const which = $('#exSel').value; showExample(which); data = clone(which === 'hr' ? EXAMPLE2 : which === 'gt' ? EXAMPLE3 : which === 'pj' ? EXAMPLE4 : which === 'pm' ? EXAMPLE5 : EXAMPLE); renderTable(); build();
+  $('#pNote').textContent = which === 'hr' ? 'Built-in reading of US 4,040,477 (hand-made test model, sizes guessed) — no AI call. Edit any cell, then Build 3D.' : which === 'gt' ? 'Generic gas turbine built from the general shapes (revolve, blade rows, arrays, structures) with flames in the combustor cans — not a specific patent.' : which === 'pm' ? 'Four drive trains: end-suction pump + 15 kW motor, 5-stage ring-section pump + 55 kW motor, 8-stage vertical in-line pump + 4 kW motor, and a 9-stage steam turbine driving a 6-stage axially split boiler-feed pump. Play Exploded to open the casings.' : which === 'pj' ? 'Generic beam pump: motor and cranks rotate, the walking beam rocks like a pendulum, the pitman arms and polished rod move up and down — all in step. Edit them under Look & flows → Motions.' : 'Built-in reading of US 3,910,236 — no AI call. Edit any cell, then Build 3D.';
   setStatus('#aiStatus', '');
 });
 const loadScript = (u) => new Promise((res, rej) => { const s = document.createElement('script'); s.src = u; s.onload = res; s.onerror = () => rej(new Error('could not load ' + u)); document.head.appendChild(s); });
@@ -786,6 +790,9 @@ GENERAL SHAPES for anything the types above do not cover (turbines, compressors,
 - blade_row: ring of twisted blades. params {axis, count, hub, tip (radii), chord, twist, stagger, thickness, rotor:false for stator vanes, hot:true for turbine blades, shroud}. Compressor and turbine stages, impellers seen axially, fans.
 - array: copies of one part. params {of:{type, size, params, pos}, count, and radius + axis (ring, e.g. combustor cans, bolts) or step:[dx,dy,dz] (row)}.
 - structure: params {kind:"frame" (size w,h,d; bays:[nx,nz], levels, member, braces) | "platform" (size w, rail height, d; rails, legs) | "stairs" (size run, rise, width; dir) | "ladder" (size height, width; cage) | "handrail" (points)}.
+- pump: centrifugal pump. params {kind:"end_suction" (single stage, volute, ISO 2858 / API OH1) | "ring_section" (multistage, stage casings clamped by tie bolts, balance drum) | "split_case" (axially split multistage, opposed impellers, API BB3) | "vertical_inline" (vertical multistage, in-line nozzles, motor on top), impeller: impeller diameter in m, stages}. pos = shaft centre (vertical_inline: bottom of the foot); drive end +x — use rot [0,180,0] to turn it. Ports: suction, discharge, shaft (vertical_inline also motor). Pipes connect with "from":"pumpid.suction".
+- motor: electric motor (TEFC induction). params {frame: IEC frame such as "132M", "160L", "250M" — or kw: rated power, mount:"foot"|"flange"|"vertical"}. pos = shaft centre (vertical: flange face, shaft pointing down). Drive end +x. Port shaft. Put a motor next to each pump shaft end, at the same shaft height.
+- turbine: steam turbine. params {stages, length, diameter (exhaust end)}. Ports steam_in, exhaust, shaft (+x). For gas turbines use revolve, blade_row and array instead.
 - flame: burner or combustor flame; size [length, diameter]; params {dir, fuel:"gas"|"oil"|"hydrogen"|"flare", sparks}. Put flames inside combustor cans (array with the same radius), furnaces, burners and flares; cut the can away (cutaway) so the flame shows.
 Any part may have params.parent (id of the assembly part it belongs to — it moves and explodes with it) and params.motion: one motion or a list of {type:"rotate", axis, turns, pivot} (shafts, impellers, fans, cranks, wheels), {type:"pendulum", axis, angle (± degrees), pivot:"top"|[x,y,z], cycles} (walking beams, rocking arms, swinging parts), {type:"reciprocate", dir, distance (full stroke), cycles} (pistons, rods, plungers), {type:"travel", dir, distance, cycles} (conveyor loads), {type:"orbit", axis, radius, cycles}, {type:"swing", axis, angle} or {type:"slide", dir, distance} (doors, dampers, gates: open and close). Give linked parts the same cycles and matching phase (0–1) so they move together.
 flows: {"gas": [{"name","parts":[ids the gas passes] or "box":[[xmin,ymin,zmin],[xmax,ymax,zmax]],"dir":"+y","kind":"gas"|"air","count":30}], "water": [{"name":"...","parts":[ids in the exact order the liquid passes them: pipe, header, finned_coil, header, pipe, valve3, pipe ...]}]}. A by-pass gets its own route. Use "water": [] when no liquid flows.
@@ -1066,7 +1073,7 @@ async function unsqueeze(t) { return inflate(unb64u(t)); }
 function slim(d) { const c = clone(d); if (c.meta) { delete c.meta.legend; delete c.meta.notes; } c.parts.forEach((p) => { delete p.connections; if (p.confidence !== 'low') delete p.confidence; }); return c; }
 async function phoneLink() {   // -> { url, segs: [[text, QR mode], ...] }
   const tail = `&ar=${arMode()}&s=${arSize()}&l=${arLabels()}`, cur = JSON.stringify(data);
-  const ex = cur === JSON.stringify(EXAMPLE) ? 'eco' : cur === JSON.stringify(EXAMPLE2) ? 'hr' : cur === JSON.stringify(EXAMPLE3) ? 'gt' : cur === JSON.stringify(EXAMPLE4) ? 'pj' : '';
+  const ex = cur === JSON.stringify(EXAMPLE) ? 'eco' : cur === JSON.stringify(EXAMPLE2) ? 'hr' : cur === JSON.stringify(EXAMPLE3) ? 'gt' : cur === JSON.stringify(EXAMPLE4) ? 'pj' : cur === JSON.stringify(EXAMPLE5) ? 'pm' : '';
   if (ex) { const url = PUBLIC_URL + '#ex=' + ex + tail; return { url, segs: [[url, 'Byte']] }; }
   const z = await deflate(slim(data)), head = PUBLIC_URL + '#n=' + z.length + '&a=', body = enc42(z);
   return { url: head + body + tail, segs: [[head, 'Byte'], [body, 'Alphanumeric'], [tail, 'Byte']] };
@@ -1138,6 +1145,7 @@ async function fromHash() {
     if (h.get('ex') === 'hr') { showExample('hr'); data = clone(EXAMPLE2); loaded = true; }
     else if (h.get('ex') === 'gt') { showExample('gt'); data = clone(EXAMPLE3); loaded = true; }
     else if (h.get('ex') === 'pj') { showExample('pj'); data = clone(EXAMPLE4); loaded = true; }
+    else if (h.get('ex') === 'pm') { showExample('pm'); data = clone(EXAMPLE5); loaded = true; }
     else if (h.get('ex') === 'eco') { loaded = true; }
     else if (h.get('a') || h.get('m')) { data = normalize(h.get('a') ? await inflate(dec42(h.get('a'), +h.get('n'))) : await unsqueeze(h.get('m'))); src.draws = []; src.isExample = false; renderStrip(0); $('#exThumbs').hidden = true; loaded = true; }
   } catch (e) { setStatus('#bStatus', 'The link did not contain a readable model: ' + e.message, true); return; }

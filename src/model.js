@@ -3,8 +3,21 @@
 (function (G) {
 'use strict';
 const P2G = {};
-P2G.TYPES = ['duct', 'casing', 'finned_coil', 'header', 'pipe', 'valve3', 'box', 'fan', 'blower', 'louver', 'sensor', 'tank', 'boiler', 'arrow', 'revolve', 'extrude', 'blade_row', 'array', 'structure', 'flame'];
+P2G.TYPES = ['duct', 'casing', 'finned_coil', 'header', 'pipe', 'valve3', 'box', 'fan', 'blower', 'louver', 'sensor', 'tank', 'boiler', 'arrow', 'revolve', 'extrude', 'blade_row', 'array', 'structure', 'flame', 'pump', 'motor', 'turbine'];
 P2G.MOTIONS = ['rotate', 'pendulum', 'reciprocate', 'travel', 'orbit', 'swing', 'slide'];
+P2G.PUMP_KINDS = ['end_suction', 'ring_section', 'split_case', 'vertical_inline'];
+// IEC 60072-1 Table 1: frame H -> [A, C, D shaft, E shaft length, {S/M/L: B}] (mm). D/E for 56 and 400 not verified.
+P2G.MOTOR_FRAMES = { 56: [90, 36, 9, 20, { M: 71 }], 63: [100, 40, 11, 23, { M: 80 }], 71: [112, 45, 14, 30, { M: 90 }], 80: [125, 50, 19, 40, { M: 100 }], 90: [140, 56, 24, 50, { S: 100, L: 125 }], 100: [160, 63, 28, 60, { L: 140 }], 112: [190, 70, 28, 60, { M: 140 }], 132: [216, 89, 38, 80, { S: 140, M: 178 }], 160: [254, 108, 42, 110, { M: 210, L: 254 }], 180: [279, 121, 48, 110, { M: 241, L: 279 }], 200: [318, 133, 55, 110, { L: 305 }], 225: [356, 149, 60, 140, { S: 286, M: 311 }], 250: [406, 168, 65, 140, { M: 349 }], 280: [457, 190, 75, 140, { S: 368, M: 419 }], 315: [508, 216, 80, 170, { S: 406, M: 457, L: 508 }], 355: [610, 254, 100, 210, { M: 560, L: 630 }], 400: [686, 280, 100, 210, { M: 630, L: 710 }] };
+// typical 4-pole IE2/IE3 frame for a rated power (kW); makers differ by one size — give "frame" when known
+P2G.MOTOR_KW = [[0.75, '80M'], [1.1, '90S'], [1.5, '90L'], [2.2, '100L'], [3, '100L'], [4, '112M'], [5.5, '132S'], [7.5, '132M'], [11, '160M'], [15, '160L'], [18.5, '180M'], [22, '180L'], [30, '200L'], [37, '225S'], [45, '225M'], [55, '250M'], [75, '280S'], [90, '280M'], [110, '315S'], [132, '315M'], [160, '315L'], [250, '355M'], [315, '355L'], [400, '400L']];
+P2G.motorFrame = (q) => {
+  let f = q.frame !== undefined && q.frame !== '' ? String(q.frame).toUpperCase().replace(/\s/g, '') : '';
+  if (!f && q.kw) { const k = (Number.isFinite(+q.kw) ? +q.kw : 11); f = (P2G.MOTOR_KW.find((x) => x[0] >= k - 1e-6) || P2G.MOTOR_KW[P2G.MOTOR_KW.length - 1])[1]; }
+  if (!f) f = '160M';
+  let H = parseInt(f, 10); const keys = Object.keys(P2G.MOTOR_FRAMES).map(Number); if (!P2G.MOTOR_FRAMES[H]) H = keys.reduce((a, c) => (Math.abs(c - H) < Math.abs(a - H) ? c : a), 160);
+  const r = P2G.MOTOR_FRAMES[H], L = (f.match(/[SML]$/) || [])[0], Bs = r[4], Bv = Bs[L] || Bs.M || Bs.L || Bs.S;
+  return { name: H + (Bs[L] ? L : Object.keys(Bs).find((k) => Bs[k] === Bv)), H: H / 1000, A: r[0] / 1000, C: r[1] / 1000, D: r[2] / 1000, E: r[3] / 1000, B: Bv / 1000 };
+};
 
 // Surface finishes for parts (color, metalness, roughness, optional opacity)
 P2G.FINISHES = {
@@ -59,7 +72,8 @@ P2G.build = function (THREE, data, opts) {
     signal: [0x222428, 0.1, 0.6], air: [0x7fa9d6, 0.2, 0.5], tank: [0x5b7f5f, 0.3, 0.55],
     boiler: [0x9aa2ab, 0.5, 0.5], gas: [0xff4d00, 0, 0.6], water: [0x0f7fe6, 0, 0.3],
     cut: [0xe6d6b8, 0.05, 0.8], struct: [0x55626f, 0.35, 0.55], grating: [0x3b4147, 0.5, 0.6], rail: [0xf2b705, 0.2, 0.5], bladeHot: [0xd8c79a, 0.7, 0.35],
-    glass: [0x9fc6e8, 0.1, 0.1], airp: [0xa8dcff, 0, 0.6], blade: [0x8d949b, 0.6, 0.4], duct: [0xc4ccd4, 0.3, 0.4], yellow: [0xf2b705, 0.2, 0.5]
+    glass: [0x9fc6e8, 0.1, 0.1], airp: [0xa8dcff, 0, 0.6], blade: [0x8d949b, 0.6, 0.4], duct: [0xc4ccd4, 0.3, 0.4], yellow: [0xf2b705, 0.2, 0.5],
+    pump: [0x2f63a8, 0.35, 0.5], motor: [0x4f6d8c, 0.4, 0.5], tcase: [0x7c8a84, 0.5, 0.45], bronze: [0xb48a4e, 0.75, 0.35], lam: [0x5a5f66, 0.7, 0.45], copper: [0xb8733a, 0.8, 0.3], alu: [0xc9ced4, 0.8, 0.3], fanp: [0x2b2f35, 0.1, 0.6]
   };
   function mat(k) {
     if (mats[k]) return mats[k];
@@ -467,6 +481,280 @@ P2G.build = function (THREE, data, opts) {
     });
     return { g, flameSets: [{ layers, L, node: o, sparks: Math.round(num(q.sparks, 8)), oil: fuel !== 'gas' && fuel !== 'hydrogen' }] };
   };
+  // ================= machines: pump · motor · turbine =================
+  // Built in a local frame: shaft along +x (drive end +x), shaft centre at the origin, up = +y.
+  // Builders return pieces [{node, off}] (sub-parts that move apart in the exploded view), subLabels,
+  // mports {name:{pos,dir}} (named connection points), path (flow path for liquid / steam routes) and rotors.
+  const TAU = Math.PI * 2;
+  // ring / shell of revolution about Y: stations [[axial, rOut, rIn]], between angles phi0 .. phi0+phiLen (lathe angle: x = r sin, z = r cos)
+  function shellGeo(st, phi0, phiLen, seg) {
+    const prof = st.map((x) => [x[1], x[0]]).concat(st.slice().reverse().map((x) => [x[2], x[0]])), loop = prof.concat([prof[0]]), parts = [];
+    for (let i = 0; i < loop.length - 1; i++) {
+      const a = loop[i], b = loop[i + 1];
+      if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 1e-7 || (a[0] < 1e-6 && b[0] < 1e-6)) continue;
+      parts.push(new THREE.LatheGeometry([new THREE.Vector2(a[0], a[1]), new THREE.Vector2(b[0], b[1])], seg || 40, phi0, phiLen));
+    }
+    const cut = [];
+    if (phiLen < TAU - 1e-3) { const shp = new THREE.Shape(prof.map((x) => new THREE.Vector2(x[0], x[1]))); [phi0, phi0 + phiLen].forEach((ph) => { const c = new THREE.ShapeGeometry(shp); c.rotateY(ph - Math.PI / 2); cut.push(c); }); }
+    return { body: merge(parts), cut: cut.length ? merge(cut) : null };
+  }
+  const toX = (geo) => geo.rotateZ(-Math.PI / 2);          // Y-axis geometry -> X axis (lathe x -> -y)
+  // horizontal shell along X; half: 'all' | 'upper' | 'lower'
+  function shellX(st, half, k, name, seg) {
+    const ph = half === 'upper' ? [Math.PI, Math.PI] : half === 'lower' ? [0, Math.PI] : [0, TAU];
+    const r = shellGeo(st, ph[0], ph[1], seg), g = new THREE.Group(); g.name = name;
+    g.add(mesh(toX(r.body), k, name)); if (r.cut) g.add(mesh(toX(r.cut), 'cut', name + ' (joint face)'));
+    return g;
+  }
+  const cylX = (r, len, x, k, name, seg) => { const m = cyl(r, len, 'x', k, name, seg); m.position.x = x; return m; };
+  const flangeY = (r, x, y, z, k) => { const f = cyl(r, Math.max(0.012, r * 0.18), 'y', k || 'steel', 'flange'); f.position.set(x, y, z); return f; };
+  // closed impeller along Y, eye (inlet) towards -Y: shrouds, backward-curved vanes, hub
+  function impeller(D, b, nV, k) {
+    const g = new THREE.Group(); g.name = 'impeller'; const R = D / 2, eye = 0.24 * D;
+    const back = new THREE.Mesh(new THREE.CylinderGeometry(R, R, b * 0.14, 40), mat(k)); back.position.y = b * 0.5; back.name = 'back shroud'; g.add(back);
+    const fr = shellGeo([[-b * 0.07, R, eye], [b * 0.07, R * 0.98, eye * 1.02]], 0, TAU, 40); const front = mesh(fr.body, k, 'front shroud (eye)'); front.position.y = -b * 0.5; g.add(front);
+    const ring = shellGeo([[-b * 0.55, eye * 1.08, eye], [0, eye * 1.08, eye]], 0, TAU, 32); const wr = mesh(ring.body, k, 'eye wear ring'); wr.position.y = -b * 0.5; g.add(wr);
+    const vanes = []; for (let i = 0; i < nV; i++) { const L = R - eye * 0.8, v = new THREE.BoxGeometry(L, b, Math.max(0.004, D * 0.025)); v.translate(eye * 0.8 + L / 2, 0, 0); v.rotateY(-0.5); const w = v.clone(); w.rotateY((i / nV) * TAU); vanes.push(w); }
+    g.add(mesh(merge(vanes), k, 'impeller vanes'));
+    g.add(Object.assign(cyl(eye * 0.55, b * 1.3, 'y', k, 'impeller hub'), {}));
+    return g;
+  }
+  // stationary vane ring (diffuser / guide vanes) about Y
+  function vaneRing(r0, r1, w, n, k, name, filt) {
+    const vs = []; for (let i = 0; i < n; i++) { const a = (i / n) * TAU; if (filt && !filt(a)) continue; const v = new THREE.BoxGeometry(r1 - r0, w, Math.max(0.003, (r1 - r0) * 0.08)); v.translate((r0 + r1) / 2, 0, 0); v.rotateY(0.45); v.rotateY(a); vs.push(v); }
+    return vs.length ? mesh(merge(vs), k, name) : new THREE.Group();
+  }
+  function bladeGeo(hub, tip, n, chord, twist, stagger, filt) {   // twisted blades about Y (like blade_row)
+    const span = tip - hub, th = Math.max(0.003, chord * 0.08), tpl = new THREE.BoxGeometry(span, chord, th, 3, 4, 1); tpl.translate(hub + span / 2, 0, 0);
+    const P = tpl.attributes.position;
+    for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i); let z = P.getZ(i); const t = (x - hub) / span, a = stagger + twist * (t - 0.5), yy = y / (chord / 2); z += 0.08 * chord * (1 - yy * yy); P.setXYZ(i, x, y * Math.cos(a) - z * Math.sin(a), y * Math.sin(a) + z * Math.cos(a)); }
+    tpl.computeVertexNormals();
+    const out = []; for (let k = 0; k < n; k++) { const a = (k / n) * TAU; if (filt && !filt(a)) continue; const b = tpl.clone(); b.rotateY(a); out.push(b); }
+    return out.length ? merge(out) : null;
+  }
+  // a rotor that spins about the machine axis: wrapper (aligned to +x, moves in the exploded view) > spinning node (local Y)
+  function rotorX(name) { const w = new THREE.Group(); w.name = name; alignY(w, new THREE.Vector3(1, 0, 0)); const r = new THREE.Group(); r.name = name + ' (turning)'; w.add(r); return { w, r }; }
+  // positions on the rotor node: a point at axial x maps to local Y = x (alignY(+x) maps local Y -> world x)
+  const at = (o, x) => { o.position.set(0, x, 0); return o; };
+  function lab(sub, v, text, node) { sub.push({ local: node ? v.clone().sub(node.position) : v.clone(), text, obj: node || null }); }
+  function piece(g, name) { const n = new THREE.Group(); n.name = name; g.add(n); return n; }
+
+  B.pump = (p, s, q) => {
+    const kind = P2G.PUMP_KINDS.includes(q.kind) ? q.kind : 'end_suction';
+    const D = Math.max(0.05, num(q.impeller, num(s[0], kind === 'vertical_inline' ? 0.14 : 0.3))), b = D * 0.11;
+    const nS = Math.max(1, Math.min(14, Math.round(num(q.stages, kind === 'end_suction' ? 1 : kind === 'split_case' ? 6 : kind === 'vertical_inline' ? 6 : 4))));
+    const M = q.material || 'pump', g = new THREE.Group(), sub = [], pieces = [], rotors = [], mports = {}, path = [];
+    const vec = (x, y, z) => new THREE.Vector3(x, y, z);
+    if (kind === 'end_suction') {
+      // casing: volute (spiral of growing section) + suction nozzle; back pull-out unit: impeller, backplate, bearing frame
+      const cas = piece(g, 'volute casing'), pull = piece(g, 'back pull-out unit (impeller + bearing frame)');
+      const N = 48, ring = 14, pos = [], idx = [], c0 = 0.56 * D, c1 = 0.74 * D, a0 = 0.07 * D, a1 = 0.19 * D, ctr = [];
+      for (let i = 0; i <= N; i++) {
+        const u = i / N, th = -TAU + 0.35 + u * (TAU - 0.35), rc = c0 + (c1 - c0) * u, a = a0 + (a1 - a0) * u, c = vec(0, rc * Math.sin(th), rc * Math.cos(th)), t = vec(0, Math.cos(th), -Math.sin(th)), n2 = new THREE.Vector3().crossVectors(t, vec(1, 0, 0));
+        ctr.push(c);
+        for (let j = 0; j < ring; j++) { const f = (j / ring) * TAU, pp = c.clone().addScaledVector(vec(1, 0, 0), a * 0.8 * Math.cos(f)).addScaledVector(n2, a * Math.sin(f)); pos.push(pp.x, pp.y, pp.z); }
+      }
+      for (let i = 0; i < N; i++) for (let j = 0; j < ring; j++) { const A = i * ring + j, Bq = i * ring + ((j + 1) % ring), C = A + ring, E = Bq + ring; idx.push(A, C, Bq, Bq, C, E); }
+      const vg = new THREE.BufferGeometry(); vg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); vg.setIndex(idx); vg.computeVertexNormals();
+      cas.add(mesh(vg, M, 'volute'));
+      cas.add(cylX(0.6 * D, 0.3 * D, -0.04 * D, M, 'casing wall'));
+      const sx = -0.8 * D; cas.add(cylX(0.17 * D, 0.62 * D, -0.5 * D, M, 'suction nozzle')); cas.add(cylX(0.27 * D, 0.04 * D, sx, M, 'suction flange'));
+      const top = ctr[N], dTop = 1.05 * D; const dn = cyl(a1 * 0.85, dTop - top.y, 'y', M, 'discharge nozzle'); dn.position.set(0, (dTop + top.y) / 2, top.z); cas.add(dn); cas.add(flangeY(a1 * 1.35, 0, dTop, top.z, M));
+      const ft = box(0.36 * D, 0.5 * D, 0.5 * D, M, 'casing foot'); ft.position.set(0, -0.85 * D, 0); cas.add(ft);
+      mports.suction = { pos: vec(sx - 0.02 * D, 0, 0), dir: vec(-1, 0, 0) }; mports.discharge = { pos: vec(0, dTop + 0.02 * D, top.z), dir: vec(0, 1, 0) };
+      // pull-out unit
+      pull.add(cylX(0.6 * D, 0.05 * D, 0.14 * D, M, 'backplate (casing cover)'));
+      pull.add(cylX(0.2 * D, 0.2 * D, 0.27 * D, M, 'seal chamber'));
+      pull.add(cylX(0.24 * D, 0.95 * D, 0.82 * D, M, 'bearing frame'));
+      [0.45, 1.2].forEach((x) => pull.add(cylX(0.27 * D, 0.06 * D, x * D, M, 'bearing housing rib')));
+      const bf = box(0.3 * D, 0.62 * D, 0.5 * D, M, 'bearing frame foot'); bf.position.set(1.05 * D, -0.79 * D, 0); pull.add(bf);
+      const sg = cyl(0.04 * D, 0.03 * D, 'z', 'glass', 'oil sight glass'); sg.position.set(0.8 * D, -0.12 * D, 0.24 * D); pull.add(sg);
+      const R = rotorX('rotating element'); pull.add(R.w); rotors.push(R.r);
+      R.r.add(at(cyl(0.045 * D, 1.75 * D, 'y', 'steel', 'pump shaft'), 0.78 * D));
+      const im = impeller(D, b * 1.3, 6, 'bronze'); R.r.add(at(im, 0));
+      lab(sub, vec(0, 0.42 * D, 0.62 * D), 'impeller', pull); lab(sub, vec(0, 0.85 * D, -0.6 * D), 'volute casing', cas); lab(sub, vec(0.82 * D, 0.38 * D, 0), 'bearing frame', pull); lab(sub, vec(0.27 * D, 0.3 * D, 0), 'mechanical seal', pull);
+      pieces.push({ node: pull, off: vec(1.1 * D, 0, 0) });
+      path.push(mports.suction.pos.clone(), vec(-0.1 * D, 0, 0)); for (let i = 0; i <= N; i += 6) path.push(ctr[i].clone()); path.push(ctr[N].clone(), mports.discharge.pos.clone());
+      g.userData.shaftEnd = 1.65 * D;
+    } else if (kind === 'ring_section') {
+      const Ls = 0.42 * D, Le = 0.7 * D, Ltot = 2 * Le + nS * Ls, x0 = -Ltot / 2, Rs = 0.64 * D, Re = 0.82 * D, Rb = 0.76 * D;
+      const suc = piece(g, 'suction casing'), dis = piece(g, 'discharge casing'), bolts = piece(g, 'tie bolts');
+      const end = (pc, xc, nm, sign) => {
+        pc.add(cylX(Re, Le * 0.9, xc, M, nm));
+        const nz = cyl(0.17 * D, 0.55 * D, 'y', M, nm + ' nozzle'); nz.position.set(xc, Re * 0.75 + 0.27 * D, 0); pc.add(nz); pc.add(flangeY(0.27 * D, xc, Re * 0.75 + 0.55 * D, 0, M));
+        const ft = box(Le * 0.6, 0.36 * D, Re * 2.1, M, 'foot'); ft.position.set(xc, -Re - 0.08 * D, 0); pc.add(ft);
+        pc.add(cylX(0.22 * D, 0.5 * D, xc + sign * (Le * 0.45 + 0.25 * D), M, 'bearing housing'));
+        pc.add(cylX(0.26 * D, 0.05 * D, xc + sign * (Le * 0.45 + 0.5 * D), M, 'bearing cover'));
+        return vec(xc, Re * 0.75 + 0.57 * D, 0);
+      };
+      const sTop = end(suc, x0 + Le / 2, 'suction casing', -1), dTop = end(dis, -x0 - Le / 2, 'discharge casing', 1);
+      mports.suction = { pos: sTop, dir: vec(0, 1, 0) }; mports.discharge = { pos: dTop, dir: vec(0, 1, 0) };
+      const R = rotorX('rotor (shaft, impellers, balance drum)'); g.add(R.w); rotors.push(R.r);
+      R.r.add(at(cyl(0.05 * D, Ltot + 1.6 * D, 'y', 'steel', 'pump shaft'), 0.2 * D));
+      for (let i = 0; i < nS; i++) {
+        const xc = x0 + Le + (i + 0.5) * Ls, st = piece(g, 'stage casing ' + (i + 1));
+        st.add(shellX([[xc - Ls * 0.49, Rs, 0.52 * D], [xc + Ls * 0.49, Rs, 0.52 * D]], 'all', M, 'stage casing ' + (i + 1)));
+        const df = new THREE.Group(); df.name = 'diffuser ' + (i + 1); df.add(vaneRing(0.52 * D, 0.62 * D * 0.86, b * 1.2, 9, 'dark', 'diffuser vanes'), vaneRing(0.14 * D, 0.5 * D, b * 0.9, 9, 'dark', 'return guide vanes').translateY(Ls * 0.32)); alignY(df, vec(1, 0, 0)); df.position.x = xc; st.add(df);
+        const df2 = shellX([[xc - b * 0.8, 0.53 * D, 0.5 * D], [xc + b * 0.8, 0.53 * D, 0.5 * D]], 'all', 'dark', 'diffuser ring'); st.add(df2);
+        const im = impeller(D, b, 6, 'bronze'); at(im, xc - Ls * 0.05); R.r.add(im);
+        pieces.push({ node: st, off: vec((i - (nS - 1) / 2) * 0.55 * D, 0, 0) });
+        if (i === 0) { lab(sub, vec(xc, -0.62 * D, 0.5 * D), 'impeller (stage 1)', null); lab(sub, vec(xc, Rs + 0.05 * D, 0.4 * D), 'stage casing', st); lab(sub, vec(xc, 0.3 * D, 0.62 * D), 'diffuser', st); }
+      }
+      R.r.add(at(cyl(0.2 * D, 0.28 * D, 'y', 'steel', 'balance drum'), -x0 - Le * 0.62)); lab(sub, vec(-x0 - Le * 0.62, -0.25 * D, 0.3 * D), 'balance drum', null);
+      const nb = 6; for (let k = 0; k < nb; k++) { const a = (k / nb) * TAU + Math.PI / nb, y = Rb * Math.sin(a), z = Rb * Math.cos(a); const rod = cylX(0.035 * D, Ltot + 0.1 * D, 0, 'steel', 'tie bolt'); rod.position.y = y; rod.position.z = z; bolts.add(rod); [-1, 1].forEach((sg) => { const nut = cylX(0.06 * D, 0.06 * D, sg * (Ltot / 2 + 0.05 * D), 'dark', 'nut', 6); nut.position.y = y; nut.position.z = z; bolts.add(nut); }); }
+      lab(sub, vec(0, Rb + 0.08 * D, 0.5 * D), 'tie bolts', bolts);
+      pieces.push({ node: suc, off: vec(-0.9 * D, 0, 0) }, { node: dis, off: vec(0.9 * D, 0, 0) }, { node: bolts, off: vec(0, 1.6 * D, 0) });
+      path.push(sTop.clone(), vec(sTop.x, 0.3 * D, 0), vec(x0 + Le, 0.3 * D, 0));
+      for (let i = 0; i < nS; i++) { const xc = x0 + Le + (i + 0.5) * Ls; path.push(vec(xc - Ls * 0.1, 0.2 * D, 0), vec(xc, 0.55 * D, 0), vec(xc + Ls * 0.35, 0.3 * D, 0)); }
+      path.push(vec(dTop.x, 0.3 * D, 0), dTop.clone());
+      g.userData.shaftEnd = Ltot / 2 + 1.0 * D;
+    } else if (kind === 'split_case') {
+      // BB3: axially split, impellers in two opposed groups, crossover, side nozzles in the lower half
+      const nA = Math.ceil(nS / 2), nB = nS - nA, Ls = 0.4 * D, Lc = nS * Ls + 0.9 * D, Rc = 0.72 * D, Ri = 0.6 * D, x0 = -Lc / 2;
+      const up = piece(g, 'upper casing half'), lo = piece(g, 'lower casing half');
+      const st = [[x0, Rc * 0.86, Ri * 0.5], [x0 + 0.18 * D, Rc, Ri], [-x0 - 0.18 * D, Rc, Ri], [-x0, Rc * 0.86, Ri * 0.5]];
+      up.add(shellX(st, 'upper', M, 'upper casing')); lo.add(shellX(st, 'lower', M, 'lower casing'));
+      [-1, 1].forEach((sg) => { const f = box(Lc, 0.07 * D, 0.16 * D, M, 'split flange (upper)'); f.position.set(0, 0.035 * D, sg * (Rc + 0.07 * D)); up.add(f); const f2 = box(Lc, 0.07 * D, 0.16 * D, M, 'split flange (lower)'); f2.position.set(0, -0.035 * D, sg * (Rc + 0.07 * D)); lo.add(f2);
+        for (let k = 0; k < 9; k++) { const bo = cyl(0.025 * D, 0.2 * D, 'y', 'dark', 'split-line stud', 8); bo.position.set(x0 + (k + 0.5) * Lc / 9, 0.08 * D, sg * (Rc + 0.09 * D)); up.add(bo); } });
+      const nzz = (x, nm) => { const n = cyl(0.18 * D, 0.75 * D, 'z', M, nm); n.position.set(x, -0.38 * D, -(Rc * 0.55 + 0.37 * D)); lo.add(n); const fl = cyl(0.28 * D, 0.05 * D, 'z', M, nm + ' flange'); fl.position.set(x, -0.38 * D, -(Rc * 0.55 + 0.75 * D)); lo.add(fl); return vec(x, -0.38 * D, -(Rc * 0.55 + 0.78 * D)); };
+      const sp = nzz(x0 + 0.35 * D, 'suction nozzle'), dp = nzz(0.1 * D, 'discharge nozzle');
+      mports.suction = { pos: sp, dir: vec(0, 0, -1) }; mports.discharge = { pos: dp, dir: vec(0, 0, -1) };
+      [-1, 1].forEach((sg) => { lo.add(cylX(0.22 * D, 0.5 * D, sg * (Lc / 2 + 0.25 * D), M, 'bearing housing')); const ped = box(0.4 * D, 0.95 * D, 0.5 * D, M, 'centreline support'); ped.position.set(sg * (Lc / 2 + 0.25 * D), -0.6 * D, 0); lo.add(ped); const arm = box(0.3 * D, 0.1 * D, 2 * Rc + 0.5 * D, M, 'support arm'); arm.position.set(sg * (Lc / 2 - 0.05 * D), -0.05 * D, 0); lo.add(arm); });
+      // crossover (shown outside for clarity) from the middle of group A to the far end of group B
+      const xa = x0 + 0.35 * D + nA * Ls, xb = -x0 - 0.3 * D, cr = new THREE.CatmullRomCurve3([vec(xa, Rc * 0.5, Rc * 0.45), vec(xa, Rc * 0.78, Rc * 0.62), vec(xb, Rc * 0.78, Rc * 0.62), vec(xb, Rc * 0.5, Rc * 0.45)], false, 'catmullrom', 0.05);
+      up.add(mesh(new THREE.TubeGeometry(cr, 40, 0.11 * D, 14), M, 'crossover passage'));
+      const R = rotorX('rotor (opposed impeller groups)'); g.add(R.w); rotors.push(R.r); R.r.add(at(cyl(0.05 * D, Lc + 1.7 * D, 'y', 'steel', 'pump shaft'), 0.25 * D));
+      const xs = [];
+      for (let i = 0; i < nA; i++) { const x = x0 + 0.35 * D + (i + 0.5) * Ls; const im = impeller(D * 0.95, b, 6, 'bronze'); at(im, x); R.r.add(im); xs.push(x); }
+      for (let i = 0; i < nB; i++) { const x = -x0 - 0.3 * D - (i + 0.5) * Ls; const im = impeller(D * 0.95, b, 6, 'bronze'); im.rotation.x = Math.PI; at(im, x); R.r.add(im); xs.push(x); }
+      R.r.add(at(cyl(0.16 * D, 0.2 * D, 'y', 'steel', 'centre bushing'), (xa + (-x0 - 0.3 * D - nB * Ls)) / 2));
+      xs.forEach((x) => { const vr = vaneRing(0.5 * D, 0.58 * D, b, 8, 'dark', 'volute tongue / diffuser', (a) => Math.cos(a) >= -0.05); const w = new THREE.Group(); w.add(vr); alignY(w, vec(1, 0, 0)); w.position.x = x; lo.add(w); });
+      lab(sub, vec(xs[0], 0.15 * D, 0.62 * D), 'impeller group 1 (eyes face suction end)', null); if (nB) lab(sub, vec(xs[nA], 0.15 * D, 0.62 * D), 'impeller group 2 (opposed)', null);
+      lab(sub, vec((xa + xb) / 2, Rc * 0.95, Rc * 0.7), 'crossover passage', up); lab(sub, vec(0, Rc + 0.15 * D, 0.5 * D), 'upper casing half', up); lab(sub, vec(0, 0.1 * D, Rc + 0.3 * D), 'axial split joint', lo);
+      pieces.push({ node: up, off: vec(0, 1.7 * D, 0) });
+      path.push(sp.clone(), vec(sp.x, -0.2 * D, 0), vec(x0 + 0.2 * D, 0.3 * D, 0)); xs.slice(0, nA).forEach((x) => path.push(vec(x, 0.45 * D, 0)));
+      cr.getPoints(10).forEach((v) => path.push(v)); xs.slice(nA).forEach((x) => path.push(vec(x, 0.45 * D, 0))); path.push(vec(dp.x, -0.2 * D, 0), dp.clone());
+      g.userData.shaftEnd = Lc / 2 + 1.1 * D;
+    } else {
+      // vertical in-line multistage: foot with in-line nozzles, stainless sleeve, chamber stack, head, tie rods, motor stool
+      const Ls = 0.36 * D, Hf = 0.55 * D, Hs = nS * Ls + 0.2 * D, yS = Hf, yH = yS + Hs, Rsl = 0.62 * D, Rch = 0.55 * D;
+      const foot = piece(g, 'pump foot'), sleeve = piece(g, 'outer sleeve'), stack = piece(g, 'chamber stack'), head = piece(g, 'pump head + motor stool'), rods = piece(g, 'tie rods');
+      const ft = box(1.5 * D, Hf * 0.7, 1.0 * D, M, 'foot'); ft.position.y = Hf * 0.4; foot.add(ft);
+      const bp = box(1.9 * D, 0.06 * D, 1.4 * D, M, 'base plate'); bp.position.y = 0.03 * D; foot.add(bp);
+      [-1, 1].forEach((sg) => { foot.add(Object.assign(cylX(0.17 * D, 0.55 * D, sg * 0.95 * D, M, sg < 0 ? 'suction nozzle' : 'discharge nozzle'), {})); foot.children[foot.children.length - 1].position.y = Hf * 0.42; const fl = cylX(0.28 * D, 0.05 * D, sg * 1.23 * D, M, 'flange'); fl.position.y = Hf * 0.42; foot.add(fl); });
+      mports.suction = { pos: vec(-1.26 * D, Hf * 0.42, 0), dir: vec(-1, 0, 0) }; mports.discharge = { pos: vec(1.26 * D, Hf * 0.42, 0), dir: vec(1, 0, 0) };
+      const sl = cyl(Rsl, Hs, 'y', 'steel', 'stainless sleeve', 40); sl.position.y = yS + Hs / 2; sleeve.add(sl);
+      const shaft = cyl(0.045 * D, Hs + Hf + 0.9 * D, 'y', 'steel', 'pump shaft'); shaft.position.y = (Hs + Hf + 0.9 * D) / 2 + 0.2 * D;
+      const rot = new THREE.Group(); rot.name = 'rotor (shaft + impellers) (turning)'; rot.add(shaft); g.add(rot); rotors.push(rot);
+      for (let i = 0; i < nS; i++) {
+        const y = yS + 0.1 * D + (i + 0.5) * Ls, ch = piece(stack, 'chamber ' + (i + 1));
+        const shg = shellGeo([[-Ls * 0.48, Rch, Rch * 0.86], [Ls * 0.48, Rch, Rch * 0.86]], 0, TAU, 32); const m = mesh(shg.body, 'steel', 'stage chamber ' + (i + 1)); m.position.y = y; ch.add(m);
+        const gv = vaneRing(0.15 * D, Rch * 0.84, b * 0.8, 7, 'dark', 'guide vanes'); gv.position.y = y + Ls * 0.3; ch.add(gv);
+        const im = impeller(D, b * 1.1, 6, 'steel'); im.position.y = y - Ls * 0.1; rot.add(im);
+        pieces.push({ node: ch, off: vec(0, (i + 1) * 0.12 * D, 0) });
+        if (i === 0) { lab(sub, vec(0.55 * D, y - Ls * 0.1, 0.5 * D), 'impeller', null); lab(sub, vec(-0.6 * D, y, 0.4 * D), 'stage chamber', ch); }
+      }
+      const hd = cyl(0.68 * D, 0.28 * D, 'y', M, 'pump head', 40); hd.position.y = yH + 0.14 * D; head.add(hd);
+      const seal = cyl(0.16 * D, 0.2 * D, 'y', 'steel', 'cartridge seal'); seal.position.y = yH + 0.38 * D; head.add(seal);
+      for (let k = 0; k < 4; k++) { const a = (k / 4) * TAU + Math.PI / 4, post = box(0.1 * D, 0.75 * D, 0.1 * D, M, 'motor stool'); post.position.set(0.5 * D * Math.cos(a), yH + 0.28 * D + 0.375 * D, 0.5 * D * Math.sin(a)); head.add(post); }
+      const tp = cyl(0.62 * D, 0.08 * D, 'y', M, 'motor flange plate', 40); tp.position.y = yH + 1.07 * D; head.add(tp);
+      const cp = cyl(0.13 * D, 0.22 * D, 'y', 'dark', 'coupling'); cp.position.y = yH + 0.8 * D; rot.add(cp);
+      for (let k = 0; k < 4; k++) { const a = (k / 4) * TAU, rod = cyl(0.03 * D, Hs + 0.5 * D, 'y', 'steel', 'tie rod', 10); rod.position.set(0.72 * D * Math.cos(a), yS + Hs / 2 + 0.05 * D, 0.72 * D * Math.sin(a)); rods.add(rod); }
+      mports.motor = { pos: vec(0, yH + 1.11 * D, 0), dir: vec(0, 1, 0) };
+      lab(sub, vec(0, yH + 0.3 * D, 0.7 * D), 'pump head', head); lab(sub, vec(0.62 * D, yS + Hs * 0.7, 0.3 * D), 'sleeve', sleeve); lab(sub, vec(0.72 * D, yS + Hs + 0.25 * D, 0), 'tie rods', rods); lab(sub, vec(0.55 * D, yH + 0.75 * D, 0.3 * D), 'motor stool + coupling', head);
+      pieces.push({ node: rods, off: vec(0, Hs + 2.2 * D, 0) }, { node: head, off: vec(0, Hs * 0.5 + 1.6 * D, 0) }, { node: sleeve, off: vec(0, Hs + 0.9 * D, 0) });
+      path.push(mports.suction.pos.clone(), vec(-0.2 * D, Hf * 0.42, 0), vec(0, yS, 0));
+      for (let i = 0; i < nS; i++) { const y = yS + 0.1 * D + (i + 0.5) * Ls; path.push(vec(0.12 * D, y - Ls * 0.2, 0), vec(0.45 * D, y + Ls * 0.1, 0), vec(0.12 * D, y + Ls * 0.4, 0)); }
+      path.push(vec(0, yH - 0.02 * D, 0), vec(Rch * 1.06, yH - 0.05 * D, 0), vec(Rch * 1.06, yS, 0), vec(0.3 * D, Hf * 0.42, 0), mports.discharge.pos.clone());
+    }
+    if (g.userData.shaftEnd) { const sx = g.userData.shaftEnd; mports.shaft = { pos: vec(sx, 0, 0), dir: vec(1, 0, 0) }; }
+    return { g, subLabels: sub, pieces, rotors, turns: num(q.turns, 4), mports, path, stages: nS };
+  };
+
+  B.motor = (p, s, q) => {
+    const F = P2G.motorFrame(q), H = F.H, mount = q.mount === 'flange' || q.mount === 'vertical' ? q.mount : 'foot', M = q.material || 'motor';
+    const Lb = num(s[0], 1.8 * F.B + 0.35 * H), Rb = num(s[1], 1.7 * H) / 2, g = new THREE.Group(), m = new THREE.Group(); m.name = 'motor (IEC ' + F.name + ')'; g.add(m);
+    const sub = [], pieces = [], rotors = [], mports = {}, vec = (x, y, z) => new THREE.Vector3(x, y, z);
+    const xD = Lb / 2, xN = -Lb / 2;   // drive end +x, non-drive end (fan) -x
+    const frame = piece(m, 'stator frame');
+    frame.add(shellX([[xN, Rb, Rb * 0.72], [xD, Rb, Rb * 0.72]], 'all', M, 'finned frame'));
+    const nf = Math.round(20 + H * 80), fins = [];
+    for (let k = 0; k < nf; k++) { const a = (k / nf) * TAU, sa = Math.sin(a), ca = Math.cos(a); if (mount === 'foot' && ca < -0.7) continue; if (ca > 0.95) continue; const f = new THREE.BoxGeometry(Lb * 0.96, Rb * 0.16, Math.max(0.003, H * 0.025)); f.translate(0, Rb * 1.07, 0); f.rotateX(a); fins.push(f); }
+    frame.add(mesh(merge(fins), M, 'cooling fins'));
+    frame.add(shellX([[xN + 0.02, Rb * 0.71, 0.56 * Rb], [xD - 0.02, Rb * 0.71, 0.56 * Rb]], 'all', 'lam', 'stator core (laminations)'));
+    [xN + 0.04 * Lb, xD - 0.04 * Lb].forEach((x) => { const t = new THREE.Mesh(new THREE.TorusGeometry(Rb * 0.6, Rb * 0.08, 10, 36), mat('copper')); t.rotation.y = Math.PI / 2; t.position.x = x; t.name = 'stator winding end turns'; frame.add(t); });
+    const tb = box(0.75 * H, 0.42 * H, 0.75 * H, M, 'terminal box'); tb.position.set(0.12 * Lb, Rb + 0.2 * H, 0); frame.add(tb);
+    const gl = cyl(0.06 * H, 0.15 * H, 'z', 'dark', 'cable gland'); gl.position.set(0.12 * Lb, Rb + 0.2 * H, 0.45 * H); frame.add(gl);
+    const eye = new THREE.Mesh(new THREE.TorusGeometry(0.1 * H, 0.025 * H, 8, 16), mat('steel')); eye.position.set(-0.18 * Lb, Rb + 0.13 * H, 0); eye.name = 'lifting eye'; frame.add(eye);
+    if (mount === 'foot') [-1, 1].forEach((sg) => { const ft = box(F.B + 0.25 * H, 0.22 * H, 0.2 * H, M, 'foot'); ft.position.set(0, -H + 0.11 * H, sg * (F.A / 2)); frame.add(ft); const web = box(F.B, H - Rb * 0.7, 0.08 * H, M, 'foot web'); web.position.set(0, -H + (H - Rb * 0.7) / 2 + 0.1 * H, sg * (F.A / 2 - 0.08 * H)); frame.add(web); });
+    const de = piece(m, 'drive-end shield'), nde = piece(m, 'fan cover');
+    de.add(cylX(Rb * 1.02, 0.12 * H, xD + 0.06 * H, M, 'drive-end shield')); de.add(cylX(0.32 * H, 0.12 * H, xD + 0.18 * H, M, 'bearing cap'));
+    if (mount !== 'foot') { de.add(cylX(1.15 * H, 0.08 * H, xD + 0.16 * H, M, 'mounting flange (B5)')); }
+    m.add(cylX(Rb * 1.02, 0.12 * H, xN - 0.06 * H, M, 'non-drive-end shield'));
+    const Lc = 0.62 * H; nde.add(cylX(Rb * 1.12, Lc, xN - 0.12 * H - Lc / 2, M, 'fan cover')); nde.add(cylX(Rb * 0.95, 0.02, xN - 0.12 * H - Lc - 0.01, 'dark', 'air intake grille'));
+    const R = rotorX('rotor + shaft'); m.add(R.w); rotors.push(R.r);
+    R.r.add(at(cyl(Rb * 0.54, Lb * 0.9, 'y', 'lam', 'rotor core'), 0));
+    [-1, 1].forEach((sg) => R.r.add(at(cyl(Rb * 0.5, 0.05 * H, 'y', 'alu', 'short-circuit ring'), sg * Lb * 0.46)));
+    const shL = Lb + 0.3 * H + F.E; R.r.add(at(cyl(F.D / 2, shL, 'y', 'steel', 'shaft'), (xD + 0.24 * H + F.E) - shL / 2));
+    const key = box(F.D * 0.3, F.E * 0.8, F.D * 0.3, 'dark', 'key'); key.position.set(F.D * 0.45, xD + 0.24 * H + F.E * 0.5, 0); R.r.add(key);
+    const fan = rotorX('cooling fan'); fan.w.position.x = xN - 0.12 * H - Lc * 0.45; m.add(fan.w); rotors.push(fan.r);
+    fan.r.add(vaneRing(0.25 * H, Rb * 1.0, 0.25 * H, 10, 'fanp', 'fan blades')); fan.r.add(cyl(0.28 * H, 0.26 * H, 'y', 'fanp', 'fan hub'));
+    const shaftEnd = vec(xD + 0.24 * H + F.E, 0, 0); mports.shaft = { pos: shaftEnd, dir: vec(1, 0, 0) };
+    lab(sub, vec(0.12 * Lb, Rb + 0.45 * H, 0.3 * H), 'terminal box', frame); lab(sub, vec(-0.3 * Lb, 0.2 * H, Rb + 0.1 * H), 'cooling fins (IEC ' + F.name + ')', frame);
+    lab(sub, vec(xN - 0.12 * H - Lc / 2, Rb + 0.15 * H, 0), 'fan cover', nde); lab(sub, vec(0, -0.3 * H, 0.55 * Rb), 'rotor', R.w); lab(sub, vec(xN + 0.06 * Lb, Rb * 0.65, 0.3 * Rb), 'stator winding', frame);
+    pieces.push({ node: nde, off: vec(-0.9 * H - Lc, 0, 0) }, { node: de, off: vec(0.9 * H, 0, 0) }, { node: R.w, off: vec(Lb * 1.05 + 0.9 * H, 0, 0) });
+    if (mount === 'vertical') { m.rotation.z = -Math.PI / 2; m.position.y = xD + 0.2 * H; mports.shaft = { pos: vec(0, -F.E - 0.04 * H, 0), dir: vec(0, -1, 0) }; mports.top = { pos: vec(0, Lb + 0.95 * H + Lc, 0), dir: vec(0, 1, 0) }; pieces.splice(0, pieces.length, { node: nde, off: vec(-1.2 * H - Lc, 0, 0) }); }
+    else if (mount === 'foot') mports.feet = { pos: vec(0, -H, 0), dir: vec(0, -1, 0) };
+    return { g, subLabels: sub, pieces, rotors, turns: num(q.turns, 4), mports, frameName: F.name, frameH: H };
+  };
+
+  // steam turbine: horizontally split casing, nozzle diaphragms between rotor stages, blades longer towards the exhaust
+  B.turbine = (p, s, q) => {
+    const n = Math.max(1, Math.min(20, Math.round(num(q.stages, 8)))), L = num(q.length, num(s[0], 4)), Dx = num(q.diameter, num(s[1], 1.8)), M = q.material || 'tcase';
+    const g = new THREE.Group(), sub = [], pieces = [], rotors = [], mports = {}, path = [], vec = (x, y, z) => new THREE.Vector3(x, y, z);
+    const rh = 0.2 * Dx, Lf = 0.6 * L, xf0 = -0.3 * L + 0.12 * L, pitch = Lf / n, bl0 = 0.05 * Dx, bl1 = Math.max(bl0 * 1.2, 0.26 * Dx);
+    const blen = (i) => bl0 * Math.pow(bl1 / bl0, n > 1 ? i / (n - 1) : 1);
+    const up = piece(g, 'upper casing half'), lo = piece(g, 'lower casing half');
+    const st = [[-L * 0.42, rh * 1.2, 0.12 * Dx], [xf0 - 0.06 * L, rh + bl0 + 0.12 * Dx, 0.12 * Dx]];
+    for (let i = 0; i < n; i++) { const x = xf0 + (i + 0.5) * pitch, r = rh + blen(i) + 0.05 * Dx; st.push([x, r + 0.07 * Dx, r]); }
+    st.push([xf0 + Lf + 0.04 * L, rh + bl1 + 0.14 * Dx, rh + bl1 + 0.05 * Dx], [L * 0.36, rh * 1.25, 0.09 * Dx]);
+    up.add(shellX(st, 'upper', M, 'upper casing')); lo.add(shellX(st, 'lower', M, 'lower casing'));
+    st.forEach((x, i) => { if (!i) return; const a = st[i - 1], len = x[0] - a[0], rr = Math.max(a[1], x[1]); [-1, 1].forEach((sg) => { const f = box(len, 0.05 * Dx, 0.1 * Dx, M, 'horizontal joint flange'); f.position.set((x[0] + a[0]) / 2, 0.025 * Dx, sg * (rr + 0.05 * Dx)); up.add(f); const f2 = f.clone(); f2.position.y = -0.025 * Dx; lo.add(f2); }); });
+    const xin = xf0 - 0.02 * L, inl = cyl(0.11 * Dx, 0.6 * Dx, 'y', M, 'steam inlet'); inl.position.set(xin, rh + bl0 + 0.4 * Dx, 0); up.add(inl);
+    const chest = cylX(0.2 * Dx, 0.5 * Dx, xin, M, 'steam chest (governor valves)'); chest.position.y = rh + bl0 + 0.72 * Dx; up.add(chest);
+    up.add(Object.assign(flangeY(0.17 * Dx, xin, rh + bl0 + 0.95 * Dx, 0, M), {})); const stem = cyl(0.03 * Dx, 0.3 * Dx, 'y', 'steel', 'valve stem'); stem.position.set(xin + 0.12 * Dx, rh + bl0 + 0.95 * Dx, 0); up.add(stem);
+    mports.steam_in = { pos: vec(xin, rh + bl0 + 0.97 * Dx, 0), dir: vec(0, 1, 0) };
+    const xe = xf0 + Lf + 0.05 * L, ex = box(0.32 * L, 0.9 * Dx, 1.1 * (rh + bl1) * 2, M, 'exhaust hood'); ex.position.set(xe, -(rh + bl1) * 0.55 - 0.3 * Dx, 0); lo.add(ex);
+    const exf = box(0.36 * L, 0.05 * Dx, 1.2 * (rh + bl1) * 2, M, 'condenser flange'); exf.position.set(xe, -(rh + bl1) * 0.55 - 0.75 * Dx, 0); lo.add(exf);
+    mports.exhaust = { pos: vec(xe, -(rh + bl1) * 0.55 - 0.78 * Dx, 0), dir: vec(0, -1, 0) };
+    const ped = (x, w, nm) => { const b = box(w, 0.9 * Dx, 0.75 * Dx, M, nm); b.position.set(x, -0.3 * Dx, 0); lo.add(b); const cap = cylX(0.14 * Dx, w * 0.8, x, 'dark', 'bearing'); cap.position.y = 0; lo.add(cap); };
+    ped(-L * 0.47, 0.12 * L, 'front bearing pedestal (governor end)'); ped(L * 0.42, 0.08 * L, 'rear bearing pedestal');
+    const gov = box(0.08 * L, 0.3 * Dx, 0.3 * Dx, 'dark', 'governor / trip block'); gov.position.set(-L * 0.47, 0.32 * Dx, 0); lo.add(gov);
+    const R = rotorX('turbine rotor'); g.add(R.w); rotors.push(R.r);
+    R.r.add(at(cyl(0.065 * Dx, 1.04 * L, 'y', 'steel', 'shaft'), 0.02 * L));
+    R.r.add(at(cyl(0.2 * Dx, 0.03 * L, 'y', 'dark', 'coupling'), 0.53 * L));
+    R.r.add(at(cyl(rh * 0.92, Lf, 'y', 'steel', 'rotor drum'), xf0 + Lf / 2));
+    const lowerOnly = (a) => Math.cos(a) > 0, upperOnly = (a) => Math.cos(a) <= 0;   // after toX: y = -r cos(a)
+    for (let i = 0; i < n; i++) {
+      const x = xf0 + (i + 0.5) * pitch, bl = blen(i), ch = Math.min(pitch * 0.32, 0.06 * Dx + bl * 0.25), tw = (12 + 40 * (bl - bl0) / (bl1 - bl0 + 1e-9)) * deg;
+      const cnt = Math.round(90 - 40 * i / Math.max(1, n - 1));
+      const rb = bladeGeo(rh, rh + bl, cnt, ch, tw, 38 * deg); if (rb) { const m = mesh(rb, 'blade', 'rotor blades stage ' + (i + 1)); at(m, x + pitch * 0.2); R.r.add(m); }
+      R.r.add(at(new THREE.Mesh(new THREE.CylinderGeometry(rh + bl + 0.008 * Dx, rh + bl + 0.008 * Dx, ch * 0.5, 48, 1, true), mat('steel')), x + pitch * 0.2));
+      [['lower', lowerOnly, lo], ['upper', upperOnly, up]].forEach(([nm, f, pc]) => {
+        const vb = bladeGeo(rh + 0.01 * Dx, rh + bl + 0.01 * Dx, Math.round(cnt * 0.8), ch, tw * 0.5, -40 * deg, f); if (!vb) return;
+        const w = new THREE.Group(); w.name = 'nozzle diaphragm ' + (i + 1) + ' (' + nm + ' half)'; w.add(mesh(vb, 'dark', 'stationary nozzles'));
+        const rg = shellGeo([[-ch * 0.3, rh + bl + 0.05 * Dx, rh + bl + 0.01 * Dx], [ch * 0.3, rh + bl + 0.05 * Dx, rh + bl + 0.01 * Dx]], nm === 'lower' ? 0 : Math.PI, Math.PI, 36);
+        w.add(mesh(rg.body, 'dark', 'diaphragm rim')); alignY(w, vec(1, 0, 0)); w.position.x = x - pitch * 0.22; pc.add(w);
+      });
+    }
+    lab(sub, vec(xf0 + Lf * 0.75, rh + blen(n - 1) * 0.6, 0.5 * Dx), 'rotor blades (longer at the exhaust end)', null); lab(sub, vec(xf0 + 0.6 * pitch, -(rh + blen(0)) - 0.05 * Dx, 0.35 * Dx), 'nozzle diaphragm', lo);
+    lab(sub, vec(xin, rh + bl0 + 1.0 * Dx, 0.25 * Dx), 'steam inlet + governor valves', up); lab(sub, vec(xe, -(rh + bl1) * 0.6, (rh + bl1) * 1.15), 'exhaust to condenser', lo); lab(sub, vec(0, rh + bl1 * 0.5 + 0.12 * Dx, 0.4 * Dx), 'upper casing half', up);
+    pieces.push({ node: up, off: vec(0, 1.6 * Dx, 0) });
+    path.push(mports.steam_in.pos.clone(), vec(xin, rh + bl0 * 0.5, 0)); for (let i = 0; i < n; i++) { const x = xf0 + (i + 0.5) * pitch, r = rh + blen(i) * 0.5; path.push(vec(x, r * Math.cos(i * 0.9), r * Math.sin(i * 0.9))); }
+    path.push(vec(xe, -(rh + bl1 * 0.5), 0), mports.exhaust.pos.clone());
+    mports.shaft = { pos: vec(0.55 * L, 0, 0), dir: vec(1, 0, 0) };
+    return { g, subLabels: sub, pieces, rotors, turns: num(q.turns, 4), mports, path };
+  };
   B.sensor = (p, s, q) => {
     const L = num(s[0], 1), ax = dirVec(q.axis || 'x'), g = new THREE.Group();
     const rod = cyl(num(s[1], 0.02) / 2, L, 'y', 'yellow', 'averaging thermocouple element'); alignY(rod, ax); g.add(rod);
@@ -543,6 +831,7 @@ P2G.build = function (THREE, data, opts) {
     const out = [], t = it.p.type;
     if (t === 'header' && it.axis) { const c = it.g.getWorldPosition(new THREE.Vector3()), ax = it.axis.clone().transformDirection(it.g.matrixWorld); out.push({ name: 'end+', pos: c.clone().addScaledVector(ax, it.len / 2), dir: ax.clone() }, { name: 'end-', pos: c.clone().addScaledVector(ax, -it.len / 2), dir: ax.clone().negate() }); }
     if (t === 'revolve') { const bb = new THREE.Box3().setFromObject(it.g), c = bb.getCenter(new THREE.Vector3()), ax = it.revAxis || 'x', d = new THREE.Vector3(); d[ax] = 1; const lo = c.clone(), hi = c.clone(); lo[ax] = bb.min[ax]; hi[ax] = bb.max[ax]; out.push({ name: 'end+', pos: hi, dir: d.clone() }, { name: 'end-', pos: lo, dir: d.clone().negate() }); }
+    if (it.mports) Object.keys(it.mports).forEach((k) => { const mp = it.mports[k]; out.push({ name: k, pos: mp.pos.clone().applyMatrix4(it.g.matrixWorld), dir: mp.dir.clone().transformDirection(it.g.matrixWorld) }); });
     if (t === 'valve3' && it.ports) Object.keys(it.ports).forEach((k) => { const lp = it.ports[k]; out.push({ name: k, pos: lp.clone().applyMatrix4(it.g.matrixWorld), dir: lp.clone().normalize().transformDirection(it.g.matrixWorld) }); });
     if ((t === 'pipe' || t === 'finned_coil') && it.path && it.path.length > 1) {
       const w = toW(id, it.path), n = w.length, a = t === 'pipe' ? ['start', 'end'] : ['in', 'out'];
@@ -708,7 +997,7 @@ P2G.build = function (THREE, data, opts) {
     if (p.type === 'pipe' && it.path) { const w = toW(id, it.path); anchor = w[Math.floor(w.length / 2)].clone(); anchor.y += 0.08; }
     else anchor = new THREE.Vector3((bb.min.x + bb.max.x) / 2, bb.max.y + 0.06, (bb.min.z + bb.max.z) / 2);
     labels.push({ obj: it.g, local: it.g.worldToLocal(anchor.clone()), text: (p.ref ? p.ref + ' \u00b7 ' : '') + (p.label || p.type), id });
-    (it.subLabels || []).forEach((sl) => labels.push({ obj: it.g, local: sl.local, text: sl.text, id, sub: true }));
+    (it.subLabels || []).forEach((sl) => labels.push({ obj: sl.obj || it.g, local: sl.local, text: sl.text, id, sub: true }));
     if (Array.isArray(p.explode)) it.explode = V(p.explode);
     else { const c = bb.getCenter(new THREE.Vector3()).sub(center); it.explode = c.lengthSq() < 1e-4 ? new THREE.Vector3() : c.normalize().multiplyScalar(diag * (p.type === 'pipe' ? 0.06 : 0.12)); }
     it.explode.multiplyScalar(num(style.explode, 1));
@@ -727,6 +1016,10 @@ P2G.build = function (THREE, data, opts) {
       const v = []; times.forEach((t) => { const a = f(t); v.push(it.g.position.x + it.explode.x * a, it.g.position.y + it.explode.y * a, it.g.position.z + it.explode.z * a); });
       tracks.push(new THREE.VectorKeyframeTrack(it.g.uuid + '.position', times, v));
     });
+    Object.values(info).forEach((it) => (it.pieces || []).forEach((pc) => {
+      const o = pc.off.clone().multiplyScalar(num(style.explode, 1)), b = pc.node.position, v = []; times.forEach((t) => { const a = f(t); v.push(b.x + o.x * a, b.y + o.y * a, b.z + o.z * a); });
+      tracks.push(new THREE.VectorKeyframeTrack(pc.node.uuid + '.position', times, v));
+    }));
     if (tracks.length) clips.push(new THREE.AnimationClip('Exploded', T, tracks));
   }
   const flows = new THREE.Group(); flows.name = 'Flow particles'; root.add(flows);
@@ -994,7 +1287,7 @@ P2G.build = function (THREE, data, opts) {
     tracks.push(...motionTracks.moving);
     if (tracks.length) clips.push(new THREE.AnimationClip('ValveTurn', T, tracks));
   }
-  return { root, clips, labels, info, warnings, ports: (id) => portsOf(id).map((x) => x.name) };
+  return { root, clips, labels, info, warnings, explodeScale: num(style.explode, 1), ports: (id) => portsOf(id).map((x) => x.name) };
 };
 // One animation for Apple AR Quick Look (it plays only the first clip).
 // 'explode': assembled -> exploded over 12 s (>= 10 s so Quick Look shows a scrubber you can drag).
@@ -1009,6 +1302,10 @@ P2G.arClip = function (THREE, built, mode) {
       const v = []; times.forEach((t) => { const k = a(t); v.push(it.g.position.x + it.explode.x * k, it.g.position.y + it.explode.y * k, it.g.position.z + it.explode.z * k); });
       tracks.push(new THREE.VectorKeyframeTrack(it.g.uuid + '.position', times, v));
     });
+    Object.values(built.info).forEach((it) => (it.pieces || []).forEach((pc) => {
+      const o = pc.off.clone().multiplyScalar(built.explodeScale || 1), b = pc.node.position, v = []; times.forEach((t) => { const k = a(t); v.push(b.x + o.x * k, b.y + o.y * k, b.z + o.z * k); });
+      tracks.push(new THREE.VectorKeyframeTrack(pc.node.uuid + '.position', times, v));
+    }));
     return new THREE.AnimationClip('ARExplode', D, tracks);
   }
   built.clips.filter((c) => c.name !== 'Exploded').forEach((c) => {

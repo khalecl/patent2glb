@@ -26,3 +26,11 @@ Requirements from K (2026-11-30):
 - Motion engine: `params.motion` = one motion or a list — rotate, pendulum, reciprocate, travel, orbit (running animation), swing, slide (moving-parts animation); pivot, cycles, phase. Old spin/swing/slide forms still work.
 - Look & flows → Motions card: edit or add motions per part.
 - Oil-well pump jack example: motor and cranks rotate, walking beam rocks, pitman arms and polished rod reciprocate in step.
+
+## Done — step 3: pumps, motors, turbines
+Researched from manufacturer and standards pages (API 610 types, KSB ring-section / BB3 notes, vertical in-line pump patents, IEC 60072-1 Table 1).
+- `pump`: kind end_suction (OH1, spiral volute, back pull-out) · ring_section (stage casings, diffusers, tie bolts, balance drum) · split_case (BB3, opposed impeller groups, crossover, upper half lifts) · vertical_inline (foot with in-line nozzles, sleeve, chamber stack, motor stool); impeller diameter and stages; ports suction / discharge / shaft; water flows through the stages.
+- `motor`: TEFC, IEC frame 56–400 (H, A, B, C, shaft D/E from IEC 60072-1) or kW (typical 4-pole frame); foot, flange or vertical mount; fan cover, end shield and rotor come out in the exploded view.
+- `turbine`: steam turbine with stages, horizontally split casing, nozzle diaphragms, blades lengthening to the exhaust.
+- Example: four drive trains (pumps-motors.json).
+- Open: labels of internal parts are many at overview zoom; gas-turbine type; NEMA frames.

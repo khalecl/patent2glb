@@ -9,6 +9,7 @@ ex2=json.dumps(json.load(open(os.path.join(ROOT,'examples','us4040477-heat-recov
 ex3=json.dumps(json.load(open(os.path.join(ROOT,'examples','prompt-example.json'))),separators=(',',':')).replace('<','\\u003c')
 ex4=json.dumps(json.load(open(os.path.join(ROOT,'examples','gas-turbine-generic.json'))),separators=(',',':')).replace('<','\\u003c')
 ex5=json.dumps(json.load(open(os.path.join(ROOT,'examples','pump-jack.json'))),separators=(',',':')).replace('<','\\u003c')
-p=p.replace('/*EXAMPLE4*/',ex5).replace('/*EXAMPLE3*/',ex4).replace('/*EXAMPLE*/',ex).replace('/*EXAMPLE2*/',ex2).replace('/*PROMPTEX*/',ex3).replace('/*MODEL*/',open(S+'model.js').read())
+ex6=json.dumps(json.load(open(os.path.join(ROOT,'examples','pumps-motors.json'))),separators=(',',':')).replace('<','\\u003c')
+p=p.replace('/*EXAMPLE5*/',ex6).replace('/*EXAMPLE4*/',ex5).replace('/*EXAMPLE3*/',ex4).replace('/*EXAMPLE*/',ex).replace('/*EXAMPLE2*/',ex2).replace('/*PROMPTEX*/',ex3).replace('/*MODEL*/',open(S+'model.js').read())
 p=p.replace('{{SHEET}}',uri('sheet.jpg')).replace('{{PHOTO}}',uri('photo.jpg')).replace('{{FIG2}}',uri('fig2.jpg')).replace('{{HR}}',uri('hr-sheets.jpg'))
 open(os.path.join(ROOT,'index.html'),'w').write(p); print(len(p))
