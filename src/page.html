@@ -48,6 +48,7 @@ h1{font-size:clamp(30px,4vw,44px)}h2{font-size:24px}h3{font-size:17px}
 .stage canvas{display:block;position:absolute;inset:0;width:100%;height:100%}
 .labels{position:absolute;inset:0;pointer-events:none}
 .lbl{font:600 11.5px/1.2 Barlow,sans-serif;color:#fff;background:rgba(18,22,26,.78);border:1px solid rgba(255,255,255,.18);padding:2px 6px;border-radius:4px;white-space:nowrap;transform:translateY(-6px)}
+.chip.held{opacity:.5}
 .lbl.sub{background:#ffd24a;color:#1a1a1a;border:0;padding:1px 5px}
 .hud{position:absolute;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;z-index:2}
 .hud.t{top:12px;justify-content:space-between;color:#dfe4e8;font-size:13px}.hud.b{bottom:12px}
@@ -348,7 +349,21 @@ const grid = new THREE.GridHelper(24, 48, 0x3c4752, 0x252c33); scene.add(grid);
 const clock = new THREE.Clock();
 const ro = new ResizeObserver(() => { const w = host.clientWidth, h = host.clientHeight; renderer.setSize(w, h, false); lr.setSize(w, h); cam.aspect = w / Math.max(h, 1); cam.updateProjectionMatrix(); });
 ro.observe(host);
-renderer.setAnimationLoop(() => { const dt = clock.getDelta(); if (mixer) mixer.update(dt); if (selBox) selBox.update(); ctl.update(); renderer.render(scene, cam); lr.render(scene, cam); });
+let lblList = [], lblTick = 0;
+// keep labels readable: bigger parts first; a label that would overlap one already shown moves up or down one step, or waits until you zoom in
+function declutter() {
+  const ws = new THREE.Vector3(), placed = [], pad = 3;
+  lblList.forEach((L) => { L.obj.getWorldScale(ws); L.hide = Math.min(ws.x, ws.y, ws.z) < 0.05 || L.el.style.display === 'none'; });
+  lblList.forEach((L) => {
+    if (L.hide) { L.el.style.visibility = 'hidden'; return; }
+    const r = L.el.getBoundingClientRect(), y0 = r.top - L.dy, h = r.height + 2;
+    if (!r.width) return;
+    let ok = null;
+    for (const dy of [0, -h, h, -2 * h]) { const a = { l: r.left - pad, r: r.right + pad, t: y0 + dy - pad, b: y0 + dy + r.height + pad }; if (!placed.some((p) => a.l < p.r && a.r > p.l && a.t < p.b && a.b > p.t)) { ok = { dy, a }; break; } }
+    if (ok) { placed.push(ok.a); L.dy = ok.dy; L.el.style.translate = '0 ' + ok.dy + 'px'; L.el.style.visibility = ''; } else L.el.style.visibility = 'hidden';
+  });
+}
+renderer.setAnimationLoop(() => { const dt = clock.getDelta(); if (mixer) mixer.update(dt); if (selBox) selBox.update(); ctl.update(); renderer.render(scene, cam); lr.render(scene, cam); if (lblList.length && lr.domElement.style.display !== 'none' && ++lblTick % 4 === 0) declutter(); });
 
 function fit() {
   if (!built) return;
@@ -369,11 +384,14 @@ function build() {
   try { r = P2G.build(THREE, data); } catch (e) { setStatus('#bStatus', 'Build failed: ' + e.message, true); return false; }
   disposeBuilt();
   built = r;
-  r.labels.forEach((l) => { const pp = r.info[l.id] && r.info[l.id].p; if (!l.sub && pp && !pp.ref && pp.type !== 'arrow') return; const d = document.createElement('div'); d.className = 'lbl' + (l.sub ? ' sub' : ''); d.textContent = l.text; const o = new THREE.CSS2DObject(d); o.position.copy(l.local); l.obj.add(o); });
+  lblList = [];
+  r.labels.forEach((l) => { const pp = r.info[l.id] && r.info[l.id].p; if (!l.sub && pp && !pp.ref && pp.type !== 'arrow') return; const d = document.createElement('div'); d.className = 'lbl' + (l.sub ? ' sub' : ''); d.textContent = l.text; const o = new THREE.CSS2DObject(d); o.position.copy(l.local); l.obj.add(o);
+    const it = r.info[l.id], sz = it ? new THREE.Box3().setFromObject(it.g).getSize(new THREE.Vector3()).length() : 0; lblList.push({ el: d, obj: l.obj, pri: (l.sub ? 0 : 1000) + sz, dy: 0 }); });
+  lblList.sort((a, b) => b.pri - a.pri);
   scene.add(r.root);
   mixer = new THREE.AnimationMixer(r.root); actions = {};
   r.clips.forEach((c) => (actions[c.name] = mixer.clipAction(c)));
-  document.querySelectorAll('#anims [data-clip]').forEach((cb) => { cb.disabled = !actions[cb.dataset.clip]; playClip(cb.dataset.clip, cb.checked); });
+  document.querySelectorAll('#anims [data-clip]').forEach((cb) => { cb.disabled = !actions[cb.dataset.clip]; }); syncClips(true);
   applyWire(); fit();
   let tris = 0; r.root.traverse((o) => { if (o.isMesh) tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; });
   $('#mTitle').textContent = (data.meta && data.meta.title) || 'Model';
@@ -408,8 +426,18 @@ function renderChecks(ws) {
   box.appendChild(ul);
 }
 function playClip(name, on) { const a = actions[name]; if (!a) return; if (on) { a.reset(); a.play(); } else a.stop(); }
+// The exploded view plays on its own: the parts spread from their resting places, so the running and operating animations wait until it is switched off.
+function syncClips(fresh) {
+  const ex = !!actions.Exploded && $('#anims [data-clip="Exploded"]').checked;
+  document.querySelectorAll('#anims [data-clip]').forEach((cb) => {
+    const n = cb.dataset.clip, a = actions[n], on = cb.checked && (!ex || n === 'Exploded');
+    cb.closest('label').classList.toggle('held', cb.checked && !on);
+    if (!a) return; if (fresh) { if (on) { a.reset(); a.play(); } return; }
+    if (on && !a.isRunning()) { a.reset(); a.play(); } else if (!on && a.isRunning()) a.stop();
+  });
+}
 function applyWire() { const w = $('#tWire').checked; if (built) built.root.traverse((o) => { if (o.material) o.material.wireframe = w; }); }
-document.querySelectorAll('#anims [data-clip]').forEach((cb) => { if (reduce) cb.checked = false; cb.addEventListener('change', () => playClip(cb.dataset.clip, cb.checked)); });
+document.querySelectorAll('#anims [data-clip]').forEach((cb) => { if (reduce) cb.checked = false; cb.addEventListener('change', () => syncClips()); });
 $('#tLabels').addEventListener('change', (e) => { lr.domElement.style.display = e.target.checked ? '' : 'none'; });
 $('#tWire').addEventListener('change', applyWire);
 $('#bFit').addEventListener('click', fit);

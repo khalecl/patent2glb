@@ -47,3 +47,10 @@ Researched from manufacturer and standards pages (API 610 types, KSB ring-sectio
 - Finishes graphite, scrap, molten_steel, slag (glowing), water_cooled; fluids molten_steel, off_gas; flame scheme `arc`.
 - Example `eaf-operating-cycle.json` (`#ex=eaf`): charge → melt → tap, all from general shapes.
 - Open: flexible cables do not follow the swinging arms; tilt cylinder does not stretch; no slag skimming (backward tilt) yet; cooling-water routes in the panels not shown.
+
+## Done — labels, exploded view, EAF detail (2 Dec 2026)
+- Page labels no longer pile up: bigger parts keep their label; an overlapping label steps up or down once, otherwise waits until you zoom in. Labels of hidden parts (scale 0 in a sequence) are hidden.
+- Baked 3D labels (.glb with labels, iPhone AR) hang from the model root and are carried by position tracks sampled from each animation, so they follow their part but never turn or tilt with it.
+- Exploded view plays on its own (the other animations pause, their chips dim) and explode vectors are world directions even for child parts.
+- `pipe` `params.ribs` (ring pitch, for tubular water-cooled elbows and ducts); `array` `sweep` and `faceOut`.
+- EAF example: tube coils on the wall panels, concentric roof tubes and water connections, stepped brick courses in the hearth (Fig. 3.6), shell ribs and split-shell flange, electrode joints and consumed tips, electrode glands, ladle bands and trunnions, transformer radiators; an exploded view that stacks the furnace from the bottom up.

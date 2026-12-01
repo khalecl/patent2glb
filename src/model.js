@@ -284,6 +284,17 @@ P2G.build = function (THREE, data, opts) {
       const t = i === 0 ? loc[1].clone().sub(loc[0]) : loc[loc.length - 1].clone().sub(loc[loc.length - 2]);
       const f = cyl(r * 1.7, 0.025, 'y', 'steel', 'flange'); alignY(f, t.normalize()); f.position.copy(v); g.add(f);
     });
+    const pitch = num(q.ribs, 0);   // tubular look: rings every `ribs` metres (water-cooled elbows, coiled ducts)
+    if (pitch > 0.02) {
+      const seg = []; let tot = 0; for (let i = 1; i < rp.length; i++) { const l = rp[i].distanceTo(rp[i - 1]); seg.push(l); tot += l; }
+      const rg = new THREE.TorusGeometry(r * 0.99, Math.min(r * 0.05, pitch * 0.28), 6, 28); rg.rotateX(Math.PI / 2);
+      const m = mat(q.material || 'pipe'), n = Math.min(400, Math.floor(tot / pitch));
+      for (let k = 1; k < n; k++) {
+        let d = k * pitch, i = 0; while (i < seg.length - 1 && d > seg[i]) { d -= seg[i]; i++; }
+        const a = rp[i], b = rp[i + 1], t = b.clone().sub(a); if (t.lengthSq() < 1e-12) continue;
+        const ring = new THREE.Mesh(rg, m); ring.name = 'tube rib'; alignY(ring, t.clone().normalize()); ring.position.copy(a).addScaledVector(t, Math.min(1, d / seg[i])); g.add(ring);
+      }
+    }
     return { g, path: rp, origin: o };
   };
   B.valve3 = (p, s, q) => {
@@ -413,12 +424,13 @@ P2G.build = function (THREE, data, opts) {
   B.array = (p, s, q) => {
     const t = q.of && typeof q.of === 'object' ? q.of : { type: 'box', size: [0.1, 0.1, 0.1] }, g = new THREE.Group(), rotors = [], flameSets = [];
     if (!B[t.type] || t.type === 'array') return { g };
-    const n = Math.max(1, Math.min(200, Math.round(num(q.count, 6)))), R = num(q.radius, 0), ax = (q.axis || 'x').replace(/[+-]/, ''), st = Array.isArray(q.step) ? V(q.step) : null, a0 = num(q.start, 0) * deg;
+    const n = Math.max(1, Math.min(200, Math.round(num(q.count, 6)))), R = num(q.radius, 0), ax = (q.axis || 'x').replace(/[+-]/, ''), st = Array.isArray(q.step) ? V(q.step) : null, a0 = num(q.start, 0) * deg, sw = Math.min(360, Math.max(1, num(q.sweep, 360))) * deg, full = sw > 2 * Math.PI - 1e-6;
     for (let i = 0; i < n; i++) {
       const r = B[t.type](t, Array.isArray(t.size) ? t.size : [], t.params || {}), c = r.g; c.name = (t.label || t.type) + ' ' + (i + 1);
       if (Array.isArray(t.pos)) c.position.copy(V(t.pos));
       if (R > 0) {
-        const a = a0 + (i / n) * Math.PI * 2, ca = Math.cos(a) * R, sa = Math.sin(a) * R;
+        const a = a0 + (full ? i / n : n > 1 ? i / (n - 1) : 0) * sw, ca = Math.cos(a) * R, sa = Math.sin(a) * R;
+        if (q.faceOut) { const tw = new THREE.Quaternion().setFromAxisAngle(ax === 'x' ? new THREE.Vector3(1, 0, 0) : ax === 'y' ? new THREE.Vector3(0, -1, 0) : new THREE.Vector3(0, 0, 1), a); c.quaternion.premultiply(tw); }
         const off = ax === 'x' ? new THREE.Vector3(0, ca, sa) : ax === 'y' ? new THREE.Vector3(ca, 0, sa) : new THREE.Vector3(ca, sa, 0);
         c.position.add(off);
       } else if (st) c.position.add(st.clone().multiplyScalar(i));
@@ -1065,6 +1077,10 @@ P2G.build = function (THREE, data, opts) {
     if (Array.isArray(p.explode)) it.explode = V(p.explode);
     else { const c = bb.getCenter(new THREE.Vector3()).sub(center); it.explode = c.lengthSq() < 1e-4 ? new THREE.Vector3() : c.normalize().multiplyScalar(diag * (p.type === 'pipe' ? 0.06 : 0.12)); }
     it.explode.multiplyScalar(num(style.explode, 1));
+    if (it.g.parent && it.g.parent !== root && it.explode.lengthSq() > 1e-12) {   // the vector is a world direction; the part moves in its parent's frame
+      const inv = it.g.parent.matrixWorld.clone().invert(), w = it.g.getWorldPosition(new THREE.Vector3());
+      it.explode = w.clone().add(it.explode).applyMatrix4(inv).sub(w.applyMatrix4(inv));
+    }
   });
 
   // ---------- animation clips ----------
@@ -1421,10 +1437,12 @@ P2G.arClip = function (THREE, built, mode) {
       const o = pc.off.clone().multiplyScalar(built.explodeScale || 1), b = pc.node.position, v = []; times.forEach((t) => { const k = a(t); v.push(b.x + o.x * k, b.y + o.y * k, b.z + o.z * k); });
       tracks.push(new THREE.VectorKeyframeTrack(pc.node.uuid + '.position', times, v));
     }));
-    return new THREE.AnimationClip('ARExplode', D, tracks);
+    const ce = new THREE.AnimationClip('ARExplode', D, tracks); ce.tracks.push(...P2G.tagTracks(THREE, built, ce)); return ce;
   }
   const opc = built.clips.find((c) => c.name === 'Operation'), DR = opc ? Math.max(D, opc.duration) : D;
+  const tagIds = new Set((built.tagAnchors || []).map((a) => a.holder.uuid));
   built.clips.filter((c) => c.name !== 'Exploded').forEach((c) => {
+    c = new THREE.AnimationClip(c.name, c.duration, c.tracks.filter((t) => !tagIds.has(t.name.split('.')[0])));
     const D = DR, k = Math.max(1, Math.round(D / c.duration)), seg = D / k, sc = seg / c.duration;
     c.tracks.forEach((tr) => {
       const n = tr.getValueSize(), times = [], vals = [];
@@ -1436,7 +1454,8 @@ P2G.arClip = function (THREE, built, mode) {
       tracks.push(new tr.constructor(tr.name, times, vals));
     });
   });
-  return new THREE.AnimationClip('ARRun', DR, tracks);
+  const seen = new Set(), cr = new THREE.AnimationClip('ARRun', DR, tracks.filter((t) => !seen.has(t.name) && seen.add(t.name)));
+  cr.tracks.push(...P2G.tagTracks(THREE, built, cr)); return cr;
 };
 // Baked 3D labels: two-sided text tags on leader lines, parented to their parts (so they follow the exploded view),
 // turned to face outward from the model. mode 'full' = "21 · Inlet header", 'num' = "21" plus a legend board beside the model.
@@ -1501,8 +1520,10 @@ P2G.addTags = function (THREE, built, o) {
     const boxAt = (yy) => new THREE.Box3(new THREE.Vector3(world.x - w / 2, world.y + yy - h / 2, world.z - w / 2), new THREE.Vector3(world.x + w / 2, world.y + yy + h / 2, world.z + w / 2));
     for (let k = 0; k < 8 && placed.some((bx) => bx.intersectsBox(boxAt(lift))); k++) lift += h * 1.15;
     placed.push(boxAt(lift));
-    const holder = new THREE.Group(); holder.name = 'label ' + text;
-    holder.position.copy(l.local); l.obj.add(holder);
+    const holder = new THREE.Group(); holder.name = 'label ' + text;   // on the root, not the part: the tag travels with its part but never turns or tilts
+    holder.position.copy(built.root.worldToLocal(world.clone())); built.root.add(holder);
+    const sw = l.obj.getWorldScale(new THREE.Vector3()), s0 = Math.min(1, Math.max(1e-4, Math.min(sw.x, sw.y, sw.z))); holder.scale.setScalar(s0);
+    (built.tagAnchors = built.tagAnchors || []).push({ holder, obj: l.obj, local: l.local.clone() });
     tag.position.y = lift; const d = new THREE.Vector3(world.x - ctr.x, 0, world.z - ctr.z);
     tag.rotation.y = d.lengthSq() > 1e-6 ? Math.max(-0.52, Math.min(0.52, Math.atan2(d.x, d.z))) : 0; holder.add(tag);
     if (lift > h * 0.55) { const len = lift - h / 2, stem = new THREE.Mesh(new THREE.CylinderGeometry(H * 0.035, H * 0.035, len, 6), lineMat); stem.name = 'label leader'; stem.position.y = len / 2; holder.add(stem); }
@@ -1529,7 +1550,28 @@ P2G.addTags = function (THREE, built, o) {
     }
   }
   built.root.updateMatrixWorld(true);
+  built.clips.forEach((c) => c.tracks.push(...P2G.tagTracks(THREE, built, c)));
   return items.length;
+};
+// Position (and show/hide) tracks that carry each baked tag along with its part in `clip`, sampled from the clip itself.
+P2G.tagTracks = function (THREE, built, clip) {
+  const A = built.tagAnchors || []; if (!A.length || !clip) return [];
+  const ids = new Set(A.map((a) => a.holder.uuid));
+  if (!clip.tracks.some((t) => !ids.has(t.name.split('.')[0]))) return [];
+  const root = built.root, mixer = new THREE.AnimationMixer(root), act = mixer.clipAction(clip); act.play();
+  const n = Math.max(30, Math.min(600, Math.round(clip.duration * 10))), times = [], P = A.map(() => []), S = A.map(() => []);
+  const inv = new THREE.Matrix4(), w = new THREE.Vector3(), sc = new THREE.Vector3();
+  for (let k = 0; k <= n; k++) {
+    const t = (k / n) * clip.duration; times.push(t); mixer.setTime(t); root.updateMatrixWorld(true); inv.copy(root.matrixWorld).invert();
+    A.forEach((a, i) => { w.copy(a.local); a.obj.localToWorld(w).applyMatrix4(inv); P[i].push(w.x, w.y, w.z); a.obj.getWorldScale(sc); const s = Math.min(1, Math.max(1e-4, Math.min(sc.x, sc.y, sc.z))); S[i].push(s, s, s); });
+  }
+  act.stop(); mixer.uncacheRoot(root); root.updateMatrixWorld(true);
+  const out = [], span = (v, st) => { let m = 0; for (let j = st; j < v.length; j += 3) m = Math.max(m, Math.abs(v[j] - v[st % 3])); return m; };
+  A.forEach((a, i) => {
+    if (span(P[i], 0) + span(P[i], 1) + span(P[i], 2) > 1e-3) out.push(new THREE.VectorKeyframeTrack(a.holder.uuid + '.position', times.slice(), P[i]));
+    if (span(S[i], 0) > 1e-3) out.push(new THREE.VectorKeyframeTrack(a.holder.uuid + '.scale', times.slice(), S[i]));
+  });
+  return out;
 };
 // Wrap the model for AR: sitting on the floor (y = 0), centred, scaled so its longest side is `size` metres (0 = real size).
 P2G.arWrap = function (THREE, built, size) {
