@@ -40,3 +40,10 @@ Researched from manufacturer and standards pages (API 610 types, KSB ring-sectio
 - Read in tiles: each sheet is cut into 2×2 / 3×3 / 4×4 overlapping close-ups at up to 4000 px, one request per tile (blank tiles skipped, waits on 429), merged by reference number into editable "close-up readings" that guide the legend and parts steps.
 - Assembly editor (separate full-screen workspace): add the current model, examples, parts JSON files and any .glb; click / Shift+click to select, move and turn with the gizmo (snap 0.05 m / 15°), group, duplicate, sit on floor; connect two components point-to-point (snap, optional turn) and add pipes; choose each component's animations (or, for a .glb, what each of its animations joins); preview; send to the main view. The result keeps a workspace so it can be re-opened.
 - Model: `assemblies` (placement per component) + `asm` on parts, `glb` part type with `assets`, per-component animation switches.
+
+## Done — timed sequences and the EAF example
+- Motion type `keys` (timed sequence): `{type:"keys", move:"+y" | turn:"y" + pivot | scale:"xyz"/"y", keys:[[seconds, value], …], ease?}`; offsets from the drawn pose, smooth between keys; the part rests at its 0 s pose. All sequences play in a new **Operation** animation ("Operating cycle" chip), length = last key or `style.cycle`. AR "Running" mode stretches to the cycle length.
+- Flow routes may use `points` (no parts needed) and `follow` (particles ride on a part, so they move and hide with it).
+- Finishes graphite, scrap, molten_steel, slag (glowing), water_cooled; fluids molten_steel, off_gas; flame scheme `arc`.
+- Example `eaf-operating-cycle.json` (`#ex=eaf`): charge → melt → tap, all from general shapes.
+- Open: flexible cables do not follow the swinging arms; tilt cylinder does not stretch; no slag skimming (backward tilt) yet; cooling-water routes in the panels not shown.

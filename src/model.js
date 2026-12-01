@@ -4,7 +4,7 @@
 'use strict';
 const P2G = {};
 P2G.TYPES = ['duct', 'casing', 'finned_coil', 'header', 'pipe', 'valve3', 'box', 'fan', 'blower', 'louver', 'sensor', 'tank', 'boiler', 'arrow', 'revolve', 'extrude', 'blade_row', 'array', 'structure', 'flame', 'pump', 'motor', 'turbine', 'glb'];
-P2G.MOTIONS = ['rotate', 'pendulum', 'reciprocate', 'travel', 'orbit', 'swing', 'slide'];
+P2G.MOTIONS = ['rotate', 'pendulum', 'reciprocate', 'travel', 'orbit', 'swing', 'slide', 'keys'];
 P2G.PUMP_KINDS = ['end_suction', 'ring_section', 'split_case', 'vertical_inline'];
 // IEC 60072-1 Table 1: frame H -> [A, C, D shaft, E shaft length, {S/M/L: B}] (mm). D/E for 56 and 400 not verified.
 P2G.MOTOR_FRAMES = { 56: [90, 36, 9, 20, { M: 71 }], 63: [100, 40, 11, 23, { M: 80 }], 71: [112, 45, 14, 30, { M: 90 }], 80: [125, 50, 19, 40, { M: 100 }], 90: [140, 56, 24, 50, { S: 100, L: 125 }], 100: [160, 63, 28, 60, { L: 140 }], 112: [190, 70, 28, 60, { M: 140 }], 132: [216, 89, 38, 80, { S: 140, M: 178 }], 160: [254, 108, 42, 110, { M: 210, L: 254 }], 180: [279, 121, 48, 110, { M: 241, L: 279 }], 200: [318, 133, 55, 110, { L: 305 }], 225: [356, 149, 60, 140, { S: 286, M: 311 }], 250: [406, 168, 65, 140, { M: 349 }], 280: [457, 190, 75, 140, { S: 368, M: 419 }], 315: [508, 216, 80, 170, { S: 406, M: 457, L: 508 }], 355: [610, 254, 100, 210, { M: 560, L: 630 }], 400: [686, 280, 100, 210, { M: 630, L: 710 }] };
@@ -37,7 +37,12 @@ P2G.FINISHES = {
   refractory: { label: 'Refractory brick', color: '#a5583a', metal: 0, rough: 0.9 },
   concrete: { label: 'Concrete', color: '#9a9a96', metal: 0, rough: 0.95 },
   rubber: { label: 'Rubber / plastic', color: '#26282b', metal: 0, rough: 0.9 },
-  glass: { label: 'Glass (see-through)', color: '#9fc6e8', metal: 0.1, rough: 0.1, opacity: 0.2 }
+  glass: { label: 'Glass (see-through)', color: '#9fc6e8', metal: 0.1, rough: 0.1, opacity: 0.2 },
+  graphite: { label: 'Graphite', color: '#2f3134', metal: 0.35, rough: 0.7 },
+  scrap: { label: 'Steel scrap (rusty)', color: '#6b4a36', metal: 0.5, rough: 0.85 },
+  molten_steel: { label: 'Molten steel (glowing)', color: '#ff7410', metal: 0, rough: 0.4, glow: 0.9 },
+  slag: { label: 'Molten slag (glowing)', color: '#c2461a', metal: 0, rough: 0.6, glow: 0.9 },
+  water_cooled: { label: 'Water-cooled panels (dark steel)', color: '#4a5058', metal: 0.7, rough: 0.45 }
 };
 // Fluids for flow particles. shape: drop (liquid), puff (gas/smoke/steam, grows), streak (air, stretched along the flow)
 P2G.FLUIDS = {
@@ -56,7 +61,9 @@ P2G.FLUIDS = {
   oil: { label: 'Oil', color: '#c88a12', opacity: 0.88, shape: 'drop', glow: 0.2 },
   fuel_oil: { label: 'Fuel oil', color: '#4a2f12', opacity: 0.92, shape: 'drop', glow: 0.1 },
   refrigerant: { label: 'Refrigerant', color: '#3fe0c8', opacity: 0.6, shape: 'drop', bubbles: true, glow: 0.6 },
-  slurry: { label: 'Slurry', color: '#8a6a4a', opacity: 0.9, shape: 'drop', glow: 0 }
+  slurry: { label: 'Slurry', color: '#8a6a4a', opacity: 0.9, shape: 'drop', glow: 0 },
+  molten_steel: { label: 'Molten steel', color: '#ff7410', opacity: 0.95, shape: 'drop', glow: 1.0 },
+  off_gas: { label: 'Furnace off-gas (hot → cooled)', color: '#ff7a1a', colorOut: '#9a8f86', opacity: 0.7, shape: 'puff', grow: 1.7, glow: 0.7 }
 };
 P2G.FLUID_ALIAS = { gas: 'flue_gas', hot_gas: 'flue_gas', liquid: 'water', feedwater: 'water', warm_air: 'hot_air', vapour: 'steam', vapor: 'steam' };
 P2G.fluid = (k, fallback) => P2G.FLUIDS[k] || P2G.FLUIDS[P2G.FLUID_ALIAS[k]] || P2G.FLUIDS[fallback] || P2G.FLUIDS.water;
@@ -468,6 +475,7 @@ P2G.build = function (THREE, data, opts) {
     gas: [['#1f5bff', 0.92, 0.32, 0.4], ['#ffc21a', 0.85, 0.6, 0.6], ['#ff7a00', 0.7, 0.85, 0.82], ['#e63200', 0.5, 1.0, 1.0]],
     oil: [['#ffd21f', 0.92, 0.4, 0.45], ['#ff9a00', 0.8, 0.65, 0.66], ['#f05a00', 0.66, 0.88, 0.86], ['#8a2a08', 0.45, 1.06, 1.0]],
     hydrogen: [['#7fbaff', 0.7, 0.45, 0.45], ['#4f8fff', 0.5, 0.75, 0.7], ['#a8cfff', 0.3, 1.0, 1.0]],
+    arc: [['#ffffff', 0.95, 0.55, 0.3], ['#cfe8ff', 0.75, 0.8, 0.6], ['#8f7dff', 0.45, 1.0, 1.0]],
     flare: [['#ffe14d', 0.92, 0.3, 0.45], ['#ff9a00', 0.82, 0.6, 0.7], ['#e84a00', 0.68, 0.9, 0.95], ['#3a2a22', 0.4, 1.1, 1.0]]
   };
   B.flame = (p, s, q) => {
@@ -479,7 +487,7 @@ P2G.build = function (THREE, data, opts) {
       const m = new THREE.Mesh(new THREE.LatheGeometry(pts, 20), fluidMat(q.color && i === scheme.length - 1 ? q.color : hex, op, 1.0, 'flame ' + hex)); m.name = 'flame shell';
       const lg = new THREE.Group(); lg.name = 'flame layer ' + (i + 1); lg.add(m); o.add(lg); return lg;
     });
-    return { g, flameSets: [{ layers, L, node: o, sparks: Math.round(num(q.sparks, 8)), oil: fuel !== 'gas' && fuel !== 'hydrogen' }] };
+    return { g, flameSets: [{ layers, L, node: o, sparks: Math.round(num(q.sparks, 8)), oil: fuel !== 'gas' && fuel !== 'hydrogen' && fuel !== 'arc' }] };
   };
   // ================= machines: pump · motor · turbine =================
   // Built in a local frame: shaft along +x (drive end +x), shaft centre at the origin, up = +y.
@@ -1006,7 +1014,7 @@ P2G.build = function (THREE, data, opts) {
         let m = cache[key];
         if (!m) {
           m = o.material.clone(); m.name = o.material.name + (fin ? ' ' + fin : '') + (col ? ' ' + col : '');
-          if (F) { m.color.set(F.color); m.metalness = F.metal; m.roughness = F.rough; if (F.opacity != null) setOp(m, F.opacity); }
+          if (F) { m.color.set(F.color); m.metalness = F.metal; m.roughness = F.rough; if (F.opacity != null) setOp(m, F.opacity); if (F.glow && m.emissive) { m.emissive.set(F.color); m.emissiveIntensity = F.glow; } }
           if (col) m.color.set(col);
           if (op !== null) { if (op < 1) setOp(m, op); else { m.transparent = false; m.opacity = 1; m.depthWrite = true; } }
           if (xr) setOp(m, Math.min(m.transparent ? m.opacity : 1, 0.2));
@@ -1017,6 +1025,33 @@ P2G.build = function (THREE, data, opts) {
     });
   }
 
+  // ---------- timed sequences (params.motion {type:"keys"}): the part rests in its pose at t = 0 ----------
+  // {type:"keys", move:"+y", keys:[[s, metres], ...]} · {type:"keys", turn:"y", pivot:[x,y,z], keys:[[s, deg], ...]} · {type:"keys", scale:"xyz"|"y", keys:[[s, factor], ...]} (0 = hidden)
+  // times in seconds; smooth between keys (ease:"linear" for constant speed); all play in the "Operation" animation (length = last key, or style.cycle)
+  const keyList = (p) => { const m = p.params && p.params.motion; return (Array.isArray(m) ? m : m && m.type ? [m] : []).filter((x) => x && x.type === 'keys' && Array.isArray(x.keys) && x.keys.length); };
+  const smooth = (t) => t * t * (3 - 2 * t);
+  const keyVal = (m, t) => {
+    const k = m.keys.map((x) => [num(x[0], 0), num(x[1], 0)]).sort((a, b) => a[0] - b[0]);
+    if (t <= k[0][0]) return k[0][1]; if (t >= k[k.length - 1][0]) return k[k.length - 1][1];
+    for (let i = 0; i < k.length - 1; i++) if (t <= k[i + 1][0]) { const d = k[i + 1][0] - k[i][0], f = d > 1e-9 ? (t - k[i][0]) / d : 1; return k[i][1] + (k[i + 1][1] - k[i][1]) * (m.ease === 'linear' ? f : smooth(f)); }
+    return k[k.length - 1][1];
+  };
+  const keyPose = (it, t) => {
+    const b = it.kBase, pos = b.pos.clone(), quat = b.quat.clone(), sc = b.scale.clone();
+    it.keys.forEach((m) => {
+      const v = keyVal(m, t);
+      if (m.turn) { const R = new THREE.Quaternion().setFromAxisAngle(dirVec(m.turn), v * Math.PI / 180), c = Array.isArray(m.pivot) ? V(m.pivot) : new THREE.Vector3(); pos.add(c.clone().sub(c.clone().applyQuaternion(R)).applyQuaternion(quat)); quat.multiply(R); }
+      else if (m.scale) { const f = Math.max(1e-4, v), ax = typeof m.scale === 'string' ? m.scale : 'xyz'; ['x', 'y', 'z'].forEach((a) => { if (ax.includes(a)) sc[a] *= f; }); }
+      else pos.addScaledVector(dirVec(m.move || m.dir || '+y'), v);
+    });
+    return { pos, quat, sc };
+  };
+  Object.values(info).forEach((it) => {
+    const ks = keyList(it.p); if (!ks.length) return;
+    it.keys = ks; it.kBase = { pos: it.g.position.clone(), quat: it.g.quaternion.clone(), scale: it.g.scale.clone() };
+    const r = keyPose(it, 0); it.g.position.copy(r.pos); it.g.quaternion.copy(r.quat); it.g.scale.copy(r.sc);
+  });
+  root.updateMatrixWorld(true);
   // labels + explode vectors
   const all = new THREE.Box3().setFromObject(root), center = all.getCenter(new THREE.Vector3()), diag = all.getSize(new THREE.Vector3()).length();
   parts.forEach((p, i) => {
@@ -1086,7 +1121,7 @@ P2G.build = function (THREE, data, opts) {
     const NK = Math.min(420, (straight && !o.wobble ? 24 : Math.max(40, Math.round(L / ((o.rad || 0.03) * 1.5)))) * loops);
     const tracks = [], ph0 = o.phase || 0;
     for (let b = 0; b < count; b++) {
-      const grp = new THREE.Group(); grp.name = name + ' ' + (b + 1); grp.scale.setScalar(tiny); grp.position.copy(pts[0]); flows.add(grp);
+      const grp = new THREE.Group(); grp.name = name + ' ' + (b + 1); grp.scale.setScalar(tiny); grp.position.copy(pts[0]); (o.parent || flows).add(grp);
       const kids = bands.map((bd, k) => { const m = new THREE.Mesh(o.geo, bd.mat); m.name = 'band ' + (k + 1); grp.add(m); return m; });
       const off = (b / count + ph0) % 1, cyc = (t) => (t / T) * loops + off;
       const uAt = (t) => { const c = cyc(t); if (loops === 1 && off < 1e-6) return Math.min(c, 1); return c - Math.floor(c); };
@@ -1149,7 +1184,8 @@ P2G.build = function (THREE, data, opts) {
     return m.filter((x) => x && P2G.MOTIONS.includes(x.type));
   }
   function buildMotion(it, Trun, Tmov) {
-    const ms = motionList(it.p); if (!ms.length) return;
+    if (it.keys) { if (motionList(it.p).some((m) => m.type !== 'keys')) warn(it.p.id, 'a part with a timed sequence (keys) plays only that sequence'); return; }
+    const ms = motionList(it.p).filter((m) => m.type !== 'keys'); if (!ms.length) return;
     const first = ms[0], clipName = first.clip === 'moving' || (first.clip === undefined && /^(swing|slide)$/.test(first.type)) ? 'moving' : 'running', T = clipName === 'moving' ? Tmov : Trun;
     if (ms.some((m) => m.clip && m.clip !== first.clip)) warn(it.p.id, 'motions of one part all play in the "' + clipName + '" animation');
     it.g.updateMatrixWorld(true);
@@ -1260,6 +1296,7 @@ P2G.build = function (THREE, data, opts) {
       (rt.parts || []).forEach((id) => { if (!info[id]) warn('', `water route "${rt.name || ''}" mentions unknown part "${id}"`); });
       const ids = (rt.parts || []).filter((id) => info[id]), pts = [], spans = {};
       let Lrun = 0;
+      if (Array.isArray(rt.points) && rt.points.length >= 2) { rt.points.forEach((x, k) => { const v = V(x); if (k) Lrun += v.distanceTo(pts[pts.length - 1]); pts.push(v); }); }
       ids.forEach((id, i) => {
         const it = info[id], prev = pts.length ? pts[pts.length - 1] : null;
         let seg = null;
@@ -1284,7 +1321,16 @@ P2G.build = function (THREE, data, opts) {
           spans[id] = [s0, Lrun]; pts.push(...seg);
         }
       });
-      if (pts.length > 1) built.push({ rt, pts, L: Lrun, spans });
+      let parent = null;
+      if (rt.follow) {
+        const fi = info[rt.follow];
+        if (!fi) warn('', `route "${rt.name || ''}" follows unknown part "${rt.follow}"`);
+        else {
+          const sc = fi.g.scale.clone(); if (fi.kBase) fi.g.scale.copy(fi.kBase.scale); fi.g.updateMatrixWorld(true);
+          const inv = fi.g.matrixWorld.clone().invert(); pts.forEach((v) => v.applyMatrix4(inv)); fi.g.scale.copy(sc); fi.g.updateMatrixWorld(true); parent = fi.g;
+        }
+      }
+      if (pts.length > 1) built.push({ rt, pts, L: Lrun, spans, parent });
     });
     const Lmax = Math.max(0, ...built.map((b) => b.L));
     const T = Math.max(3, Math.min(30, Math.max(6, Math.min(20, Lmax / 1.8)) / speed));
@@ -1298,11 +1344,11 @@ P2G.build = function (THREE, data, opts) {
       const r = num(rt.radius, pipeR * (style.xray ? 0.8 : 1.35)) * size, dens = num(rt.density, 1), spacing = num(rt.spacing, 0.45) / dens / (style.xray ? 1.8 : 1), loops = Math.max(1, Math.round(num(rt.speed, 1)));
       const n = Math.max(3, Math.min(160, Math.round(b.L / spacing))), name = (F.label || 'flow') + ' ' + (rt.name || '');
       const shape = F.shape === 'streak' ? 'streak' : 'drop';
-      tracks.push(...along(b.pts, n, T, name, { geo: fluidGeo(shape, r), bands, loops, phase: 0, orient: shape === 'streak', rad: r, scaleFn: F.shape === 'puff' ? (u) => 0.8 + 0.6 * Math.sin(u * Math.PI * 6) ** 2 : null }));
+      tracks.push(...along(b.pts, n, T, name, { parent: b.parent, geo: fluidGeo(shape, r), bands, loops, phase: 0, orient: shape === 'streak', rad: r, scaleFn: F.shape === 'puff' ? (u) => 0.8 + 0.6 * Math.sin(u * Math.PI * 6) ** 2 : null }));
       const wantBubbles = rt.bubbles !== undefined ? !!rt.bubbles : !!F.bubbles;
       if (wantBubbles) {
         const bm = fluidMat('#ffffff', 0.75, 0.3, 'fluid bubble'), nb = Math.max(2, Math.min(120, Math.round(n * 0.7)));
-        tracks.push(...along(b.pts, nb, T, 'bubble ' + (rt.name || ''), { geo: fluidGeo('bubble', r * 0.38), bands: [{ u0: 0, u1: 1, mat: bm }], loops, phase: 0.5 / nb, rad: r, wobble: { amp: r * 0.9, freq: 1.6 } }));
+        tracks.push(...along(b.pts, nb, T, 'bubble ' + (rt.name || ''), { parent: b.parent, geo: fluidGeo('bubble', r * 0.38), bands: [{ u0: 0, u1: 1, mat: bm }], loops, phase: 0.5 / nb, rad: r, wobble: { amp: r * 0.9, freq: 1.6 } }));
       }
     });
     if (tracks.length) clips.push(new THREE.AnimationClip('WaterFlow', T, tracks));
@@ -1325,9 +1371,31 @@ P2G.build = function (THREE, data, opts) {
     tracks.push(...motionTracks.moving); glbInto('moving', T, tracks);
     if (tracks.length) clips.push(new THREE.AnimationClip('ValveTurn', T, tracks));
   }
+  // 5 Operation: timed sequences (keys) — one long story such as charge, melt, tap
+  {
+    const kit = Object.values(info).filter((it) => it.keys);
+    if (kit.length) {
+      const last = Math.max(...kit.map((it) => Math.max(...it.keys.map((m) => Math.max(...m.keys.map((x) => num(x[0], 0)))))));
+      const Ts = Math.max(1, num(style.cycle, last)), T = Ts / speed, tracks = [];
+      kit.forEach((it) => {
+        let ts = []; const n = Math.max(20, Math.min(1200, Math.round(Ts * 8))); for (let k = 0; k <= n; k++) ts.push((k / n) * Ts);
+        it.keys.forEach((m) => m.keys.forEach((x) => { const t = num(x[0], 0); if (t >= 0 && t <= Ts) ts.push(t); }));
+        ts = [...new Set(ts.map((t) => +t.toFixed(4)))].sort((a, b) => a - b);
+        const pv = [], qv = [], sv = []; let uP = false, uQ = false, uS = false;
+        ts.forEach((t) => { const r = keyPose(it, t); pv.push(r.pos.x, r.pos.y, r.pos.z); qv.push(r.quat.x, r.quat.y, r.quat.z, r.quat.w); sv.push(r.sc.x, r.sc.y, r.sc.z); });
+        it.keys.forEach((m) => { if (m.turn) uQ = true; else if (m.scale) uS = true; else uP = true; });
+        if (it.keys.some((m) => m.turn && Array.isArray(m.pivot))) uP = true;
+        const tt = ts.map((t) => t / speed);
+        if (uP) tracks.push(new THREE.VectorKeyframeTrack(it.g.uuid + '.position', tt, pv));
+        if (uQ) tracks.push(new THREE.QuaternionKeyframeTrack(it.g.uuid + '.quaternion', tt, qv));
+        if (uS) tracks.push(new THREE.VectorKeyframeTrack(it.g.uuid + '.scale', tt, sv));
+      });
+      if (tracks.length) clips.push(new THREE.AnimationClip('Operation', T, tracks));
+    }
+  }
   Object.values(info).forEach((it) => (it.glbClips || []).forEach((c) => { if ((it.glbModes[c.name] || 'own') === 'own') clips.push(new THREE.AnimationClip(((it.p.label || it.p.id) + ' · ' + c.name).slice(0, 60), c.duration, c.tracks)); }));
   // per-component animation switches: assemblies[].anim {explode, run, moving} = false drops that component's tracks
-  const CLIPKEY = { Exploded: 'explode', FlueGas: 'run', ValveTurn: 'moving' };
+  const CLIPKEY = { Exploded: 'explode', FlueGas: 'run', ValveTurn: 'moving', Operation: 'cycle' };
   Object.values(ASM).forEach(({ a }) => {
     const an = a.anim || {}; if (!Object.keys(CLIPKEY).some((k) => an[CLIPKEY[k]] === false)) return;
     const ids = new Set(); Object.values(info).forEach((it) => { if (it.p.asm === a.id) it.g.traverse((o) => ids.add(o.uuid)); });
@@ -1355,8 +1423,9 @@ P2G.arClip = function (THREE, built, mode) {
     }));
     return new THREE.AnimationClip('ARExplode', D, tracks);
   }
+  const opc = built.clips.find((c) => c.name === 'Operation'), DR = opc ? Math.max(D, opc.duration) : D;
   built.clips.filter((c) => c.name !== 'Exploded').forEach((c) => {
-    const k = Math.max(1, Math.round(D / c.duration)), seg = D / k, sc = seg / c.duration;
+    const D = DR, k = Math.max(1, Math.round(D / c.duration)), seg = D / k, sc = seg / c.duration;
     c.tracks.forEach((tr) => {
       const n = tr.getValueSize(), times = [], vals = [];
       for (let r = 0; r < k; r++) for (let i = 0; i < tr.times.length; i++) {
@@ -1367,7 +1436,7 @@ P2G.arClip = function (THREE, built, mode) {
       tracks.push(new tr.constructor(tr.name, times, vals));
     });
   });
-  return new THREE.AnimationClip('ARRun', D, tracks);
+  return new THREE.AnimationClip('ARRun', DR, tracks);
 };
 // Baked 3D labels: two-sided text tags on leader lines, parented to their parts (so they follow the exploded view),
 // turned to face outward from the model. mode 'full' = "21 · Inlet header", 'num' = "21" plus a legend board beside the model.

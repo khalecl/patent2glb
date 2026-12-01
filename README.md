@@ -9,6 +9,7 @@ Built-in examples (load instantly, no AI call):
 - **US 3,910,236 — Economizer for steam boiler** (J. H. Merritt Jr., 1975): finned serpentine coil, headers, by-pass valve, controls. 4 animations.
 - **US 4,040,477 — Heat recovery apparatus** (T. K. Garberick, 1977): exhaust and fresh-air sections, 45° heat-pipe units, louvers, blowers. Hand-made test model, sizes guessed. 3 animations (no water).
 - **Gas turbine — generic single-shaft** (illustration, not a patent): built only from the general shapes — cut-away revolved casings, 10 compressor stages, 8 combustor cans, 3 turbine stages, diffuser, skid, platform and stairs. Air → combustion → exhaust flows; rotor spins.
+- **Electric arc furnace — operating cycle** (generic 3-electrode AC furnace with eccentric bottom tapping, not a specific maker's furnace; layout and movements from Karbowniczek, *Electric Arc Furnace Steelmaking*, and *The Making, Shaping and Treating of Steel*, ch. 10). The **Operating cycle** animation plays one heat in 42 s: electrodes up, roof lifts and swings, the clamshell basket drops the scrap, roof back, arcs strike, scrap melts with an oxy-fuel burner and off-gas leaves through the 4th-hole elbow, the furnace tilts 12° and taps into the ladle, hot heel stays. Link: `#ex=eaf`.
 
 Parts are labelled with each patent's reference numbers.
 
@@ -113,7 +114,7 @@ index.html          built single-file page (served by GitHub Pages)
 src/page.html       page template (UI, viewer, Claude reading, export)
 src/model.js        parametric builder: P2G.build(THREE, data) -> { root, clips, labels }
 src/example.json    the economizer parts list (read from US 3,910,236 + photo)
-examples/           US 4,040,477 heat recovery parts list; prompt-example.json (made-up format example given to the reader)
+examples/           US 4,040,477 heat recovery parts list; eaf-operating-cycle.json (EAF with a timed sequence); prompt-example.json (made-up format example given to the reader)
 src/img/            example drawing sheet, Fig. 2 and unit photo
 tools/build.py      inlines src/ into index.html
 tools/export_glb.js builds a parts JSON in Node and exports a .glb (same exporter as the page)

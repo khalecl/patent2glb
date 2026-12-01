@@ -1,0 +1,3147 @@
+{
+ "meta": {
+  "title": "Electric arc furnace (EAF) \u2014 tap-to-tap operating cycle",
+  "source": "Generic 3-electrode AC furnace with eccentric bottom tapping (EBT). Layout and movements follow M. Karbowniczek, Electric Arc Furnace Steelmaking (CRC, 2021), ch. 3 and 9, and The Making, Shaping and Treating of Steel, 11th ed., Steelmaking and Refining Volume (AISE, 1998), ch. 10. Not a specific maker's furnace.",
+  "units": "m",
+  "notes": "Shell about 7 m across (a typical 100\u2013120 t class). Sizes, the electrode pitch circle and the layout are illustrative, not from a drawing. Sourced movements: roof lifted 200\u2013400 mm and swung 80\u2013100\u00b0 for charging; basket opened about 0.5 m above the shell; EBT furnaces tilt about 15\u201320\u00b0 (here 12\u00b0) to tap. The cycle is compressed to 42 s (a real tap-to-tap is about 35\u201360 min) and tilting runs faster than the real 1\u00b0/s. The flexible cables do not follow the swinging arms.",
+  "cycle": [
+   [
+    "0\u20133 s",
+    "electrodes raised"
+   ],
+   [
+    "3\u20138 s",
+    "roof lifts and swings out"
+   ],
+   [
+    "6\u201315 s",
+    "basket comes over, opens, scrap drops"
+   ],
+   [
+    "14\u201319 s",
+    "roof swings back and lowers"
+   ],
+   [
+    "19\u201321 s",
+    "electrodes bore down, arcs strike"
+   ],
+   [
+    "21\u201331 s",
+    "meltdown with oxy-fuel burner; off-gas leaves through the 4th-hole elbow"
+   ],
+   [
+    "31\u201333 s",
+    "arcs off, electrodes up"
+   ],
+   [
+    "33\u201340.5 s",
+    "tilt, eccentric bottom tapping into the ladle, tilt back (hot heel stays)"
+   ]
+  ]
+ },
+ "parts": [
+  {
+   "id": "found1",
+   "type": "box",
+   "label": "Foundation block",
+   "ref": "",
+   "size": [
+    5.0,
+    3.0,
+    1.2
+   ],
+   "pos": [
+    -1.0,
+    -1.6,
+    -2.0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "concrete",
+   "explode": [
+    0,
+    -1.0,
+    0
+   ]
+  },
+  {
+   "id": "rail1",
+   "type": "box",
+   "label": "Rocker rail",
+   "ref": "10",
+   "size": [
+    4.6,
+    0.2,
+    0.5
+   ],
+   "pos": [
+    -0.4,
+    -0.0,
+    -2.0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    -0.6,
+    0
+   ]
+  },
+  {
+   "id": "found2",
+   "type": "box",
+   "label": "Foundation block (2)",
+   "ref": "",
+   "size": [
+    5.0,
+    3.0,
+    1.2
+   ],
+   "pos": [
+    -1.0,
+    -1.6,
+    2.0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "concrete",
+   "explode": [
+    0,
+    -1.0,
+    0
+   ]
+  },
+  {
+   "id": "rail2",
+   "type": "box",
+   "label": "Rocker rail (2)",
+   "ref": "",
+   "size": [
+    4.6,
+    0.2,
+    0.5
+   ],
+   "pos": [
+    -0.4,
+    -0.0,
+    2.0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    -0.6,
+    0
+   ]
+  },
+  {
+   "id": "cradle",
+   "type": "extrude",
+   "label": "Rocker (tilting cradle)",
+   "ref": "9",
+   "size": [],
+   "pos": [
+    0,
+    0,
+    2.0
+   ],
+   "connections": [],
+   "params": {
+    "outline": [
+     [
+      -2.4,
+      0.9
+     ],
+     [
+      -2.0,
+      0.636
+     ],
+     [
+      -1.6,
+      0.434
+     ],
+     [
+      -1.2,
+      0.284
+     ],
+     [
+      -0.8,
+      0.181
+     ],
+     [
+      -0.4,
+      0.12
+     ],
+     [
+      0.0,
+      0.1
+     ],
+     [
+      0.4,
+      0.12
+     ],
+     [
+      0.8,
+      0.181
+     ],
+     [
+      1.2,
+      0.284
+     ],
+     [
+      1.6,
+      0.434
+     ],
+     [
+      2.0,
+      0.636
+     ],
+     [
+      2.4,
+      0.9
+     ],
+     [
+      2.4,
+      1.0
+     ],
+     [
+      -2.4,
+      1.0
+     ]
+    ],
+    "depth": 0.5,
+    "axis": "z",
+    "motion": [
+     {
+      "type": "keys",
+      "turn": "z",
+      "pivot": [
+       0,
+       4.1,
+       0
+      ],
+      "keys": [
+       [
+        33,
+        0
+       ],
+       [
+        36,
+        -12.0
+       ],
+       [
+        38.5,
+        -12.0
+       ],
+       [
+        40.5,
+        0
+       ]
+      ]
+     },
+     {
+      "type": "keys",
+      "move": "+x",
+      "keys": [
+       [
+        33,
+        0
+       ],
+       [
+        36,
+        0.838
+       ],
+       [
+        38.5,
+        0.838
+       ],
+       [
+        40.5,
+        0
+       ]
+      ]
+     }
+    ]
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    -1.2,
+    1.2
+   ]
+  },
+  {
+   "id": "cradle2",
+   "type": "extrude",
+   "label": "Rocker (2)",
+   "ref": "",
+   "size": [],
+   "pos": [
+    0,
+    0,
+    -2.0
+   ],
+   "connections": [],
+   "params": {
+    "outline": [
+     [
+      -2.4,
+      0.9
+     ],
+     [
+      -2.0,
+      0.636
+     ],
+     [
+      -1.6,
+      0.434
+     ],
+     [
+      -1.2,
+      0.284
+     ],
+     [
+      -0.8,
+      0.181
+     ],
+     [
+      -0.4,
+      0.12
+     ],
+     [
+      0.0,
+      0.1
+     ],
+     [
+      0.4,
+      0.12
+     ],
+     [
+      0.8,
+      0.181
+     ],
+     [
+      1.2,
+      0.284
+     ],
+     [
+      1.6,
+      0.434
+     ],
+     [
+      2.0,
+      0.636
+     ],
+     [
+      2.4,
+      0.9
+     ],
+     [
+      2.4,
+      1.0
+     ],
+     [
+      -2.4,
+      1.0
+     ]
+    ],
+    "depth": 0.5,
+    "axis": "z",
+    "parent": "cradle"
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    -1.2,
+    -1.2
+   ]
+  },
+  {
+   "id": "cradlebeam",
+   "type": "box",
+   "label": "Cradle cross beams",
+   "ref": "",
+   "size": [
+    4.8,
+    0.5,
+    4.5
+   ],
+   "pos": [
+    0,
+    1.15,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "parent": "cradle"
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    -1.5,
+    0
+   ]
+  },
+  {
+   "id": "tiltcyl",
+   "type": "pipe",
+   "label": "Tilt cylinder (hydraulic)",
+   "ref": "11",
+   "size": [
+    0.36
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -2.3,
+      -0.1,
+      2.45
+     ],
+     [
+      -2.0,
+      0.9,
+      2.25
+     ]
+    ],
+    "material": "steel",
+    "flanges": true
+   },
+   "finish": "stainless"
+  },
+  {
+   "id": "bshell",
+   "type": "revolve",
+   "label": "Bottom shell (steel)",
+   "ref": "1",
+   "size": [],
+   "pos": [
+    0,
+    1.0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "cutaway": 100,
+    "closed": true,
+    "profile": [
+     [
+      0,
+      -0.05
+     ],
+     [
+      1.45,
+      -0.05
+     ],
+     [
+      2.7,
+      0.36
+     ],
+     [
+      3.4,
+      0.88
+     ],
+     [
+      3.48,
+      1.45
+     ],
+     [
+      3.3,
+      1.45
+     ],
+     [
+      3.25,
+      0.9
+     ],
+     [
+      2.6,
+      0.4
+     ],
+     [
+      1.4,
+      0.0
+     ],
+     [
+      0,
+      0.0
+     ]
+    ],
+    "parent": "cradle"
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    -1.6,
+    0
+   ]
+  },
+  {
+   "id": "hearth",
+   "type": "revolve",
+   "label": "Hearth refractory lining",
+   "ref": "2",
+   "size": [],
+   "pos": [
+    0,
+    1.0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "cutaway": 100,
+    "closed": true,
+    "profile": [
+     [
+      0,
+      0.0
+     ],
+     [
+      1.4,
+      0.0
+     ],
+     [
+      2.6,
+      0.4
+     ],
+     [
+      3.25,
+      0.9
+     ],
+     [
+      3.3,
+      1.4
+     ],
+     [
+      3.1,
+      1.4
+     ],
+     [
+      2.4,
+      1.0
+     ],
+     [
+      1.2,
+      0.72
+     ],
+     [
+      0,
+      0.62
+     ]
+    ],
+    "parent": "cradle"
+   },
+   "finish": "refractory",
+   "explode": [
+    0,
+    -1.0,
+    0
+   ]
+  },
+  {
+   "id": "balcony",
+   "type": "box",
+   "label": "EBT balcony (bottom tapping nose)",
+   "ref": "3",
+   "size": [
+    1.3,
+    1.05,
+    2.0
+   ],
+   "pos": [
+    3.75,
+    1.95,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "parent": "cradle"
+   },
+   "finish": "refractory",
+   "explode": [
+    1.4,
+    -0.6,
+    0
+   ]
+  },
+  {
+   "id": "taphole",
+   "type": "revolve",
+   "label": "Taphole with slide gate",
+   "ref": "4",
+   "size": [],
+   "pos": [
+    3.85,
+    0.95,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.32,
+      0.13
+     ],
+     [
+      0.55,
+      0.32,
+      0.13
+     ],
+     [
+      0.55,
+      0.45,
+      0.13
+     ],
+     [
+      0.7,
+      0.45,
+      0.13
+     ]
+    ],
+    "parent": "cradle"
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    1.6,
+    -1.0,
+    0
+   ]
+  },
+  {
+   "id": "walls",
+   "type": "revolve",
+   "label": "Water-cooled wall panels (upper shell)",
+   "ref": "5",
+   "size": [],
+   "pos": [
+    0,
+    2.4,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "cutaway": 100,
+    "stations": [
+     [
+      0.0,
+      3.52,
+      3.22
+     ],
+     [
+      0.2,
+      3.42,
+      3.22
+     ],
+     [
+      0.4,
+      3.52,
+      3.22
+     ],
+     [
+      0.6,
+      3.42,
+      3.22
+     ],
+     [
+      0.8,
+      3.52,
+      3.22
+     ],
+     [
+      1.0,
+      3.42,
+      3.22
+     ],
+     [
+      1.2,
+      3.52,
+      3.22
+     ],
+     [
+      1.4,
+      3.42,
+      3.22
+     ],
+     [
+      1.6,
+      3.52,
+      3.22
+     ],
+     [
+      1.8,
+      3.42,
+      3.22
+     ],
+     [
+      2.0,
+      3.52,
+      3.22
+     ],
+     [
+      2.1,
+      3.56,
+      3.22
+     ],
+     [
+      2.25,
+      3.56,
+      3.22
+     ]
+    ],
+    "segments": 64,
+    "parent": "cradle"
+   },
+   "finish": "water_cooled",
+   "explode": [
+    0,
+    0.0,
+    0
+   ]
+  },
+  {
+   "id": "slagdoor",
+   "type": "box",
+   "label": "Slag door (working door)",
+   "ref": "6",
+   "size": [
+    0.35,
+    0.95,
+    1.3
+   ],
+   "pos": [
+    -3.55,
+    2.85,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "parent": "cradle"
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    -1.4,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "platform",
+   "type": "structure",
+   "label": "Tilting working platform",
+   "ref": "",
+   "size": [
+    2.4,
+    1.1,
+    5.0
+   ],
+   "pos": [
+    -5.0,
+    2.25,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "kind": "platform",
+    "rails": [
+     "left",
+     "back",
+     "front"
+    ],
+    "legs": 1.2,
+    "parent": "cradle"
+   },
+   "explode": [
+    -1.6,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "bath",
+   "type": "revolve",
+   "label": "Molten steel bath",
+   "ref": "",
+   "size": [],
+   "pos": [
+    0,
+    1.0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "cutaway": 106,
+    "closed": true,
+    "profile": [
+     [
+      0,
+      0.6
+     ],
+     [
+      1.2,
+      0.7
+     ],
+     [
+      2.4,
+      0.98
+     ],
+     [
+      3.12,
+      1.38
+     ],
+     [
+      3.12,
+      1.22
+     ],
+     [
+      0,
+      1.22
+     ]
+    ],
+    "parent": "cradle",
+    "motion": {
+     "type": "keys",
+     "move": "+y",
+     "keys": [
+      [
+       0,
+       -0.42
+      ],
+      [
+       21,
+       -0.42
+      ],
+      [
+       31,
+       0
+      ],
+      [
+       35.2,
+       0
+      ],
+      [
+       38.3,
+       -0.42
+      ]
+     ]
+    }
+   },
+   "finish": "molten_steel",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "scrap",
+   "type": "revolve",
+   "label": "Scrap charge",
+   "ref": "",
+   "size": [],
+   "pos": [
+    0,
+    1.0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "cutaway": 100,
+    "closed": true,
+    "segments": 14,
+    "profile": [
+     [
+      0,
+      0.6
+     ],
+     [
+      2.9,
+      1.15
+     ],
+     [
+      3.05,
+      1.9
+     ],
+     [
+      2.6,
+      2.9
+     ],
+     [
+      1.6,
+      3.5
+     ],
+     [
+      0,
+      3.7
+     ]
+    ],
+    "parent": "cradle",
+    "motion": {
+     "type": "keys",
+     "scale": "y",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       11.3,
+       0
+      ],
+      [
+       12.8,
+       1.0
+      ],
+      [
+       21,
+       1.0
+      ],
+      [
+       30,
+       0.0
+      ]
+     ]
+    }
+   },
+   "finish": "scrap",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "burner",
+   "type": "pipe",
+   "label": "Oxy-fuel burner",
+   "ref": "7",
+   "size": [
+    0.22
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -2.75,
+      3.9,
+      -2.75
+     ],
+     [
+      -2.3,
+      3.6,
+      -2.3
+     ]
+    ],
+    "parent": "cradle",
+    "material": "steel"
+   },
+   "finish": "copper"
+  },
+  {
+   "id": "burnerflame",
+   "type": "flame",
+   "label": "Burner flame",
+   "ref": "",
+   "size": [
+    1.3,
+    0.45
+   ],
+   "pos": [
+    -2.3,
+    3.6,
+    -2.3
+   ],
+   "connections": [],
+   "params": {
+    "dir": [
+     0.62,
+     -0.45,
+     0.62
+    ],
+    "fuel": "gas",
+    "sparks": 4,
+    "parent": "cradle",
+    "motion": {
+     "type": "keys",
+     "scale": "xyz",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       21,
+       0
+      ],
+      [
+       21.6,
+       1
+      ],
+      [
+       25.5,
+       1
+      ],
+      [
+       26.2,
+       0
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "column",
+   "type": "revolve",
+   "label": "Roof lifting and swing column",
+   "ref": "12",
+   "size": [],
+   "pos": [
+    -2.6,
+    1.2,
+    -4.4
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.6,
+      0
+     ],
+     [
+      0.3,
+      0.6,
+      0
+     ],
+     [
+      0.3,
+      0.42,
+      0
+     ],
+     [
+      4.8,
+      0.42,
+      0
+     ]
+    ],
+    "parent": "cradle"
+   },
+   "finish": "painted_grey",
+   "explode": [
+    -1.0,
+    0,
+    -1.0
+   ]
+  },
+  {
+   "id": "head",
+   "type": "revolve",
+   "label": "Gantry head (lifts and swings)",
+   "ref": "13",
+   "size": [],
+   "pos": [
+    -2.6,
+    6.0,
+    -4.4
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.55,
+      0
+     ],
+     [
+      0.6,
+      0.55,
+      0
+     ]
+    ],
+    "parent": "column",
+    "motion": [
+     {
+      "type": "keys",
+      "move": "+y",
+      "keys": [
+       [
+        3,
+        0
+       ],
+       [
+        4.5,
+        0.4
+       ],
+       [
+        17.5,
+        0.4
+       ],
+       [
+        19,
+        0
+       ]
+      ]
+     },
+     {
+      "type": "keys",
+      "turn": "y",
+      "pivot": [
+       0,
+       0,
+       0
+      ],
+      "keys": [
+       [
+        4.5,
+        0
+       ],
+       [
+        8,
+        90
+       ],
+       [
+        14.5,
+        90
+       ],
+       [
+        17.5,
+        0
+       ]
+      ]
+     }
+    ]
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    1.2,
+    0
+   ]
+  },
+  {
+   "id": "jib1",
+   "type": "box",
+   "label": "Roof gantry jib arm",
+   "ref": "14",
+   "size": [
+    5.842,
+    0.55,
+    0.45
+   ],
+   "pos": [
+    -2.95,
+    6.3,
+    -1.5
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "parent": "head"
+   },
+   "rot": [
+    0,
+    -96.88,
+    0
+   ],
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    1.2,
+    0
+   ]
+  },
+  {
+   "id": "jib2",
+   "type": "box",
+   "label": "Roof gantry jib arm (2)",
+   "ref": "",
+   "size": [
+    4.245,
+    0.55,
+    0.45
+   ],
+   "pos": [
+    -0.55,
+    6.3,
+    -3.85
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "parent": "head"
+   },
+   "rot": [
+    0,
+    -15.02,
+    0
+   ],
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    1.2,
+    0
+   ]
+  },
+  {
+   "id": "hanger1",
+   "type": "pipe",
+   "label": "Roof hanger",
+   "ref": "",
+   "size": [
+    0.14
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -3.3,
+      6.05,
+      1.4
+     ],
+     [
+      -3.069,
+      5.0,
+      1.302
+     ]
+    ],
+    "parent": "head",
+    "material": "steel"
+   },
+   "explode": [
+    0,
+    1.6,
+    0
+   ]
+  },
+  {
+   "id": "hanger2",
+   "type": "pipe",
+   "label": "Roof hanger (2)",
+   "ref": "",
+   "size": [
+    0.14
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      1.5,
+      6.05,
+      -3.3
+     ],
+     [
+      1.395,
+      5.0,
+      -3.069
+     ]
+    ],
+    "parent": "head",
+    "material": "steel"
+   },
+   "explode": [
+    0,
+    1.6,
+    0
+   ]
+  },
+  {
+   "id": "roof",
+   "type": "revolve",
+   "label": "Water-cooled roof (tubular panels)",
+   "ref": "15",
+   "size": [],
+   "pos": [
+    0,
+    4.65,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "cutaway": 100,
+    "segments": 64,
+    "stations": [
+     [
+      0,
+      3.62,
+      3.3
+     ],
+     [
+      0.12,
+      3.62,
+      3.3
+     ],
+     [
+      0.14,
+      3.5,
+      3.15
+     ],
+     [
+      0.22,
+      3.3,
+      3.05
+     ],
+     [
+      0.32,
+      3.3,
+      2.85
+     ],
+     [
+      0.42,
+      2.9,
+      2.55
+     ],
+     [
+      0.52,
+      2.75,
+      2.25
+     ],
+     [
+      0.62,
+      2.3,
+      1.95
+     ],
+     [
+      0.72,
+      2.05,
+      1.55
+     ],
+     [
+      0.82,
+      1.55,
+      1.32
+     ]
+    ],
+    "parent": "head"
+   },
+   "finish": "water_cooled",
+   "explode": [
+    0,
+    2.2,
+    0
+   ]
+  },
+  {
+   "id": "delta",
+   "type": "revolve",
+   "label": "Refractory roof centre (delta)",
+   "ref": "16",
+   "size": [],
+   "pos": [
+    0,
+    5.45,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "cutaway": 100,
+    "stations": [
+     [
+      0,
+      1.36,
+      0
+     ],
+     [
+      0.35,
+      1.2,
+      0
+     ]
+    ],
+    "parent": "head"
+   },
+   "finish": "refractory",
+   "explode": [
+    0,
+    2.8,
+    0
+   ]
+  },
+  {
+   "id": "elbow",
+   "type": "pipe",
+   "label": "Water-cooled off-gas elbow (4th hole)",
+   "ref": "17",
+   "size": [
+    1.1
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      1.95,
+      5.15,
+      -1.25
+     ],
+     [
+      1.95,
+      6.4,
+      -1.25
+     ],
+     [
+      3.6,
+      7.2,
+      -1.25
+     ]
+    ],
+    "bendRadius": 0.9,
+    "parent": "head",
+    "material": "steel",
+    "open": "end"
+   },
+   "finish": "water_cooled",
+   "explode": [
+    1.2,
+    2.2,
+    0
+   ]
+  },
+  {
+   "id": "fume",
+   "type": "box",
+   "label": "Off-gas source (marker)",
+   "ref": "",
+   "size": [
+    0.02,
+    0.02,
+    0.02
+   ],
+   "pos": [
+    1.95,
+    5.15,
+    -1.25
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "parent": "elbow",
+    "motion": {
+     "type": "keys",
+     "scale": "xyz",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       21,
+       0
+      ],
+      [
+       21.8,
+       1
+      ],
+      [
+       31,
+       1
+      ],
+      [
+       31.8,
+       0
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "duct",
+   "type": "pipe",
+   "label": "Fixed off-gas duct (to gas cleaning)",
+   "ref": "18",
+   "size": [
+    1.25
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      4.15,
+      7.2,
+      -1.25
+     ],
+     [
+      7.5,
+      7.2,
+      -1.25
+     ],
+     [
+      8.6,
+      8.4,
+      -1.25
+     ]
+    ],
+    "material": "steel",
+    "open": [
+     "start",
+     "end"
+    ]
+   },
+   "finish": "water_cooled",
+   "explode": [
+    1.6,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mast1",
+   "type": "box",
+   "label": "Electrode mast",
+   "ref": "19",
+   "size": [
+    0.5,
+    6.2,
+    0.5
+   ],
+   "pos": [
+    0.0,
+    7.9,
+    -5.0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "parent": "head"
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    1.2,
+    -1.0
+   ]
+  },
+  {
+   "id": "arm1",
+   "type": "pipe",
+   "label": "Current-conducting electrode arm",
+   "ref": "20",
+   "size": [
+    0.42
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      0.0,
+      8.35,
+      -5.6
+     ],
+     [
+      0.0,
+      8.35,
+      -4.65
+     ],
+     [
+      0.0,
+      8.35,
+      0.75
+     ]
+    ],
+    "bendRadius": 0.6,
+    "parent": "head",
+    "material": "steel",
+    "motion": {
+     "type": "keys",
+     "move": "+y",
+     "keys": [
+      [
+       0,
+       2.2
+      ],
+      [
+       1,
+       2.2
+      ],
+      [
+       1.01,
+       2.2
+      ],
+      [
+       19,
+       2.2
+      ],
+      [
+       21,
+       0
+      ],
+      [
+       25,
+       -0.45
+      ],
+      [
+       31,
+       -0.3
+      ],
+      [
+       31.5,
+       -0.3
+      ],
+      [
+       33,
+       2.2
+      ]
+     ]
+    }
+   },
+   "finish": "copper",
+   "explode": [
+    0,
+    2.4,
+    -0.8
+   ]
+  },
+  {
+   "id": "holder1",
+   "type": "revolve",
+   "label": "Electrode holder (clamp)",
+   "ref": "21",
+   "size": [],
+   "pos": [
+    0.0,
+    7.95,
+    0.75
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.42,
+      0.31
+     ],
+     [
+      0.75,
+      0.42,
+      0.31
+     ]
+    ],
+    "parent": "arm1"
+   },
+   "finish": "copper",
+   "explode": [
+    0,
+    0.6,
+    0
+   ]
+  },
+  {
+   "id": "elec1",
+   "type": "revolve",
+   "label": "Graphite electrode",
+   "ref": "22",
+   "size": [],
+   "pos": [
+    0.0,
+    3.2,
+    0.75
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.27,
+      0
+     ],
+     [
+      0.08,
+      0.3,
+      0
+     ],
+     [
+      5.9,
+      0.3,
+      0
+     ]
+    ],
+    "parent": "arm1"
+   },
+   "finish": "graphite",
+   "explode": [
+    0,
+    3.2,
+    0
+   ]
+  },
+  {
+   "id": "arc1",
+   "type": "flame",
+   "label": "Electric arc",
+   "ref": "",
+   "size": [
+    0.85,
+    0.7
+   ],
+   "pos": [
+    0.0,
+    3.2,
+    0.75
+   ],
+   "connections": [],
+   "params": {
+    "dir": "-y",
+    "fuel": "arc",
+    "sparks": 6,
+    "parent": "elec1",
+    "motion": {
+     "type": "keys",
+     "scale": "xyz",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       20.4,
+       0
+      ],
+      [
+       21,
+       1
+      ],
+      [
+       31,
+       1
+      ],
+      [
+       31.6,
+       0
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "mast2",
+   "type": "box",
+   "label": "Electrode mast (2)",
+   "ref": "",
+   "size": [
+    0.5,
+    6.2,
+    0.5
+   ],
+   "pos": [
+    -1.4,
+    7.9,
+    -5.0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "parent": "head"
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    1.2,
+    -1.0
+   ]
+  },
+  {
+   "id": "arm2",
+   "type": "pipe",
+   "label": "Current-conducting electrode arm (2)",
+   "ref": "",
+   "size": [
+    0.42
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -1.4,
+      8.35,
+      -5.6
+     ],
+     [
+      -1.4,
+      8.35,
+      -4.65
+     ],
+     [
+      -0.65,
+      8.35,
+      -0.375
+     ]
+    ],
+    "bendRadius": 0.6,
+    "parent": "head",
+    "material": "steel",
+    "motion": {
+     "type": "keys",
+     "move": "+y",
+     "keys": [
+      [
+       0,
+       2.2
+      ],
+      [
+       1,
+       2.2
+      ],
+      [
+       1.01,
+       2.2
+      ],
+      [
+       19,
+       2.2
+      ],
+      [
+       21,
+       0
+      ],
+      [
+       25,
+       -0.45
+      ],
+      [
+       31,
+       -0.3
+      ],
+      [
+       31.5,
+       -0.3
+      ],
+      [
+       33,
+       2.2
+      ]
+     ]
+    }
+   },
+   "finish": "copper",
+   "explode": [
+    0,
+    2.4,
+    -0.8
+   ]
+  },
+  {
+   "id": "holder2",
+   "type": "revolve",
+   "label": "Electrode holder (clamp) (2)",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -0.65,
+    7.95,
+    -0.375
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.42,
+      0.31
+     ],
+     [
+      0.75,
+      0.42,
+      0.31
+     ]
+    ],
+    "parent": "arm2"
+   },
+   "finish": "copper",
+   "explode": [
+    0,
+    0.6,
+    0
+   ]
+  },
+  {
+   "id": "elec2",
+   "type": "revolve",
+   "label": "Graphite electrode (2)",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -0.65,
+    3.2,
+    -0.375
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.27,
+      0
+     ],
+     [
+      0.08,
+      0.3,
+      0
+     ],
+     [
+      5.9,
+      0.3,
+      0
+     ]
+    ],
+    "parent": "arm2"
+   },
+   "finish": "graphite",
+   "explode": [
+    0,
+    3.2,
+    0
+   ]
+  },
+  {
+   "id": "arc2",
+   "type": "flame",
+   "label": "Electric arc (2)",
+   "ref": "",
+   "size": [
+    0.85,
+    0.7
+   ],
+   "pos": [
+    -0.65,
+    3.2,
+    -0.375
+   ],
+   "connections": [],
+   "params": {
+    "dir": "-y",
+    "fuel": "arc",
+    "sparks": 6,
+    "parent": "elec2",
+    "motion": {
+     "type": "keys",
+     "scale": "xyz",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       20.4,
+       0
+      ],
+      [
+       21,
+       1
+      ],
+      [
+       31,
+       1
+      ],
+      [
+       31.6,
+       0
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "mast3",
+   "type": "box",
+   "label": "Electrode mast (3)",
+   "ref": "",
+   "size": [
+    0.5,
+    6.2,
+    0.5
+   ],
+   "pos": [
+    1.4,
+    7.9,
+    -5.0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "parent": "head"
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    1.2,
+    -1.0
+   ]
+  },
+  {
+   "id": "arm3",
+   "type": "pipe",
+   "label": "Current-conducting electrode arm (3)",
+   "ref": "",
+   "size": [
+    0.42
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      1.4,
+      8.35,
+      -5.6
+     ],
+     [
+      1.4,
+      8.35,
+      -4.65
+     ],
+     [
+      0.65,
+      8.35,
+      -0.375
+     ]
+    ],
+    "bendRadius": 0.6,
+    "parent": "head",
+    "material": "steel",
+    "motion": {
+     "type": "keys",
+     "move": "+y",
+     "keys": [
+      [
+       0,
+       2.2
+      ],
+      [
+       1,
+       2.2
+      ],
+      [
+       1.01,
+       2.2
+      ],
+      [
+       19,
+       2.2
+      ],
+      [
+       21,
+       0
+      ],
+      [
+       25,
+       -0.45
+      ],
+      [
+       31,
+       -0.3
+      ],
+      [
+       31.5,
+       -0.3
+      ],
+      [
+       33,
+       2.2
+      ]
+     ]
+    }
+   },
+   "finish": "copper",
+   "explode": [
+    0,
+    2.4,
+    -0.8
+   ]
+  },
+  {
+   "id": "holder3",
+   "type": "revolve",
+   "label": "Electrode holder (clamp) (3)",
+   "ref": "",
+   "size": [],
+   "pos": [
+    0.65,
+    7.95,
+    -0.375
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.42,
+      0.31
+     ],
+     [
+      0.75,
+      0.42,
+      0.31
+     ]
+    ],
+    "parent": "arm3"
+   },
+   "finish": "copper",
+   "explode": [
+    0,
+    0.6,
+    0
+   ]
+  },
+  {
+   "id": "elec3",
+   "type": "revolve",
+   "label": "Graphite electrode (3)",
+   "ref": "",
+   "size": [],
+   "pos": [
+    0.65,
+    3.2,
+    -0.375
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.27,
+      0
+     ],
+     [
+      0.08,
+      0.3,
+      0
+     ],
+     [
+      5.9,
+      0.3,
+      0
+     ]
+    ],
+    "parent": "arm3"
+   },
+   "finish": "graphite",
+   "explode": [
+    0,
+    3.2,
+    0
+   ]
+  },
+  {
+   "id": "arc3",
+   "type": "flame",
+   "label": "Electric arc (3)",
+   "ref": "",
+   "size": [
+    0.85,
+    0.7
+   ],
+   "pos": [
+    0.65,
+    3.2,
+    -0.375
+   ],
+   "connections": [],
+   "params": {
+    "dir": "-y",
+    "fuel": "arc",
+    "sparks": 6,
+    "parent": "elec3",
+    "motion": {
+     "type": "keys",
+     "scale": "xyz",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       20.4,
+       0
+      ],
+      [
+       21,
+       1
+      ],
+      [
+       31,
+       1
+      ],
+      [
+       31.6,
+       0
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "transformer",
+   "type": "box",
+   "label": "Furnace transformer",
+   "ref": "23",
+   "size": [
+    3.0,
+    3.6,
+    3.0
+   ],
+   "pos": [
+    -7.2,
+    2.6,
+    -6.4
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "painted_grey",
+   "explode": [
+    -1.5,
+    0,
+    -1.0
+   ]
+  },
+  {
+   "id": "cable1",
+   "type": "pipe",
+   "label": "Flexible secondary cables",
+   "ref": "24",
+   "size": [
+    0.26
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -5.7,
+      3.6,
+      -6.0
+     ],
+     [
+      -4.0,
+      3.2,
+      -6.1
+     ],
+     [
+      -0.6,
+      5.6,
+      -5.9
+     ],
+     [
+      0.0,
+      8.35,
+      -5.6
+     ]
+    ],
+    "bendRadius": 1.2,
+    "material": "steel",
+    "flanges": false
+   },
+   "finish": "rubber"
+  },
+  {
+   "id": "cable2",
+   "type": "pipe",
+   "label": "Flexible secondary cables (2)",
+   "ref": "",
+   "size": [
+    0.26
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -5.7,
+      4.1,
+      -5.6
+     ],
+     [
+      -4.0,
+      3.7,
+      -5.8999999999999995
+     ],
+     [
+      -2.0,
+      5.6,
+      -5.9
+     ],
+     [
+      -1.4,
+      8.35,
+      -5.6
+     ]
+    ],
+    "bendRadius": 1.2,
+    "material": "steel",
+    "flanges": false
+   },
+   "finish": "rubber"
+  },
+  {
+   "id": "cable3",
+   "type": "pipe",
+   "label": "Flexible secondary cables (3)",
+   "ref": "",
+   "size": [
+    0.26
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -5.7,
+      4.6,
+      -5.2
+     ],
+     [
+      -4.0,
+      4.2,
+      -5.699999999999999
+     ],
+     [
+      0.7999999999999999,
+      5.6,
+      -5.9
+     ],
+     [
+      1.4,
+      8.35,
+      -5.6
+     ]
+    ],
+    "bendRadius": 1.2,
+    "material": "steel",
+    "flanges": false
+   },
+   "finish": "rubber"
+  },
+  {
+   "id": "basket",
+   "type": "revolve",
+   "label": "Scrap charging basket (clamshell)",
+   "ref": "25",
+   "size": [],
+   "pos": [
+    -10.0,
+    10.0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "cutaway": 100,
+    "stations": [
+     [
+      0,
+      2.45,
+      2.3
+     ],
+     [
+      2.8,
+      2.45,
+      2.3
+     ],
+     [
+      2.8,
+      2.6,
+      2.3
+     ],
+     [
+      3.0,
+      2.6,
+      2.3
+     ]
+    ],
+    "motion": [
+     {
+      "type": "keys",
+      "move": "+x",
+      "keys": [
+       [
+        0,
+        0
+       ],
+       [
+        6,
+        0
+       ],
+       [
+        9,
+        10
+       ],
+       [
+        15,
+        10
+       ],
+       [
+        18,
+        0
+       ]
+      ]
+     },
+     {
+      "type": "keys",
+      "move": "-y",
+      "keys": [
+       [
+        9,
+        0
+       ],
+       [
+        10.5,
+        4.6
+       ],
+       [
+        13.5,
+        4.6
+       ],
+       [
+        15,
+        0
+       ]
+      ]
+     }
+    ]
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    1.5,
+    0
+   ]
+  },
+  {
+   "id": "shellL",
+   "type": "extrude",
+   "label": "Clamshell bottom segment",
+   "ref": "26",
+   "size": [],
+   "pos": [
+    -10.0,
+    10.0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "outline": [
+     [
+      -2.45,
+      0
+     ],
+     [
+      -2.15,
+      -0.55
+     ],
+     [
+      -1.35,
+      -0.92
+     ],
+     [
+      0,
+      -1.05
+     ],
+     [
+      0,
+      -0.93
+     ],
+     [
+      -1.3,
+      -0.8
+     ],
+     [
+      -2.05,
+      -0.45
+     ],
+     [
+      -2.33,
+      0
+     ]
+    ],
+    "depth": 4.4,
+    "axis": "z",
+    "parent": "basket",
+    "motion": {
+     "type": "keys",
+     "turn": "z",
+     "pivot": [
+      -2.4,
+      0,
+      0
+     ],
+     "keys": [
+      [
+       10.5,
+       0
+      ],
+      [
+       11.3,
+       -70
+      ],
+      [
+       12.6,
+       -70
+      ],
+      [
+       13.4,
+       0
+      ]
+     ]
+    }
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    -1.0,
+    -0.8,
+    0
+   ]
+  },
+  {
+   "id": "shellR",
+   "type": "extrude",
+   "label": "Clamshell bottom segment (2)",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -10.0,
+    10.0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "outline": [
+     [
+      2.45,
+      0
+     ],
+     [
+      2.15,
+      -0.55
+     ],
+     [
+      1.35,
+      -0.92
+     ],
+     [
+      0,
+      -1.05
+     ],
+     [
+      0,
+      -0.93
+     ],
+     [
+      1.3,
+      -0.8
+     ],
+     [
+      2.05,
+      -0.45
+     ],
+     [
+      2.33,
+      0
+     ]
+    ],
+    "depth": 4.4,
+    "axis": "z",
+    "parent": "basket",
+    "motion": {
+     "type": "keys",
+     "turn": "z",
+     "pivot": [
+      2.4,
+      0,
+      0
+     ],
+     "keys": [
+      [
+       10.5,
+       0
+      ],
+      [
+       11.3,
+       70
+      ],
+      [
+       12.6,
+       70
+      ],
+      [
+       13.4,
+       0
+      ]
+     ]
+    }
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    1.0,
+    -0.8,
+    0
+   ]
+  },
+  {
+   "id": "bscrap",
+   "type": "revolve",
+   "label": "Scrap in the basket",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -10.0,
+    9.1,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "cutaway": 100,
+    "closed": true,
+    "segments": 14,
+    "profile": [
+     [
+      0,
+      0
+     ],
+     [
+      2.3,
+      0.3
+     ],
+     [
+      2.3,
+      3.2
+     ],
+     [
+      1.4,
+      3.6
+     ],
+     [
+      0,
+      3.7
+     ]
+    ],
+    "parent": "basket",
+    "motion": {
+     "type": "keys",
+     "scale": "y",
+     "keys": [
+      [
+       0,
+       1
+      ],
+      [
+       11.0,
+       1
+      ],
+      [
+       11.6,
+       0
+      ],
+      [
+       40,
+       0
+      ],
+      [
+       41.5,
+       1
+      ]
+     ]
+    }
+   },
+   "finish": "scrap"
+  },
+  {
+   "id": "falling",
+   "type": "array",
+   "label": "Falling scrap pieces",
+   "ref": "",
+   "size": [],
+   "pos": [
+    0,
+    6.2,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "of": {
+     "type": "box",
+     "size": [
+      0.55,
+      0.25,
+      0.35
+     ],
+     "params": {
+      "plain": true
+     }
+    },
+    "count": 12,
+    "radius": 1.4,
+    "axis": "y",
+    "motion": [
+     {
+      "type": "keys",
+      "scale": "xyz",
+      "keys": [
+       [
+        0,
+        0
+       ],
+       [
+        11.05,
+        0
+       ],
+       [
+        11.3,
+        1
+       ],
+       [
+        12.3,
+        1
+       ],
+       [
+        12.6,
+        0
+       ]
+      ]
+     },
+     {
+      "type": "keys",
+      "move": "-y",
+      "ease": "linear",
+      "keys": [
+       [
+        11.05,
+        0
+       ],
+       [
+        12.6,
+        3.4
+       ]
+      ]
+     }
+    ]
+   },
+   "finish": "scrap"
+  },
+  {
+   "id": "cables_c",
+   "type": "pipe",
+   "label": "Crane ropes",
+   "ref": "",
+   "size": [
+    0.08
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -12.5,
+      13.0,
+      0
+     ],
+     [
+      -10.0,
+      16.0,
+      0
+     ],
+     [
+      -7.5,
+      13.0,
+      0
+     ]
+    ],
+    "bendRadius": 0.05,
+    "parent": "basket",
+    "flanges": false,
+    "material": "steel"
+   },
+   "finish": "carbon_steel"
+  },
+  {
+   "id": "hook",
+   "type": "box",
+   "label": "Crane hook block",
+   "ref": "",
+   "size": [
+    0.9,
+    1.0,
+    0.6
+   ],
+   "pos": [
+    -10.0,
+    16.5,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "parent": "basket"
+   },
+   "finish": "safety_yellow"
+  },
+  {
+   "id": "rope",
+   "type": "pipe",
+   "label": "Crane hoist rope",
+   "ref": "",
+   "size": [
+    0.1
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -10.0,
+      17.0,
+      0
+     ],
+     [
+      -10.0,
+      20.0,
+      0
+     ]
+    ],
+    "parent": "basket",
+    "flanges": false,
+    "material": "steel"
+   },
+   "finish": "carbon_steel"
+  },
+  {
+   "id": "ladle",
+   "type": "revolve",
+   "label": "Teeming ladle",
+   "ref": "27",
+   "size": [],
+   "pos": [
+    3.95,
+    -4.8,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "cutaway": 100,
+    "stations": [
+     [
+      0,
+      1.6,
+      0
+     ],
+     [
+      0.35,
+      1.65,
+      0
+     ],
+     [
+      0.36,
+      1.65,
+      1.4
+     ],
+     [
+      3.8,
+      1.95,
+      1.72
+     ],
+     [
+      4.0,
+      2.05,
+      1.72
+     ]
+    ]
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    1.5,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "ladlesteel",
+   "type": "revolve",
+   "label": "Tapped steel in the ladle",
+   "ref": "",
+   "size": [],
+   "pos": [
+    3.95,
+    -4.8,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "cutaway": 100,
+    "stations": [
+     [
+      0.36,
+      1.4,
+      0
+     ],
+     [
+      3.4,
+      1.68,
+      0
+     ]
+    ],
+    "motion": {
+     "type": "keys",
+     "scale": "y",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       35.2,
+       0
+      ],
+      [
+       35.4,
+       0.12
+      ],
+      [
+       38.6,
+       1.0
+      ],
+      [
+       41.5,
+       1.0
+      ],
+      [
+       42,
+       0
+      ]
+     ]
+    }
+   },
+   "finish": "molten_steel"
+  },
+  {
+   "id": "ladlecar",
+   "type": "box",
+   "label": "Ladle transfer car",
+   "ref": "28",
+   "size": [
+    4.6,
+    0.6,
+    3.4
+   ],
+   "pos": [
+    3.95,
+    -5.15,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "safety_yellow",
+   "explode": [
+    0,
+    -0.8,
+    0
+   ]
+  },
+  {
+   "id": "tapgate",
+   "type": "box",
+   "label": "Tapping stream source (marker)",
+   "ref": "",
+   "size": [
+    0.02,
+    0.02,
+    0.02
+   ],
+   "pos": [
+    3.949,
+    0.168,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "motion": {
+     "type": "keys",
+     "scale": "xyz",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       35,
+       0
+      ],
+      [
+       35.3,
+       1
+      ],
+      [
+       38.4,
+       1
+      ],
+      [
+       38.7,
+       0
+      ]
+     ]
+    }
+   }
+  }
+ ],
+ "flows": {
+  "gas": [],
+  "water": [
+   {
+    "name": "off-gas",
+    "kind": "off_gas",
+    "points": [
+     [
+      0.6,
+      2.6,
+      -0.3
+     ],
+     [
+      1.95,
+      5.15,
+      -1.25
+     ],
+     [
+      1.95,
+      6.4,
+      -1.25
+     ],
+     [
+      3.6,
+      7.2,
+      -1.25
+     ],
+     [
+      7.5,
+      7.2,
+      -1.25
+     ],
+     [
+      8.6,
+      8.4,
+      -1.25
+     ]
+    ],
+    "follow": "fume",
+    "radius": 0.16,
+    "spacing": 0.5
+   },
+   {
+    "name": "tapping stream",
+    "kind": "molten_steel",
+    "points": [
+     [
+      3.949,
+      0.168,
+      0
+     ],
+     [
+      3.949,
+      -1.6,
+      0
+     ]
+    ],
+    "follow": "tapgate",
+    "radius": 0.15,
+    "spacing": 0.12,
+    "speed": 2
+   }
+  ]
+ },
+ "style": {
+  "cycle": 42
+ }
+}
