@@ -3,7 +3,7 @@
 (function (G) {
 'use strict';
 const P2G = {};
-P2G.TYPES = ['duct', 'casing', 'finned_coil', 'header', 'pipe', 'valve3', 'box', 'fan', 'blower', 'louver', 'sensor', 'tank', 'boiler', 'arrow', 'revolve', 'extrude', 'blade_row', 'array', 'structure', 'flame', 'pump', 'motor', 'turbine'];
+P2G.TYPES = ['duct', 'casing', 'finned_coil', 'header', 'pipe', 'valve3', 'box', 'fan', 'blower', 'louver', 'sensor', 'tank', 'boiler', 'arrow', 'revolve', 'extrude', 'blade_row', 'array', 'structure', 'flame', 'pump', 'motor', 'turbine', 'glb'];
 P2G.MOTIONS = ['rotate', 'pendulum', 'reciprocate', 'travel', 'orbit', 'swing', 'slide'];
 P2G.PUMP_KINDS = ['end_suction', 'ring_section', 'split_case', 'vertical_inline'];
 // IEC 60072-1 Table 1: frame H -> [A, C, D shaft, E shaft length, {S/M/L: B}] (mm). D/E for 56 and 400 not verified.
@@ -791,6 +791,34 @@ P2G.build = function (THREE, data, opts) {
   const warnSeen = new Set();
   const warn = (id, msg, fixed) => { const k = (id || '') + '|' + msg; if (warnSeen.has(k)) return; warnSeen.add(k); warnings.push({ id: id || '', msg, fixed: !!fixed }); };
   const pid = (p, i) => p.id || 'p' + i;
+  // assemblies (components placed by the assembly editor): every part with p.asm gets that component's move / turn / scale
+  const ASM = {};
+  (data.assemblies || []).forEach((a) => {
+    if (!a || !a.id) return; const m = new THREE.Matrix4(), sc = num(a.scale, 1);
+    m.compose(V(a.pos || [0, 0, 0]), new THREE.Quaternion().setFromEuler(new THREE.Euler(...(a.rot || [0, 0, 0]).map((d) => (num(d, 0) * Math.PI) / 180))), new THREE.Vector3(sc, sc, sc));
+    ASM[a.id] = { m, a };
+  });
+  const asmOf = (p) => (p && p.asm && ASM[p.asm]) || null;
+  // glb part: an imported model (P2G.assetCache[THREE.REVISION][key] = {scene, animations}, filled by the page)
+  B.glb = (p, s, q) => {
+    const cache = (opts && opts.assets) || (P2G.assetCache && P2G.assetCache[THREE.REVISION]) || {}, a = cache[q.asset], g = new THREE.Group();
+    if (!a) { warn(p.id, 'imported model "' + (q.asset || '') + '" is not loaded'); g.add(box(0.3, 0.3, 0.3, 'dark', 'missing model')); return { g }; }
+    const src = a.scene, cl = src.clone(true), map = new Map(), A = [], Bn = [];
+    src.traverse((o) => A.push(o)); cl.traverse((o) => Bn.push(o)); A.forEach((o, i) => map.set(o, Bn[i]));
+    cl.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    const sc = num(q.scale, 1); cl.scale.multiplyScalar(sc); g.add(cl);
+    const glbClips = [];
+    (a.animations || []).forEach((c) => {
+      const tr = [];
+      c.tracks.forEach((t) => {
+        const pn = THREE.PropertyBinding.parseTrackName(t.name), o0 = src.getObjectByName(pn.nodeName) || src.getObjectByProperty('uuid', pn.nodeName), o = o0 && map.get(o0);
+        if (!o || !/^(position|quaternion|scale)$/.test(pn.propertyName)) return;
+        const nt = t.clone(); nt.name = o.uuid + '.' + pn.propertyName; tr.push(nt);
+      });
+      if (tr.length) glbClips.push({ name: c.name || 'Animation', duration: c.duration || 1, tracks: tr });
+    });
+    return { g, glbClips, glbModes: q.clips || {} };
+  };
   function buildPart(p, i, qOverride) {
     const id = pid(p, i), q = qOverride || p.params || {}, s = Array.isArray(p.size) ? p.size : [];
     if (info[id]) { root.remove(info[id].g); }
@@ -801,6 +829,7 @@ P2G.build = function (THREE, data, opts) {
     g.userData = { id, type: p.type, ref: p.ref || '', label: p.label || '' };
     if (p.type === 'pipe' || (p.type === 'structure' && r.origin)) g.position.copy(r.origin || new THREE.Vector3()); else g.position.copy(V(p.pos || [0, 0, 0]));
     if (p.rot) g.rotation.set(...p.rot.map((d) => (num(d, 0) * Math.PI) / 180));
+    const am = asmOf(p); if (am && !(p.type === 'pipe' && p.params && (p.params.from || p.params.to))) g.applyMatrix4(am.m);
     root.add(g); g.updateMatrixWorld(true);
     info[id] = Object.assign({ p, g, q }, r);
   }
@@ -842,7 +871,7 @@ P2G.build = function (THREE, data, opts) {
   }
   const centreOf = (spec) => { if (Array.isArray(spec)) return V(spec); const it = info[String(spec).split('.')[0]]; return it ? new THREE.Box3().setFromObject(it.g).getCenter(new THREE.Vector3()) : null; };
   function resolveEnd(spec, towards, pipeId, which) {
-    if (Array.isArray(spec)) return { pos: V(spec), dir: null };
+    if (Array.isArray(spec)) { const v = V(spec), am = info[pipeId] ? asmOf(info[pipeId].p) : asmOf((data.parts || []).find((x) => x && x.id === pipeId)); if (am) v.applyMatrix4(am.m); return { pos: v, dir: null }; }
     const [part, port] = String(spec).split('.');
     if (!info[part]) { warn(pipeId, `${which} "${spec}": there is no part with id "${part}"`); return null; }
     const ps = portsOf(part); if (!ps.length) { warn(pipeId, `${which} "${spec}": part has no connection points`); return null; }
@@ -954,8 +983,8 @@ P2G.build = function (THREE, data, opts) {
     });
     // the same reference number on different kinds of part
     const byRef = {};
-    parts.forEach((p, i) => { if (!p.ref) return; (byRef[p.ref] = byRef[p.ref] || []).push(p); });
-    Object.keys(byRef).forEach((r) => { const ts = [...new Set(byRef[r].map((p) => p.type))]; if (ts.length > 1) warn(byRef[r][0].id, `ref ${r} is used for different kinds of part: ${byRef[r].map((p) => p.id + ' (' + p.type + ')').join(', ')}`); });
+    parts.forEach((p, i) => { if (!p.ref) return; const k = (p.asm ? String(p.asm).split('_')[0] + '|' : '') + p.ref; (byRef[k] = byRef[k] || []).push(p); });   // per assembled component
+    Object.keys(byRef).forEach((k) => { const r = k.split('|').pop(), ts = [...new Set(byRef[k].map((p) => p.type))]; if (ts.length > 1) warn(byRef[k][0].id, `ref ${r} is used for different kinds of part: ${byRef[k].map((p) => p.id + ' (' + p.type + ')').join(', ')}`); });
     parts.forEach((p, i) => (p.connections || []).forEach((c) => { if (!info[c] && !parts.some((pp, j) => pid(pp, j) === c)) warn(pid(p, i), `connections mention unknown part "${c}"`); }));
     root.updateMatrixWorld(true);
   }
@@ -1005,6 +1034,13 @@ P2G.build = function (THREE, data, opts) {
 
   // ---------- animation clips ----------
   const clips = [], ease = (t) => t * t * (3 - 2 * t);
+  // imported-model animations: mode per clip run | moving | explode (stretched to that animation's length) | own (kept as its own animation) | off
+  function glbInto(mode, T, tracks) {
+    Object.values(info).forEach((it) => (it.glbClips || []).forEach((c) => {
+      if ((it.glbModes[c.name] || 'own') !== mode) return; const k = T / c.duration;
+      c.tracks.forEach((t) => { const n = t.clone(); n.times = Float32Array.from(t.times, (x) => Math.min(T, x * k)); tracks.push(n); });
+    }));
+  }
   const tiny = 1e-4;
   // 1 Exploded view
   {
@@ -1020,6 +1056,7 @@ P2G.build = function (THREE, data, opts) {
       const o = pc.off.clone().multiplyScalar(num(style.explode, 1)), b = pc.node.position, v = []; times.forEach((t) => { const a = f(t); v.push(b.x + o.x * a, b.y + o.y * a, b.z + o.z * a); });
       tracks.push(new THREE.VectorKeyframeTrack(pc.node.uuid + '.position', times, v));
     }));
+    glbInto('explode', T, tracks);
     if (tracks.length) clips.push(new THREE.AnimationClip('Exploded', T, tracks));
   }
   const flows = new THREE.Group(); flows.name = 'Flow particles'; root.add(flows);
@@ -1211,6 +1248,7 @@ P2G.build = function (THREE, data, opts) {
       const turns = num(it.turns, 2);
       [it.rotor].concat(it.rotors || []).filter(Boolean).forEach((r) => spin(r, new THREE.Vector3(0, 1, 0), turns));
     });
+    glbInto('run', T, tracks);
     if (tracks.length) clips.push(new THREE.AnimationClip('FlueGas', T, tracks));
   }
   // 3 Water flow — ordered chain of parts
@@ -1284,10 +1322,19 @@ P2G.build = function (THREE, data, opts) {
       for (let k = 0; k <= 32; k++) { const t = (k / 32) * T, u = t / T, a = u < 0.5 ? ease(u / 0.5) : ease(1 - (u - 0.5) / 0.5); times.push(t); q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), a * Math.PI / 2); vals.push(q.x, q.y, q.z, q.w); }
       tracks.push(new THREE.QuaternionKeyframeTrack(it.rotNode.uuid + '.quaternion', times, vals));
     });
-    tracks.push(...motionTracks.moving);
+    tracks.push(...motionTracks.moving); glbInto('moving', T, tracks);
     if (tracks.length) clips.push(new THREE.AnimationClip('ValveTurn', T, tracks));
   }
-  return { root, clips, labels, info, warnings, explodeScale: num(style.explode, 1), ports: (id) => portsOf(id).map((x) => x.name) };
+  Object.values(info).forEach((it) => (it.glbClips || []).forEach((c) => { if ((it.glbModes[c.name] || 'own') === 'own') clips.push(new THREE.AnimationClip(((it.p.label || it.p.id) + ' · ' + c.name).slice(0, 60), c.duration, c.tracks)); }));
+  // per-component animation switches: assemblies[].anim {explode, run, moving} = false drops that component's tracks
+  const CLIPKEY = { Exploded: 'explode', FlueGas: 'run', ValveTurn: 'moving' };
+  Object.values(ASM).forEach(({ a }) => {
+    const an = a.anim || {}; if (!Object.keys(CLIPKEY).some((k) => an[CLIPKEY[k]] === false)) return;
+    const ids = new Set(); Object.values(info).forEach((it) => { if (it.p.asm === a.id) it.g.traverse((o) => ids.add(o.uuid)); });
+    clips.forEach((c, i) => { const key = CLIPKEY[c.name]; if (!key || an[key] !== false) return; clips[i] = new THREE.AnimationClip(c.name, c.duration, c.tracks.filter((t) => !ids.has(t.name.split('.')[0]))); });
+  });
+  for (let i = clips.length - 1; i >= 0; i--) if (!clips[i].tracks.length) clips.splice(i, 1);
+  return { root, clips, labels, info, warnings, portList: (id) => portsOf(id), explodeScale: num(style.explode, 1), ports: (id) => portsOf(id).map((x) => x.name) };
 };
 // One animation for Apple AR Quick Look (it plays only the first clip).
 // 'explode': assembled -> exploded over 12 s (>= 10 s so Quick Look shows a scrubber you can drag).

@@ -34,3 +34,9 @@ Researched from manufacturer and standards pages (API 610 types, KSB ring-sectio
 - `turbine`: steam turbine with stages, horizontally split casing, nozzle diaphragms, blades lengthening to the exhaust.
 - Example: four drive trains (pumps-motors.json).
 - Open: labels of internal parts are many at overview zoom; gas-turbine type; NEMA frames.
+
+## Done — any AI provider, tiled reading, assembly editor
+- Reader "Other AI provider": presets for NVIDIA (proxy), OpenRouter, Gemini (OpenAI-compatible), Groq, Together, Mistral, OpenAI, Anthropic API (own adapter), Ollama and LM Studio on your computer, or any OpenAI-compatible URL. One saved profile per provider (key stays in the browser); "List models" fills the model box from the provider, vision models first.
+- Read in tiles: each sheet is cut into 2×2 / 3×3 / 4×4 overlapping close-ups at up to 4000 px, one request per tile (blank tiles skipped, waits on 429), merged by reference number into editable "close-up readings" that guide the legend and parts steps.
+- Assembly editor (separate full-screen workspace): add the current model, examples, parts JSON files and any .glb; click / Shift+click to select, move and turn with the gizmo (snap 0.05 m / 15°), group, duplicate, sit on floor; connect two components point-to-point (snap, optional turn) and add pipes; choose each component's animations (or, for a .glb, what each of its animations joins); preview; send to the main view. The result keeps a workspace so it can be re-opened.
+- Model: `assemblies` (placement per component) + `asm` on parts, `glb` part type with `assets`, per-component animation switches.

@@ -17,6 +17,26 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
+.asm{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column}
+.asm-bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line)}
+.asm-bar h2{font-size:22px}
+.asm-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(280px,360px) 1fr}
+.asm-l{overflow:auto;padding:12px 14px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:12px}
+.asm-l section{display:flex;flex-direction:column;gap:8px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.asm-v{position:relative;background:var(--stage);overflow:hidden}
+.asm-v canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.alist{display:flex;flex-direction:column;gap:4px}
+.arow{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--line);border-radius:7px;cursor:pointer;background:var(--card)}
+.arow.on{outline:2px solid var(--gas)}
+.arow .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.arow .tag{font-size:12px;color:var(--mute)}
+.arow button{min-height:30px;padding:2px 8px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.three input{width:100%}
+.asm .seg{display:inline-flex;border:1px solid rgba(255,255,255,.2);border-radius:7px;overflow:hidden}
+.asm .seg button{border:0;border-radius:0;min-height:36px}
+.asm .seg button.on{background:var(--gas);color:#1b0d04}
+@media (max-width:820px){.asm-body{grid-template-columns:1fr;grid-template-rows:55vh auto}.asm-v{order:-1}.asm-l{border-right:0}}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:600;line-height:1.05;margin:0;text-wrap:balance}
 h1{font-size:clamp(30px,4vw,44px)}h2{font-size:24px}h3{font-size:17px}
@@ -122,6 +142,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
     <div class="hud t">
       <div class="meta"><b id="mTitle">Economizer</b><span id="mStats">—</span></div>
       <div class="row">
+        <button id="bAsm" type="button">Assembly editor</button>
         <button id="bAR" type="button">AR on iPhone</button>
         <button class="go" id="bGlb" type="button">Download .glb</button>
         <button id="bJson" type="button">Parts JSON</button>
@@ -156,16 +177,21 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
       <div class="row"><span class="small" id="drawCount"></span><button id="bClear" type="button" hidden>Clear drawings</button></div>
       <label class="f">Optional photo of the real unit<input type="file" id="fPhoto" accept="image/png,image/jpeg"></label>
       <label class="f">Hints for the reader (optional)<textarea id="hints" placeholder="e.g. exhaust and fresh air sections side by side; heat pipes at 45°; unit about 3 m long"></textarea></label>
-      <label class="f">Reader<select id="reader"><option value="claude">Claude (when this page is opened inside Claude)</option><option value="nvidia">NVIDIA build — free, your own key</option></select></label>
+      <label class="f">Reader<select id="reader"><option value="claude">Claude (when this page is opened inside Claude)</option><option value="nvidia">Other AI provider — NVIDIA, OpenRouter, Gemini, local… (your key)</option></select></label>
       <div id="nvBox" class="nv" hidden>
-        <label class="f">Proxy base URL (forwards to integrate.api.nvidia.com)<input id="nvBase" spellcheck="false" autocomplete="off"></label>
-        <label class="f">NVIDIA API key (kept only in this browser)<input id="nvKey" type="password" spellcheck="false" autocomplete="off" placeholder="nvapi-…"></label>
-        <label class="f">Vision model<input id="nvModel" list="nvModels" spellcheck="false" autocomplete="off"></label>
+        <label class="f">Provider<select id="nvProv"></select></label>
+        <p class="small" id="nvNote"></p>
+        <label class="f">Base URL<input id="nvBase" spellcheck="false" autocomplete="off"></label>
+        <label class="f">API key (kept only in this browser)<input id="nvKey" type="password" spellcheck="false" autocomplete="off"></label>
+        <label class="f">Vision model (must accept images)<input id="nvModel" list="nvModels" spellcheck="false" autocomplete="off"></label>
+        <datalist id="nvModels"></datalist>
         <label class="chip"><input type="checkbox" id="nvThink"> Let the model think first (slower; can run out of tokens before the answer)</label>
-        <datalist id="nvModels"><option value="nvidia/nemotron-3.5-super-vl-120b-a12b"><option value="google/gemma-3-12b-it"><option value="google/gemma-3-4b-it"></datalist>
-        <div class="row"><button id="bNvTest" type="button">Test connection</button><span class="small">Images are shrunk to under ~175 KB for NVIDIA's inline-image limit.</span></div>
+        <div class="row"><button id="bNvModels" type="button">List models</button><button id="bNvTest" type="button">Test connection</button></div>
       </div>
       <label class="chip"><input type="checkbox" id="twoPass" checked> Two steps: list the reference numbers first, then the parts</label>
+      <div class="row"><label class="chip"><input type="checkbox" id="tileOn"> Read in tiles — close-ups for fine detail</label><select id="tileGrid" aria-label="Tiles per sheet"><option value="2">2 × 2 per sheet</option><option value="3">3 × 3 per sheet</option><option value="4">4 × 4 per sheet</option></select></div>
+      <p class="small" id="tileNote" hidden>Each sheet is cut into overlapping close-ups at high resolution and read one at a time, so every request stays inside the free-tier image limit. It takes one request per tile (blank tiles are skipped) and waits automatically if the provider says "too many requests". The close-up findings then guide the normal reading.</p>
+      <details id="tileWrap" hidden><summary>Close-up readings (tiles)</summary><p class="small">Merged by reference number. Correct anything wrong — this text is given to the reader with the full sheets. It is reused until you change the drawings or press "Read the tiles again".</p><textarea id="tileText" spellcheck="false"></textarea><div class="row" style="margin-top:8px"><button id="bTileAgain" type="button">Read the tiles again</button></div></details>
       <div class="row"><button class="go" id="bRead" type="button">Read drawing with Claude</button><button id="bStop" type="button" hidden>Stop</button></div>
       <div class="status" id="aiStatus" role="status"></div>
       <details id="legWrap" hidden><summary>Reference legend (step 1)</summary><p class="small">One line per number: <code>ref — name</code>. Add <code>(not a part)</code> for numbers that are not separate parts. Correct it against the patent, then make the parts list from it.</p><textarea id="legText" spellcheck="false"></textarea><label class="f">What flows where<textarea id="legFlow" spellcheck="false" style="min-height:52px"></textarea></label><div class="row" style="margin-top:8px"><button id="bLegRun" type="button">Make parts list from this legend</button></div></details>
@@ -173,6 +199,44 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
     </div>
   </aside>
 </main>
+<div id="asm" class="asm" hidden role="dialog" aria-modal="true" aria-labelledby="asmTitle">
+  <div class="asm-bar">
+    <h2 id="asmTitle">Assembly editor</h2>
+    <span class="small">Click a component to select it · Shift+click to add more · drag the arrows or rings to move or turn · groups move together</span>
+    <div class="row"><button id="aReset" type="button">Start over</button><button class="go" id="aApply" type="button">Send to main view</button><button id="aClose" type="button">Close</button></div>
+  </div>
+  <div class="asm-body">
+    <aside class="asm-l">
+      <section>
+        <h3>Components</h3>
+        <div class="row"><select id="aAddSel" aria-label="Component to add"><option value="cur">Current model (main view)</option><option value="eco">Economizer example</option><option value="hr">Heat recovery example</option><option value="gt">Gas turbine example</option><option value="pj">Pump jack example</option><option value="pm">Pumps &amp; drives example</option></select><button id="aAdd" type="button">Add</button></div>
+        <label class="f">Add files — parts JSON from this tool, or any .glb model<input type="file" id="aFile" multiple accept=".json,.glb,application/json,model/gltf-binary"></label>
+        <div id="aList" class="alist"></div>
+      </section>
+      <section id="aSelBox">
+        <h3 id="aSelTitle">Selected</h3>
+        <div id="aSel" class="small">Nothing selected.</div>
+      </section>
+      <section>
+        <h3>Connect two components</h3>
+        <p class="small">Pick a connection point on each. "Snap" moves B (and its group) so its point meets A's; "Pipe" adds a pipe between the points in the main model.</p>
+        <label class="f">A<select id="aCA"></select></label><label class="f">A's point<select id="aPA"></select></label>
+        <label class="f">B (moves)<select id="aCB"></select></label><label class="f">B's point<select id="aPB"></select></label>
+        <div class="row"><label class="f">Gap (m)<input id="aGap" type="number" step="0.05" value="0" style="width:6em"></label><label class="chip"><input type="checkbox" id="aTurn" checked> Turn B to face A</label></div>
+        <div class="row"><button id="aSnap" type="button">Snap B to A</button><label class="f">Pipe Ø (m)<input id="aDia" type="number" step="0.01" value="0.1" style="width:6em"></label><button id="aPipe" type="button">Pipe A → B</button></div>
+        <div id="aLinks" class="alist"></div>
+      </section>
+      <p class="small" id="aStatus" role="status"></p>
+    </aside>
+    <div class="asm-v" id="asmView">
+      <div class="hud t">
+        <div class="row"><span class="seg"><button id="aMove" type="button" class="on">Move</button><button id="aRot" type="button">Turn</button></span><label class="chip"><input type="checkbox" id="aSnapOn" checked> Snap 0.05 m / 15°</label></div>
+        <div class="row"><button id="aGroup" type="button">Group</button><button id="aUngroup" type="button">Ungroup</button><button id="aFloor" type="button">Sit on floor</button><button id="aDup" type="button">Duplicate</button><button id="aDel" type="button">Remove</button><button id="aFit" type="button">Frame all</button></div>
+      </div>
+      <div class="hud b"><label class="f" style="color:#dfe4e8">Preview animation<select id="aPrev"><option value="">None</option><option value="Exploded">Exploded view</option><option value="FlueGas">Running (flows, rotors, flames)</option><option value="ValveTurn">Moving parts</option><option value="all">All together</option></select></label></div>
+    </div>
+  </div>
+</div>
 
 <section class="band look" style="padding-top:0" aria-labelledby="lookTitle">
   <div class="lookhead"><h2 id="lookTitle">Look &amp; flows</h2><span class="small">Changes show at once and go into the .glb, the AR file and the QR link.</span></div>
@@ -248,6 +312,8 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/renderers/CSS2DRenderer.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/exporters/GLTFExporter.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/TransformControls.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>/*MODEL*/</script>
 <script>
@@ -585,6 +651,8 @@ function normalize(o) {
     const out = { id, type, label: String(p.label || ''), ref: p.ref == null ? '' : String(p.ref), size: (Array.isArray(p.size) ? p.size : [p.size]).map(Number).filter(Number.isFinite), pos: n3(p.pos), connections: Array.isArray(p.connections) ? p.connections.map(String) : [], params: q };
     if (type === 'pipe' && q.points && q.points.length) out.pos = q.points[0].slice();
     if (Array.isArray(p.explode)) out.explode = n3(p.explode);
+    if (Array.isArray(p.rot) && p.rot.some((x) => +x)) out.rot = n3(p.rot);
+    if (p.asm) out.asm = String(p.asm);
     if (p.confidence) out.confidence = String(p.confidence);
     if (p.finish && P2G.FINISHES[p.finish]) out.finish = p.finish;
     if (/^#[0-9a-f]{6}$/i.test(String(p.color || ''))) out.color = String(p.color).toLowerCase();
@@ -600,6 +668,9 @@ function normalize(o) {
   if (st.finishes && typeof st.finishes === 'object') { const fz = {}; Object.keys(st.finishes).forEach((k) => { if (P2G.FINISHES[st.finishes[k]]) fz[k] = st.finishes[k]; }); if (Object.keys(fz).length) style.finishes = fz; }
   const out = { meta: Object.assign({ units: 'm' }, o.meta && typeof o.meta === 'object' ? o.meta : {}), parts, flows: f };
   if (Object.keys(style).length) out.style = style;
+  if (Array.isArray(o.assemblies) && o.assemblies.length) out.assemblies = clone(o.assemblies);
+  if (o.assets && typeof o.assets === 'object' && Object.keys(o.assets).length) out.assets = o.assets;
+  if (o.workspace && typeof o.workspace === 'object') out.workspace = o.workspace;
   return out;
 }
 
@@ -621,8 +692,8 @@ const loadScript = (u) => new Promise((res, rej) => { const s = document.createE
 const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 let pdfs = [], shown = 0;
 const canvasBlob = (c) => new Promise((res) => c.toBlob(res, 'image/jpeg', 0.88));
-async function renderPdfPage(doc, n) {
-  const page = await doc.getPage(n), v0 = page.getViewport({ scale: 1 }), sc = 1800 / Math.max(v0.width, v0.height), vp = page.getViewport({ scale: sc });
+async function renderPdfPage(doc, n, max) {
+  const page = await doc.getPage(n), v0 = page.getViewport({ scale: 1 }), sc = (max || 1800) / Math.max(v0.width, v0.height), vp = page.getViewport({ scale: sc });
   const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
   const cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height);
   await page.render({ canvasContext: cx, viewport: vp }).promise;
@@ -683,7 +754,7 @@ async function addFilesNow(files) {
         const entry = { id: Math.random().toString(36).slice(2), name: file.name.replace(/\.pdf$/i, ''), doc }; pdfs.push(entry);
         $('#pgWrap').hidden = false; await addPdfPages(entry);
       } else {
-        const blob = await downscale(file, 1800); src.draws.push({ blob, url: URL.createObjectURL(blob), label: file.name });
+        const blob = await downscale(file, 1800); src.draws.push({ blob, url: URL.createObjectURL(blob), label: file.name, file });
       }
       renderStrip(src.draws.length - 1);
     }
@@ -709,25 +780,51 @@ drop.addEventListener('drop', (e) => addFiles(e.dataTransfer.files));
 /* ---------- Claude reads the drawing ---------- */
 let sample = null, dl = null, abort = null;
 const use = (n) => (window.claude && typeof window.claude.use === 'function' ? window.claude.use(n).catch(() => null) : Promise.resolve(null));
-/* reader choice + NVIDIA settings (stored only in this browser) */
-const NV_DEF = { base: 'https://nvidia-proxy.khaled-mohamed-rady.workers.dev/v1', key: '', model: 'nvidia/nemotron-3.5-super-vl-120b-a12b' };
+/* reader choice + AI provider settings (stored only in this browser) */
+/* providers: OpenAI-compatible /chat/completions (or Anthropic /messages). imgKB = largest inline image we send. */
+const PROVIDERS = {
+  nvidia: { name: 'NVIDIA build (free tier)', base: 'https://nvidia-proxy.khaled-mohamed-rady.workers.dev/v1', model: 'nvidia/nemotron-3.5-super-vl-120b-a12b', imgKB: 175, kw: true, note: 'Free endpoints at build.nvidia.com. Browsers cannot call NVIDIA directly, so calls go through your Cloudflare proxy. Images are kept under ~175 KB each — use "Read in tiles" for fine detail.' },
+  openrouter: { name: 'OpenRouter', base: 'https://openrouter.ai/api/v1', model: '', imgKB: 1500, note: 'One key for many vendors’ models, including some free ones. Pick a model whose input includes images.' },
+  gemini: { name: 'Google Gemini (OpenAI-compatible)', base: 'https://generativelanguage.googleapis.com/v1beta/openai', model: '', imgKB: 1500, note: 'Key from Google AI Studio. Uses Google’s OpenAI-compatible endpoint.' },
+  groq: { name: 'Groq', base: 'https://api.groq.com/openai/v1', model: '', imgKB: 900, note: 'Fast; choose a vision model from "List models".' },
+  together: { name: 'Together AI', base: 'https://api.together.xyz/v1', model: '', imgKB: 1500, note: '' },
+  mistral: { name: 'Mistral', base: 'https://api.mistral.ai/v1', model: '', imgKB: 1500, note: '' },
+  openai: { name: 'OpenAI', base: 'https://api.openai.com/v1', model: '', imgKB: 1500, note: '' },
+  anthropic: { name: 'Anthropic API (Claude, your key)', base: 'https://api.anthropic.com/v1', model: '', imgKB: 1500, fmt: 'anthropic', note: 'Your own Anthropic API key, billed to your account (separate from the Claude reader).' },
+  ollama: { name: 'Ollama on this computer', base: 'http://localhost:11434/v1', model: '', imgKB: 3000, nokey: true, note: 'Free and offline: run a vision model in Ollama. Allow this page’s address in OLLAMA_ORIGINS (or use the page from your own computer).' },
+  lmstudio: { name: 'LM Studio on this computer', base: 'http://localhost:1234/v1', model: '', imgKB: 3000, nokey: true, note: 'Start the LM Studio server with a vision model loaded and CORS enabled.' },
+  custom: { name: 'Other (OpenAI-compatible)', base: '', model: '', imgKB: 500, note: 'Any service that offers /chat/completions with images. Use a proxy if it blocks browser calls.' }
+};
+const NV_DEF = { prov: 'nvidia', base: PROVIDERS.nvidia.base, key: '', model: PROVIDERS.nvidia.model };
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
-let nv = Object.assign({}, NV_DEF); try { Object.assign(nv, JSON.parse(store.get('p2g.nvidia') || '{}')); } catch (e) {}
-$('#nvBase').value = nv.base; $('#nvKey').value = nv.key; $('#nvModel').value = nv.model;
-$('#nvThink').checked = !!nv.think;
-['nvBase', 'nvKey', 'nvModel', 'nvThink'].forEach((id) => $('#' + id).addEventListener('change', () => { nv = { base: $('#nvBase').value.trim().replace(/\/+$/, ''), key: $('#nvKey').value.trim(), model: $('#nvModel').value.trim(), think: $('#nvThink').checked }; store.set('p2g.nvidia', JSON.stringify(nv)); }));
+// one saved profile per provider; the old NVIDIA-only setting becomes the NVIDIA profile
+let profiles = {}; try { profiles = JSON.parse(store.get('p2g.ai') || '{}'); } catch (e) {}
+if (!profiles.nvidia) { try { const old = JSON.parse(store.get('p2g.nvidia') || 'null'); if (old) profiles.nvidia = Object.assign({}, NV_DEF, old, { prov: 'nvidia' }); } catch (e) {} }
+let nv = Object.assign({}, NV_DEF);
+const PV = () => PROVIDERS[nv.prov] || PROVIDERS.custom, pvName = () => PV().name.replace(/ \(.*\)$/, '');
+Object.keys(PROVIDERS).forEach((k) => { const o = document.createElement('option'); o.value = k; o.textContent = PROVIDERS[k].name; $('#nvProv').appendChild(o); });
+function loadProv(k) {
+  const d = PROVIDERS[k] || PROVIDERS.custom; nv = Object.assign({ prov: k, base: d.base, key: '', model: d.model, think: false }, profiles[k] || {}, { prov: k });
+  $('#nvProv').value = k; $('#nvBase').value = nv.base; $('#nvKey').value = nv.key; $('#nvModel').value = nv.model; $('#nvThink').checked = !!nv.think;
+  $('#nvKey').placeholder = d.nokey ? 'not needed' : k === 'nvidia' ? 'nvapi-…' : 'paste your key'; $('#nvNote').textContent = d.note || '';
+  const dl = $('#nvModels'); dl.textContent = ''; (nv.models || (d.model ? [d.model] : [])).forEach((m) => { const o = document.createElement('option'); o.value = m; dl.appendChild(o); });
+}
+function saveProv() { nv = Object.assign(nv, { base: $('#nvBase').value.trim().replace(/\/+$/, ''), key: $('#nvKey').value.trim(), model: $('#nvModel').value.trim(), think: $('#nvThink').checked }); profiles[nv.prov] = Object.assign({}, nv); store.set('p2g.ai', JSON.stringify(Object.assign(profiles, { _last: nv.prov }))); }
+loadProv(PROVIDERS[profiles._last] ? profiles._last : 'nvidia');
+$('#nvProv').addEventListener('change', () => { loadProv($('#nvProv').value); profiles._last = nv.prov; store.set('p2g.ai', JSON.stringify(profiles)); readerUI(); });
+['nvBase', 'nvKey', 'nvModel', 'nvThink'].forEach((id) => $('#' + id).addEventListener('change', () => { saveProv(); readerUI(); }));
 const savedReader = store.get('p2g.reader');
 if (savedReader === 'nvidia' || savedReader === 'claude') $('#reader').value = savedReader;
 function readerUI() {
   const r = $('#reader').value; $('#nvBox').hidden = r !== 'nvidia';
-  $('#bRead').textContent = r === 'nvidia' ? 'Read drawing with NVIDIA' : 'Read drawing with Claude';
+  $('#bRead').textContent = r === 'nvidia' ? 'Read drawing with ' + pvName() : 'Read drawing with Claude';
   $('#bRead').disabled = r === 'claude' && !sample;
 }
 $('#reader').addEventListener('change', () => { store.set('p2g.reader', $('#reader').value); readerUI(); setStatus('#aiStatus', ''); });
 readerUI();
 use('sample').then((s) => {
   sample = s;
-  if (!s && $('#reader').value === 'claude') { $('#reader').value = 'nvidia'; setStatus('#aiStatus', 'Claude reading only works inside Claude, so the NVIDIA reader is selected. Add your key, then Test connection.'); }
+  if (!s && $('#reader').value === 'claude') { $('#reader').value = 'nvidia'; setStatus('#aiStatus', 'Claude reading only works inside Claude, so the other-AI reader is selected. Pick a provider, add your key, then Test connection.'); }
   readerUI();
 });
 use('downloads').then((d) => { dl = d; });
@@ -842,55 +939,72 @@ async function smallJpeg(blob, maxLen) {
   return url;
 }
 function nvError(status, body) {
-  const b = String(body || '').slice(0, 240), e = new Error(
-    status === 401 || status === 403 ? 'NVIDIA rejected the key (' + status + '). Check the key in the NVIDIA box.' :
+  const b = String(body || '').slice(0, 240), who = pvName(), e = new Error(
+    status === 401 || status === 403 ? who + ' rejected the key (' + status + '). Check the API key.' :
     status === 404 && /function/i.test(b) ? 'This model has no free endpoint for your key (404 "Function not found"). Pick another vision model.' :
-    status === 404 ? 'Not found (404) — check the proxy base URL ends with /v1. ' + b :
-    status === 410 ? 'NVIDIA has retired this model (410). Pick another vision model.' :
-    status === 413 || /too large|payload/i.test(b) ? 'The image is too large for NVIDIA (' + status + ').' :
-    status === 429 ? 'NVIDIA rate limit (429) — wait a minute and retry.' :
-    'NVIDIA error ' + status + ': ' + b);
+    status === 404 ? who + ' does not know this model or address (404). Use "List models", or check the base URL.' :
+    status === 410 ? who + ' has retired this model (410). Pick another vision model.' :
+    status === 413 || /too large|payload/i.test(b) ? 'The image is too large for ' + who + ' (' + status + '). Try "Read in tiles".' :
+    status === 429 ? who + ' rate limit (429) — wait a minute and retry.' :
+    who + ' error ' + status + ': ' + b);
   e.status = status; return e;
 }
+const isAnth = () => PV().fmt === 'anthropic';
+function aiHeaders(stream) {
+  const h = { 'Content-Type': 'application/json' }; if (stream) h.Accept = 'text/event-stream';
+  if (isAnth()) { h['x-api-key'] = nv.key; h['anthropic-version'] = '2023-06-01'; h['anthropic-dangerous-direct-browser-access'] = 'true'; }
+  else if (nv.key) h.Authorization = 'Bearer ' + nv.key;
+  if (nv.prov === 'openrouter') { h['HTTP-Referer'] = location.origin; h['X-Title'] = 'Patent2GLB'; }
+  return h;
+}
+// OpenAI-style content parts -> Anthropic content blocks
+const toAnth = (content) => content.map((c) => { if (c.type !== 'image_url') return { type: 'text', text: c.text }; const u = c.image_url.url, m = /^data:([^;]+);base64,(.*)$/.exec(u); return m ? { type: 'image', source: { type: 'base64', media_type: m[1], data: m[2] } } : { type: 'image', source: { type: 'url', url: u } }; });
 async function nvChat(content, opts) {
-  if (!nv.key) throw new Error('Add your NVIDIA API key first.');
-  if (!nv.base) throw new Error('Add the proxy base URL first.');
+  if (!nv.key && !PV().nokey) throw new Error('Add your ' + pvName() + ' API key first.');
+  if (!nv.base) throw new Error('Add the base URL first.');
+  if (!nv.model) throw new Error('Choose a vision model first (press "List models").');
   const ctl = new AbortController(), outer = opts.signal; let idle = null;
   const onAbort = () => ctl.abort(); if (outer) outer.addEventListener('abort', onAbort);
   const kick = () => { clearTimeout(idle); idle = setTimeout(() => { ctl.stalled = true; ctl.abort(); }, opts.idleMs || 180000); };
   kick();
   try {
-    let r, useKw = !opts.noKwargs, maxT = opts.maxTokens || (nv.think ? 32768 : 16384);
-    for (let attempt = 0; attempt < 4; attempt++) {
-      const body = { model: nv.model, messages: [{ role: 'user', content }], max_tokens: maxT, temperature: nv.think ? 0.6 : 0.2, top_p: 0.95, stream: true };
-      if (useKw) body.chat_template_kwargs = { enable_thinking: !!nv.think, thinking: !!nv.think };
-      try {
-        r = await fetch(nv.base + '/chat/completions', { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream', Authorization: 'Bearer ' + nv.key }, body: JSON.stringify(body) });
-      } catch (e) {
-        if (ctl.stalled) throw new Error('No answer from NVIDIA for 3 minutes (free-tier queue?). Try again or pick another model.');
+    let r, useKw = !opts.noKwargs && !!PV().kw, maxT = opts.maxTokens || (nv.think ? 32768 : 16384);
+    for (let attempt = 0; attempt < 5; attempt++) {
+      let body, url;
+      if (isAnth()) { url = nv.base + '/messages'; body = { model: nv.model, max_tokens: Math.min(maxT, 16000), messages: [{ role: 'user', content: toAnth(content) }], stream: true }; if (nv.think) body.thinking = { type: 'enabled', budget_tokens: 8000 }; else body.temperature = 0.2; }
+      else { url = nv.base + '/chat/completions'; body = { model: nv.model, messages: [{ role: 'user', content }], max_tokens: maxT, temperature: nv.think ? 0.6 : 0.2, stream: true }; if (useKw) body.chat_template_kwargs = { enable_thinking: !!nv.think, thinking: !!nv.think }; }
+      try { r = await fetch(url, { method: 'POST', signal: ctl.signal, headers: aiHeaders(true), body: JSON.stringify(body) }); }
+      catch (e) {
+        if (ctl.stalled) throw new Error('No answer from ' + pvName() + ' for 3 minutes (free-tier queue?). Try again or pick another model.');
         if (e.name === 'AbortError') throw e;
-        throw new Error('Could not reach the proxy at ' + nv.base + '. Check the address and that the proxy is running. (Inside Claude this page cannot call outside servers — use the GitHub Pages version.)');
+        throw new Error('Could not reach ' + nv.base + '. Check the address; some services block calls from web pages and need a proxy' + (PV().nokey ? ', and local servers must allow this page (CORS)' : '') + '. (Inside Claude this page cannot call outside servers — use the GitHub Pages version.)');
       }
       if (r.ok) break;
       const errText = await r.text().catch(() => '');
-      if ((r.status === 400 || r.status === 422) && useKw && /chat_template_kwargs|enable_thinking|extra (fields|inputs)|unexpected/i.test(errText)) { useKw = false; continue; }
-      if ((r.status === 400 || r.status === 422) && maxT > 8192 && /max_tokens|max_completion|maximum context|too many tokens|context length/i.test(errText)) { maxT = maxT > 16384 ? 16384 : 8192; continue; }
+      if ((r.status === 400 || r.status === 422) && useKw && /chat_template_kwargs|enable_thinking|extra (fields|inputs)|unexpected|unrecognized/i.test(errText)) { useKw = false; continue; }
+      if ((r.status === 400 || r.status === 422) && maxT > 4096 && /max_tokens|max_completion|maximum context|too many tokens|context length|max_output/i.test(errText)) { maxT = maxT > 16384 ? 16384 : maxT > 8192 ? 8192 : 4096; continue; }
+      if (r.status === 429 && attempt < 2 && opts.retry429) { const w = 20 * (attempt + 1); for (let k = w; k > 0; k--) { if (opts.onWait) opts.onWait(k); await new Promise((res) => setTimeout(res, 1000)); } continue; }
       throw nvError(r.status, errText);
     }
     const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '', text = '', reason = 0, reasonText = '', finish = '';
     for (;;) {
       let chunk;
-      try { chunk = await rd.read(); } catch (e) { if (ctl.stalled) throw new Error('NVIDIA stopped sending for 3 minutes. Try again or pick another model.'); throw e; }
+      try { chunk = await rd.read(); } catch (e) { if (ctl.stalled) throw new Error(pvName() + ' stopped sending for 3 minutes. Try again or pick another model.'); throw e; }
       if (chunk.done) break; kick();
       buf += dec.decode(chunk.value, { stream: true }); let i;
       while ((i = buf.indexOf('\n')) >= 0) {
         const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
         if (!line.startsWith('data:')) continue; const d = line.slice(5).trim(); if (!d || d === '[DONE]') continue;
         try {
-          const j = JSON.parse(d); if (j.error) throw nvError(j.error.code || 500, j.error.message || JSON.stringify(j.error));
-          const ch0 = (j.choices && j.choices[0]) || {}, de = ch0.delta || ch0.message || {};
-          if (ch0.finish_reason) finish = ch0.finish_reason;
-          if (de.content) text += de.content; const rc = de.reasoning_content || de.reasoning; if (rc) { reason += rc.length; reasonText = (reasonText + rc).slice(-6000); }
+          const j = JSON.parse(d); if (j.error) throw nvError(j.error.code || j.error.status || 500, j.error.message || JSON.stringify(j.error));
+          if (isAnth()) {
+            if (j.type === 'content_block_delta' && j.delta) { if (j.delta.type === 'text_delta') text += j.delta.text; else if (j.delta.type === 'thinking_delta') { reason += j.delta.thinking.length; reasonText = (reasonText + j.delta.thinking).slice(-6000); } }
+            if (j.type === 'message_delta' && j.delta && j.delta.stop_reason) finish = j.delta.stop_reason === 'max_tokens' ? 'length' : j.delta.stop_reason;
+          } else {
+            const ch0 = (j.choices && j.choices[0]) || {}, de = ch0.delta || ch0.message || {};
+            if (ch0.finish_reason) finish = ch0.finish_reason;
+            if (de.content) text += de.content; const rc = de.reasoning_content || de.reasoning; if (rc) { reason += rc.length; reasonText = (reasonText + rc).slice(-6000); }
+          }
           if (opts.onText) opts.onText(text, reason);
         } catch (e) { if (e.status) throw e; }
       }
@@ -898,6 +1012,18 @@ async function nvChat(content, opts) {
     return { text, reasoning: reasonText, finish, reasonChars: reason };
   } finally { clearTimeout(idle); if (outer) outer.removeEventListener('abort', onAbort); }
 }
+$('#bNvModels').addEventListener('click', async () => {
+  saveProv(); $('#bNvModels').disabled = true; setStatus('#aiStatus', 'Asking ' + pvName() + ' for its models…');
+  try {
+    const r = await fetch(nv.base + '/models', { headers: aiHeaders(false) }); if (!r.ok) throw nvError(r.status, await r.text().catch(() => ''));
+    const j = await r.json(), arr = (j.data || j.models || []).map((m) => ({ id: m.id || m.name || '', vis: /vision|vl\b|-vl|vlm|image|multimodal|gemma-3|llava|pixtral|gpt-4o|gpt-4\.1|gpt-5|claude|gemini|llama-4|qwen2\.5-vl|qwen3-vl|nemotron.*vl|phi-4-multimodal/i.test((m.id || m.name || '') + ' ' + JSON.stringify(m.architecture || m.input_modalities || '')) })).filter((m) => m.id);
+    arr.sort((a, b) => (b.vis - a.vis) || a.id.localeCompare(b.id));
+    const dl = $('#nvModels'); dl.textContent = ''; arr.forEach((m) => { const o = document.createElement('option'); o.value = m.id.replace(/^models\//, ''); o.label = m.vis ? 'likely accepts images' : ''; dl.appendChild(o); });
+    nv.models = arr.map((m) => m.id.replace(/^models\//, '')).slice(0, 400); saveProv();
+    setStatus('#aiStatus', `${arr.length} models; ${arr.filter((m) => m.vis).length} look like vision models (listed first). Click the model box to choose.`);
+  } catch (e) { setStatus('#aiStatus', 'Could not list models: ' + e.message, true); }
+  finally { $('#bNvModels').disabled = false; }
+});
 async function tile(blobs) {
   const bmps = await Promise.all(blobs.map((b) => createImageBitmap(b))), n = bmps.length, cols = Math.ceil(Math.sqrt(n)), rows = Math.ceil(n / cols), cw = 900, ch = 1200, gap = 12;
   const c = document.createElement('canvas'); c.width = cols * cw + (cols - 1) * gap; c.height = rows * ch + (rows - 1) * gap;
@@ -906,9 +1032,9 @@ async function tile(blobs) {
   return canvasBlob(c);
 }
 async function readWithNvidia(makePrompt, signal, what) {
-  const blobs = src.draws.map((d) => d.blob), n = blobs.length, per = n > 1 ? 160000 : 175000;
-  const sheets = []; for (let i = 0; i < n; i++) { setStatus('#aiStatus', `Preparing sheet ${i + 1} of ${n} for NVIDIA…`); sheets.push(await smallJpeg(blobs[i], per)); }
-  const photo = src.photo ? await smallJpeg(src.photo, 120000) : null;
+  const blobs = src.draws.map((d) => d.blob), n = blobs.length, lim = PV().imgKB * 1000, per = n > 1 ? Math.round(lim * 0.9) : lim;
+  const sheets = []; for (let i = 0; i < n; i++) { setStatus('#aiStatus', `Preparing sheet ${i + 1} of ${n} for ${pvName()}…`); sheets.push(await smallJpeg(blobs[i], per)); }
+  const photo = src.photo ? await smallJpeg(src.photo, Math.round(lim * 0.7)) : null;
   const progress = (t, rsn) => setStatus('#aiStatus', t ? `${nv.model} is writing the ${what}… ${t.length.toLocaleString()} characters` : rsn ? `${nv.model} is thinking… ${rsn.toLocaleString()} characters of reasoning` : `${nv.model} is reading ${n} sheet(s) for the ${what}… (free tier can queue for a minute)`);
   const ask = (imgs, tiled, withPhoto) => nvChat([{ type: 'text', text: makePrompt(withPhoto, n, tiled) }].concat(imgs.map((u) => ({ type: 'image_url', image_url: { url: u } })), withPhoto ? [{ type: 'image_url', image_url: { url: photo } }] : []), { signal, onText: progress });
   const refused = (e) => e.status && e.status >= 400 && e.status < 500 && ![401, 403, 404, 410, 429].includes(e.status);
@@ -917,7 +1043,7 @@ async function readWithNvidia(makePrompt, signal, what) {
   catch (e) {
     if (!refused(e)) throw e;
     setStatus('#aiStatus', `The model accepts fewer images — tiling the ${n} sheet(s) into one picture and retrying…`);
-    const one = n > 1 ? await smallJpeg(await tile(blobs), 175000) : sheets[0];
+    const one = n > 1 ? await smallJpeg(await tile(blobs), lim) : sheets[0];
     return ask([one], n > 1, false);
   }
 }
@@ -976,8 +1102,17 @@ async function runReading(who, useLegend) {
     if (!lim.images) { setStatus('#aiStatus', 'Image reading is not available in this view.', true); return; }
   }
   abort = new AbortController(); $('#bRead').disabled = true; $('#bLegRun').disabled = true; $('#bStop').hidden = false;
-  const hints = $('#hints').value.trim(), by = who === 'nvidia' ? nv.model : 'Claude';
+  const by = who === 'nvidia' ? nv.model : 'Claude';
+  let hints = $('#hints').value.trim();
   try {
+    if ($('#tileOn').checked && !useLegend) {
+      if (tileSig !== drawSig() || !$('#tileText').value.trim()) {
+        const t = await readTiles(who, hints, abort.signal); tileSig = drawSig();
+        $('#tileText').value = t.text; $('#tileWrap').hidden = false; $('#tileWrap').open = true;
+        setStatus('#aiStatus', `Close-ups done: ${t.refs} reference numbers found. Now reading the full sheets with these close-ups…`);
+      } else setStatus('#aiStatus', 'Re-using the close-up readings (press "Read the tiles again" to redo them)…');
+      hints = (hints ? hints + '\n\n' : '') + $('#tileText').value.trim();
+    } else if ($('#tileOn').checked && $('#tileText').value.trim()) hints = (hints ? hints + '\n\n' : '') + $('#tileText').value.trim();
     let lg = useLegend;
     if (!lg && $('#twoPass').checked) {
       setStatus('#aiStatus', `Step 1 of 2: ${by} is listing the reference numbers…`);
@@ -994,7 +1129,7 @@ async function runReading(who, useLegend) {
     applyAnswer(a2.text, by, a2.finish, lg);
   } catch (e) {
     const code = e && e.code;
-    if (code === 'not_granted') setStatus('#aiStatus', 'Claude access was not granted for this page. Switch the reader to NVIDIA to use your own key.', true);
+    if (code === 'not_granted') setStatus('#aiStatus', 'Claude access was not granted for this page. Switch the reader to "Other AI provider" to use your own key.', true);
     else if (code === 'rate_limited') setStatus('#aiStatus', 'Too many requests just now; wait a minute and try again.', true);
     else if (e && e.name === 'AbortError') setStatus('#aiStatus', 'Stopped.');
     else if (e instanceof SyntaxError || e.noJson) setStatus('#aiStatus', e.message, true);
@@ -1002,6 +1137,68 @@ async function runReading(who, useLegend) {
   } finally { $('#bStop').hidden = true; $('#bLegRun').disabled = false; abort = null; readerUI(); }
 }
 $('#bRead').addEventListener('click', () => runReading($('#reader').value, null));
+/* ---------- tiled reading: close-ups of each sheet, one request each ---------- */
+let tileSig = '';
+const drawSig = () => src.draws.map((d) => d.label + ':' + (d.blob && d.blob.size)).join('|') + '#' + $('#tileGrid').value;
+$('#tileOn').addEventListener('change', () => { $('#tileNote').hidden = !$('#tileOn').checked; });
+$('#bTileAgain').addEventListener('click', () => { tileSig = ''; runReading($('#reader').value, null); });
+async function fullSheet(d) {
+  if (d.file) return downscale(d.file, 4000);
+  if (d.pdf) { const e = pdfs.find((x) => x.id === d.pdf); if (e) return renderPdfPage(e.doc, d.page, 3600); }
+  return d.blob;
+}
+function tilePrompt(i, n, r, c, N, hints) {
+  const pos = (k) => (N === 2 ? ['top', 'bottom'][k] : N === 3 ? ['top', 'middle', 'bottom'][k] : 'row ' + (k + 1)), col = (k) => (N === 2 ? ['left', 'right'][k] : N === 3 ? ['left', 'centre', 'right'][k] : 'column ' + (k + 1));
+  return `This image is a close-up tile of an engineering or patent drawing: the ${pos(r)}-${col(c)} part (row ${r + 1} of ${N}, column ${c + 1} of ${N}) of sheet ${i + 1} of ${n}. Neighbouring tiles overlap it a little, and shapes can be cut at the edges.
+Read ONLY what is visible in this tile:
+- reference numerals and the object each leader line points at (describe the object in a few words: "inlet header", "bolt on flange", "pointer of the gauge");
+- printed words and labels, view names (FIG. 2, front view, side view, section A-A), and which view this tile belongs to;
+- dimensions with their units, scale marks, and small details (bolts, ports, nozzles, instruments, dials, fins).
+Do not guess numerals you cannot read; do not describe things outside the tile.${hints ? '\nUser hints: ' + hints : ''}
+Answer with JSON only:
+{"view":"which figure or view this tile shows","items":[{"ref":"21","what":"object it points at","where":"position in this tile, e.g. upper left"}],"labels":["printed text"],"dimensions":["e.g. 1200 mm overall width"],"notes":"short notes on small details"}`;
+}
+async function askOne(who, prompt, blob, signal, onWait) {
+  if (who === 'nvidia') { const u = await smallJpeg(blob, PV().imgKB * 1000); return nvChat([{ type: 'text', text: prompt }, { type: 'image_url', image_url: { url: u } }], { signal, retry429: true, onWait, maxTokens: nv.think ? 16384 : 4096 }); }
+  const res = await sample(prompt, { images: [blob], modelTier: 'complex', signal }); return { text: res.text, finish: '' };
+}
+// share of dark pixels — skips empty margins so no request is wasted on blank paper
+async function inkShare(blob) { const b = await createImageBitmap(blob), c = document.createElement('canvas'); c.width = 64; c.height = 64; const x = c.getContext('2d'); x.drawImage(b, 0, 0, 64, 64); const d = x.getImageData(0, 0, 64, 64).data; let k = 0; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] < 560) k++; return k / 4096; }
+async function readTiles(who, hints, signal) {
+  const N = +$('#tileGrid').value, ov = 0.15, n = src.draws.length, found = [], views = [], labels = new Set(), dims = new Set(), notes = [];
+  let done = 0, skipped = 0, failed = 0; const total = n * N * N, by = who === 'nvidia' ? pvName() : 'Claude';
+  for (let i = 0; i < n; i++) {
+    setStatus('#aiStatus', `Tiles: preparing sheet ${i + 1} of ${n} at high resolution…`);
+    const big = await createImageBitmap(await fullSheet(src.draws[i])), W = big.width, H = big.height, tw = W / N, th = H / N;
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+      if (signal.aborted) throw Object.assign(new Error('Stopped'), { name: 'AbortError' });
+      const x0 = Math.max(0, c * tw - tw * ov), y0 = Math.max(0, r * th - th * ov), x1 = Math.min(W, (c + 1) * tw + tw * ov), y1 = Math.min(H, (r + 1) * th + th * ov);
+      const cv = document.createElement('canvas'); cv.width = Math.round(x1 - x0); cv.height = Math.round(y1 - y0); const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(big, x0, y0, x1 - x0, y1 - y0, 0, 0, cv.width, cv.height);
+      const tb = await canvasBlob(cv); done++;
+      if ((await inkShare(tb)) < 0.004) { skipped++; continue; }
+      setStatus('#aiStatus', `Tile ${done} of ${total} (sheet ${i + 1}, row ${r + 1}, column ${c + 1}): ${by} is reading the close-up…`);
+      try {
+        const a = await askOne(who, tilePrompt(i, n, r, c, N, hints), tb, signal, (k) => setStatus('#aiStatus', `Tile ${done} of ${total}: ${by} says "too many requests" — waiting ${k} s…`));
+        const v = extractJSON(a.text).value, where = `sheet ${i + 1}, tile r${r + 1}c${c + 1}`;
+        if (v.view) views.push(`sheet ${i + 1} r${r + 1}c${c + 1}: ${String(v.view).slice(0, 80)}`);
+        (Array.isArray(v.items) ? v.items : []).forEach((it) => it && found.push({ ref: String(it.ref == null ? '' : it.ref).trim(), what: String(it.what || '').trim(), where: where + (it.where ? ' (' + it.where + ')' : '') }));
+        (v.labels || []).forEach((t) => t && labels.add(String(t).trim())); (v.dimensions || []).forEach((t) => t && dims.add(String(t).trim())); if (v.notes) notes.push(where + ': ' + String(v.notes).slice(0, 200));
+      } catch (e) { if (e.name === 'AbortError') throw e; if (e.status && ![400, 413, 422].includes(e.status)) throw e; failed++; }
+    }
+  }
+  // merge by reference numeral: one line per ref with every description seen
+  const byRef = new Map(), other = [];
+  found.forEach((f) => { if (!f.ref) { if (f.what) other.push(`${f.what} — ${f.where}`); return; } const k = f.ref.replace(/\s+/g, ''); if (!byRef.has(k)) byRef.set(k, { whats: new Map(), where: [] }); const e = byRef.get(k); const w = f.what.toLowerCase(); if (w) e.whats.set(w, (e.whats.get(w) || 0) + 1); e.where.push(f.where); });
+  const refs = [...byRef.keys()].sort((a, b) => (parseFloat(a) || 1e9) - (parseFloat(b) || 1e9) || a.localeCompare(b));
+  const lines = [`Close-up readings of the sheets (${N}×${N} overlapping tiles each, read at high resolution; ${done - skipped - failed} tiles read${skipped ? ', ' + skipped + ' blank skipped' : ''}${failed ? ', ' + failed + ' failed' : ''}). Use them for reference numerals and small details; the full sheets show the overall layout.`];
+  if (views.length) lines.push('Views seen: ' + views.join('; '));
+  refs.forEach((k) => { const e = byRef.get(k), ws = [...e.whats.entries()].sort((a, b) => b[1] - a[1]).map((x) => x[0]); lines.push(`ref ${k}: ${ws.join(' / ') || '?'} — ${[...new Set(e.where.map((w) => w.split(' (')[0]))].join(', ')}`); });
+  if (other.length) lines.push('Unnumbered details: ' + other.slice(0, 40).join('; '));
+  if (labels.size) lines.push('Printed labels: ' + [...labels].slice(0, 60).join('; '));
+  if (dims.size) lines.push('Dimensions: ' + [...dims].slice(0, 40).join('; '));
+  if (notes.length) lines.push('Notes: ' + notes.slice(0, 20).join(' | '));
+  return { text: lines.join('\n').slice(0, 9000), refs: refs.length };
+}
 $('#bLegRun').addEventListener('click', () => {
   const lg = parseLegend($('#legText').value, $('#legFlow').value);
   if (!lg.items.length) { setStatus('#aiStatus', 'The legend is empty — write one line per number, like "21 — inlet header".', true); return; }
@@ -1070,16 +1267,18 @@ function dec42(t, len) { const u = new Uint8Array(Math.ceil(t.length / 6) * 4); 
 async function deflate(obj) { const out = new Response(new Blob([JSON.stringify(obj)]).stream().pipeThrough(new CompressionStream('deflate-raw'))); return new Uint8Array(await out.arrayBuffer()); }
 async function inflate(u8) { const out = new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate-raw'))); return JSON.parse(await out.text()); }
 async function unsqueeze(t) { return inflate(unb64u(t)); }
-function slim(d) { const c = clone(d); if (c.meta) { delete c.meta.legend; delete c.meta.notes; } c.parts.forEach((p) => { delete p.connections; if (p.confidence !== 'low') delete p.confidence; }); return c; }
+function slim(d) { const c = clone(d); delete c.workspace; if (c.meta) { delete c.meta.legend; delete c.meta.notes; } c.parts.forEach((p) => { delete p.connections; if (p.confidence !== 'low') delete p.confidence; }); return c; }
 async function phoneLink() {   // -> { url, segs: [[text, QR mode], ...] }
   const tail = `&ar=${arMode()}&s=${arSize()}&l=${arLabels()}`, cur = JSON.stringify(data);
   const ex = cur === JSON.stringify(EXAMPLE) ? 'eco' : cur === JSON.stringify(EXAMPLE2) ? 'hr' : cur === JSON.stringify(EXAMPLE3) ? 'gt' : cur === JSON.stringify(EXAMPLE4) ? 'pj' : cur === JSON.stringify(EXAMPLE5) ? 'pm' : '';
   if (ex) { const url = PUBLIC_URL + '#ex=' + ex + tail; return { url, segs: [[url, 'Byte']] }; }
+  if (data.assets && Object.keys(data.assets).length) return { url: '', segs: [], big: 'This model includes an imported .glb, which is far too big for a QR code. Download the .usdz and AirDrop it to the iPhone.' };
   const z = await deflate(slim(data)), head = PUBLIC_URL + '#n=' + z.length + '&a=', body = enc42(z);
   return { url: head + body + tail, segs: [[head, 'Byte'], [body, 'Alphanumeric'], [tail, 'Byte']] };
 }
 async function drawQR() {
-  const { url, segs } = await phoneLink(); $('#qrUrl').value = url; const box = $('#qrBox'); box.textContent = '';
+  const { url, segs, big } = await phoneLink(); $('#qrUrl').value = url; const box = $('#qrBox'); box.textContent = '';
+  if (big) { $('#qrNote').textContent = big; return; }
   if (url.length > 3600 || typeof qrcode !== 'function') { $('#qrNote').textContent = typeof qrcode !== 'function' ? 'The QR library did not load — copy the link instead.' : `This model is too big for one QR code (${url.length} characters). Download the .usdz and AirDrop it, or open this page on the iPhone and use "Open parts JSON".`; return; }
   const q = qrcode(0, 'L'); segs.forEach(([t, m]) => q.addData(t, m));
   try { q.make(); } catch (e) { $('#qrNote').textContent = 'This model is too big for one QR code. Download the .usdz and AirDrop it, or AirDrop the link.'; return; }
@@ -1161,10 +1360,324 @@ async function fromHash() {
 const _origBuild = build;
 build = function () { const ok = _origBuild(); resetAR(); return ok; };
 
+/* ---------- imported models (.glb) used by "glb" parts ---------- */
+P2G.assetCache = P2G.assetCache || {};
+const dataURLBuf = (u) => { const b = atob(u.slice(u.indexOf(',') + 1)), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a.buffer; };
+function parseGLB(T, Loader, buf) { return new Promise((res, rej) => new Loader().parse(buf, '', (g) => res({ scene: g.scene, animations: g.animations || [] }), rej)); }
+async function loadAssets(T, Loader, assets) {
+  const c = (P2G.assetCache[T.REVISION] = P2G.assetCache[T.REVISION] || {});
+  for (const k of Object.keys(assets || {})) if (!c[k]) c[k] = await parseGLB(T, Loader, dataURLBuf(assets[k]));
+}
+const missingAssets = (d) => Object.keys(d.assets || {}).some((k) => !(P2G.assetCache[THREE.REVISION] || {})[k]);
+const _buildA = build;
+build = function () {
+  if (missingAssets(data)) { setStatus('#bStatus', 'Loading imported models…'); loadAssets(THREE, THREE.GLTFLoader, data.assets).then(() => build()).catch((e) => setStatus('#bStatus', 'Could not load an imported model: ' + e.message, true)); }
+  return _buildA();
+};
+const _makeUSDZ = makeUSDZ;
+makeUSDZ = async function (mode, size, labels) {
+  if (data.assets && Object.keys(data.assets).length) { const T = await import('three'), { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js'); await loadAssets(T, GLTFLoader, data.assets); }
+  return _makeUSDZ(mode, size, labels);
+};
+
+/* ---------- assembly editor ---------- */
+const AS = { comps: [], links: [], sel: [], n: 0, inited: false, assets: {} };
+let aR, aScene, aCam, aCtl, aTC, aPivot, aClock, aLines;
+const deg = Math.PI / 180, r3 = (v) => [+v.x.toFixed(4), +v.y.toFixed(4), +v.z.toFixed(4)];
+const aSt = (t, bad) => { const e = $('#aStatus'); e.textContent = t || ''; e.style.color = bad ? 'var(--bad, #c0392b)' : ''; };
+function initAsm() {
+  if (AS.inited) return; AS.inited = true;
+  const host = $('#asmView');
+  aR = new THREE.WebGLRenderer({ antialias: true }); aR.setPixelRatio(Math.min(devicePixelRatio, 2)); aR.outputEncoding = THREE.sRGBEncoding; aR.toneMapping = THREE.ACESFilmicToneMapping; host.prepend(aR.domElement);
+  aScene = new THREE.Scene(); aScene.background = new THREE.Color(0x161b20);
+  aScene.environment = new THREE.PMREMGenerator(aR).fromScene(new THREE.RoomEnvironment(), 0.04).texture;
+  aScene.add(new THREE.HemisphereLight(0xffffff, 0x2a3440, 0.55)); const sn = new THREE.DirectionalLight(0xffffff, 1); sn.position.set(5, 9, 7); aScene.add(sn);
+  aScene.add(new THREE.GridHelper(40, 80, 0x3c4752, 0x252c33));
+  aCam = new THREE.PerspectiveCamera(40, 1, 0.05, 500); aCam.position.set(6, 5, 9);
+  aCtl = new THREE.OrbitControls(aCam, aR.domElement); aCtl.enableDamping = true;
+  aPivot = new THREE.Object3D(); aScene.add(aPivot);
+  aTC = new THREE.TransformControls(aCam, aR.domElement); aTC.setSize(0.9); aScene.add(aTC);
+  aTC.addEventListener('dragging-changed', (e) => { aCtl.enabled = !e.value; if (e.value) startDrag(); else endDrag(); });
+  aTC.addEventListener('objectChange', dragMove);
+  aLines = new THREE.Group(); aScene.add(aLines);
+  aClock = new THREE.Clock();
+  new ResizeObserver(() => { const w = host.clientWidth, h = host.clientHeight; aR.setSize(w, h, false); aCam.aspect = w / Math.max(1, h); aCam.updateProjectionMatrix(); }).observe(host);
+  aR.setAnimationLoop(() => { if ($('#asm').hidden) return; const dt = aClock.getDelta(); AS.comps.forEach((c) => c.mixer && c.mixer.update(dt)); aCtl.update(); drawLinks(); aR.render(aScene, aCam); });
+  // click to select (a drag of the view or gizmo is not a click)
+  let down = null;
+  aR.domElement.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; });
+  aR.domElement.addEventListener('pointerup', (e) => {
+    if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 5 || aTC.dragging) { down = null; return; } down = null;
+    const r = aR.domElement.getBoundingClientRect(), m = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), rc = new THREE.Raycaster(); rc.setFromCamera(m, aCam);
+    const hit = rc.intersectObjects(AS.comps.map((c) => c.obj).filter(Boolean), true).find((h) => h.object.visible && !h.object.isLine);
+    let o = hit && hit.object; while (o && !(o.userData && o.userData.comp)) o = o.parent;
+    selectComp(o ? o.userData.comp : null, e.shiftKey || e.ctrlKey || e.metaKey);
+  });
+  addEventListener('keydown', (e) => { if ($('#asm').hidden || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; if (e.key === 'Escape') selectComp(null); if (e.key === 'Delete' || e.key === 'Backspace') $('#aDel').click(); if (e.key === 'g' || e.key === 'w') setMode('translate'); if (e.key === 'r' || e.key === 'e') setMode('rotate'); });
+}
+const compById = (id) => AS.comps.find((c) => c.id === id);
+const nextId = () => { let k; do { k = 'C' + ++AS.n; } while (compById(k)); return k; };
+function compMatrix(c) { const m = new THREE.Matrix4(), s = c.scale || 1; return m.compose(new THREE.Vector3(...c.pos), new THREE.Quaternion().setFromEuler(new THREE.Euler(...c.rot.map((d) => d * deg))), new THREE.Vector3(s, s, s)); }
+function placeObj(c) { if (!c.obj) return; c.obj.position.set(...c.pos); c.obj.rotation.set(...c.rot.map((d) => d * deg)); c.obj.scale.setScalar(c.scale || 1); c.obj.updateMatrixWorld(true); }
+function compData(c) { return c.kind === 'glb' ? { meta: { title: c.name }, parts: [{ id: 'm', type: 'glb', label: c.name, params: { asset: c.asset, clips: c.clips } }], flows: {}, assets: { [c.asset]: AS.assets[c.asset] } } : c.data; }
+async function buildComp(c) {
+  const d = compData(c);
+  if (d.assets) { Object.assign(AS.assets, d.assets); await loadAssets(THREE, THREE.GLTFLoader, d.assets); }
+  if (c.obj) { aScene.remove(c.obj); c.obj.traverse((o) => o.geometry && o.geometry.dispose()); }
+  const b = P2G.build(THREE, d); c.built = b;
+  const g = new THREE.Group(); g.name = c.name; g.userData.comp = c.id; g.add(b.root); c.obj = g; aScene.add(g); placeObj(c);
+  c.mixer = new THREE.AnimationMixer(b.root); c.acts = {}; b.clips.forEach((cl) => (c.acts[cl.name] = c.mixer.clipAction(cl)));
+  if (c.kind === 'glb') { c.glbClips = ((P2G.assetCache[THREE.REVISION][c.asset] || {}).animations || []).map((a) => a.name || 'Animation'); }
+  preview();
+}
+function addComp(o) {
+  const c = Object.assign({ id: nextId(), name: 'Component', kind: 'json', pos: [0, 0, 0], rot: [0, 0, 0], scale: 1, anim: { explode: true, run: true, moving: true }, clips: {}, group: '' }, o);
+  // place new components beside what is already there
+  if (!o.pos && AS.comps.length) { const bb = new THREE.Box3(); AS.comps.forEach((k) => k.obj && bb.expandByObject(k.obj)); if (!bb.isEmpty()) c.pos = [+(bb.max.x + 1.5).toFixed(2), 0, 0]; }
+  AS.comps.push(c); return buildComp(c).then(() => { if (!o.pos && AS.comps.length > 1) { const bb = new THREE.Box3().setFromObject(c.obj); c.pos[0] += c.pos[0] - bb.min.x > 0 ? c.pos[0] - bb.min.x : 0; placeObj(c); } renderList(); fitAll(); selectComp(c.id); return c; });
+}
+function renderList() {
+  const box = $('#aList'); box.textContent = '';
+  if (!AS.comps.length) { box.innerHTML = '<p class="small">No components yet. Add the current model, an example, a parts JSON or a .glb.</p>'; }
+  AS.comps.forEach((c) => {
+    const r = document.createElement('div'); r.className = 'arow' + (AS.sel.includes(c.id) ? ' on' : ''); r.tabIndex = 0;
+    const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = c.name; r.appendChild(nm);
+    const tg = document.createElement('span'); tg.className = 'tag'; tg.textContent = (c.kind === 'glb' ? '.glb' : (c.data.parts || []).length + ' parts') + (c.group ? ' · group ' + c.group : ''); r.appendChild(tg);
+    r.addEventListener('click', (e) => selectComp(c.id, e.shiftKey || e.ctrlKey || e.metaKey)); r.addEventListener('keydown', (e) => { if (e.key === 'Enter') selectComp(c.id, e.shiftKey); });
+    box.appendChild(r);
+  });
+  connLists();
+}
+function selectComp(id, add) {
+  let ids = id ? [id] : []; const c = id && compById(id); if (c && c.group) ids = AS.comps.filter((k) => k.group === c.group).map((k) => k.id);
+  if (add) { const all = ids.every((k) => AS.sel.includes(k)); AS.sel = all ? AS.sel.filter((k) => !ids.includes(k)) : [...new Set(AS.sel.concat(ids))]; } else AS.sel = ids;
+  attachGizmo(); renderList(); renderSel();
+}
+function attachGizmo() {
+  const sel = AS.sel.map(compById).filter((c) => c && c.obj);
+  if (!sel.length) { aTC.detach(); return; }
+  const bb = new THREE.Box3(); sel.forEach((c) => bb.expandByObject(c.obj));
+  aPivot.position.copy(sel.length === 1 ? sel[0].obj.position : bb.getCenter(new THREE.Vector3()));
+  aPivot.quaternion.copy(sel.length === 1 ? sel[0].obj.quaternion : new THREE.Quaternion()); aPivot.scale.set(1, 1, 1); aPivot.updateMatrixWorld(true);
+  aTC.attach(aPivot);
+}
+let dragStart = null;
+function startDrag() { aPivot.updateMatrixWorld(true); dragStart = { p: aPivot.matrixWorld.clone(), objs: AS.sel.map(compById).filter((c) => c && c.obj).map((c) => ({ c, m: c.obj.matrix.clone() })) }; }
+function dragMove() {
+  if (!dragStart) return; aPivot.updateMatrixWorld(true);
+  const d = aPivot.matrixWorld.clone().multiply(dragStart.p.clone().invert());
+  dragStart.objs.forEach(({ c, m }) => { const n = d.clone().multiply(m); n.decompose(c.obj.position, c.obj.quaternion, c.obj.scale); c.obj.updateMatrixWorld(true); });
+}
+function endDrag() {
+  if (!dragStart) return;
+  dragStart.objs.forEach(({ c }) => { c.pos = r3(c.obj.position); const e = new THREE.Euler().setFromQuaternion(c.obj.quaternion); c.rot = [e.x, e.y, e.z].map((x) => +(x / deg).toFixed(2)); });
+  dragStart = null; renderSel();
+}
+function setMode(m) { aTC.setMode(m); $('#aMove').classList.toggle('on', m === 'translate'); $('#aRot').classList.toggle('on', m === 'rotate'); }
+function snapUI() { const on = $('#aSnapOn').checked; aTC.setTranslationSnap(on ? 0.05 : null); aTC.setRotationSnap(on ? 15 * deg : null); }
+function renderSel() {
+  const box = $('#aSel'); box.textContent = ''; const sel = AS.sel.map(compById).filter(Boolean);
+  $('#aSelTitle').textContent = sel.length > 1 ? `Selected: ${sel.length} components` : 'Selected';
+  if (!sel.length) { box.textContent = 'Nothing selected. Click a component in the view or the list.'; return; }
+  if (sel.length > 1) {
+    const p0 = document.createElement('p'); p0.className = 'small'; p0.textContent = 'Drag the arrows or rings to move or turn them together. "Group" keeps them together from now on. Open a component below for its own settings.'; box.appendChild(p0);
+    sel.forEach((c) => { const d = document.createElement('details'), sm = document.createElement('summary'); sm.textContent = c.name; d.appendChild(sm); const inner = document.createElement('div'); inner.style.cssText = 'display:flex;flex-direction:column;gap:8px;padding:8px 0 4px'; d.appendChild(inner); compForm(c, inner); box.appendChild(d); });
+    return;
+  }
+  compForm(sel[0], box);
+}
+function compForm(c, box) {
+  const mk = (lab, el) => { const l = document.createElement('label'); l.className = 'f'; l.append(lab, el); return l; };
+  const nm = document.createElement('input'); nm.value = c.name; nm.addEventListener('change', () => { c.name = nm.value.trim() || c.name; renderList(); }); box.appendChild(mk('Name', nm));
+  [['Position x, y, z (m)', 'pos', 0.05], ['Turn about x, y, z (°)', 'rot', 15]].forEach(([lab, key, st]) => {
+    const w = document.createElement('div'); w.className = 'three';
+    c[key].forEach((v, i) => { const inp = document.createElement('input'); inp.type = 'number'; inp.step = st; inp.value = v; inp.setAttribute('aria-label', lab + ' ' + 'xyz'[i]); inp.addEventListener('change', () => { c[key][i] = +inp.value || 0; placeObj(c); attachGizmo(); }); w.appendChild(inp); });
+    box.appendChild(mk(lab, w));
+  });
+  const sc = document.createElement('input'); sc.type = 'number'; sc.step = '0.1'; sc.min = '0.01'; sc.value = c.scale; sc.addEventListener('change', () => { c.scale = Math.max(0.01, +sc.value || 1); placeObj(c); attachGizmo(); }); box.appendChild(mk('Scale (1 = as built; imported models in their own units)', sc));
+  const h = document.createElement('h3'); h.textContent = 'Animations of this component'; h.style.marginTop = '6px'; box.appendChild(h);
+  if (c.kind === 'json') {
+    [['explode', 'Exploded view'], ['run', 'Running: flows, rotors, flames, motions'], ['moving', 'Moving parts: valves, doors']].forEach(([k, lab]) => {
+      const l = document.createElement('label'); l.className = 'chip'; const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = c.anim[k] !== false;
+      cb.addEventListener('change', () => { c.anim[k] = cb.checked; preview(); }); l.append(cb, ' ' + lab); box.appendChild(l);
+    });
+    const p = document.createElement('p'); p.className = 'small'; p.textContent = 'Unticked animations are left out of this component in the main model and the .glb.'; box.appendChild(p);
+  } else {
+    const names = c.glbClips || [];
+    if (!names.length) { const p = document.createElement('p'); p.className = 'small'; p.textContent = 'This .glb has no animations.'; box.appendChild(p); }
+    names.forEach((n) => {
+      const sel2 = document.createElement('select'); [['own', 'Keep as its own animation'], ['run', 'Play with the running animation'], ['moving', 'Play with the moving-parts animation'], ['explode', 'Play with the exploded view'], ['off', 'Leave out']].forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; sel2.appendChild(o); });
+      sel2.value = c.clips[n] || 'own'; sel2.addEventListener('change', async () => { c.clips[n] = sel2.value; await buildComp(c); attachGizmo(); }); box.appendChild(mk('“' + n + '”', sel2));
+    });
+  }
+}
+// connection points: named ports of each part (built in the component's own frame) + the component's six faces
+function compPorts(c) {
+  const out = [], b = c.built; if (!b) return out;
+  // ports and boxes come out in world space (the component is already placed): bring them back into its own frame
+  c.obj.updateMatrixWorld(true); const inv = c.obj.matrixWorld.clone().invert(), L = (v) => v.clone().applyMatrix4(inv), Ld = (d) => (d ? d.clone().transformDirection(inv) : null);
+  if (c.kind === 'json') Object.keys(b.info).forEach((pid) => { const it = b.info[pid]; if (it.p.type === 'arrow') return; b.portList(pid).forEach((pt) => { if (/^(top|bottom|left|right|front|back|mid)$/.test(pt.name)) return; out.push({ key: pid + '.' + pt.name, label: (it.p.ref ? it.p.ref + ' ' : '') + (it.p.label || pid) + ' · ' + pt.name, pos: L(pt.pos), dir: Ld(pt.dir), part: pid, port: pt.name }); }); });
+  const bb = new THREE.Box3().setFromObject(b.root).applyMatrix4(inv), ce = bb.getCenter(new THREE.Vector3());
+  [['top', [ce.x, bb.max.y, ce.z], [0, 1, 0]], ['bottom', [ce.x, bb.min.y, ce.z], [0, -1, 0]], ['left', [bb.min.x, ce.y, ce.z], [-1, 0, 0]], ['right', [bb.max.x, ce.y, ce.z], [1, 0, 0]], ['front', [ce.x, ce.y, bb.max.z], [0, 0, 1]], ['back', [ce.x, ce.y, bb.min.z], [0, 0, -1]]]
+    .forEach(([n, p, d]) => out.push({ key: '@' + n, label: 'Whole component · ' + n + ' face', pos: new THREE.Vector3(...p), dir: new THREE.Vector3(...d) }));
+  return out;
+}
+function worldPort(c, key) { const pt = compPorts(c).find((x) => x.key === key); if (!pt) return null; c.obj.updateMatrixWorld(true); const m = c.obj.matrixWorld; return { pos: pt.pos.clone().applyMatrix4(m), dir: pt.dir ? pt.dir.clone().transformDirection(m) : null, pt }; }
+function fillSel(sel, items, keep) { const v = keep ? sel.value : ''; sel.textContent = ''; items.forEach(([val, txt]) => { const o = document.createElement('option'); o.value = val; o.textContent = txt; sel.appendChild(o); }); if (v && items.some((x) => x[0] === v)) sel.value = v; }
+function connLists() {
+  const cs = AS.comps.map((c) => [c.id, c.name]); fillSel($('#aCA'), cs, true); fillSel($('#aCB'), cs, true);
+  if (AS.comps.length > 1 && $('#aCA').value === $('#aCB').value) $('#aCB').value = AS.comps.find((c) => c.id !== $('#aCA').value).id;
+  portLists(); renderLinks();
+}
+function portLists() { [['#aCA', '#aPA'], ['#aCB', '#aPB']].forEach(([cs, ps]) => { const c = compById($(cs).value); fillSel($(ps), c ? compPorts(c).map((p) => [p.key, p.label]) : [], true); }); }
+function renderLinks() {
+  const box = $('#aLinks'); box.textContent = '';
+  AS.links.forEach((L, i) => {
+    const a = compById(L.a.comp), b = compById(L.b.comp); if (!a || !b) return;
+    const r = document.createElement('div'); r.className = 'arow'; const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = `Pipe ${i + 1}: ${a.name} → ${b.name} (Ø ${L.dia} m)`; r.appendChild(nm);
+    const x = document.createElement('button'); x.type = 'button'; x.textContent = 'Remove'; x.addEventListener('click', () => { AS.links.splice(i, 1); renderLinks(); }); r.appendChild(x); box.appendChild(r);
+  });
+}
+function drawLinks() {
+  while (aLines.children.length) { const o = aLines.children.pop(); o.geometry.dispose(); }
+  AS.links.forEach((L) => { const a = compById(L.a.comp), b = compById(L.b.comp); if (!a || !b || !a.obj || !b.obj) return; const pa = worldPort(a, L.a.key), pb = worldPort(b, L.b.key); if (!pa || !pb) return;
+    const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(pa.pos, pb.pos), 1, Math.max(0.01, L.dia / 2), 10), new THREE.MeshStandardMaterial({ color: 0x4f8fd8, metalness: 0.3, roughness: 0.5 })); m.raycast = () => {}; aLines.add(m); });
+}
+function preview() {
+  const v = $('#aPrev').value;
+  AS.comps.forEach((c) => {
+    if (!c.mixer) return; c.mixer.stopAllAction();
+    Object.keys(c.acts).forEach((n) => {
+      const std = { Exploded: 'explode', FlueGas: 'run', ValveTurn: 'moving' }[n], on = std ? c.anim[std] !== false : true;
+      const want = v === 'all' || v === n || (!std && v === 'FlueGas') || (n === 'WaterFlow' && (v === 'FlueGas' || v === 'all'));
+      if (on && want && v) { const a = c.acts[n]; if (n === 'Exploded') { a.setLoop(THREE.LoopPingPong, Infinity); } a.reset().play(); }
+    });
+  });
+}
+function fitAll() {
+  const bb = new THREE.Box3(); AS.comps.forEach((c) => c.obj && bb.expandByObject(c.obj)); if (bb.isEmpty()) return;
+  const ce = bb.getCenter(new THREE.Vector3()), rad = Math.max(1, bb.getSize(new THREE.Vector3()).length() / 2);
+  aCam.position.copy(ce).add(new THREE.Vector3(0.55, 0.45, 1).normalize().multiplyScalar(rad * 2.4)); aCtl.target.copy(ce); aCtl.update();
+}
+// snap B onto A: optional turn about the vertical so B's point faces A's, then move B's group so the points meet
+function snapBtoA() {
+  const A = compById($('#aCA').value), Bc = compById($('#aCB').value); if (!A || !Bc || A === Bc) { aSt('Pick two different components.', true); return; }
+  const pa = worldPort(A, $('#aPA').value); let pb = worldPort(Bc, $('#aPB').value); if (!pa || !pb) { aSt('Pick a point on each component.', true); return; }
+  const grp = Bc.group ? AS.comps.filter((k) => k.group === Bc.group && (!A.group || k.group !== A.group)) : [Bc];
+  if ($('#aTurn').checked && pa.dir && pb.dir && Math.abs(pa.dir.y) < 0.7 && Math.abs(pb.dir.y) < 0.7) {
+    const want = Math.atan2(-pa.dir.x, -pa.dir.z), have = Math.atan2(pb.dir.x, pb.dir.z), dy = want - have, q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), dy);
+    grp.forEach((k) => { const p = new THREE.Vector3(...k.pos).sub(pb.pos).applyQuaternion(q).add(pb.pos); k.obj.position.copy(p); k.obj.quaternion.premultiply(q); k.obj.updateMatrixWorld(true); k.pos = r3(k.obj.position); const e = new THREE.Euler().setFromQuaternion(k.obj.quaternion); k.rot = [e.x, e.y, e.z].map((x) => +(x / deg).toFixed(2)); });
+    pb = worldPort(Bc, $('#aPB').value);
+  }
+  const target = pa.pos.clone().add(pa.dir ? pa.dir.clone().multiplyScalar(+$('#aGap').value || 0) : new THREE.Vector3()), d = target.sub(pb.pos);
+  grp.forEach((k) => { k.pos = r3(new THREE.Vector3(...k.pos).add(d)); placeObj(k); });
+  attachGizmo(); renderSel(); aSt(`Moved ${grp.length > 1 ? 'group ' + Bc.group : Bc.name} so the points meet.`);
+}
+// ---- merge components into one parts list (ids get the component prefix; references follow) ----
+function prefixRefs(d, pre) {
+  const o = clone(d), ids = new Set((o.parts || []).map((p) => p.id)), P = (x) => (ids.has(x) ? pre + x : x);
+  const spec = (v) => (typeof v === 'string' ? (v.includes('.') ? (ids.has(v.split('.')[0]) ? pre + v : v) : P(v)) : v);
+  (o.parts || []).forEach((p) => { p.id = pre + p.id; if (Array.isArray(p.connections)) p.connections = p.connections.map(P); const q = p.params || {}; if (q.parent) q.parent = P(q.parent); if (q.from) q.from = spec(q.from); if (q.to) q.to = spec(q.to); });
+  const f = o.flows || {}; (f.water || []).forEach((w) => { w.parts = (w.parts || []).map(P); if (w.changeAt && ids.has(w.changeAt)) w.changeAt = pre + w.changeAt; if (w.name) w.name = w.name; }); (f.gas || []).forEach((g) => { g.parts = (g.parts || []).map(P); });
+  return o;
+}
+function asmToData() {
+  const parts = [], water = [], gas = [], assemblies = [], assets = {}; let style = null;
+  AS.comps.forEach((c) => {
+    const M = compMatrix(c), pre = c.id + '_', pos = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3();
+    if (c.kind === 'glb') { assemblies.push({ id: c.id, name: c.name, pos: c.pos, rot: c.rot, scale: c.scale, anim: c.anim }); parts.push({ id: c.id, type: 'glb', label: c.name, ref: '', size: [], pos: [0, 0, 0], connections: [], params: { asset: c.asset, clips: Object.assign({}, c.clips) }, asm: c.id }); assets[c.asset] = AS.assets[c.asset]; return; }
+    const d = prefixRefs(c.data, pre);
+    // a component that is itself an assembly: its inner placements are combined with this one
+    const inner = {}; (c.data.assemblies || []).forEach((a) => { const m = new THREE.Matrix4().compose(new THREE.Vector3(...(a.pos || [0, 0, 0])), new THREE.Quaternion().setFromEuler(new THREE.Euler(...(a.rot || [0, 0, 0]).map((x) => x * deg))), new THREE.Vector3().setScalar(a.scale || 1)); M.clone().multiply(m).decompose(pos, q, s); const e = new THREE.Euler().setFromQuaternion(q); inner[a.id] = pre + a.id; assemblies.push({ id: pre + a.id, name: c.name + ' / ' + (a.name || a.id), pos: r3(pos), rot: [e.x, e.y, e.z].map((x) => +(x / deg).toFixed(2)), scale: +s.x.toFixed(4), anim: Object.assign({}, a.anim, Object.fromEntries(Object.entries(c.anim).filter(([, v]) => v === false))) }); });
+    assemblies.push({ id: c.id, name: c.name, pos: c.pos, rot: c.rot, scale: c.scale, anim: c.anim });
+    d.parts.forEach((p) => { p.asm = p.asm && inner[p.asm] ? inner[p.asm] : c.id; parts.push(p); });
+    (d.flows.water || []).forEach((w) => water.push(w));
+    (d.flows.gas || []).forEach((g) => { if (Array.isArray(g.box) && g.box.length === 2) { const bb = new THREE.Box3(); [0, 1].forEach((i) => [0, 1].forEach((j) => [0, 1].forEach((k) => bb.expandByPoint(new THREE.Vector3(g.box[i][0], g.box[j][1], g.box[k][2]).applyMatrix4(M))))); g.box = [r3(bb.min), r3(bb.max)]; } gas.push(g); });
+    Object.assign(assets, c.data.assets || {}); if (!style && c.data.style) style = c.data.style;
+  });
+  AS.links.forEach((L, i) => {
+    const a = compById(L.a.comp), b = compById(L.b.comp); if (!a || !b) return;
+    const end = (c, key) => { if (!key.startsWith('@') && c.kind === 'json') return c.id + '_' + key; const w = worldPort(c, key); return w ? r3(w.pos) : [0, 0, 0]; };
+    parts.push({ id: 'link' + (i + 1), type: 'pipe', label: 'Connecting pipe ' + (i + 1) + ': ' + a.name + ' → ' + b.name, ref: '', size: [L.dia], pos: [0, 0, 0], connections: [], params: { from: end(a, L.a.key), to: end(b, L.b.key) } });
+  });
+  const out = { meta: { title: AS.comps.length === 1 ? AS.comps[0].name : 'Assembly: ' + AS.comps.map((c) => c.name).join(' + ').slice(0, 90), source: 'Assembled in the Patent2GLB assembly editor', units: 'm' }, parts, flows: { gas, water }, assemblies };
+  if (Object.keys(assets).length) out.assets = assets; if (style) out.style = style;
+  out.workspace = { comps: AS.comps.map((c) => ({ id: c.id, name: c.name, kind: c.kind, data: c.kind === 'json' ? c.data : undefined, asset: c.asset, pos: c.pos, rot: c.rot, scale: c.scale, anim: c.anim, clips: c.clips, group: c.group })), links: AS.links };
+  return out;
+}
+const stripWs = (d) => { const o = clone(d); delete o.workspace; return o; };
+async function openAsm() {
+  $('#asm').hidden = false; initAsm(); snapUI(); setMode('translate');
+  if (!AS.comps.length) {
+    if (data.workspace && Array.isArray(data.workspace.comps) && data.workspace.comps.length) {
+      Object.assign(AS.assets, data.assets || {}); AS.links = clone(data.workspace.links || []);
+      for (const c of data.workspace.comps) { AS.comps.push(Object.assign({ anim: {}, clips: {}, group: '' }, clone(c))); }
+      AS.n = AS.comps.length; for (const c of AS.comps) await buildComp(c);
+      aSt('Re-opened the saved assembly. Edits made in the main parts table since then are not in it — add "Current model" to bring those in.');
+    } else await addComp({ name: (data.meta && data.meta.title) || 'Current model', data: stripWs(data), pos: [0, 0, 0] });
+    renderList(); fitAll();
+  }
+  setTimeout(() => $('#aClose').focus(), 0);
+}
+function closeAsm() { $('#asm').hidden = true; $('#bAsm').focus(); }
+$('#bAsm').addEventListener('click', openAsm);
+$('#aClose').addEventListener('click', closeAsm);
+$('#asm').addEventListener('keydown', (e) => { if (e.key === 'Escape' && !AS.sel.length) closeAsm(); });
+$('#aReset').addEventListener('click', () => { AS.comps.forEach((c) => c.obj && aScene.remove(c.obj)); AS.comps = []; AS.links = []; AS.sel = []; AS.n = 0; aTC.detach(); renderList(); renderSel(); aSt('Empty workspace. Add components on the left.'); });
+const EXS = { eco: () => EXAMPLE, hr: () => EXAMPLE2, gt: () => EXAMPLE3, pj: () => EXAMPLE4, pm: () => EXAMPLE5 };
+$('#aAdd').addEventListener('click', async () => {
+  const v = $('#aAddSel').value, d = v === 'cur' ? stripWs(data) : clone(EXS[v]());
+  if (d.workspace) delete d.workspace;
+  await addComp({ name: (d.meta && d.meta.title) || v, data: d }); aSt('Added. Drag it into place, or use "Connect two components".');
+});
+$('#aFile').addEventListener('change', async (e) => {
+  for (const f of Array.from(e.target.files || [])) {
+    try {
+      if (/\.glb$/i.test(f.name) || f.type === 'model/gltf-binary') {
+        const buf = await f.arrayBuffer(); let b = ''; const u = new Uint8Array(buf); for (let i = 0; i < u.length; i += 0x8000) b += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+        let key = f.name.replace(/\.glb$/i, '').replace(/[^\w-]+/g, '_').slice(0, 40) || 'model'; while (AS.assets[key] && AS.assets[key].length !== b.length * 4 / 3) key += '_';
+        AS.assets[key] = 'data:model/gltf-binary;base64,' + btoa(b);
+        await addComp({ name: f.name.replace(/\.glb$/i, ''), kind: 'glb', asset: key });
+      } else {
+        const d = normalize(JSON.parse(await f.text())); delete d.workspace;
+        await addComp({ name: (d.meta && d.meta.title) || f.name.replace(/\.json$/i, ''), data: d });
+      }
+      aSt('Added ' + f.name + '.');
+    } catch (err) { aSt('Could not add ' + f.name + ': ' + err.message, true); }
+  }
+  e.target.value = '';
+});
+$('#aMove').addEventListener('click', () => setMode('translate')); $('#aRot').addEventListener('click', () => setMode('rotate'));
+$('#aSnapOn').addEventListener('change', snapUI);
+$('#aGroup').addEventListener('click', () => {
+  if (AS.sel.length < 2) { aSt('Select two or more components first (Shift+click).', true); return; }
+  let g = 1; while (AS.comps.some((c) => c.group === 'G' + g)) g++; AS.sel.forEach((id) => (compById(id).group = 'G' + g)); renderList(); aSt(`Group G${g}: clicking any of them now selects all ${AS.sel.length}.`);
+});
+$('#aUngroup').addEventListener('click', () => { AS.sel.forEach((id) => (compById(id).group = '')); renderList(); aSt('Ungrouped.'); });
+$('#aFloor').addEventListener('click', () => { AS.sel.map(compById).forEach((c) => { const bb = new THREE.Box3().setFromObject(c.obj); c.pos[1] = +(c.pos[1] - bb.min.y).toFixed(4); placeObj(c); }); attachGizmo(); renderSel(); });
+$('#aDup').addEventListener('click', async () => { for (const id of AS.sel.slice()) { const c = compById(id); await addComp({ name: c.name + ' copy', kind: c.kind, data: c.kind === 'json' ? clone(c.data) : undefined, asset: c.asset, clips: clone(c.clips), anim: clone(c.anim), scale: c.scale, rot: c.rot.slice(), pos: [c.pos[0] + 1, c.pos[1], c.pos[2] + 1] }); } });
+$('#aDel').addEventListener('click', () => { AS.sel.forEach((id) => { const c = compById(id); if (c && c.obj) aScene.remove(c.obj); AS.comps = AS.comps.filter((k) => k.id !== id); AS.links = AS.links.filter((L) => L.a.comp !== id && L.b.comp !== id); }); AS.sel = []; aTC.detach(); renderList(); renderSel(); });
+$('#aFit').addEventListener('click', fitAll);
+$('#aPrev').addEventListener('change', preview);
+['#aCA', '#aCB'].forEach((id) => $(id).addEventListener('change', portLists));
+$('#aSnap').addEventListener('click', snapBtoA);
+$('#aPipe').addEventListener('click', () => {
+  const a = $('#aCA').value, b = $('#aCB').value; if (!a || !b || a === b) { aSt('Pick two different components.', true); return; }
+  AS.links.push({ a: { comp: a, key: $('#aPA').value }, b: { comp: b, key: $('#aPB').value }, dia: Math.max(0.01, +$('#aDia').value || 0.1) }); renderLinks(); aSt('Pipe added (blue). It is routed with elbows in the main view.');
+});
+$('#aApply').addEventListener('click', async () => {
+  if (!AS.comps.length) { aSt('Add at least one component.', true); return; }
+  const d = asmToData();
+  try { data = normalize(d); } catch (e) { aSt('Could not combine: ' + e.message, true); return; }
+  if (data.assets) await loadAssets(THREE, THREE.GLTFLoader, data.assets);
+  src.draws = []; src.isExample = false; renderStrip(); renderTable(); markDirty(); build(); closeAsm();
+  setStatus('#bStatus', `Assembly sent: ${AS.comps.length} components, ${data.parts.length} parts. Download .glb saves it all as one file; "Parts JSON" saves it with the workspace so you can re-open it in the editor.`);
+});
+
 /* ---------- start: example, no AI call ---------- */
 showExample('eco'); renderTable(); build();
 fromHash();
-window.__p2g = { exportGLB, glbSummary, get data() { return data; }, zip };
+window.__p2g = { exportGLB, glbSummary, get data() { return data; }, zip, asm: AS };
 }
 </script>
 </body>

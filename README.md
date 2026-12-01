@@ -137,3 +137,9 @@ Uses three.js r147 (UMD build with GLTFExporter) and pdf.js 3.11.174 from CDNs.
 - Dense hatching, poor scans and handwritten numerals cause misread or misplaced reference numbers. Parts Claude marks as guesses get an amber edge.
 - Anything that is not one of the part types above becomes a plain box.
 - In the viewer, the exploded view moves parts but not the flow particles.
+
+## Assembly editor
+Press **Assembly editor** above the 3D view. Add components (the current model, examples, parts JSON files, any .glb), select them with a click (Shift+click for more), move or turn them with the gizmo, group them, snap one component's connection point onto another's and add pipes. Choose which animations each component keeps, preview them, then **Send to main view**. Download .glb saves everything as one file.
+
+## Readers
+Claude (inside Claude) or any AI provider with your own key: NVIDIA, OpenRouter, Gemini, Groq, Together, Mistral, OpenAI, Anthropic API, or a local model through Ollama / LM Studio. **Read in tiles** reads each sheet in high-resolution close-ups, one request per tile, so free-tier image limits are respected.
