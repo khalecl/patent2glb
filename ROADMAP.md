@@ -59,3 +59,8 @@ Researched from manufacturer and standards pages (API 610 types, KSB ring-sectio
 - `src/layout.js` (L2G: flatten, merge, roles, pair finder, SMACNA schedule, build) and `src/layout-ui.js` (editor overlay); DWG read in a module Web Worker with libredwg-web 0.9.7.
 - Tested on the KAFD P3.04 3rd-floor HVAC and lighting DWGs (not in the repo): 1,618 wall pieces, 284 duct runs (156 sized from tags, 49 at their BOD level), 827 diffusers/grilles, 345 light fittings, 18 FCUs; glTF validator 0 errors.
 - Open: doors and stairs, duct fittings (elbows, tees, transitions are left as gaps), round/flex ducts, columns drawn only as hatches, room-by-room ceiling heights, DXF input (not yet tested), baked labels in the floor .glb, reading inside Claude (the worker loads from jsdelivr).
+
+## Done — office floor example and walking (2 Dec 2026)
+- **Walk inside** (main view, any model): eye height 1.6 m, drag to look, W A S D / arrows / on-screen pad, Shift faster, Esc stops; walls stop you (ray at 1.0 m); starts at the most open spot near the middle.
+- Layout → GLB: duct ends carried into elbows and tees, 600 mm floor-tile joints and ceiling T-bar grid clipped to the floor plate, floor finish and core colours, `ceilingOpacity`.
+- Example `examples/office-floor.glb` (`#ex=floor`), generic names only; loaded on demand so the page stays light.

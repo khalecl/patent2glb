@@ -52,6 +52,7 @@ h1{font-size:clamp(30px,4vw,44px)}h2{font-size:24px}h3{font-size:17px}
 #lView .lbl[title]{pointer-events:auto;cursor:help}
 .lbl{font:600 11.5px/1.2 Barlow,sans-serif;color:#fff;background:rgba(18,22,26,.78);border:1px solid rgba(255,255,255,.18);padding:2px 6px;border-radius:4px;white-space:nowrap;transform:translateY(-6px)}
 .chip.held{opacity:.5}
+.walkpad{position:absolute;right:12px;bottom:150px;z-index:5;display:flex;flex-direction:column;align-items:flex-end;gap:6px;color:#dfe4e8}.walkpad .pad{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,44px);gap:4px}.walkpad .pad button{min-height:44px;padding:0;font-size:18px;background:rgba(20,26,32,.75);color:#fff;border-color:rgba(255,255,255,.25)}.walkpad .pad [data-k=f]{grid-column:2}.walkpad .pad [data-k=l]{grid-column:1;grid-row:2}.walkpad .pad [data-k=b]{grid-column:2;grid-row:2}.walkpad .pad [data-k=r]{grid-column:3;grid-row:2}
 .lbl.sub{background:#ffd24a;color:#1a1a1a;border:0;padding:1px 5px}
 .hud{position:absolute;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;z-index:2}
 .hud.t{top:12px;justify-content:space-between;color:#dfe4e8;font-size:13px}.hud.b{bottom:12px}
@@ -143,6 +144,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
 
 <main class="band work">
   <section class="stage" id="stage" aria-label="3D viewer">
+    <div class="walkpad" id="walkPad" hidden aria-label="Walk controls"><span class="small">Drag to look · W A S D or arrows to walk · Shift = faster · Esc = stop</span><div class="pad"><button type="button" data-k="f" aria-label="Forward">▲</button><button type="button" data-k="l" aria-label="Left">◀</button><button type="button" data-k="b" aria-label="Back">▼</button><button type="button" data-k="r" aria-label="Right">▶</button></div></div>
     <div class="hud t">
       <div class="meta"><b id="mTitle">Economizer</b><span id="mStats">—</span></div>
       <div class="row">
@@ -160,6 +162,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
       <label class="chip"><input type="checkbox" data-clip="ValveTurn" checked> Valves / moving parts</label>
       <label class="chip" title="Timed sequence of the whole machine, e.g. charge, melt, tap"><input type="checkbox" data-clip="Operation" checked> Operating cycle</label>
       <label class="chip"><input type="checkbox" id="tLabels" checked> Labels</label>
+      <label class="chip" title="Walk at eye height: drag to look, W A S D or the arrows to move, Shift to go faster, Esc to stop"><input type="checkbox" id="tWalk"> Walk inside</label>
       <label class="chip"><input type="checkbox" id="tWire"> Wireframe</label>
       <label class="chip" title="See-through casings, ducts, pipes and housings — also in .glb and AR"><input type="checkbox" id="tXray"> X-ray</label>
       <label class="chip" title="Bake number-and-name tags into the downloaded .glb"><input type="checkbox" id="tGlbLabels"> Labels in .glb</label>
@@ -169,7 +172,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
 
   <aside class="side">
     <div class="sheet">
-      <div class="row" style="justify-content:space-between"><h2>Drawings</h2><div class="row"><select id="exSel" aria-label="Example"><option value="eco">Economizer — US 3,910,236</option><option value="hr">Heat recovery — US 4,040,477</option><option value="gt">Gas turbine — generic (new shapes)</option><option value="pj">Oil-well pump jack — motions</option><option value="pm">Pumps, motors &amp; steam turbine</option><option value="eaf">Electric arc furnace — operating cycle</option></select><button id="bExample" type="button">Load example</button></div></div>
+      <div class="row" style="justify-content:space-between"><h2>Drawings</h2><div class="row"><select id="exSel" aria-label="Example"><option value="eco">Economizer — US 3,910,236</option><option value="hr">Heat recovery — US 4,040,477</option><option value="gt">Gas turbine — generic (new shapes)</option><option value="pj">Oil-well pump jack — motions</option><option value="pm">Pumps, motors &amp; steam turbine</option><option value="eaf">Electric arc furnace — operating cycle</option><option value="floor">Office floor — HVAC &amp; lighting (walk inside)</option></select><button id="bExample" type="button">Load example</button></div></div>
       <div class="drop" id="drop" tabindex="0" aria-label="Drop a drawing here">
         <img id="srcImg" alt="Source drawing">
       </div>
@@ -2224,9 +2227,9 @@ G.P2G = P2G;
     }
     const M = (o) => new THREE.MeshStandardMaterial(Object.assign({ metalness: 0.1, roughness: 0.8 }, o));
     const mats = {
-      slab: M({ color: 0x8d8a84, roughness: 0.95 }), wall: M({ color: 0xe9e4da, roughness: 0.9 }), core: M({ color: 0xc9c3b8, roughness: 0.95 }),
+      slab: M({ color: 0xa8957a, roughness: 0.85 }), wall: M({ color: 0xe4dfd3, roughness: 0.9 }), core: M({ color: 0x9d988e, roughness: 0.95 }),
       glass: M({ color: 0x9fc6e8, metalness: 0.1, roughness: 0.1, transparent: true, opacity: 0.28, depthWrite: false }), column: M({ color: 0xb3ada2 }),
-      ceiling: M({ color: 0xf2f1ec, transparent: true, opacity: 0.18, depthWrite: false, side: THREE.DoubleSide }),
+      ceiling: M({ color: 0xf4f3ef, transparent: (cfg.ceilingOpacity || 0.18) < 1, opacity: cfg.ceilingOpacity || 0.18, depthWrite: (cfg.ceilingOpacity || 0.18) >= 0.6, side: THREE.DoubleSide }),
       supply: M({ color: 0x8fb4d9, metalness: 0.6, roughness: 0.4 }), return: M({ color: 0x9cc7a8, metalness: 0.55, roughness: 0.45 }), fresh: M({ color: 0x8fd0d0, metalness: 0.55, roughness: 0.45 }), exhaust: M({ color: 0xd2b98a, metalness: 0.55, roughness: 0.45 }),
       flange: M({ color: 0x6c7680, metalness: 0.8, roughness: 0.35 }), diffS: M({ color: 0xf4f6f8, metalness: 0.3, roughness: 0.4 }), diffR: M({ color: 0xd9dde0, metalness: 0.3, roughness: 0.5 }),
       light: M({ color: 0xfff3d6, emissive: 0xffe7b0, emissiveIntensity: 1.0, roughness: 0.4 }), equip: M({ color: 0x8f98a1, metalness: 0.5, roughness: 0.5 }), sprink: M({ color: 0xc0392b, metalness: 0.4, roughness: 0.5 })
@@ -2266,7 +2269,7 @@ G.P2G = P2G;
       });
     })();
     // slab and ceiling: convex hull of the building lines (falls back to the area box)
-    Object.keys(byRole).forEach((r) => { const a = byRole[r], st = Math.max(1, Math.floor(a.length / 4000)); for (let i = 0; i < a.length; i += st) pts.push([a[i].ax, a[i].az]); });
+    if (pts.length < 6) Object.keys(byRole).forEach((r) => { const a = byRole[r], st = Math.max(1, Math.floor(a.length / 4000)); for (let i = 0; i < a.length; i += st) pts.push([a[i].ax, a[i].az]); });
     let hull = hull2(pts); if (hull.length < 3) hull = [[X(crop[0]), Z(crop[1])], [X(crop[2]), Z(crop[1])], [X(crop[2]), Z(crop[3])], [X(crop[0]), Z(crop[3])]];
     const shape = new THREE.Shape(hull.map((p) => new THREE.Vector2(p[0], -p[1])));
     const slabG = new THREE.ExtrudeGeometry(shape, { depth: H.slab, bevelEnabled: false }); slabG.rotateX(-Math.PI / 2); slabG.translate(0, -H.slab, 0);
@@ -2274,6 +2277,18 @@ G.P2G = P2G;
     const ceilG = new THREE.ShapeGeometry(shape); ceilG.rotateX(-Math.PI / 2); ceilG.translate(0, H.ceiling, 0);
     const ceil = new THREE.Mesh(ceilG, mats.ceiling); ceil.name = 'Suspended ceiling'; ceil.userData.ceiling = true; gCeil.add(ceil);
     add(gShell, mWall); add(gShell, mCore); add(gShell, mGlass); add(gShell, mCol);
+    // 600 mm floor tiles and ceiling grid, clipped to the floor plate
+    if (cfg.grids !== false) {
+      const mT = Mesh('Floor tile joints', M({ color: 0x6f6252, roughness: 0.9 })), mG = Mesh('Ceiling grid (T-bar)', M({ color: 0xd9d9d6, metalness: 0.3, roughness: 0.5 }));
+      let xa = Infinity, xb = -Infinity, za = Infinity, zb = -Infinity; hull.forEach((p) => { xa = Math.min(xa, p[0]); xb = Math.max(xb, p[0]); za = Math.min(za, p[1]); zb = Math.max(zb, p[1]); });
+      // clip a line to the convex floor plate (Cyrus–Beck)
+      const clip = (ax, az, bx, bz) => { let t0 = 0, t1 = 1; const dx = bx - ax, dz = bz - az; for (let i = 0; i < hull.length; i++) { const p = hull[i], q = hull[(i + 1) % hull.length], nx = q[1] - p[1], nz = p[0] - q[0], den = (nx * dx + nz * dz) * orientS, num = (nx * (ax - p[0]) + nz * (az - p[1])) * orientS; if (Math.abs(den) < 1e-12) { if (num > 0) return null; continue; } const t = -num / den; if (den < 0) t0 = Math.max(t0, t); else t1 = Math.min(t1, t); if (t0 >= t1) return null; } return [ax + dx * t0, az + dz * t0, ax + dx * t1, az + dz * t1]; };
+      let ar = 0; for (let i = 0; i < hull.length; i++) { const p = hull[i], q = hull[(i + 1) % hull.length]; ar += p[0] * q[1] - q[0] * p[1]; } const orientS = ar > 0 ? 1 : -1;
+      const lines = (step, fn) => { for (let x = Math.ceil(xa / step) * step; x <= xb; x += step) fn(x, za - 1, x, zb + 1); for (let z = Math.ceil(za / step) * step; z <= zb; z += step) fn(xa - 1, z, xb + 1, z); };
+      lines(0.6, (a, b, c, d) => { const L = clip(a, b, c, d); if (L) mT.box(L[0], L[1], L[2], L[3], 0.012, 0.001, 0.004); });
+      lines(0.6, (a, b, c, d) => { const L = clip(a, b, c, d); if (L) mG.box(L[0], L[1], L[2], L[3], 0.024, H.ceiling - 0.03, H.ceiling - 0.002); });
+      add(gShell, mT); add(gCeil, mG);
+    }
 
     // ducts
     const tags = [];
@@ -2295,14 +2310,22 @@ G.P2G = P2G;
         const hmm = tg ? tg.h : Math.max(150, Math.min(600, Math.round(wmm * 0.5 / 50) * 50)), h = hmm / 1000;
         if (tg) stats.ductTagged++;
         const y0 = tg && tg.bod ? tg.bod : H.ductBottom, y1 = y0 + h, cls = L2G.smacna(Math.max(wmm, hmm));
-        mb.box(p.x0, p.z0, p.x1, p.z1, p.w, y0, y1); stats.ducts++;
-        const len = Math.hypot(p.x1 - p.x0, p.z1 - p.z0), ux = (p.x1 - p.x0) / len, uz = (p.z1 - p.z0) / len, f = cls.flange;
-        for (let s = 1.2; s < len - 0.1; s += 1.2) { const x = p.x0 + ux * s, z = p.z0 + uz * s; flanges.box(x - ux * 0.012, z - uz * 0.012, x + ux * 0.012, z + uz * 0.012, p.w + 2 * f, y0 - f, y1 + f); }
-        if (cls.mid) for (let s = 0.6; s < len - 0.1; s += 1.2) { const x = p.x0 + ux * s, z = p.z0 + uz * s; flanges.box(x - ux * 0.025, z - uz * 0.025, x + ux * 0.025, z + uz * 0.025, p.w + 0.1, y0 - 0.05, y1 + 0.05); }
-        runs.push({ sys, x0: p.x0, z0: p.z0, x1: p.x1, z1: p.z1, w: p.w, h, y: (y0 + y1) / 2, len, tag: tg, cls });
+        stats.ducts++;
+        const len = Math.hypot(p.x1 - p.x0, p.z1 - p.z0);
+        runs.push({ sys, x0: p.x0, z0: p.z0, x1: p.x1, z1: p.z1, w: p.w, h, y0, y1, y: (y0 + y1) / 2, len, tag: tg, cls, mb });
       });
-      add(gDuct, mb);
     });
+    stats.bod = runs.filter((r) => r.tag && r.tag.bod).length;
+    orient(runs);
+    runs.forEach((r) => {
+      // run ends that meet another run are carried into the corner, so elbows and tees close up
+      const ux = (r.x1 - r.x0) / r.len, uz = (r.z1 - r.z0) / r.len, e0 = Math.min(0.6, r.c0 / 2), e1 = Math.min(0.6, r.c1 / 2);
+      r.mb.box(r.x0 - ux * e0, r.z0 - uz * e0, r.x1 + ux * e1, r.z1 + uz * e1, r.w, r.y0, r.y1);
+      const f = r.cls.flange;
+      for (let s = 1.2; s < r.len - 0.1; s += 1.2) { const x = r.x0 + ux * s, z = r.z0 + uz * s; flanges.box(x - ux * 0.012, z - uz * 0.012, x + ux * 0.012, z + uz * 0.012, r.w + 2 * f, r.y0 - f, r.y1 + f); }
+      if (r.cls.mid) for (let s = 0.6; s < r.len - 0.1; s += 1.2) { const x = r.x0 + ux * s, z = r.z0 + uz * s; flanges.box(x - ux * 0.025, z - uz * 0.025, x + ux * 0.025, z + uz * 0.025, r.w + 0.1, r.y0 - 0.05, r.y1 + 0.05); }
+    });
+    Object.values(dMesh).forEach((mb) => add(gDuct, mb));
     add(gDuct, flanges);
     // one label per tag, on its nearest duct
     const tagUsed = new Set();
@@ -2345,8 +2368,7 @@ G.P2G = P2G;
     const Tf = 1.6, colors = { supply: 0x4aa3ff, return: 0x58c98b, fresh: 0x2fd3d3, exhaust: 0xe0a640 };
     const pm = {}; Object.keys(colors).forEach((k) => (pm[k] = new THREE.MeshBasicMaterial({ color: colors[k] })));
     const pg = new THREE.SphereGeometry(1, 8, 6);
-    stats.bod = runs.filter((r) => r.tag && r.tag.bod).length;
-    const order = orient(runs);
+    const order = runs;
     const budget = cfg.maxParticles || 1600, totalLen = runs.reduce((s, r) => s + r.len, 0) || 1, spacing = Math.max(0.9, totalLen / budget);
     order.forEach((r) => {
       const n = Math.max(1, Math.round(r.len / spacing)), rad = Math.max(0.035, Math.min(r.w, r.h) * 0.16);
@@ -2377,12 +2399,12 @@ G.P2G = P2G;
 
   // orient duct runs: connect run ends that touch, start from the widest run of each network
   function orient(runs) {
-    const n = runs.length, ends = []; runs.forEach((r, i) => { r.flip = false; r.dist = 0; ends.push([r.x0, r.z0, i, 0], [r.x1, r.z1, i, 1]); });
+    const n = runs.length, ends = []; runs.forEach((r, i) => { r.flip = false; r.dist = 0; r.c0 = 0; r.c1 = 0; ends.push([r.x0, r.z0, i, 0], [r.x1, r.z1, i, 1]); });
     const nb = runs.map(() => []);
     for (let a = 0; a < ends.length; a++) for (let b = a + 1; b < ends.length; b++) {
       const A = ends[a], Bq = ends[b]; if (A[2] === Bq[2] || runs[A[2]].sys !== runs[Bq[2]].sys) continue;
       const tol = Math.max(runs[A[2]].w, runs[Bq[2]].w) * 0.75 + 0.35; if (Math.abs(A[0] - Bq[0]) > tol || Math.abs(A[1] - Bq[1]) > tol) continue;
-      if (Math.hypot(A[0] - Bq[0], A[1] - Bq[1]) <= tol) { nb[A[2]].push([Bq[2], A[3], Bq[3]]); nb[Bq[2]].push([A[2], Bq[3], A[3]]); }
+      if (Math.hypot(A[0] - Bq[0], A[1] - Bq[1]) <= tol) { nb[A[2]].push([Bq[2], A[3], Bq[3]]); nb[Bq[2]].push([A[2], Bq[3], A[3]]); const ra = runs[A[2]], rb = runs[Bq[2]]; ra['c' + A[3]] = Math.max(ra['c' + A[3]], rb.w); rb['c' + Bq[3]] = Math.max(rb['c' + Bq[3]], ra.w); }
     }
     const seen = new Array(n).fill(false), idx = runs.map((r, i) => i).sort((a, b) => runs[b].w * runs[b].h - runs[a].w * runs[a].h);
     idx.forEach((s) => {
@@ -2457,7 +2479,57 @@ function declutter(list) {
     if (ok) { placed.push(ok.a); L.dy = ok.dy; L.el.style.translate = '0 ' + ok.dy + 'px'; L.el.style.visibility = ''; } else L.el.style.visibility = 'hidden';
   });
 }
-renderer.setAnimationLoop(() => { const dt = clock.getDelta(); if (mixer) mixer.update(dt); if (selBox) selBox.update(); ctl.update(); renderer.render(scene, cam); lr.render(scene, cam); if (lblList.length && lr.domElement.style.display !== 'none' && ++lblTick % 4 === 0) declutter(); });
+/* walk inside: eye height 1.6 m, drag to look, keys or the pad to move, walls stop you */
+const WALK = { on: false, yaw: 0, pitch: 0, k: {}, saved: null, floor: 0, ray: new THREE.Raycaster() };
+function walkSet(on) {
+  if (on === WALK.on) return;
+  if (on) {
+    if (!built) { $('#tWalk').checked = false; return; }
+    const bb = new THREE.Box3().setFromObject(built.root); WALK.floor = bb.min.y < 0 && bb.max.y > 0.5 ? 0 : bb.min.y;
+    WALK.saved = { pos: cam.position.clone(), tgt: ctl.target.clone() };
+    const d = ctl.target.clone().sub(cam.position); WALK.yaw = Math.atan2(-d.x, -d.z); WALK.pitch = 0;
+    // start in the most open spot near the middle, looking down the longest clear line
+    const meshes = []; built.root.traverse((o) => { if (o.isMesh && o.visible && o.name !== 'air') meshes.push(o); });
+    const free = (x, z, a) => { WALK.ray.set(new THREE.Vector3(x, WALK.floor + 1.0, z), new THREE.Vector3(-Math.sin(a), 0, -Math.cos(a))); WALK.ray.far = 60; const h = WALK.ray.intersectObjects(meshes, false)[0]; return h ? h.distance : 60; };
+    let best = { s: -1, x: ctl.target.x, z: ctl.target.z, a: WALK.yaw }; const sx = bb.max.x - bb.min.x, sz = bb.max.z - bb.min.z;
+    if (sx > 6 && sz > 6) for (let i = 1; i < 8; i++) for (let j = 1; j < 5; j++) {
+      const x = bb.min.x + (sx * i) / 8, z = bb.min.z + (sz * j) / 5; let mn = 1e9, mx = 0, ma = 0;
+      for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2, dd = free(x, z, a); mn = Math.min(mn, dd); if (dd > mx) { mx = dd; ma = a; } }
+      const sc = Math.min(mn, 4) * 2 + Math.min(mx, 25) - Math.hypot(x - (bb.min.x + bb.max.x) / 2, z - (bb.min.z + bb.max.z) / 2) * 0.15;
+      if (mn > 0.8 && mx < 59 && sc > best.s) best = { s: sc, x, z, a: ma };
+    }
+    WALK.yaw = best.a; cam.position.set(best.x, WALK.floor + 1.6, best.z); cam.rotation.order = 'YXZ'; cam.rotation.set(0, WALK.yaw, 0);
+    ctl.enabled = false; WALK.on = true; $('#walkPad').hidden = false; setStatus('#bStatus', 'Walking. Drag to look around; W A S D or the arrows move you; Esc stops.');
+  } else {
+    WALK.on = false; WALK.k = {}; $('#walkPad').hidden = true; ctl.enabled = true;
+    if (WALK.saved) { cam.position.copy(WALK.saved.pos); ctl.target.copy(WALK.saved.tgt); cam.lookAt(ctl.target); }
+  }
+  $('#tWalk').checked = WALK.on;
+}
+function walkStep(dt) {
+  const k = WALK.k, f = (k.f ? 1 : 0) - (k.b ? 1 : 0), r = (k.r ? 1 : 0) - (k.l ? 1 : 0);
+  cam.rotation.set(WALK.pitch, WALK.yaw, 0);
+  if (!f && !r) return;
+  const sp = (k.fast ? 4.5 : 1.8) * Math.min(dt, 0.1), fw = new THREE.Vector3(-Math.sin(WALK.yaw), 0, -Math.cos(WALK.yaw)), rt = new THREE.Vector3(-fw.z, 0, fw.x);
+  const mv = fw.multiplyScalar(f).add(rt.multiplyScalar(r)); if (mv.lengthSq() < 1e-9) return; mv.normalize();
+  WALK.ray.set(new THREE.Vector3(cam.position.x, WALK.floor + 1.0, cam.position.z), mv); WALK.ray.far = sp + 0.3;
+  const hit = WALK.ray.intersectObject(built.root, true).find((h) => h.object.visible && h.object.name !== 'air' && !/flow|particle|puff|spark/i.test(h.object.name));
+  if (!hit) cam.position.addScaledVector(mv, sp);
+}
+(function () {
+  const el = renderer.domElement; let last = null;
+  el.addEventListener('pointerdown', (e) => { if (WALK.on) { last = [e.clientX, e.clientY]; el.setPointerCapture(e.pointerId); } });
+  el.addEventListener('pointermove', (e) => { if (!WALK.on || !last) return; WALK.yaw -= (e.clientX - last[0]) * 0.004; WALK.pitch = Math.max(-1.3, Math.min(1.3, WALK.pitch - (e.clientY - last[1]) * 0.004)); last = [e.clientX, e.clientY]; });
+  el.addEventListener('pointerup', () => (last = null));
+  el.addEventListener('wheel', (e) => { if (!WALK.on) return; e.preventDefault(); WALK.k.f = e.deltaY < 0; WALK.k.b = e.deltaY > 0; setTimeout(() => { WALK.k.f = WALK.k.b = false; }, 180); }, { passive: false });
+  const map = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r' };
+  const typing = (e) => /INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '') && e.target.id !== 'tWalk';
+  addEventListener('keydown', (e) => { if (!WALK.on || typing(e)) return; if (e.key === 'Escape') { walkSet(false); return; } if (map[e.code]) { WALK.k[map[e.code]] = true; e.preventDefault(); } WALK.k.fast = e.shiftKey; });
+  addEventListener('keyup', (e) => { if (map[e.code]) WALK.k[map[e.code]] = false; WALK.k.fast = e.shiftKey; });
+  document.querySelectorAll('#walkPad [data-k]').forEach((b) => { const on = (v) => (e) => { e.preventDefault(); WALK.k[b.dataset.k] = v; }; b.addEventListener('pointerdown', on(true)); ['pointerup', 'pointerleave', 'pointercancel'].forEach((t) => b.addEventListener(t, on(false))); });
+  $('#tWalk').addEventListener('change', (e) => walkSet(e.target.checked));
+})();
+renderer.setAnimationLoop(() => { const dt = clock.getDelta(); if (mixer) mixer.update(dt); if (selBox) selBox.update(); if (WALK.on) walkStep(dt); else ctl.update(); renderer.render(scene, cam); lr.render(scene, cam); if (lblList.length && lr.domElement.style.display !== 'none' && ++lblTick % 4 === 0) declutter(); });
 
 function fit() {
   if (!built) return;
@@ -2807,15 +2879,28 @@ function normalize(o) {
 
 /* ---------- drawing input ---------- */
 const b64Blob = (uri) => { const [h, b] = uri.split(','), bin = atob(b), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Blob([u], { type: h.slice(5, h.indexOf(';')) }); };
+/* office floor example: a .glb made with Layout → GLB, fetched when chosen (kept out of the page so the page stays light) */
+const FLOOR_NOTE = 'An open-plan office floor built with Layout → GLB from its HVAC and lighting drawings: walls, core, 600 mm floor tiles and ceiling grid, light fittings, diffusers and grilles, fan coil units, and supply, return, fresh-air and exhaust ducts sized from their tags with SMACNA joints. Tick "Walk inside" to walk through it; "Exploded view" lifts the ceiling and the ducts apart.';
+async function floorData() {
+  const r = await fetch('examples/office-floor.glb'); if (!r.ok) throw new Error('the floor model could not be loaded (' + r.status + ')');
+  const u = new Uint8Array(await r.arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+  return { meta: { title: 'Office floor — HVAC & lighting (sample)', source: 'Made with Layout → GLB from the HVAC and lighting DWGs of an office floor. Names and references left out.', units: 'm' },
+    parts: [{ id: 'floor', type: 'glb', label: 'Office floor', ref: '', size: [], pos: [0, 0, 0], connections: [], params: { asset: 'office_floor', clips: { Exploded: 'explode', FlueGas: 'run' } } }],
+    flows: { gas: [], water: [] }, assets: { office_floor: 'data:model/gltf-binary;base64,' + btoa(s) } };
+}
+async function loadFloor() {
+  walkSet(false); showExample('floor'); setStatus('#bStatus', 'Loading the office floor (about 3.5 MB)…');
+  try { data = await floorData(); renderTable(); build(); $('#pNote').textContent = FLOOR_NOTE; } catch (e) { setStatus('#bStatus', 'Office floor: ' + e.message, true); }
+}
 function showExample(which) {
   src.draws.forEach((d) => d.url && d.url.startsWith('blob:') && URL.revokeObjectURL(d.url)); pdfs = [];
   if (which === 'hr') { src.draws = [{ blob: b64Blob(IMG.hr), url: IMG.hr, label: 'US 4,040,477 sheets 1–4' }]; src.photo = null; $('#exThumbs').hidden = true; }
-  else if (which === 'gt' || which === 'pj' || which === 'pm' || which === 'eaf') { src.draws = []; src.photo = null; $('#exThumbs').hidden = true; }
+  else if (which === 'gt' || which === 'pj' || which === 'pm' || which === 'eaf' || which === 'floor') { src.draws = []; src.photo = null; $('#exThumbs').hidden = true; }
   else { src.draws = [{ blob: b64Blob(IMG.sheet), url: IMG.sheet, label: 'US 3,910,236 sheet' }]; src.photo = b64Blob(IMG.photo); $('#photoImg').src = IMG.photo; $('#fig2Img').src = IMG.fig2; $('#exThumbs').hidden = false; }
   src.isExample = true; $('#pgWrap').hidden = true; renderStrip(0);
 }
 $('#bExample').addEventListener('click', () => {
-  const which = $('#exSel').value; showExample(which); data = clone(which === 'hr' ? EXAMPLE2 : which === 'gt' ? EXAMPLE3 : which === 'pj' ? EXAMPLE4 : which === 'pm' ? EXAMPLE5 : which === 'eaf' ? EXAMPLE6 : EXAMPLE); renderTable(); build();
+  const which = $('#exSel').value; if (which === 'floor') { loadFloor(); return; } showExample(which); data = clone(which === 'hr' ? EXAMPLE2 : which === 'gt' ? EXAMPLE3 : which === 'pj' ? EXAMPLE4 : which === 'pm' ? EXAMPLE5 : which === 'eaf' ? EXAMPLE6 : EXAMPLE); renderTable(); build();
   $('#pNote').textContent = which === 'eaf' ? 'Generic 3-electrode AC furnace with eccentric bottom tapping, built from the general shapes. The Operating cycle animation plays one heat: electrodes up, roof lifts and swings, the basket drops the scrap, roof back, arcs strike, scrap melts, the furnace tilts to tap into the ladle. Times are shortened; real heats take about an hour.' : which === 'hr' ? 'Built-in reading of US 4,040,477 (hand-made test model, sizes guessed) — no AI call. Edit any cell, then Build 3D.' : which === 'gt' ? 'Generic gas turbine built from the general shapes (revolve, blade rows, arrays, structures) with flames in the combustor cans — not a specific patent.' : which === 'pm' ? 'Four drive trains: end-suction pump + 15 kW motor, 5-stage ring-section pump + 55 kW motor, 8-stage vertical in-line pump + 4 kW motor, and a 9-stage steam turbine driving a 6-stage axially split boiler-feed pump. Play Exploded to open the casings.' : which === 'pj' ? 'Generic beam pump: motor and cranks rotate, the walking beam rocks like a pendulum, the pitman arms and polished rod move up and down — all in step. Edit them under Look & flows → Motions.' : 'Built-in reading of US 3,910,236 — no AI call. Edit any cell, then Build 3D.';
   setStatus('#aiStatus', '');
 });
@@ -3477,6 +3562,7 @@ async function fromHash() {
     else if (h.get('ex') === 'pj') { showExample('pj'); data = clone(EXAMPLE4); loaded = true; }
     else if (h.get('ex') === 'pm') { showExample('pm'); data = clone(EXAMPLE5); loaded = true; }
     else if (h.get('ex') === 'eaf') { showExample('eaf'); data = clone(EXAMPLE6); loaded = true; }
+    else if (h.get('ex') === 'floor') { setTimeout(loadFloor, 0); }
     else if (h.get('ex') === 'eco') { loaded = true; }
     else if (h.get('a') || h.get('m')) { data = normalize(h.get('a') ? await inflate(dec42(h.get('a'), +h.get('n'))) : await unsqueeze(h.get('m'))); src.draws = []; src.isExample = false; renderStrip(0); $('#exThumbs').hidden = true; loaded = true; }
   } catch (e) { setStatus('#bStatus', 'The link did not contain a readable model: ' + e.message, true); return; }
@@ -3988,6 +4074,7 @@ $('#lLoad').addEventListener('change', async (e) => {
 });
 window.__l2g = LY;
 
+window.__walk = WALK;
 window.__p2g = { exportGLB, glbSummary, get data() { return data; }, zip, asm: AS };
 }
 </script>

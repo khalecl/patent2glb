@@ -9,16 +9,21 @@ const ROOT = path.join(__dirname, '..'), NM = path.join(ROOT, 'node_modules') + 
   ctx.globalThis = ctx; ctx.self = ctx; ctx.window = ctx; vm.createContext(ctx);
   for (const f of ['three/build/three.min.js', 'three/examples/js/exporters/GLTFExporter.js']) vm.runInContext(fs.readFileSync(NM + f, 'utf8'), ctx);
   vm.runInContext('THREE.ColorManagement.legacyMode=false', ctx); vm.runInContext(fs.readFileSync(ROOT + '/src/layout.js', 'utf8'), ctx);
-  let flat; const cache = src + '.flat.json';
-  if (fs.existsSync(cache)) flat = JSON.parse(fs.readFileSync(cache)), flat.seg = Float64Array.from(flat.seg), flat.segL = Uint32Array.from(flat.segL);
-  else {
-    const { LibreDwg, Dwg_File_Type } = await import('@mlightcad/libredwg-web');
-    const lib = await LibreDwg.create(NM + '@mlightcad/libredwg-web/wasm/');
-    const t0 = Date.now(), dwg = lib.dwg_read_data(new Uint8Array(fs.readFileSync(src)).buffer, /\.dxf$/i.test(src) ? Dwg_File_Type.DXF : Dwg_File_Type.DWG);
-    const db = lib.convert(dwg); lib.dwg_free(dwg);
-    flat = ctx.L2G.flatten(db); console.log('read + flatten', (Date.now() - t0) / 1000, 's');
-    fs.writeFileSync(cache, JSON.stringify(Object.assign({}, flat, { seg: Array.from(flat.seg), segL: Array.from(flat.segL) })));
+  const list = [];
+  for (const file of src.split(',')) {
+    let flat; const cache = file + '.flat.json';
+    if (fs.existsSync(cache)) flat = JSON.parse(fs.readFileSync(cache)), flat.seg = Float64Array.from(flat.seg), flat.segL = Uint32Array.from(flat.segL);
+    else {
+      const { LibreDwg, Dwg_File_Type } = await import('@mlightcad/libredwg-web');
+      const lib = await LibreDwg.create(NM + '@mlightcad/libredwg-web/wasm/');
+      const t0 = Date.now(), dwg = lib.dwg_read_data(new Uint8Array(fs.readFileSync(file)).buffer, /\.dxf$/i.test(file) ? Dwg_File_Type.DXF : Dwg_File_Type.DWG);
+      const db = lib.convert(dwg); lib.dwg_free(dwg);
+      flat = ctx.L2G.flatten(db); console.log(file, 'read + flatten', (Date.now() - t0) / 1000, 's');
+      fs.writeFileSync(cache, JSON.stringify(Object.assign({}, flat, { seg: Array.from(flat.seg), segL: Array.from(flat.segL) })));
+    }
+    list.push({ tag: /HVA|HVAC|MECH|DUCT/i.test(file) ? 'HVAC' : /LIGHT|ELE/i.test(file) ? 'Lighting' : 'Drawing ' + (list.length + 1), flat });
   }
+  const flat = ctx.L2G.merge(list);
   const L = ctx.L2G, crop = L.autoCrop(flat), st = L.layerStats(flat, crop), set = setFile ? JSON.parse(fs.readFileSync(setFile)) : {};
   const cr = set.crop || crop, roles = set.roles || {}; if (!set.roles) { flat.layers.forEach((n, i) => { const r = L.guessRole(n, st[i]); if (r !== 'ignore') roles[n] = r; }); L.suggestWalls(flat, cr, roles).forEach((n) => (roles[n] = 'wall')); }
   const byRole = {}; Object.entries(roles).forEach(([n, r]) => (byRole[r] = byRole[r] || []).push(n));
@@ -27,6 +32,7 @@ const ROOT = path.join(__dirname, '..'), NM = path.join(ROOT, 'node_modules') + 
   ctx.__a = { flat, cfg: Object.assign({}, set, { crop: cr, roles }) };
   const t1 = Date.now();
   const r = vm.runInContext('L2G.build(THREE, __a.flat, __a.cfg)', ctx);
+  if (set.title) r.root.name = set.title;
   let tris = 0; r.root.traverse((o) => { if (o.isMesh) tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; });
   console.log('build', (Date.now() - t1) / 1000, 's', JSON.stringify(r.stats), 'tris', Math.round(tris), 'clips', JSON.stringify(r.clips.map((c) => [c.name, c.tracks.length])), 'labels', r.labels.length);
   ctx.__r = r;

@@ -253,9 +253,9 @@
     }
     const M = (o) => new THREE.MeshStandardMaterial(Object.assign({ metalness: 0.1, roughness: 0.8 }, o));
     const mats = {
-      slab: M({ color: 0x8d8a84, roughness: 0.95 }), wall: M({ color: 0xe9e4da, roughness: 0.9 }), core: M({ color: 0xc9c3b8, roughness: 0.95 }),
+      slab: M({ color: 0xa8957a, roughness: 0.85 }), wall: M({ color: 0xe4dfd3, roughness: 0.9 }), core: M({ color: 0x9d988e, roughness: 0.95 }),
       glass: M({ color: 0x9fc6e8, metalness: 0.1, roughness: 0.1, transparent: true, opacity: 0.28, depthWrite: false }), column: M({ color: 0xb3ada2 }),
-      ceiling: M({ color: 0xf2f1ec, transparent: true, opacity: 0.18, depthWrite: false, side: THREE.DoubleSide }),
+      ceiling: M({ color: 0xf4f3ef, transparent: (cfg.ceilingOpacity || 0.18) < 1, opacity: cfg.ceilingOpacity || 0.18, depthWrite: (cfg.ceilingOpacity || 0.18) >= 0.6, side: THREE.DoubleSide }),
       supply: M({ color: 0x8fb4d9, metalness: 0.6, roughness: 0.4 }), return: M({ color: 0x9cc7a8, metalness: 0.55, roughness: 0.45 }), fresh: M({ color: 0x8fd0d0, metalness: 0.55, roughness: 0.45 }), exhaust: M({ color: 0xd2b98a, metalness: 0.55, roughness: 0.45 }),
       flange: M({ color: 0x6c7680, metalness: 0.8, roughness: 0.35 }), diffS: M({ color: 0xf4f6f8, metalness: 0.3, roughness: 0.4 }), diffR: M({ color: 0xd9dde0, metalness: 0.3, roughness: 0.5 }),
       light: M({ color: 0xfff3d6, emissive: 0xffe7b0, emissiveIntensity: 1.0, roughness: 0.4 }), equip: M({ color: 0x8f98a1, metalness: 0.5, roughness: 0.5 }), sprink: M({ color: 0xc0392b, metalness: 0.4, roughness: 0.5 })
@@ -295,7 +295,7 @@
       });
     })();
     // slab and ceiling: convex hull of the building lines (falls back to the area box)
-    Object.keys(byRole).forEach((r) => { const a = byRole[r], st = Math.max(1, Math.floor(a.length / 4000)); for (let i = 0; i < a.length; i += st) pts.push([a[i].ax, a[i].az]); });
+    if (pts.length < 6) Object.keys(byRole).forEach((r) => { const a = byRole[r], st = Math.max(1, Math.floor(a.length / 4000)); for (let i = 0; i < a.length; i += st) pts.push([a[i].ax, a[i].az]); });
     let hull = hull2(pts); if (hull.length < 3) hull = [[X(crop[0]), Z(crop[1])], [X(crop[2]), Z(crop[1])], [X(crop[2]), Z(crop[3])], [X(crop[0]), Z(crop[3])]];
     const shape = new THREE.Shape(hull.map((p) => new THREE.Vector2(p[0], -p[1])));
     const slabG = new THREE.ExtrudeGeometry(shape, { depth: H.slab, bevelEnabled: false }); slabG.rotateX(-Math.PI / 2); slabG.translate(0, -H.slab, 0);
@@ -303,6 +303,18 @@
     const ceilG = new THREE.ShapeGeometry(shape); ceilG.rotateX(-Math.PI / 2); ceilG.translate(0, H.ceiling, 0);
     const ceil = new THREE.Mesh(ceilG, mats.ceiling); ceil.name = 'Suspended ceiling'; ceil.userData.ceiling = true; gCeil.add(ceil);
     add(gShell, mWall); add(gShell, mCore); add(gShell, mGlass); add(gShell, mCol);
+    // 600 mm floor tiles and ceiling grid, clipped to the floor plate
+    if (cfg.grids !== false) {
+      const mT = Mesh('Floor tile joints', M({ color: 0x6f6252, roughness: 0.9 })), mG = Mesh('Ceiling grid (T-bar)', M({ color: 0xd9d9d6, metalness: 0.3, roughness: 0.5 }));
+      let xa = Infinity, xb = -Infinity, za = Infinity, zb = -Infinity; hull.forEach((p) => { xa = Math.min(xa, p[0]); xb = Math.max(xb, p[0]); za = Math.min(za, p[1]); zb = Math.max(zb, p[1]); });
+      // clip a line to the convex floor plate (Cyrus–Beck)
+      const clip = (ax, az, bx, bz) => { let t0 = 0, t1 = 1; const dx = bx - ax, dz = bz - az; for (let i = 0; i < hull.length; i++) { const p = hull[i], q = hull[(i + 1) % hull.length], nx = q[1] - p[1], nz = p[0] - q[0], den = (nx * dx + nz * dz) * orientS, num = (nx * (ax - p[0]) + nz * (az - p[1])) * orientS; if (Math.abs(den) < 1e-12) { if (num > 0) return null; continue; } const t = -num / den; if (den < 0) t0 = Math.max(t0, t); else t1 = Math.min(t1, t); if (t0 >= t1) return null; } return [ax + dx * t0, az + dz * t0, ax + dx * t1, az + dz * t1]; };
+      let ar = 0; for (let i = 0; i < hull.length; i++) { const p = hull[i], q = hull[(i + 1) % hull.length]; ar += p[0] * q[1] - q[0] * p[1]; } const orientS = ar > 0 ? 1 : -1;
+      const lines = (step, fn) => { for (let x = Math.ceil(xa / step) * step; x <= xb; x += step) fn(x, za - 1, x, zb + 1); for (let z = Math.ceil(za / step) * step; z <= zb; z += step) fn(xa - 1, z, xb + 1, z); };
+      lines(0.6, (a, b, c, d) => { const L = clip(a, b, c, d); if (L) mT.box(L[0], L[1], L[2], L[3], 0.012, 0.001, 0.004); });
+      lines(0.6, (a, b, c, d) => { const L = clip(a, b, c, d); if (L) mG.box(L[0], L[1], L[2], L[3], 0.024, H.ceiling - 0.03, H.ceiling - 0.002); });
+      add(gShell, mT); add(gCeil, mG);
+    }
 
     // ducts
     const tags = [];
@@ -324,14 +336,22 @@
         const hmm = tg ? tg.h : Math.max(150, Math.min(600, Math.round(wmm * 0.5 / 50) * 50)), h = hmm / 1000;
         if (tg) stats.ductTagged++;
         const y0 = tg && tg.bod ? tg.bod : H.ductBottom, y1 = y0 + h, cls = L2G.smacna(Math.max(wmm, hmm));
-        mb.box(p.x0, p.z0, p.x1, p.z1, p.w, y0, y1); stats.ducts++;
-        const len = Math.hypot(p.x1 - p.x0, p.z1 - p.z0), ux = (p.x1 - p.x0) / len, uz = (p.z1 - p.z0) / len, f = cls.flange;
-        for (let s = 1.2; s < len - 0.1; s += 1.2) { const x = p.x0 + ux * s, z = p.z0 + uz * s; flanges.box(x - ux * 0.012, z - uz * 0.012, x + ux * 0.012, z + uz * 0.012, p.w + 2 * f, y0 - f, y1 + f); }
-        if (cls.mid) for (let s = 0.6; s < len - 0.1; s += 1.2) { const x = p.x0 + ux * s, z = p.z0 + uz * s; flanges.box(x - ux * 0.025, z - uz * 0.025, x + ux * 0.025, z + uz * 0.025, p.w + 0.1, y0 - 0.05, y1 + 0.05); }
-        runs.push({ sys, x0: p.x0, z0: p.z0, x1: p.x1, z1: p.z1, w: p.w, h, y: (y0 + y1) / 2, len, tag: tg, cls });
+        stats.ducts++;
+        const len = Math.hypot(p.x1 - p.x0, p.z1 - p.z0);
+        runs.push({ sys, x0: p.x0, z0: p.z0, x1: p.x1, z1: p.z1, w: p.w, h, y0, y1, y: (y0 + y1) / 2, len, tag: tg, cls, mb });
       });
-      add(gDuct, mb);
     });
+    stats.bod = runs.filter((r) => r.tag && r.tag.bod).length;
+    orient(runs);
+    runs.forEach((r) => {
+      // run ends that meet another run are carried into the corner, so elbows and tees close up
+      const ux = (r.x1 - r.x0) / r.len, uz = (r.z1 - r.z0) / r.len, e0 = Math.min(0.6, r.c0 / 2), e1 = Math.min(0.6, r.c1 / 2);
+      r.mb.box(r.x0 - ux * e0, r.z0 - uz * e0, r.x1 + ux * e1, r.z1 + uz * e1, r.w, r.y0, r.y1);
+      const f = r.cls.flange;
+      for (let s = 1.2; s < r.len - 0.1; s += 1.2) { const x = r.x0 + ux * s, z = r.z0 + uz * s; flanges.box(x - ux * 0.012, z - uz * 0.012, x + ux * 0.012, z + uz * 0.012, r.w + 2 * f, r.y0 - f, r.y1 + f); }
+      if (r.cls.mid) for (let s = 0.6; s < r.len - 0.1; s += 1.2) { const x = r.x0 + ux * s, z = r.z0 + uz * s; flanges.box(x - ux * 0.025, z - uz * 0.025, x + ux * 0.025, z + uz * 0.025, r.w + 0.1, r.y0 - 0.05, r.y1 + 0.05); }
+    });
+    Object.values(dMesh).forEach((mb) => add(gDuct, mb));
     add(gDuct, flanges);
     // one label per tag, on its nearest duct
     const tagUsed = new Set();
@@ -374,8 +394,7 @@
     const Tf = 1.6, colors = { supply: 0x4aa3ff, return: 0x58c98b, fresh: 0x2fd3d3, exhaust: 0xe0a640 };
     const pm = {}; Object.keys(colors).forEach((k) => (pm[k] = new THREE.MeshBasicMaterial({ color: colors[k] })));
     const pg = new THREE.SphereGeometry(1, 8, 6);
-    stats.bod = runs.filter((r) => r.tag && r.tag.bod).length;
-    const order = orient(runs);
+    const order = runs;
     const budget = cfg.maxParticles || 1600, totalLen = runs.reduce((s, r) => s + r.len, 0) || 1, spacing = Math.max(0.9, totalLen / budget);
     order.forEach((r) => {
       const n = Math.max(1, Math.round(r.len / spacing)), rad = Math.max(0.035, Math.min(r.w, r.h) * 0.16);
@@ -406,12 +425,12 @@
 
   // orient duct runs: connect run ends that touch, start from the widest run of each network
   function orient(runs) {
-    const n = runs.length, ends = []; runs.forEach((r, i) => { r.flip = false; r.dist = 0; ends.push([r.x0, r.z0, i, 0], [r.x1, r.z1, i, 1]); });
+    const n = runs.length, ends = []; runs.forEach((r, i) => { r.flip = false; r.dist = 0; r.c0 = 0; r.c1 = 0; ends.push([r.x0, r.z0, i, 0], [r.x1, r.z1, i, 1]); });
     const nb = runs.map(() => []);
     for (let a = 0; a < ends.length; a++) for (let b = a + 1; b < ends.length; b++) {
       const A = ends[a], Bq = ends[b]; if (A[2] === Bq[2] || runs[A[2]].sys !== runs[Bq[2]].sys) continue;
       const tol = Math.max(runs[A[2]].w, runs[Bq[2]].w) * 0.75 + 0.35; if (Math.abs(A[0] - Bq[0]) > tol || Math.abs(A[1] - Bq[1]) > tol) continue;
-      if (Math.hypot(A[0] - Bq[0], A[1] - Bq[1]) <= tol) { nb[A[2]].push([Bq[2], A[3], Bq[3]]); nb[Bq[2]].push([A[2], Bq[3], A[3]]); }
+      if (Math.hypot(A[0] - Bq[0], A[1] - Bq[1]) <= tol) { nb[A[2]].push([Bq[2], A[3], Bq[3]]); nb[Bq[2]].push([A[2], Bq[3], A[3]]); const ra = runs[A[2]], rb = runs[Bq[2]]; ra['c' + A[3]] = Math.max(ra['c' + A[3]], rb.w); rb['c' + Bq[3]] = Math.max(rb['c' + Bq[3]], ra.w); }
     }
     const seen = new Array(n).fill(false), idx = runs.map((r, i) => i).sort((a, b) => runs[b].w * runs[b].h - runs[a].w * runs[a].h);
     idx.forEach((s) => {
