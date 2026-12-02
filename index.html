@@ -52,6 +52,7 @@ h1{font-size:clamp(30px,4vw,44px)}h2{font-size:24px}h3{font-size:17px}
 #lView .lbl[title]{pointer-events:auto;cursor:help}
 .lbl{font:600 11.5px/1.2 Barlow,sans-serif;color:#fff;background:rgba(18,22,26,.78);border:1px solid rgba(255,255,255,.18);padding:2px 6px;border-radius:4px;white-space:nowrap;transform:translateY(-6px)}
 .chip.held{opacity:.5}
+.legend{position:absolute;right:12px;top:120px;z-index:4;max-width:330px;background:rgba(18,23,28,.86);color:#e8ecef;border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.35}.legend summary{cursor:pointer;font-weight:600}.legend .lg{display:flex;gap:8px;align-items:flex-start;margin-top:6px}.legend .lg i{flex:none;width:12px;height:12px;border-radius:50%;margin-top:3px;border:1px solid rgba(255,255,255,.4)}
 .walkpad{position:absolute;right:12px;bottom:150px;z-index:5;display:flex;flex-direction:column;align-items:flex-end;gap:6px;color:#dfe4e8}.walkpad .pad{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,44px);gap:4px}.walkpad .pad button{min-height:44px;padding:0;font-size:18px;background:rgba(20,26,32,.75);color:#fff;border-color:rgba(255,255,255,.25)}.walkpad .pad [data-k=f]{grid-column:2}.walkpad .pad [data-k=l]{grid-column:1;grid-row:2}.walkpad .pad [data-k=b]{grid-column:2;grid-row:2}.walkpad .pad [data-k=r]{grid-column:3;grid-row:2}
 .lbl.sub{background:#ffd24a;color:#1a1a1a;border:0;padding:1px 5px}
 .hud{position:absolute;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;z-index:2}
@@ -144,6 +145,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
 
 <main class="band work">
   <section class="stage" id="stage" aria-label="3D viewer">
+    <div class="legend" id="legend" hidden></div>
     <div class="walkpad" id="walkPad" hidden aria-label="Walk controls"><span class="small">Drag to look · W A S D or arrows to walk · Shift = faster · Esc = stop</span><div class="pad"><button type="button" data-k="f" aria-label="Forward">▲</button><button type="button" data-k="l" aria-label="Left">◀</button><button type="button" data-k="b" aria-label="Back">▼</button><button type="button" data-k="r" aria-label="Right">▶</button></div></div>
     <div class="hud t">
       <div class="meta"><b id="mTitle">Economizer</b><span id="mStats">—</span></div>
@@ -286,6 +288,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
     <div class="asm-v">
       <div id="lPlanWrap"><canvas id="lPlan" aria-label="Plan of the drawing"></canvas></div>
       <div id="lView" hidden style="position:absolute;inset:0"></div>
+      <div class="legend" id="lLegend" hidden></div>
       <div class="hud t"><div class="row"><span class="seg"><button id="lTabPlan" type="button" class="on">Plan</button><button id="lTab3d" type="button">3D</button></span></div></div>
       <div class="hud b"><div class="row">
         <label class="chip"><input type="checkbox" id="lExplode"> Exploded by trade</label><label class="chip"><input type="checkbox" id="lAir" checked> Airflow</label>
@@ -2067,6 +2070,8 @@ G.P2G = P2G;
     light: { label: 'Light fittings (blocks)', color: '#ffd36b' },
     light_linear: { label: 'Linear lights (lines)', color: '#ffe9a8' },
     equipment: { label: 'HVAC equipment, FCUs (blocks)', color: '#ff9a62' },
+    cable: { label: 'Lighting circuits (cable lines)', color: '#ffb347' },
+    cable_emergency: { label: 'Emergency lighting circuits', color: '#ff4d4d' },
     sprinkler: { label: 'Sprinklers (blocks)', color: '#ff6b6b' },
     tag: { label: 'Duct tags (text)', color: '#c7a6ff' },
     room: { label: 'Room names (text)', color: '#ffffff' }
@@ -2086,6 +2091,7 @@ G.P2G = P2G;
     if (has(last, /(RETURN|RET-DUCT|-RA\b|RA-DUCT)/) && !/WATER|PIPE|CHW/.test(last) && seg && /DUCT|HVAC/.test(n)) return 'duct_return';
     if (has(last, /(SUPP|SUPPLY)/) && !/WATER|PIPE|CHW|FIRE|SUPPORT/.test(last) && /DUCT|HVAC/.test(n) && seg) return 'duct_supply';
     if (has(last, /(FCU|AHU|FAHU|EQPM|EQUIP|VAV)/) && /HVAC|MECH|ACON|M-/.test(n) && ins) return 'equipment';
+    if (has(last, /(CIRC|HOME.?RUN|CABLE|WIRING)/) && /E-|ELEC|POWR|POWER|LIGHT|EL/.test(last) && seg && !/TAG|TEXT|TRAY|LADDER/.test(last)) return /EMG|EMERG|EM-|ESS/.test(last) ? 'cable_emergency' : 'cable';
     if (has(last, /(STRIP|LINEAR)/) && /LIGHT|EL/.test(n)) return seg ? 'light_linear' : ins ? 'light' : 'ignore';
     if (has(last, /(LIGHT|LIHGT|LUMIN|C-ELEC|EXIT|DOWNL|SPOT)/) && ins) return 'light';
     if (has(last, /(SPRN|SPRINK|FF-SS|RSP|P\.?SPR)/) && ins) return 'sprinkler';
@@ -2351,6 +2357,15 @@ G.P2G = P2G;
     stats.equipment = mEq.count;
     (insBy.sprinkler || []).forEach((r) => { const x = X(r.x), z = Z(r.y); mSp.box(x - 0.025, z, x + 0.025, z, 0.05, H.ceiling - 0.06, H.ceiling + 0.15); });
     add(gCeil, mDS); add(gCeil, mDR); add(gCeil, mLt); add(gDuct, mEq); add(gCeil, mSp);
+    // lighting circuits: the drawn circuit lines become cables lying just above the ceiling, linking the fittings
+    const cab = [];
+    [['cable', M({ color: 0xf0a020, roughness: 0.6 }), 'Lighting cables'], ['cable_emergency', M({ color: 0xd63a3a, roughness: 0.6 }), 'Emergency lighting cables']].forEach(([ro, mt, nm], k) => {
+      const segs = (byRole[ro] || []).filter((q) => q.len > 0.02); if (!segs.length) return;
+      const mb = Mesh(nm, mt), y = H.ceiling + 0.04 + k * 0.03;
+      segs.forEach((q) => { mb.box(q.ax, q.az, q.bx, q.bz, 0.025, y - 0.0125, y + 0.0125); cab.push({ q, y, k }); });
+      add(gCeil, mb);
+    });
+    stats.cables = cab.length;
     // room names
     const rooms = (txtBy.room || []).filter((t) => t.t.length >= 3 && /[A-Za-z]{3}/.test(t.t)).slice(0, 400);
     rooms.forEach((t) => labels.push({ text: t.t, pos: [X(t.x), 1.2, Z(t.y)], kind: 'room' }));
@@ -2391,10 +2406,29 @@ G.P2G = P2G;
       for (let s = 0; s <= 8; s++) { const t = (s / 8) * Tf, f = ((t + ph) / Tf) % 1; times.push(t); vals.push(d.x, y0 + (y1 - y0) * f, d.z); const g = 0.04 + 0.08 * (d.k === 'S' ? f : 1 - f); sc.push(g, g, g); }
       tracks.push(new THREE.VectorKeyframeTrack(m.uuid + '.position', times, vals), new THREE.VectorKeyframeTrack(m.uuid + '.scale', times, sc));
     });
+    // electricity: small sparks running along the circuit cables
+    if (cab.length) {
+      const sg = new THREE.SphereGeometry(1, 6, 4), sm = [new THREE.MeshBasicMaterial({ color: 0xffe066 }), new THREE.MeshBasicMaterial({ color: 0xff8080 })];
+      const tot = cab.reduce((a, c) => a + c.q.len, 0), every = Math.max(1.2, tot / 500); let acc = 0;
+      cab.forEach((c) => {
+        acc += c.q.len; while (acc >= every) { acc -= every; const f0 = Math.max(0, 1 - acc / c.q.len - 0.5 * every / c.q.len), f1 = Math.min(1, f0 + Math.min(1, every / c.q.len));
+          const m = new THREE.Mesh(sg, sm[c.k]); m.scale.setScalar(0.03); m.name = 'electricity'; flows.add(m);
+          const v = [c.q.ax + (c.q.bx - c.q.ax) * f0, c.y, c.q.az + (c.q.bz - c.q.az) * f0, c.q.ax + (c.q.bx - c.q.ax) * f1, c.y, c.q.az + (c.q.bz - c.q.az) * f1];
+          m.position.set(v[0], v[1], v[2]); tracks.push(new THREE.VectorKeyframeTrack(m.uuid + '.position', [0, Tf], v)); }
+      });
+    }
     if (tracks.length) clips.push(new THREE.AnimationClip('FlueGas', Tf, tracks));
 
+    const legend = [];
+    const LG = { supply: ['#4aa3ff', 'Blue balls in ducts — supply air (cooled air going to the rooms)'], return: ['#58c98b', 'Green balls in ducts — return air (room air going back to the fan coil)'], fresh: ['#2fd3d3', 'Cyan balls — fresh outdoor air'], exhaust: ['#e0a640', 'Brown balls — exhaust air (toilets, pantry) going out'] };
+    Object.keys(LG).forEach((k) => { if (runs.some((r) => r.sys === k)) legend.push(LG[k]); });
+    if (diffs.some((d) => d.k === 'S')) legend.push(['#9fd0ff', 'Light-blue puffs below the ceiling — air blown into the room by supply diffusers']);
+    if (diffs.some((d) => d.k === 'R')) legend.push(['#9ee6b8', 'Light-green puffs rising — room air drawn into return grilles']);
+    if (cab.some((c) => !c.k)) legend.push(['#f0a020', 'Orange lines above the ceiling — lighting cables; yellow sparks = current']);
+    if (cab.some((c) => c.k)) legend.push(['#d63a3a', 'Red lines — emergency lighting cables']);
+    if (stats.lights) legend.push(['#fff3d6', 'Glowing panels and spots — light fittings']);
     const box = new THREE.Box3().setFromObject(root);
-    return { root, clips, labels, stats, warn, runs, groups: { shell: gShell, ceiling: gCeil, ducts: gDuct, flows, ceil }, box, crop, heights: H };
+    return { root, clips, labels, stats, warn, runs, legend, groups: { shell: gShell, ceiling: gCeil, ducts: gDuct, flows, ceil }, box, crop, heights: H };
   };
 
   // orient duct runs: connect run ends that touch, start from the widest run of each network
@@ -2545,6 +2579,14 @@ function disposeBuilt() {
   scene.remove(built.root); if (mixer) mixer.stopAllAction();
   if (selBox) { scene.remove(selBox); selBox = null; }
 }
+// "What am I seeing?" — a colour key for models that carry meta.legend [[colour, text], …]
+function showKey(sel, items) {
+  const el = $(sel); if (!el) return; el.innerHTML = '';
+  if (!Array.isArray(items) || !items.length) { el.hidden = true; return; }
+  const d = document.createElement('details'); d.open = innerWidth > 900; const sm = document.createElement('summary'); sm.textContent = 'What am I seeing?'; d.appendChild(sm);
+  items.forEach(([c, t]) => { const r = document.createElement('div'); r.className = 'lg'; const i = document.createElement('i'); i.style.background = c; const sp = document.createElement('span'); sp.textContent = t; r.append(i, sp); d.appendChild(r); });
+  el.appendChild(d); el.hidden = false;
+}
 function build() {
   let r;
   try { r = P2G.build(THREE, data); } catch (e) { setStatus('#bStatus', 'Build failed: ' + e.message, true); return false; }
@@ -2560,7 +2602,7 @@ function build() {
   document.querySelectorAll('#anims [data-clip]').forEach((cb) => { cb.disabled = !actions[cb.dataset.clip]; }); syncClips(true);
   applyWire(); fit();
   let tris = 0; r.root.traverse((o) => { if (o.isMesh) tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; });
-  $('#mTitle').textContent = (data.meta && data.meta.title) || 'Model';
+  $('#mTitle').textContent = (data.meta && data.meta.title) || 'Model'; showKey('#legend', data.meta && data.meta.legend);
   $('#mStats').textContent = `${data.parts.length} parts · ${Math.round(tris / 1000)}k triangles · ${r.clips.length} animations`;
   dirty = false; $('#bBuild').textContent = 'Build 3D';
   if (selId) select(selId, false);
@@ -2885,7 +2927,7 @@ async function floorData() {
   let r = null; for (const u of ['examples/office-floor.glb', 'https://khalecl.github.io/patent2glb/examples/office-floor.glb']) { try { r = await fetch(u); if (r.ok) break; } catch (e) { r = null; } }
   if (!r || !r.ok) throw new Error('the floor model could not be loaded' + (r ? ' (' + r.status + ')' : '') + '. Open the GitHub Pages version.');
   const u = new Uint8Array(await r.arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
-  return { meta: { title: 'Office floor — HVAC & lighting (sample)', source: 'Made with Layout → GLB from the HVAC and lighting DWGs of an office floor. Names and references left out.', units: 'm' },
+  return { meta: { legend: [["#4aa3ff", "Blue balls in ducts \u2014 supply air (cooled air going to the rooms)"], ["#58c98b", "Green balls in ducts \u2014 return air (room air going back to the fan coil)"], ["#2fd3d3", "Cyan balls \u2014 fresh outdoor air"], ["#e0a640", "Brown balls \u2014 exhaust air (toilets, pantry) going out"], ["#9fd0ff", "Light-blue puffs below the ceiling \u2014 air blown into the room by supply diffusers"], ["#9ee6b8", "Light-green puffs rising \u2014 room air drawn into return grilles"], ["#f0a020", "Orange lines above the ceiling \u2014 lighting cables; yellow sparks = current"], ["#d63a3a", "Red lines \u2014 emergency lighting cables"], ["#fff3d6", "Glowing panels and spots \u2014 light fittings"]], title: 'Office floor — HVAC & lighting (sample)', source: 'Made with Layout → GLB from the HVAC and lighting DWGs of an office floor. Names and references left out.', units: 'm' },
     parts: [{ id: 'floor', type: 'glb', label: 'Office floor', ref: '', size: [], pos: [0, 0, 0], connections: [], params: { asset: 'office_floor', clips: { Exploded: 'explode', FlueGas: 'run' } } }],
     flows: { gas: [], water: [] }, assets: { office_floor: 'data:model/gltf-binary;base64,' + btoa(s) } };
 }
@@ -4015,7 +4057,8 @@ function build3D() {
   const sz = r.box.getSize(new THREE.Vector3()), c = r.box.getCenter(new THREE.Vector3()), d = Math.max(sz.x, sz.z) * 0.6;
   lCam.position.set(c.x + d * 0.45, c.y + d * 0.55, c.z + d * 0.75); lCtl.target.copy(c); lCtl.update();
   const s = r.stats;
-  $('#lStats').textContent = `${s.walls} wall pieces · ${s.glazing} glazing · ${s.columns} columns · ${s.ducts} duct runs (${s.ductTagged} sized from their tags, ${s.bod} at their BOD level) · ${s.diffusers} diffusers and grilles · ${s.lights} light fittings · ${s.equipment} units · built in ${Math.round(performance.now() - t0)} ms`;
+  showKey('#lLegend', r.legend);
+  $('#lStats').textContent = `${s.cables ? s.cables + ' cable pieces · ' : ''}${s.walls} wall pieces · ${s.glazing} glazing · ${s.columns} columns · ${s.ducts} duct runs (${s.ductTagged} sized from their tags, ${s.bod} at their BOD level) · ${s.diffusers} diffusers and grilles · ${s.lights} light fittings · ${s.equipment} units · built in ${Math.round(performance.now() - t0)} ms`;
   lSt('Built. Check the model, change roles or heights and build again, then download the .glb.');
 }
 function lSync() {

@@ -93,6 +93,8 @@
     light: { label: 'Light fittings (blocks)', color: '#ffd36b' },
     light_linear: { label: 'Linear lights (lines)', color: '#ffe9a8' },
     equipment: { label: 'HVAC equipment, FCUs (blocks)', color: '#ff9a62' },
+    cable: { label: 'Lighting circuits (cable lines)', color: '#ffb347' },
+    cable_emergency: { label: 'Emergency lighting circuits', color: '#ff4d4d' },
     sprinkler: { label: 'Sprinklers (blocks)', color: '#ff6b6b' },
     tag: { label: 'Duct tags (text)', color: '#c7a6ff' },
     room: { label: 'Room names (text)', color: '#ffffff' }
@@ -112,6 +114,7 @@
     if (has(last, /(RETURN|RET-DUCT|-RA\b|RA-DUCT)/) && !/WATER|PIPE|CHW/.test(last) && seg && /DUCT|HVAC/.test(n)) return 'duct_return';
     if (has(last, /(SUPP|SUPPLY)/) && !/WATER|PIPE|CHW|FIRE|SUPPORT/.test(last) && /DUCT|HVAC/.test(n) && seg) return 'duct_supply';
     if (has(last, /(FCU|AHU|FAHU|EQPM|EQUIP|VAV)/) && /HVAC|MECH|ACON|M-/.test(n) && ins) return 'equipment';
+    if (has(last, /(CIRC|HOME.?RUN|CABLE|WIRING)/) && /E-|ELEC|POWR|POWER|LIGHT|EL/.test(last) && seg && !/TAG|TEXT|TRAY|LADDER/.test(last)) return /EMG|EMERG|EM-|ESS/.test(last) ? 'cable_emergency' : 'cable';
     if (has(last, /(STRIP|LINEAR)/) && /LIGHT|EL/.test(n)) return seg ? 'light_linear' : ins ? 'light' : 'ignore';
     if (has(last, /(LIGHT|LIHGT|LUMIN|C-ELEC|EXIT|DOWNL|SPOT)/) && ins) return 'light';
     if (has(last, /(SPRN|SPRINK|FF-SS|RSP|P\.?SPR)/) && ins) return 'sprinkler';
@@ -377,6 +380,15 @@
     stats.equipment = mEq.count;
     (insBy.sprinkler || []).forEach((r) => { const x = X(r.x), z = Z(r.y); mSp.box(x - 0.025, z, x + 0.025, z, 0.05, H.ceiling - 0.06, H.ceiling + 0.15); });
     add(gCeil, mDS); add(gCeil, mDR); add(gCeil, mLt); add(gDuct, mEq); add(gCeil, mSp);
+    // lighting circuits: the drawn circuit lines become cables lying just above the ceiling, linking the fittings
+    const cab = [];
+    [['cable', M({ color: 0xf0a020, roughness: 0.6 }), 'Lighting cables'], ['cable_emergency', M({ color: 0xd63a3a, roughness: 0.6 }), 'Emergency lighting cables']].forEach(([ro, mt, nm], k) => {
+      const segs = (byRole[ro] || []).filter((q) => q.len > 0.02); if (!segs.length) return;
+      const mb = Mesh(nm, mt), y = H.ceiling + 0.04 + k * 0.03;
+      segs.forEach((q) => { mb.box(q.ax, q.az, q.bx, q.bz, 0.025, y - 0.0125, y + 0.0125); cab.push({ q, y, k }); });
+      add(gCeil, mb);
+    });
+    stats.cables = cab.length;
     // room names
     const rooms = (txtBy.room || []).filter((t) => t.t.length >= 3 && /[A-Za-z]{3}/.test(t.t)).slice(0, 400);
     rooms.forEach((t) => labels.push({ text: t.t, pos: [X(t.x), 1.2, Z(t.y)], kind: 'room' }));
@@ -417,10 +429,29 @@
       for (let s = 0; s <= 8; s++) { const t = (s / 8) * Tf, f = ((t + ph) / Tf) % 1; times.push(t); vals.push(d.x, y0 + (y1 - y0) * f, d.z); const g = 0.04 + 0.08 * (d.k === 'S' ? f : 1 - f); sc.push(g, g, g); }
       tracks.push(new THREE.VectorKeyframeTrack(m.uuid + '.position', times, vals), new THREE.VectorKeyframeTrack(m.uuid + '.scale', times, sc));
     });
+    // electricity: small sparks running along the circuit cables
+    if (cab.length) {
+      const sg = new THREE.SphereGeometry(1, 6, 4), sm = [new THREE.MeshBasicMaterial({ color: 0xffe066 }), new THREE.MeshBasicMaterial({ color: 0xff8080 })];
+      const tot = cab.reduce((a, c) => a + c.q.len, 0), every = Math.max(1.2, tot / 500); let acc = 0;
+      cab.forEach((c) => {
+        acc += c.q.len; while (acc >= every) { acc -= every; const f0 = Math.max(0, 1 - acc / c.q.len - 0.5 * every / c.q.len), f1 = Math.min(1, f0 + Math.min(1, every / c.q.len));
+          const m = new THREE.Mesh(sg, sm[c.k]); m.scale.setScalar(0.03); m.name = 'electricity'; flows.add(m);
+          const v = [c.q.ax + (c.q.bx - c.q.ax) * f0, c.y, c.q.az + (c.q.bz - c.q.az) * f0, c.q.ax + (c.q.bx - c.q.ax) * f1, c.y, c.q.az + (c.q.bz - c.q.az) * f1];
+          m.position.set(v[0], v[1], v[2]); tracks.push(new THREE.VectorKeyframeTrack(m.uuid + '.position', [0, Tf], v)); }
+      });
+    }
     if (tracks.length) clips.push(new THREE.AnimationClip('FlueGas', Tf, tracks));
 
+    const legend = [];
+    const LG = { supply: ['#4aa3ff', 'Blue balls in ducts — supply air (cooled air going to the rooms)'], return: ['#58c98b', 'Green balls in ducts — return air (room air going back to the fan coil)'], fresh: ['#2fd3d3', 'Cyan balls — fresh outdoor air'], exhaust: ['#e0a640', 'Brown balls — exhaust air (toilets, pantry) going out'] };
+    Object.keys(LG).forEach((k) => { if (runs.some((r) => r.sys === k)) legend.push(LG[k]); });
+    if (diffs.some((d) => d.k === 'S')) legend.push(['#9fd0ff', 'Light-blue puffs below the ceiling — air blown into the room by supply diffusers']);
+    if (diffs.some((d) => d.k === 'R')) legend.push(['#9ee6b8', 'Light-green puffs rising — room air drawn into return grilles']);
+    if (cab.some((c) => !c.k)) legend.push(['#f0a020', 'Orange lines above the ceiling — lighting cables; yellow sparks = current']);
+    if (cab.some((c) => c.k)) legend.push(['#d63a3a', 'Red lines — emergency lighting cables']);
+    if (stats.lights) legend.push(['#fff3d6', 'Glowing panels and spots — light fittings']);
     const box = new THREE.Box3().setFromObject(root);
-    return { root, clips, labels, stats, warn, runs, groups: { shell: gShell, ceiling: gCeil, ducts: gDuct, flows, ceil }, box, crop, heights: H };
+    return { root, clips, labels, stats, warn, runs, legend, groups: { shell: gShell, ceiling: gCeil, ducts: gDuct, flows, ceil }, box, crop, heights: H };
   };
 
   // orient duct runs: connect run ends that touch, start from the widest run of each network

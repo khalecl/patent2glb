@@ -117,7 +117,8 @@ function build3D() {
   const sz = r.box.getSize(new THREE.Vector3()), c = r.box.getCenter(new THREE.Vector3()), d = Math.max(sz.x, sz.z) * 0.6;
   lCam.position.set(c.x + d * 0.45, c.y + d * 0.55, c.z + d * 0.75); lCtl.target.copy(c); lCtl.update();
   const s = r.stats;
-  $('#lStats').textContent = `${s.walls} wall pieces · ${s.glazing} glazing · ${s.columns} columns · ${s.ducts} duct runs (${s.ductTagged} sized from their tags, ${s.bod} at their BOD level) · ${s.diffusers} diffusers and grilles · ${s.lights} light fittings · ${s.equipment} units · built in ${Math.round(performance.now() - t0)} ms`;
+  showKey('#lLegend', r.legend);
+  $('#lStats').textContent = `${s.cables ? s.cables + ' cable pieces · ' : ''}${s.walls} wall pieces · ${s.glazing} glazing · ${s.columns} columns · ${s.ducts} duct runs (${s.ductTagged} sized from their tags, ${s.bod} at their BOD level) · ${s.diffusers} diffusers and grilles · ${s.lights} light fittings · ${s.equipment} units · built in ${Math.round(performance.now() - t0)} ms`;
   lSt('Built. Check the model, change roles or heights and build again, then download the .glb.');
 }
 function lSync() {

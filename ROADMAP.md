@@ -64,3 +64,7 @@ Researched from manufacturer and standards pages (API 610 types, KSB ring-sectio
 - **Walk inside** (main view, any model): eye height 1.6 m, drag to look, W A S D / arrows / on-screen pad, Shift faster, Esc stops; walls stop you (ray at 1.0 m); starts at the most open spot near the middle.
 - Layout → GLB: duct ends carried into elbows and tees, 600 mm floor-tile joints and ceiling T-bar grid clipped to the floor plate, floor finish and core colours, `ceilingOpacity`.
 - Example `examples/office-floor.glb` (`#ex=floor`), generic names only; loaded on demand so the page stays light.
+
+## Done — colour key and lighting cables (2 Dec 2026)
+- "What am I seeing?" key in the main view for models with `meta.legend` ([[colour, text], …]) and in Layout → GLB (built from what the floor contains).
+- Layout → GLB roles `cable` and `cable_emergency`: the drawn lighting circuit lines become cables just above the ceiling (orange normal, red emergency) with sparks running along them in the running animation. Office floor example rebuilt with 619 cable pieces.

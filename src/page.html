@@ -52,6 +52,7 @@ h1{font-size:clamp(30px,4vw,44px)}h2{font-size:24px}h3{font-size:17px}
 #lView .lbl[title]{pointer-events:auto;cursor:help}
 .lbl{font:600 11.5px/1.2 Barlow,sans-serif;color:#fff;background:rgba(18,22,26,.78);border:1px solid rgba(255,255,255,.18);padding:2px 6px;border-radius:4px;white-space:nowrap;transform:translateY(-6px)}
 .chip.held{opacity:.5}
+.legend{position:absolute;right:12px;top:120px;z-index:4;max-width:330px;background:rgba(18,23,28,.86);color:#e8ecef;border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.35}.legend summary{cursor:pointer;font-weight:600}.legend .lg{display:flex;gap:8px;align-items:flex-start;margin-top:6px}.legend .lg i{flex:none;width:12px;height:12px;border-radius:50%;margin-top:3px;border:1px solid rgba(255,255,255,.4)}
 .walkpad{position:absolute;right:12px;bottom:150px;z-index:5;display:flex;flex-direction:column;align-items:flex-end;gap:6px;color:#dfe4e8}.walkpad .pad{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,44px);gap:4px}.walkpad .pad button{min-height:44px;padding:0;font-size:18px;background:rgba(20,26,32,.75);color:#fff;border-color:rgba(255,255,255,.25)}.walkpad .pad [data-k=f]{grid-column:2}.walkpad .pad [data-k=l]{grid-column:1;grid-row:2}.walkpad .pad [data-k=b]{grid-column:2;grid-row:2}.walkpad .pad [data-k=r]{grid-column:3;grid-row:2}
 .lbl.sub{background:#ffd24a;color:#1a1a1a;border:0;padding:1px 5px}
 .hud{position:absolute;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;z-index:2}
@@ -144,6 +145,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
 
 <main class="band work">
   <section class="stage" id="stage" aria-label="3D viewer">
+    <div class="legend" id="legend" hidden></div>
     <div class="walkpad" id="walkPad" hidden aria-label="Walk controls"><span class="small">Drag to look · W A S D or arrows to walk · Shift = faster · Esc = stop</span><div class="pad"><button type="button" data-k="f" aria-label="Forward">▲</button><button type="button" data-k="l" aria-label="Left">◀</button><button type="button" data-k="b" aria-label="Back">▼</button><button type="button" data-k="r" aria-label="Right">▶</button></div></div>
     <div class="hud t">
       <div class="meta"><b id="mTitle">Economizer</b><span id="mStats">—</span></div>
@@ -286,6 +288,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
     <div class="asm-v">
       <div id="lPlanWrap"><canvas id="lPlan" aria-label="Plan of the drawing"></canvas></div>
       <div id="lView" hidden style="position:absolute;inset:0"></div>
+      <div class="legend" id="lLegend" hidden></div>
       <div class="hud t"><div class="row"><span class="seg"><button id="lTabPlan" type="button" class="on">Plan</button><button id="lTab3d" type="button">3D</button></span></div></div>
       <div class="hud b"><div class="row">
         <label class="chip"><input type="checkbox" id="lExplode"> Exploded by trade</label><label class="chip"><input type="checkbox" id="lAir" checked> Airflow</label>
@@ -486,6 +489,14 @@ function disposeBuilt() {
   scene.remove(built.root); if (mixer) mixer.stopAllAction();
   if (selBox) { scene.remove(selBox); selBox = null; }
 }
+// "What am I seeing?" — a colour key for models that carry meta.legend [[colour, text], …]
+function showKey(sel, items) {
+  const el = $(sel); if (!el) return; el.innerHTML = '';
+  if (!Array.isArray(items) || !items.length) { el.hidden = true; return; }
+  const d = document.createElement('details'); d.open = innerWidth > 900; const sm = document.createElement('summary'); sm.textContent = 'What am I seeing?'; d.appendChild(sm);
+  items.forEach(([c, t]) => { const r = document.createElement('div'); r.className = 'lg'; const i = document.createElement('i'); i.style.background = c; const sp = document.createElement('span'); sp.textContent = t; r.append(i, sp); d.appendChild(r); });
+  el.appendChild(d); el.hidden = false;
+}
 function build() {
   let r;
   try { r = P2G.build(THREE, data); } catch (e) { setStatus('#bStatus', 'Build failed: ' + e.message, true); return false; }
@@ -501,7 +512,7 @@ function build() {
   document.querySelectorAll('#anims [data-clip]').forEach((cb) => { cb.disabled = !actions[cb.dataset.clip]; }); syncClips(true);
   applyWire(); fit();
   let tris = 0; r.root.traverse((o) => { if (o.isMesh) tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; });
-  $('#mTitle').textContent = (data.meta && data.meta.title) || 'Model';
+  $('#mTitle').textContent = (data.meta && data.meta.title) || 'Model'; showKey('#legend', data.meta && data.meta.legend);
   $('#mStats').textContent = `${data.parts.length} parts · ${Math.round(tris / 1000)}k triangles · ${r.clips.length} animations`;
   dirty = false; $('#bBuild').textContent = 'Build 3D';
   if (selId) select(selId, false);
@@ -826,7 +837,7 @@ async function floorData() {
   let r = null; for (const u of ['examples/office-floor.glb', 'https://khalecl.github.io/patent2glb/examples/office-floor.glb']) { try { r = await fetch(u); if (r.ok) break; } catch (e) { r = null; } }
   if (!r || !r.ok) throw new Error('the floor model could not be loaded' + (r ? ' (' + r.status + ')' : '') + '. Open the GitHub Pages version.');
   const u = new Uint8Array(await r.arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
-  return { meta: { title: 'Office floor — HVAC & lighting (sample)', source: 'Made with Layout → GLB from the HVAC and lighting DWGs of an office floor. Names and references left out.', units: 'm' },
+  return { meta: { legend: [["#4aa3ff", "Blue balls in ducts \u2014 supply air (cooled air going to the rooms)"], ["#58c98b", "Green balls in ducts \u2014 return air (room air going back to the fan coil)"], ["#2fd3d3", "Cyan balls \u2014 fresh outdoor air"], ["#e0a640", "Brown balls \u2014 exhaust air (toilets, pantry) going out"], ["#9fd0ff", "Light-blue puffs below the ceiling \u2014 air blown into the room by supply diffusers"], ["#9ee6b8", "Light-green puffs rising \u2014 room air drawn into return grilles"], ["#f0a020", "Orange lines above the ceiling \u2014 lighting cables; yellow sparks = current"], ["#d63a3a", "Red lines \u2014 emergency lighting cables"], ["#fff3d6", "Glowing panels and spots \u2014 light fittings"]], title: 'Office floor — HVAC & lighting (sample)', source: 'Made with Layout → GLB from the HVAC and lighting DWGs of an office floor. Names and references left out.', units: 'm' },
     parts: [{ id: 'floor', type: 'glb', label: 'Office floor', ref: '', size: [], pos: [0, 0, 0], connections: [], params: { asset: 'office_floor', clips: { Exploded: 'explode', FlueGas: 'run' } } }],
     flows: { gas: [], water: [] }, assets: { office_floor: 'data:model/gltf-binary;base64,' + btoa(s) } };
 }
