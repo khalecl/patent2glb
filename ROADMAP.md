@@ -68,3 +68,10 @@ Researched from manufacturer and standards pages (API 610 types, KSB ring-sectio
 ## Done — colour key and lighting cables (2 Dec 2026)
 - "What am I seeing?" key in the main view for models with `meta.legend` ([[colour, text], …]) and in Layout → GLB (built from what the floor contains).
 - Layout → GLB roles `cable` and `cable_emergency`: the drawn lighting circuit lines become cables just above the ceiling (orange normal, red emergency) with sparks running along them in the running animation. Office floor example rebuilt with 619 cable pieces.
+
+## Done — app layout (2 Dec 2026)
+- One-screen app: top bar (examples, Layout → GLB, Assembly editor, AR, Download), left rail with numbered panels (Drawing → AI reader → Parts → Look & flows → Motions), viewer filling the rest; Parts opens wide; panel can be hidden; phone layout stacks viewer, tabs, panel.
+- AI reader panel shows which reader, model, endpoint and whether a key is saved.
+- Viewer toolbar grouped (Animations / View); animation buttons the model lacks are hidden; status messages shown on the viewer and cleared after a few seconds.
+- Layout → GLB empty state: big file button, drag-and-drop, and a link to the finished office floor.
+- Walk inside collides only with building meshes (faster).

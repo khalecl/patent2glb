@@ -70,7 +70,7 @@ function drawPlan() {
   const c = $('#lPlan'), dpr = Math.min(devicePixelRatio, 2), w = c.clientWidth, h = c.clientHeight; if (!w) return;
   if (c.width !== w * dpr) { c.width = w * dpr; c.height = h * dpr; }
   const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#12161a'; g.fillRect(0, 0, w, h);
-  if (!LY.flat) { g.fillStyle = '#8a97a3'; g.font = '15px system-ui'; g.fillText('Add a DWG drawing of a floor on the left.', 20, 34); return; }
+  $('#lEmpty').hidden = !!LY.flat; if (!LY.flat) return;
   const v = LY.view, P = planPaths();
   g.setTransform(dpr * v.s, 0, 0, -dpr * v.s, dpr * v.ox, dpr * v.oy); g.lineWidth = 1 / v.s;
   const order = P.map((p, i) => i).filter((i) => P[i]).sort((a, b) => (LY.roles[LY.flat.layers[a]] !== 'ignore') - (LY.roles[LY.flat.layers[b]] !== 'ignore'));
@@ -141,16 +141,24 @@ function closeLay() { $('#lay').hidden = true; $('#bLay').focus(); }
 $('#bLay').addEventListener('click', openLay);
 $('#lClose').addEventListener('click', closeLay);
 $('#lay').addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLay(); });
-$('#lFile').addEventListener('change', async (e) => {
-  for (const f of Array.from(e.target.files || [])) {
+async function addDrawings(files) {
+  for (const f of files) {
     if (/\.pdf$/i.test(f.name)) { lSt(f.name + ': a scanned PDF has no lines to read — please use the DWG of the same sheet.', true); continue; }
-    try { lSt(f.name + ': loading the DWG reader…'); const t0 = performance.now(); const flat = await readDrawing(f); const tag = /HVA|HVAC|MECH|DUCT/i.test(f.name) ? 'HVAC' : /LIGHT|ELE|ELEC/i.test(f.name) ? 'Lighting' : /ARC|ARCH/i.test(f.name) ? 'Architecture' : 'Drawing ' + (LY.drawings.length + 1);
+    try { lSt(f.name + ': loading the DWG reader…'); $('#lEmpty').querySelector('p').textContent = 'Reading ' + f.name + '… (the status is shown at the bottom left)'; const t0 = performance.now(); const flat = await readDrawing(f); const tag = /HVA|HVAC|MECH|DUCT/i.test(f.name) ? 'HVAC' : /LIGHT|ELE|ELEC/i.test(f.name) ? 'Lighting' : /ARC|ARCH/i.test(f.name) ? 'Architecture' : 'Drawing ' + (LY.drawings.length + 1);
       LY.drawings.push({ name: f.name, tag: LY.drawings.some((d) => d.tag === tag) ? tag + ' ' + (LY.drawings.length + 1) : tag, flat }); lMerge();
       lSt(`${f.name} read in ${((performance.now() - t0) / 1000).toFixed(1)} s. Check the area (orange box) and the layer roles, then Build 3D.`);
-    } catch (err) { lSt(f.name + ': ' + err.message, true); }
+    } catch (err) { lSt(f.name + ': ' + err.message, true); $('#lEmpty').querySelector('p').textContent = f.name + ': ' + err.message; }
   }
-  e.target.value = '';
-});
+}
+$('#lFile').addEventListener('change', async (e) => { await addDrawings(Array.from(e.target.files || [])); e.target.value = ''; });
+$('#lFile2').addEventListener('change', async (e) => { await addDrawings(Array.from(e.target.files || [])); e.target.value = ''; });
+(function () {
+  const w = $('#lPlanWrap');
+  ['dragenter', 'dragover'].forEach((t) => w.addEventListener(t, (e) => { e.preventDefault(); w.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach((t) => w.addEventListener(t, () => w.classList.remove('over')));
+  w.addEventListener('drop', (e) => { e.preventDefault(); addDrawings(Array.from(e.dataTransfer.files || [])); });
+})();
+$('#lSample').addEventListener('click', () => { closeLay(); loadFloor(); });
 $('#lFilter').addEventListener('input', renderLayers); $('#lUsed').addEventListener('change', renderLayers);
 $('#lAuto').addEventListener('click', () => { if (!LY.flat) return; LY.crop = L2G.autoCrop(LY.flat); LY.stats = L2G.layerStats(LY.flat, LY.crop); fitPlan(); drawPlan(); showCrop(); renderLayers(); });
 $('#lBox').addEventListener('click', () => { LY.drawBox = !LY.drawBox; $('#lBox').classList.toggle('on', LY.drawBox); showTab('plan'); lSt(LY.drawBox ? 'Drag a box around the floor on the plan (Shift+drag also works at any time).' : ''); });
