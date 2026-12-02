@@ -35,6 +35,8 @@
 .three input{width:100%}
 .asm .seg{display:inline-flex;border:1px solid rgba(255,255,255,.2);border-radius:7px;overflow:hidden}
 .asm .seg button{border:0;border-radius:0;min-height:36px}
+.lrow{display:grid;gap:3px;padding:6px 0;border-bottom:1px solid var(--line)}.lrow .lt{display:flex;gap:7px;align-items:center;min-width:0}.lrow i{width:12px;height:12px;border-radius:3px;flex:none}.lrow .ln{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}.lrow select{width:100%}
+#lLayers{max-height:46vh;overflow:auto}#lPlanWrap{position:absolute;inset:0}#lPlan{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
 .asm .seg button.on{background:var(--gas);color:#1b0d04}
 @media (max-width:820px){.asm-body{grid-template-columns:1fr;grid-template-rows:55vh auto}.asm-v{order:-1}.asm-l{border-right:0}}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
@@ -47,6 +49,7 @@ h1{font-size:clamp(30px,4vw,44px)}h2{font-size:24px}h3{font-size:17px}
 .stage{position:relative;background:var(--stage);border-radius:10px;height:min(78vh,760px);min-height:420px;align-self:start;position:sticky;top:12px;overflow:hidden}
 .stage canvas{display:block;position:absolute;inset:0;width:100%;height:100%}
 .labels{position:absolute;inset:0;pointer-events:none}
+#lView .lbl[title]{pointer-events:auto;cursor:help}
 .lbl{font:600 11.5px/1.2 Barlow,sans-serif;color:#fff;background:rgba(18,22,26,.78);border:1px solid rgba(255,255,255,.18);padding:2px 6px;border-radius:4px;white-space:nowrap;transform:translateY(-6px)}
 .chip.held{opacity:.5}
 .lbl.sub{background:#ffd24a;color:#1a1a1a;border:0;padding:1px 5px}
@@ -144,6 +147,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
       <div class="meta"><b id="mTitle">Economizer</b><span id="mStats">—</span></div>
       <div class="row">
         <button id="bAsm" type="button">Assembly editor</button>
+        <button id="bLay" type="button" title="Building floor drawings (DWG) to an animated 3D floor">Layout → GLB</button>
         <button id="bAR" type="button">AR on iPhone</button>
         <button class="go" id="bGlb" type="button">Download .glb</button>
         <button id="bJson" type="button">Parts JSON</button>
@@ -240,6 +244,54 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
   </div>
 </div>
 
+<div id="lay" class="asm" hidden role="dialog" aria-modal="true" aria-labelledby="layTitle">
+  <div class="asm-bar">
+    <h2 id="layTitle">Layout → GLB</h2>
+    <span class="small">Building floor drawings (DWG) to a 3D floor: walls, ducts sized from their tags, diffusers, lights, airflow. Add the HVAC, lighting and architecture drawings of the same floor together.</span>
+    <div class="row"><button id="lAsm" type="button">Open in Assembly editor</button><button class="go" id="lGlb" type="button">Download .glb</button><button id="lClose" type="button">Close</button></div>
+  </div>
+  <div class="asm-body">
+    <aside class="asm-l">
+      <section>
+        <h3>1 · Drawings of one floor</h3>
+        <label class="f">Add DWG files (AutoCAD 2000–2018). They are read in your browser and never uploaded.<input type="file" id="lFile" multiple accept=".dwg,.dxf,.pdf"></label>
+        <div id="lDrawings" class="alist"></div>
+      </section>
+      <section>
+        <h3>2 · Area of the floor</h3>
+        <p class="small">The orange box on the plan. Everything outside it (title block, other details) is left out. <b id="lCrop">—</b></p>
+        <div class="row"><button id="lBox" type="button">Draw the area</button><button id="lAuto" type="button">Automatic</button><button id="lFitPlan" type="button">Fit plan</button></div>
+      </section>
+      <section>
+        <h3>3 · Heights (m above finished floor)</h3>
+        <div class="row"><label class="f">Ceiling<input id="lCeil" type="number" step="0.05" value="2.8" style="width:6em"></label><label class="f">Bottom of ducts<input id="lDuct" type="number" step="0.05" value="3.05" style="width:6em"></label></div>
+        <div class="row"><label class="f">Slab above<input id="lSlab" type="number" step="0.05" value="4.2" style="width:6em"></label><label class="f">Cut walls at (0 = full)<input id="lCut" type="number" step="0.1" value="1.2" style="width:6em"></label></div>
+      </section>
+      <section>
+        <h3>4 · What each layer is</h3>
+        <p class="small">Guessed from the layer names and from the drawing (layers full of parallel lines 90–450 mm apart are taken as walls). Point at a layer to see it in pink on the plan.</p>
+        <div class="row"><input id="lFilter" type="search" placeholder="Find a layer" aria-label="Find a layer" style="flex:1"><label class="chip"><input type="checkbox" id="lUsed"> Used only</label></div>
+        <p class="small" id="lLayerNote"></p>
+        <div id="lLayers"></div>
+      </section>
+      <section>
+        <div class="row"><button class="go" id="lBuild" type="button">Build 3D</button><button id="lSave" type="button">Save settings</button><label class="f" style="display:inline-flex">Load settings<input type="file" id="lLoad" accept=".json"></label></div>
+        <p class="small">Duct joints follow the SMACNA 500 Pa rectangular duct schedule: S-slip up to 400 mm, 35 mm slide-on flanges to 1524 mm, companion angles above, every 1.2 m.</p>
+      </section>
+      <p class="small" id="lStatus" role="status"></p>
+    </aside>
+    <div class="asm-v">
+      <div id="lPlanWrap"><canvas id="lPlan" aria-label="Plan of the drawing"></canvas></div>
+      <div id="lView" hidden style="position:absolute;inset:0"></div>
+      <div class="hud t"><div class="row"><span class="seg"><button id="lTabPlan" type="button" class="on">Plan</button><button id="lTab3d" type="button">3D</button></span></div></div>
+      <div class="hud b"><div class="row">
+        <label class="chip"><input type="checkbox" id="lExplode"> Exploded by trade</label><label class="chip"><input type="checkbox" id="lAir" checked> Airflow</label>
+        <label class="chip"><input type="checkbox" id="lCeilOn"> Ceiling</label><label class="chip"><input type="checkbox" id="lLabels" checked> Duct tags &amp; rooms</label>
+        <span class="small" id="lStats" style="color:#cfd6dc"></span></div></div>
+    </div>
+  </div>
+</div>
+
 <section class="band look" style="padding-top:0" aria-labelledby="lookTitle">
   <div class="lookhead"><h2 id="lookTitle">Look &amp; flows</h2><span class="small">Changes show at once and go into the .glb, the AR file and the QR link.</span></div>
   <div class="lookgrid">
@@ -319,6 +371,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/TransformControls.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>/*MODEL*/</script>
+<script id="l2g-src">/*LAYOUT*/</script>
 <script>
 {
 const $ = (s) => document.querySelector(s);
@@ -351,10 +404,11 @@ const ro = new ResizeObserver(() => { const w = host.clientWidth, h = host.clien
 ro.observe(host);
 let lblList = [], lblTick = 0;
 // keep labels readable: bigger parts first; a label that would overlap one already shown moves up or down one step, or waits until you zoom in
-function declutter() {
+function declutter(list) {
+  list = list || lblList;
   const ws = new THREE.Vector3(), placed = [], pad = 3;
-  lblList.forEach((L) => { L.obj.getWorldScale(ws); L.hide = Math.min(ws.x, ws.y, ws.z) < 0.05 || L.el.style.display === 'none'; });
-  lblList.forEach((L) => {
+  list.forEach((L) => { L.obj.getWorldScale(ws); L.hide = Math.min(ws.x, ws.y, ws.z) < 0.05 || L.el.style.display === 'none'; });
+  list.forEach((L) => {
     if (L.hide) { L.el.style.visibility = 'hidden'; return; }
     const r = L.el.getBoundingClientRect(), y0 = r.top - L.dy, h = r.height + 2;
     if (!r.width) return;
@@ -1715,6 +1769,7 @@ $('#aApply').addEventListener('click', async () => {
 /* ---------- start: example, no AI call ---------- */
 showExample('eco'); renderTable(); build();
 fromHash();
+/*LAYOUTUI*/
 window.__p2g = { exportGLB, glbSummary, get data() { return data; }, zip, asm: AS };
 }
 </script>

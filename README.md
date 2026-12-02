@@ -144,3 +144,13 @@ Press **Assembly editor** above the 3D view. Add components (the current model, 
 
 ## Readers
 Claude (inside Claude) or any AI provider with your own key: NVIDIA, OpenRouter, Gemini, Groq, Together, Mistral, OpenAI, Anthropic API, or a local model through Ollama / LM Studio. **Read in tiles** reads each sheet in high-resolution close-ups, one request per tile, so free-tier image limits are respected.
+
+## Layout → GLB (building floors)
+A separate editor (button **Layout → GLB**) for building floor drawings. Add the DWG files of one floor (HVAC, lighting, architecture); they are read in the browser with [libredwg-web](https://github.com/mlightcad/libredwg-web) (WASM, from jsdelivr) in a Web Worker, with blocks and bound xrefs expanded and frozen/off layers left out.
+1. **Area:** an automatic box around the floor plate, or drag your own on the plan.
+2. **Heights:** ceiling, bottom of ducts, slab above, and a wall cut height so the services stay visible.
+3. **Layer roles:** walls, glazing, columns, supply/return/fresh/exhaust ducts, diffusers, grilles, lights, linear lights, equipment, sprinklers, duct tags, room names. Guessed from layer names and, for layers named only by pen width, from the geometry (many parallel lines 90–450 mm apart = walls).
+4. **Build 3D:** double-line walls and ducts are paired into solids; duct height and bottom level come from the nearest tag (`SAD 800X700 3880 L/S`, `BOD +3.10`); joints follow the SMACNA 500 Pa rectangular duct schedule (S-slip ≤ 400 mm, 35 mm slide-on flange to 1524 mm, companion angle above, every 1.2 m). Animations: **Exploded** (by trade: floor + walls / ceiling, lights, diffusers / ducts, equipment) and **FlueGas** (airflow along each duct network from the widest duct outwards; puffs at diffusers and grilles).
+5. **Download .glb** or **Open in Assembly editor** (then *Send to main view* for the iPhone AR file).
+
+Scanned PDFs have no lines to read; use the DWG of the same sheet. Node check: `node tools/layout_glb.js floor.dwg out.glb [settings.json]` (settings saved from the editor).

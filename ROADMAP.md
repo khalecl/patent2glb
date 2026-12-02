@@ -54,3 +54,8 @@ Researched from manufacturer and standards pages (API 610 types, KSB ring-sectio
 - Exploded view plays on its own (the other animations pause, their chips dim) and explode vectors are world directions even for child parts.
 - `pipe` `params.ribs` (ring pitch, for tubular water-cooled elbows and ducts); `array` `sweep` and `faceOut`.
 - EAF example: tube coils on the wall panels, concentric roof tubes and water connections, stepped brick courses in the hearth (Fig. 3.6), shell ribs and split-shell flange, electrode joints and consumed tips, electrode glands, ladle bands and trunnions, transformer radiators; an exploded view that stacks the furnace from the bottom up.
+
+## Done — Layout → GLB (2 Dec 2026)
+- `src/layout.js` (L2G: flatten, merge, roles, pair finder, SMACNA schedule, build) and `src/layout-ui.js` (editor overlay); DWG read in a module Web Worker with libredwg-web 0.9.7.
+- Tested on the KAFD P3.04 3rd-floor HVAC and lighting DWGs (not in the repo): 1,618 wall pieces, 284 duct runs (156 sized from tags, 49 at their BOD level), 827 diffusers/grilles, 345 light fittings, 18 FCUs; glTF validator 0 errors.
+- Open: doors and stairs, duct fittings (elbows, tees, transitions are left as gaps), round/flex ducts, columns drawn only as hatches, room-by-room ceiling heights, DXF input (not yet tested), baked labels in the floor .glb, reading inside Claude (the worker loads from jsdelivr).
