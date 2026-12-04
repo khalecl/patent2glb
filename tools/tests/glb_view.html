@@ -1,0 +1,9 @@
+<html><body style="margin:0;background:#161b20"><script src="three.min.js"></script><script src="GLTFLoader.js"></script><script src="RoomEnvironment.js"></script>
+<script>
+const R=new THREE.WebGLRenderer({antialias:true});R.setSize(1600,1000);R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;document.body.appendChild(R.domElement);
+const S=new THREE.Scene();S.background=new THREE.Color(0x161b20);S.environment=new THREE.PMREMGenerator(R).fromScene(new THREE.RoomEnvironment(),0.04).texture;
+S.add(new THREE.HemisphereLight(0xffffff,0x2a3440,0.6));const d=new THREE.DirectionalLight(0xffffff,0.9);d.position.set(30,60,40);S.add(d);
+const C=new THREE.PerspectiveCamera(35,1.6,0.1,2000);window.go=(file,cam,tgt,t,clip)=>new Promise(res=>new THREE.GLTFLoader().load(file,g=>{S.add(g.scene);
+ if(clip!=null&&g.animations.length){const m=new THREE.AnimationMixer(g.scene);g.animations.forEach(a=>{if(!clip||a.name===clip)m.clipAction(a).play()});m.setTime(t||0);}
+ C.position.set(...cam);C.lookAt(...tgt);R.render(S,C);res(g.animations.map(a=>a.name).join(','))}));
+</script></body></html>
