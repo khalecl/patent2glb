@@ -205,6 +205,18 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
     <section class="pane" data-pane="ai" hidden>
       <h2>AI reader</h2>
       <p class="small" id="aiWho"></p>
+      <label class="f">What to read<select id="rdMode">
+        <option value="whole">The whole drawing in one go</option>
+        <option value="layout">Phase 1 — overall layout: main units only, as simple blocks</option>
+        <option value="detail">Phase 2 — detail one unit of the model you see now</option>
+      </select></label>
+      <p class="small" id="modeNote"></p>
+      <div id="unitBox" class="nv" hidden>
+        <label class="f">Unit to detail (any part of the current model — also examples and imported .glb)<select id="unitSel"></select></label>
+        <label class="chip"><input type="checkbox" id="unitGhost" checked> Turn the unit's block into a faint outline</label>
+        <p class="small" id="unitInfo"></p>
+      </div>
+      <label class="f">Description / notes (optional) — paste the patent text, a data sheet or your own notes<textarea id="notes" placeholder="e.g. the patent description: “a coil 11 between an inlet header 21 and an exit header 22 …”, or: shaft furnace 5.5 m inside diameter, reformer 25 m long"></textarea></label>
       <label class="f">Hints for the reader (optional)<textarea id="hints" placeholder="e.g. exhaust and fresh air sections side by side; heat pipes at 45°; unit about 3 m long"></textarea></label>
       <label class="f">Reader<select id="reader"><option value="claude">Claude (when this page is opened inside Claude)</option><option value="nvidia">Other AI provider — NVIDIA, OpenRouter, Gemini, local… (your key)</option></select></label>
       <div id="nvBox" class="nv" hidden>
@@ -221,7 +233,8 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
       <div class="row"><label class="chip"><input type="checkbox" id="tileOn"> Read in tiles — close-ups for fine detail</label><select id="tileGrid" aria-label="Tiles per sheet"><option value="2">2 × 2 per sheet</option><option value="3">3 × 3 per sheet</option><option value="4">4 × 4 per sheet</option></select></div>
       <p class="small" id="tileNote" hidden>Each sheet is cut into overlapping close-ups at high resolution and read one at a time, so every request stays inside the free-tier image limit. It takes one request per tile (blank tiles are skipped) and waits automatically if the provider says "too many requests". The close-up findings then guide the normal reading.</p>
       <details id="tileWrap" hidden><summary>Close-up readings (tiles)</summary><p class="small">Merged by reference number. Correct anything wrong — this text is given to the reader with the full sheets. It is reused until you change the drawings or press "Read the tiles again".</p><textarea id="tileText" spellcheck="false"></textarea><div class="row" style="margin-top:8px"><button id="bTileAgain" type="button">Read the tiles again</button></div></details>
-      <div class="row"><button class="go" id="bRead" type="button">Read drawing with Claude</button><button id="bStop" type="button" hidden>Stop</button></div>
+      <div class="row"><button class="go" id="bRead" type="button">Read drawing with Claude</button><button id="bFix" type="button" disabled title="Sends the Checks list and the model back to the reader to correct">Fix it</button><button id="bStop" type="button" hidden>Stop</button></div>
+      <label class="chip"><input type="checkbox" id="autoFix" checked> After reading, run one “Fix it” round automatically when there are checks</label>
       <div class="status" id="aiStatus" role="status"></div>
       <details id="legWrap" hidden><summary>Reference legend (step 1)</summary><p class="small">One line per number: <code>ref — name</code>. Add <code>(not a part)</code> for numbers that are not separate parts. Correct it against the patent, then make the parts list from it.</p><textarea id="legText" spellcheck="false"></textarea><label class="f">What flows where<textarea id="legFlow" spellcheck="false" style="min-height:52px"></textarea></label><div class="row" style="margin-top:8px"><button id="bLegRun" type="button">Make parts list from this legend</button></div></details>
       <details id="ansWrap" hidden><summary>Last answer from the reader</summary><p class="small" id="ansInfo"></p><textarea id="ansText" spellcheck="false"></textarea><div class="row" style="margin-top:8px"><button id="bUseAns" type="button">Use this answer</button><span class="small">Fix the JSON here if needed, then use it.</span></div></details>
@@ -446,7 +459,7 @@ if (THREE.ColorManagement) THREE.ColorManagement.legacyMode = false;   // colour
 const IMG = { sheet: '{{SHEET}}', photo: '{{PHOTO}}', fig2: '{{FIG2}}', hr: '{{HR}}' };
 const EXAMPLE = JSON.parse($('#example-data').textContent), EXAMPLE2 = JSON.parse($('#example2-data').textContent), EXAMPLE3 = JSON.parse($('#example3-data').textContent), EXAMPLE4 = JSON.parse($('#example4-data').textContent), EXAMPLE5 = JSON.parse($('#example5-data').textContent), EXAMPLE6 = JSON.parse($('#example6-data').textContent), EXAMPLE7 = JSON.parse($('#example7-data').textContent), PROMPT_EX = JSON.parse($('#promptex-data').textContent);
 const clone = (o) => JSON.parse(JSON.stringify(o));
-let data = clone(EXAMPLE), built = null, mixer = null, actions = {}, selId = null, selBox = null, dirty = false;
+let data = clone(EXAMPLE), built = null, mixer = null, actions = {}, selId = null, selBox = null, dirty = false, lastRead = null;
 const src = { draws: [], photo: null, isExample: true };
 const MAX_SHEETS = 16;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -553,13 +566,13 @@ function walkStep(dt) {
 })();
 renderer.setAnimationLoop(() => { const dt = clock.getDelta(); if (mixer) mixer.update(dt); if (selBox) selBox.update(); if (WALK.on) walkStep(dt); else ctl.update(); renderer.render(scene, cam); lr.render(scene, cam); if (lblList.length && lr.domElement.style.display !== 'none' && ++lblTick % 4 === 0) declutter(); });
 
-function fit() {
-  if (!built) return;
-  const bb = new THREE.Box3().setFromObject(built.root), c = bb.getCenter(new THREE.Vector3()), rad = bb.getSize(new THREE.Vector3()).length() / 2;
+function fit(focus) {
+  if (!built) return; if (!(focus && focus.isBox3)) focus = null;
+  const bb = focus || new THREE.Box3().setFromObject(built.root), c = bb.getCenter(new THREE.Vector3()), rad = bb.getSize(new THREE.Vector3()).length() / 2;
   const fov = (cam.fov * Math.PI) / 180, hf = Math.min(fov, 2 * Math.atan(Math.tan(fov / 2) * cam.aspect));
   cam.position.copy(c).add(new THREE.Vector3(0.5, 0.35, 1).normalize().multiplyScalar((rad / Math.sin(hf / 2)) * 0.82));
   ctl.target.copy(c); ctl.update();
-  grid.position.y = bb.min.y - 0.01;
+  if (!focus) grid.position.y = bb.min.y - 0.01;
 }
 function disposeBuilt() {
   if (!built) return;
@@ -596,6 +609,8 @@ function build() {
   dirty = false; $('#bBuild').textContent = 'Build 3D';
   if (selId) select(selId, false);
   renderChecks(r.warnings || []);
+  if ($('#rdMode') && $('#rdMode').value === 'detail' && typeof refreshUnits === 'function') refreshUnits();
+  if (typeof fixUI === 'function') fixUI();
   return true;
 }
 function legendChecks() {
@@ -609,7 +624,7 @@ function legendChecks() {
   return out;
 }
 function renderChecks(ws) {
-  const all = ws.concat(legendChecks()), box = $('#checks'); box.textContent = '';
+  const all = ws.concat(legendChecks(), typeof layoutChecks === 'function' ? layoutChecks().concat(detailChecks()) : []), box = $('#checks'); box.textContent = '';
   const open = all.filter((w) => !w.fixed), h = document.createElement('h3');
   h.textContent = open.length ? `Checks — ${open.length} thing${open.length > 1 ? 's' : ''} to look at` : 'Checks';
   box.appendChild(h);
@@ -656,6 +671,8 @@ function select(id, scroll) {
   if (selBox) { scene.remove(selBox); selBox = null; }
   const it = built && built.info[id];
   if (it) { selBox = new THREE.BoxHelper(it.g, 0xffb000); scene.add(selBox); }
+  const us = document.getElementById('unitSel');
+  if (us && document.getElementById('rdMode').value === 'detail' && us.value !== id && [...us.options].some((o) => o.value === id)) { us.value = id; unitInfo(true); }
   if (scroll) { const tr = document.querySelector(`#tbl tbody tr[data-id="${CSS.escape(id)}"]`); if (tr) tr.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' }); }
 }
 
@@ -874,7 +891,16 @@ $('#bRaw').addEventListener('click', () => { try { data = normalize(JSON.parse($
 $('#bCopy').addEventListener('click', () => { navigator.clipboard.writeText(JSON.stringify(data, null, 1)).then(() => setStatus('#bStatus', 'JSON copied.'), () => setStatus('#bStatus', 'Copy was blocked — select the text and copy it.', true)); });
 function setStatus(sel, msg, err) { const el = $(sel); el.textContent = msg; el.classList.toggle('err', !!err); clearTimeout(el._t); if (sel === '#bStatus' && msg && !err && !/…$/.test(msg)) el._t = setTimeout(() => { if (el.textContent === msg) el.textContent = ''; }, 7000); }
 
+function liftParts(o) {
+  // models sometimes call the list "units", "equipment" or "components", or nest it one level down
+  if (!o || typeof o !== 'object' || Array.isArray(o.parts)) return o;
+  const isList = (a) => Array.isArray(a) && a.length && a.every((x) => x && typeof x === 'object' && ('type' in x || 'pos' in x || 'size' in x));
+  for (const k of ['units', 'equipment', 'components', 'items', 'objects', 'elements']) if (isList(o[k])) return Object.assign({}, o, { parts: o[k] });
+  for (const k of Object.keys(o)) { const v = o[k]; if (isList(v)) return Object.assign({}, o, { parts: v }); if (v && typeof v === 'object' && !Array.isArray(v) && Array.isArray(v.parts)) return Object.assign({ meta: o.meta }, v); }
+  return o;
+}
 function normalize(o) {
+  o = liftParts(o);
   if (!o || !Array.isArray(o.parts)) throw new Error('no "parts" array');
   const ids = new Set(), n3 = (a) => (Array.isArray(a) ? [0, 1, 2].map((k) => (Number.isFinite(+a[k]) ? +a[k] : 0)) : [0, 0, 0]);
   const parts = o.parts.filter((p) => p && typeof p === 'object').map((p, i) => {
@@ -888,6 +914,8 @@ function normalize(o) {
     if (Array.isArray(p.rot) && p.rot.some((x) => +x)) out.rot = n3(p.rot);
     if (p.asm) out.asm = String(p.asm);
     if (p.confidence) out.confidence = String(p.confidence);
+    if (p.detail) out.detail = String(p.detail);
+    if (p.layer) out.layer = String(p.layer);
     if (p.finish && P2G.FINISHES[p.finish]) out.finish = p.finish;
     if (/^#[0-9a-f]{6}$/i.test(String(p.color || ''))) out.color = String(p.color).toLowerCase();
     if (p.opacity !== undefined && p.opacity !== null && p.opacity !== '' && Number.isFinite(+p.opacity)) out.opacity = Math.max(0.05, Math.min(1, +p.opacity));
@@ -932,7 +960,7 @@ function showExample(which) {
   src.isExample = true; $('#pgWrap').hidden = true; renderStrip(0);
 }
 $('#bExample').addEventListener('click', () => {
-  const which = $('#exSel').value; if (which === 'floor') { loadFloor(); return; } showExample(which); data = clone(which === 'hr' ? EXAMPLE2 : which === 'gt' ? EXAMPLE3 : which === 'pj' ? EXAMPLE4 : which === 'pm' ? EXAMPLE5 : which === 'eaf' ? EXAMPLE6 : which === 'dri' ? EXAMPLE7 : EXAMPLE); renderTable(); build();
+  lastRead = null; const which = $('#exSel').value; if (which === 'floor') { loadFloor(); return; } showExample(which); data = clone(which === 'hr' ? EXAMPLE2 : which === 'gt' ? EXAMPLE3 : which === 'pj' ? EXAMPLE4 : which === 'pm' ? EXAMPLE5 : which === 'eaf' ? EXAMPLE6 : which === 'dri' ? EXAMPLE7 : EXAMPLE); renderTable(); build();
   $('#pNote').textContent = which === 'dri' ? 'Generic gas-based shaft furnace module of the MIDREX type (not Midrex drawings). Pellets go in at the top and move down; hot reducing gas (H2 + CO) enters at the bustle and rises; the top gas is cleaned, compressed, mixed with natural gas and reformed again. The flue gas heats the combustion air and the feed gas before the stack. Open "What am I seeing?" for the colours.' : which === 'eaf' ? 'Generic 3-electrode AC furnace with eccentric bottom tapping, built from the general shapes. The Operating cycle animation plays one heat: electrodes up, roof lifts and swings, the basket drops the scrap, roof back, arcs strike, scrap melts, the furnace tilts to tap into the ladle. Times are shortened; real heats take about an hour.' : which === 'hr' ? 'Built-in reading of US 4,040,477 (hand-made test model, sizes guessed) — no AI call. Edit any cell, then Build 3D.' : which === 'gt' ? 'Generic gas turbine built from the general shapes (revolve, blade rows, arrays, structures) with flames in the combustor cans — not a specific patent.' : which === 'pm' ? 'Four drive trains: end-suction pump + 15 kW motor, 5-stage ring-section pump + 55 kW motor, 8-stage vertical in-line pump + 4 kW motor, and a 9-stage steam turbine driving a 6-stage axially split boiler-feed pump. Play Exploded to open the casings.' : which === 'pj' ? 'Generic beam pump: motor and cranks rotate, the walking beam rocks like a pendulum, the pitman arms and polished rod move up and down — all in step. Edit them under Look & flows → Motions.' : 'Built-in reading of US 3,910,236 — no AI call. Edit any cell, then Build 3D.';
   setStatus('#aiStatus', '');
 });
@@ -1124,7 +1152,7 @@ function sheetsLine(nDraw, tiled, hasPhoto) {
 function legendPrompt(hints, hasPhoto, nDraw, tiled) {
   return `You read engineering and patent drawings. This is step 1 of 2: build the REFERENCE LEGEND only.
 ${sheetsLine(nDraw, tiled, hasPhoto)}
-
+${notesBlock()}
 Find every reference numeral or letter that is actually written on these drawings or text pages. For each, give the name the document itself uses; text pages often say it directly ("a coil 11"). Copy numbers only from the images — none are given in these instructions.
 If the drawing has NO reference numbers but writes the part names on it (a flowsheet or labelled diagram), make one entry per labelled item: ref "L1", "L2", … in reading order (top-left to bottom-right) and the label text exactly as written as the name.
 Return ONLY one JSON object, no prose, no code fences:
@@ -1139,14 +1167,15 @@ function parseLegend(text, flows) {
   String(text || '').split('\n').forEach((line) => { const m = line.match(/^\s*([^\s—–:-][^—–:]*?)\s*[—–:-]+\s*(.+?)\s*$/); if (!m) return; const notPart = /\(not a part\)\s*$/i.test(m[2]); items.push({ ref: m[1].trim(), name: m[2].replace(/\(not a part\)\s*$/i, '').trim(), physical: !notPart }); });
   return { items, flows: String(flows || '').trim() };
 }
-function promptFor(hints, hasPhoto, nDraw, tiled, legend) {
+function notesBlock() { const n = $('#notes').value.trim(); return n ? `\nDESCRIPTION / NOTES FROM THE USER (text from the document or the user's own notes). Trust these names, numbers and sizes over guesses from the images:\n${n.slice(0, 20000)}\n` : ''; }
+function promptFor(hints, hasPhoto, nDraw, tiled, legend, scope) {
   const lgText = legend && legend.items && legend.items.length ? `
 REFERENCE LEGEND (from step 1, checked by the user). Use exactly these reference numbers with these names. Make a part for every physical number (several parts may share a number only when they are the same thing, e.g. two duct sections D). Do not use numbers that are not in this list.
 ${legendLines(legend)}${legend.flows ? '\nWhat flows where: ' + legend.flows : ''}
 ` : '';
   return `You read 2D engineering and patent drawings and turn them into a parts list for a parametric 3D builder of process equipment (ducts, heat-exchanger coils, headers, piping, valves, blowers, louvers, control boxes).
 ${sheetsLine(nDraw, tiled, hasPhoto)} Combine all views into ONE consistent 3D layout: take depth from plan and section views, and part names from the text.
-${lgText}
+${scope || ''}${notesBlock()}${lgText}
 Return ONLY one JSON object, no prose and no code fences, with keys "meta", "parts", "flows".
 
 Conventions: metres; +Y is up; the drawing sheet's horizontal is X and vertical is Y; +Z points out of the sheet toward the viewer. Put the main equipment near the origin. Where the drawing gives no dimension, estimate realistic sizes for this kind of equipment — measure positions from THIS drawing. "pos" is the part centre.
@@ -1182,6 +1211,8 @@ GENERAL SHAPES for anything the types above do not cover (turbines, compressors,
 - flame: burner or combustor flame; size [length, diameter]; params {dir, fuel:"gas"|"oil"|"hydrogen"|"flare", sparks}. Put flames inside combustor cans (array with the same radius), furnaces, burners and flares; cut the can away (cutaway) so the flame shows.
 Any part may have params.parent (id of the assembly part it belongs to — it moves and explodes with it) and params.motion: one motion or a list of {type:"rotate", axis, turns, pivot} (shafts, impellers, fans, cranks, wheels), {type:"pendulum", axis, angle (± degrees), pivot:"top"|[x,y,z], cycles} (walking beams, rocking arms, swinging parts), {type:"reciprocate", dir, distance (full stroke), cycles} (pistons, rods, plungers), {type:"travel", dir, distance, cycles} (conveyor loads), {type:"orbit", axis, radius, cycles}, {type:"swing", axis, angle} or {type:"slide", dir, distance} (doors, dampers, gates: open and close). Give linked parts the same cycles and matching phase (0–1) so they move together. For a machine that works in steps (charge, close, heat, tilt, pour), use timed sequences instead: {type:"keys", move:"+y"|…, keys:[[seconds, metres], …]}, {type:"keys", turn:"y", pivot:[x,y,z], keys:[[seconds, degrees], …]}, {type:"keys", scale:"xyz"|"y", keys:[[seconds, factor], …]} (0 = hidden, e.g. a charge that appears or melts away). Values are offsets from the drawn position; the part rests at its 0 s pose; children (params.parent) follow.
 flows: {"gas": [{"name","parts":[ids the gas passes] or "box":[[xmin,ymin,zmin],[xmax,ymax,zmax]],"dir":"+y","kind":"gas"|"air","count":30}], "water": [{"name":"...","parts":[ids in the exact order the liquid passes them: pipe, header, finned_coil, header, pipe, valve3, pipe ...]}]}. A by-pass gets its own route. Use "water": [] when no liquid flows.
+A route may instead follow a path you give: "points": [[x,y,z], …] (metres, through the equipment in flow order) — use this for process loops and long lines between units (gas mains, recycle loops, conveyors carrying solids with kind "burden"). Use "water" routes with points also for gases; the animation is the same.
+Add meta.key: [["#hex colour","what this colour means in plain words"], …] — one line per stream colour, so a student can read the animation (e.g. ["#e2332b","Hot reducing gas, about 900 °C"]).
 Each gas stream and liquid route may also have: "kind" (one of ${Object.keys(P2G.FLUIDS).join(', ')}), "colorOut" (hex colour when the fluid is heated or cooled on its way, e.g. cold water in, hot water out), and for liquid routes "changeAt" (id of the part where it heats or cools). Choose kinds from what the drawing says flows (flue gas, air, feedwater, steam, oil…).
 Parts may have "finish" (one of ${Object.keys(P2G.FINISHES).join(', ')}) when the drawing or photo shows the material; leave it out otherwise.
 meta: {"title","source","units":"m","notes"} — in notes list what you inferred or could not read.
@@ -1189,6 +1220,121 @@ meta: {"title","source","units":"m","notes"} — in notes list what you inferred
 FORMAT EXAMPLE — a MADE-UP drawing, not the one you are reading. Copy its structure only; never copy its numbers, names, sizes or positions:
 ${JSON.stringify(PROMPT_EX)}
 ${hints ? '\nThe user adds: ' + hints : ''}`;
+}
+function layoutPrompt(hints, hasPhoto, nDraw, tiled) {
+  return `You are planning a 3D model of a whole plant or machine in two phases. This is PHASE 1: the OVERALL LAYOUT only.
+${sheetsLine(nDraw, tiled, hasPhoto)} The images can be overview pictures, aerial or top (plan) views, side views, renders or flowsheets.
+${notesBlock()}
+Make ONE part per main unit you can see or read (buildings, towers, vessels, furnaces, reactors, heat exchangers, compressor or pump groups, stacks, silos, conveyors, pipe racks). Normally 6 to 30 units. Do NOT model the inside of units: each unit is a simple block that phase 2 will replace with detail later.
+Shapes: "box" with params {plain:true} for buildings, boxes and conveyors (use "rot":[0,0,deg] or [deg,0,0] to tilt a conveyor); "revolve" with params {axis:"y", stations:[[0,R,0],[H,R,0]]} for towers, tanks, stacks and silos (pos = bottom centre; use a smaller R at the top for cones); "structure" {kind:"frame", bays:[1,1], levels} for open steel structures; "pipe" with params {from:"unitA", to:"unitB"} for the main connections between units (size [diameter]).
+Coordinates in metres, +Y up, ground at y = 0. In a top/plan view: image left → right is +X, image top → bottom is +Z. In a side view: left → right is +X, up is +Y. Place units where they are in the pictures and give realistic sizes for this kind of plant (use the notes when they give sizes). "pos" is the part centre except for revolve (bottom centre).
+For every unit give: id (short), type, label (the name in the picture or text), ref (a printed tag or number, else ""), size, pos, params, and "detail": one sentence saying what is inside the unit, for phase 2. Add "confidence":"low" where you guessed the size or position.
+Flows: the main streams between units as "water" routes with "points" (see below) and a "kind"; add meta.key with one plain-words line per stream colour.
+Return ONLY one JSON object, no prose, no code fences:
+{"meta":{"title","source","units":"m","notes","key":[["#hex","meaning"]]},"parts":[…],"flows":{"gas":[],"water":[{"name","kind","points":[[x,y,z],…]}]}}
+Kinds you can use: ${Object.keys(P2G.FLUIDS).join(', ')}. Finishes you can use: ${Object.keys(P2G.FINISHES).join(', ')}.
+${hints ? '\nThe user adds: ' + hints : ''}`;
+}
+const r1 = (v) => Math.round(v * 100) / 100;
+function unitSpace(id) {
+  const p = data.parts.find((q) => q.id === id); if (!p) return null;
+  if (p.params && p.params.space) return p.params.space;
+  const it = built && built.info[id]; if (!it) return null;
+  const box = new THREE.Box3(), own = new Set(Object.values(built.info).filter((x) => x !== it).map((x) => x.g));
+  it.g.updateMatrixWorld(true);
+  it.g.traverse((o) => { if (o.isMesh && !o.userData.flow) { let a = o, skip = false; while (a && a !== it.g) { if (own.has(a)) { skip = true; break; } a = a.parent; } if (!skip) box.expandByObject(o); } });
+  if (box.isEmpty()) return null;
+  const c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3());
+  return { center: [r1(c.x), r1(c.y), r1(c.z)], size: [r1(sz.x), r1(sz.y), r1(sz.z)] };
+}
+function unitScope(id) {
+  const p = data.parts.find((q) => q.id === id), sp = unitSpace(id); if (!p || !sp) return '';
+  const others = data.parts.filter((q) => q.id !== id && !(q.params && q.params.parent === id) && q.type !== 'pipe').map((q) => { const s2 = unitSpace(q.id); if (!s2) return null; const d = s2.center.map((v, k) => v - sp.center[k]); return { q, d, dist: Math.hypot(...d) }; }).filter(Boolean).sort((a, b) => a.dist - b.dist).slice(0, 8);
+  return `
+PHASE 2 — DETAIL ONE UNIT. The images show "${p.label || p.id}"${p.detail ? ' (' + p.detail + ')' : ''} close up. Model ONLY this unit, in detail (shell, nozzles, internals, platforms, piping on it), as parts of the general types below.
+Its space in the plant is a box ${sp.size.join(' × ')} m (x × y × z). Use LOCAL coordinates: the origin is the CENTRE of that box, +Y up; the bottom of the unit is at y = ${r1(-sp.size[1] / 2)}. This box IS the unit's real outer size: make the main body fill it (at least 80 % of the length, width and height), and keep everything inside it (at most 10 % outside). Shape the main body like the real unit: a box-shaped unit (reformer, heater, furnace casing, building, cooler) is a "casing" (walls with a see-through front, size [w,h,d]) or a plain "box"; a round vessel (shaft, column, tank, silo, stack) is a "revolve" with axis "y" and its real radius; an open steel tower is a "structure" frame. Then add what is on and inside it. The builder moves your parts into place.
+Start every part id with "${id}_". Pipes that leave this unit may connect to neighbouring units by their ids ("from":"${id}_nozzle1", "to":"<neighbour id>"). Neighbours (direction from this unit's centre, metres): ${others.map((o) => `${o.q.id} "${o.q.label || ''}" at [${o.d.map((v) => Math.round(v)).join(', ')}]`).join('; ') || 'none'}.
+Routes with "points" are also in LOCAL coordinates.
+`;
+}
+function mergeDetail(unitId, obj, ghost) {
+  const sp = unitSpace(unitId), u = data.parts.find((q) => q.id === unitId); if (!sp || !u) throw new Error('The unit is no longer in the model.');
+  const c = sp.center, add = (v) => (Array.isArray(v) && v.length === 3 && v.every((x) => typeof x === 'number') ? [r1(v[0] + c[0]), r1(v[1] + c[1]), r1(v[2] + c[2])] : v);
+  const ids = new Set(data.parts.map((q) => q.id)), map = {};
+  obj.parts.forEach((q) => { let nid = String(q.id || 'p').startsWith(unitId + '_') ? String(q.id) : unitId + '_' + (q.id || 'p'); let k = 2; const base = nid; while (ids.has(nid)) nid = base + '_' + k++; map[q.id] = nid; ids.add(nid); q.id = nid; });
+  const fixRef = (v) => { if (typeof v !== 'string') return v; const [a, b] = v.split('.'); return map[a] ? map[a] + (b ? '.' + b : '') : v; };
+  obj.parts.forEach((q) => {
+    q.pos = add(q.pos || [0, 0, 0]); q.params = q.params || {};
+    if (Array.isArray(q.params.points)) q.params.points = q.params.points.map(add);
+    if (Array.isArray(q.params.via)) q.params.via = q.params.via.map(add);
+    ['from', 'to'].forEach((k) => { if (q.params[k]) q.params[k] = fixRef(q.params[k]); });
+    if (q.params.parent && map[q.params.parent]) q.params.parent = map[q.params.parent]; else if (!(q.type === 'pipe' && (q.params.from || q.params.to))) q.params.parent = unitId; else delete q.params.parent;
+    if (q.params.motion) [].concat(q.params.motion).forEach((m) => { if (Array.isArray(m.pivot)) m.pivot = add(m.pivot); });
+    if (Array.isArray(q.connections)) q.connections = q.connections.map(fixRef);
+    q.layer = 'detail of ' + unitId;
+  });
+  const fl = obj.flows || {};
+  (fl.water || []).forEach((r) => { if (Array.isArray(r.points)) r.points = r.points.map(add); if (Array.isArray(r.parts)) r.parts = r.parts.map(fixRef); r.name = (u.label || unitId) + ': ' + (r.name || 'flow'); });
+  (fl.gas || []).forEach((g) => { if (Array.isArray(g.parts)) g.parts = g.parts.map(fixRef); if (Array.isArray(g.box)) g.box = g.box.map(add); g.name = (u.label || unitId) + ': ' + (g.name || 'gas'); });
+  // replace an earlier detail of the same unit
+  const old = new Set(data.parts.filter((q) => q.layer === 'detail of ' + unitId).map((q) => q.id));
+  data.parts = data.parts.filter((q) => !old.has(q.id)).concat(obj.parts);
+  data.flows = data.flows || { gas: [], water: [] };
+  data.flows.water = (data.flows.water || []).filter((r) => !String(r.name || '').startsWith((u.label || unitId) + ': ')).concat(fl.water || []);
+  data.flows.gas = (data.flows.gas || []).filter((g) => !String(g.name || '').startsWith((u.label || unitId) + ': ')).concat(fl.gas || []);
+  u.params = u.params || {}; u.params.space = sp;
+  if (ghost) { u.opacity = 0.12; } else delete u.opacity;
+  if (obj.meta && Array.isArray(obj.meta.key)) { data.meta.key = (data.meta.key || []).concat(obj.meta.key.filter((k) => !(data.meta.key || []).some((x) => x[0] === k[0]))); }
+  return obj.parts.map((q) => q.id);
+}
+function groundUnits() {
+  // phase 1 answers often give the centre height where the bottom was meant: stand floating or sunken units on the ground (y = 0)
+  if (!built) return; let moved = 0;
+  data.parts.forEach((q) => {
+    if (q.type === 'pipe' || q.type === 'arrow' || (q.params && q.params.parent) || (Array.isArray(q.rot) && (q.rot[0] || q.rot[2]))) return;
+    const sp = unitSpace(q.id); if (!sp) return; const bottom = sp.center[1] - sp.size[1] / 2;
+    if (Math.abs(bottom) > 0.3 && bottom > -sp.size[1] * 0.9) { q.pos[1] = r1(q.pos[1] - bottom); moved++; }
+  });
+  if (moved) { build(); renderTable(); }
+}
+function detailChecks() {
+  if (!built) return [];
+  const out = [], units = [...new Set(data.parts.filter((q) => q.layer && q.layer.startsWith('detail of ')).map((q) => q.layer.slice(10)))];
+  units.forEach((uid) => {
+    const sp = unitSpace(uid); if (!sp) return; const bb = new THREE.Box3();
+    data.parts.filter((q) => q.layer === 'detail of ' + uid && q.type !== 'arrow').forEach((q) => { const it = built.info[q.id]; if (it) bb.expandByObject(it.g); });
+    if (bb.isEmpty()) return; const s3 = bb.getSize(new THREE.Vector3()).toArray(), fill = s3.map((v, k) => v / Math.max(0.01, sp.size[k]));
+    if (Math.max(...fill) < 0.6) out.push({ id: uid, msg: `the detail of "${uid}" fills only ${Math.round(100 * Math.max(...fill))} % of the unit's space (${sp.size.join(' × ')} m) — make the main body the real size of the unit` });
+    const big = fill.map((f, k) => (f > 1.3 ? 'xyz'[k] : '')).filter(Boolean);
+    if (big.length) out.push({ id: uid, msg: `the detail of "${uid}" sticks out of the unit's space along ${big.join(', ')} (${s3.map((v) => Math.round(v * 10) / 10).join(' × ')} m inside ${sp.size.join(' × ')} m) — keep it inside` });
+  });
+  return out;
+}
+function layoutChecks() {
+  if (!data.meta || data.meta.phase !== 'layout' || !built) return [];
+  // open steel structures, pipes and arrows may surround or cross other units
+  const us = data.parts.filter((q) => !['pipe', 'arrow', 'structure'].includes(q.type) && !(q.params && q.params.parent)).map((q) => ({ q, sp: unitSpace(q.id) })).filter((x) => x.sp), out = [];
+  const slim = (sp) => Math.min(...sp.size) < 0.2 * Math.max(...sp.size);   // conveyors, pipe racks and stacks may cross other units
+  for (let i = 0; i < us.length; i++) for (let j = i + 1; j < us.length; j++) {
+    const a = us[i].sp, b = us[j].sp; let v = 1; if (slim(a) || slim(b)) continue;
+    for (let k = 0; k < 3; k++) { const lo = Math.max(a.center[k] - a.size[k] / 2, b.center[k] - b.size[k] / 2), hi = Math.min(a.center[k] + a.size[k] / 2, b.center[k] + b.size[k] / 2); v *= Math.max(0, hi - lo); }
+    const vmin = Math.min(a.size[0] * a.size[1] * a.size[2], b.size[0] * b.size[1] * b.size[2]);
+    if (vmin > 0 && v / vmin > 0.25) out.push({ id: us[i].q.id, msg: `units "${us[i].q.id}" and "${us[j].q.id}" overlap (${Math.round((100 * v) / vmin)} % of the smaller one) — place them as they stand in the pictures` });
+  }
+  return out;
+}
+function openChecks() {
+  const ws = ((built && built.warnings) || []).filter((w) => !w.fixed).concat(legendChecks(), layoutChecks(), detailChecks());
+  return ws.map((w) => (w.id ? w.id + ': ' : '') + w.msg);
+}
+function fixPrompt(partsJson, checks, scopeNote) {
+  return `You made the parts list below from the attached drawing(s). The 3D builder checked it and reports these problems:
+${checks.map((c) => '- ' + c).join('\n')}
+${scopeNote || ''}${notesBlock()}
+Correct the list so the problems go away. Keep every part that is right; keep ids; move or resize parts so pipes meet their ports; add the missing parts the checks name; remove a duplicate only when it is clearly wrong. Look at the drawing again where a check is about a name or a reference.
+Return ONLY the full corrected JSON object (same structure: meta, parts, flows), no prose, no code fences.
+PARTS LIST:
+${partsJson}`;
 }
 function cleanAnswer(t) {
   let s = String(t || ''); const k = s.lastIndexOf('</think>'); if (k >= 0) s = s.slice(k + 8);
@@ -1419,7 +1565,7 @@ async function runReading(who, useLegend) {
       hints = (hints ? hints + '\n\n' : '') + $('#tileText').value.trim();
     } else if ($('#tileOn').checked && $('#tileText').value.trim()) hints = (hints ? hints + '\n\n' : '') + $('#tileText').value.trim();
     let lg = useLegend;
-    if (!lg && $('#twoPass').checked) {
+    if (!lg && $('#twoPass').checked && $('#rdMode').value === 'whole') {
       setStatus('#aiStatus', `Step 1 of 2: ${by} is listing the reference numbers…`);
       const a1 = await askReader(who, (ph, n, tl) => legendPrompt(hints, ph, n, tl), 'reference legend', abort.signal);
       showAnswer(a1, by + ' (step 1)');
@@ -1429,9 +1575,15 @@ async function runReading(who, useLegend) {
       showLegend(lg);
       setStatus('#aiStatus', `Step 1 done: ${lg.items.length} reference numbers. Step 2 of 2: ${by} is making the parts list…`);
     }
-    const a2 = await askReader(who, (ph, n, tl) => promptFor(hints, ph, n, tl, lg), 'parts list', abort.signal);
+    const mode = $('#rdMode').value, unitId = mode === 'detail' ? $('#unitSel').value : '';
+    if (mode === 'detail' && !unitSpace(unitId)) throw Object.assign(new Error('Choose a unit to detail (build the model first).'), { noJson: true });
+    const make = mode === 'layout' ? (ph, n, tl) => layoutPrompt(hints, ph, n, tl) : (ph, n, tl) => promptFor(hints, ph, n, tl, lg, mode === 'detail' ? unitScope(unitId) : '');
+    const a2 = await askReader(who, make, mode === 'layout' ? 'overall layout' : mode === 'detail' ? 'detail of ' + unitId : 'parts list', abort.signal);
     showAnswer(a2, by + (lg ? ' (step 2)' : ''));
-    applyAnswer(a2.text, by, a2.finish, lg);
+    if (mode === 'detail') applyDetail(a2.text, by, a2.finish, unitId);
+    else { applyAnswer(a2.text, by, a2.finish, lg); lastRead = { mode, ids: null }; if (mode === 'layout') { data.meta.phase = 'layout'; groundUnits(); } }
+    fixUI();
+    if ($('#autoFix').checked && openChecks().length) await runFix(who, abort.signal, true);
   } catch (e) {
     const code = e && e.code;
     if (code === 'not_granted') setStatus('#aiStatus', 'Claude access was not granted for this page. Switch the reader to "Other AI provider" to use your own key.', true);
@@ -1439,9 +1591,76 @@ async function runReading(who, useLegend) {
     else if (e && e.name === 'AbortError') setStatus('#aiStatus', 'Stopped.');
     else if (e instanceof SyntaxError || e.noJson) setStatus('#aiStatus', e.message, true);
     else setStatus('#aiStatus', 'Could not read the drawing: ' + ((e && e.message) || e), true);
-  } finally { $('#bStop').hidden = true; $('#bLegRun').disabled = false; abort = null; readerUI(); }
+  } finally { $('#bStop').hidden = true; $('#bLegRun').disabled = false; abort = null; readerUI(); fixUI(); }
 }
 $('#bRead').addEventListener('click', () => runReading($('#reader').value, null));
+/* ---------- phases: overall layout, then detail one unit at a time; "Fix it" rounds ---------- */
+function applyDetail(text, by, finish, unitId) {
+  let ex; try { ex = extractJSON(text); } catch (e) { $('#ansWrap').open = true; throw Object.assign(new Error(`${by} did not return the unit's parts (${e.message}). See "Last answer".`), { noJson: true }); }
+  const obj = normalize(ex.value); if (!obj.parts.length) throw Object.assign(new Error(`${by}'s answer had no parts.`), { noJson: true });
+  const ids = mergeDetail(unitId, obj, $('#unitGhost').checked);
+  renderTable(); markDirty(); build(); lastRead = { mode: 'detail', unitId, ids };
+  { const sp = unitSpace(unitId); if (sp) { const h = sp.size.map((v) => v / 2); fit(new THREE.Box3(new THREE.Vector3(sp.center[0] - h[0], sp.center[1] - h[1], sp.center[2] - h[2]), new THREE.Vector3(sp.center[0] + h[0], sp.center[1] + h[1], sp.center[2] + h[2]))); } }
+  const u = data.parts.find((q) => q.id === unitId);
+  $('#pNote').textContent = `Detail of "${(u && u.label) || unitId}" read by ${by}: ${ids.length} parts added inside the unit (their ids start with ${unitId}_). Detail another unit the same way.`;
+  setStatus('#aiStatus', `Added ${ids.length} parts inside "${(u && u.label) || unitId}". ` + (openChecks().length ? 'Look at "Checks" under the 3D view.' : 'No checks to fix.'));
+  refreshUnits();
+}
+function fixUI() { const n = built ? openChecks().length : 0; $('#bFix').disabled = !lastRead || !n || !!abort; $('#bFix').textContent = n && lastRead ? `Fix it (${n})` : 'Fix it'; }
+async function runFix(who, signal, auto) {
+  const checks = openChecks(); if (!checks.length || !lastRead) return;
+  const by = who === 'nvidia' ? nv.model : 'Claude';
+  const det = lastRead.mode === 'detail', ids = new Set(det ? lastRead.ids : data.parts.map((q) => q.id));
+  const mine = checks.filter((c) => !det || c.includes(lastRead.unitId + '_') || c.includes('"' + lastRead.unitId + '"') || [...ids].some((id) => c.startsWith(id + ':') || c.includes('"' + id + '"')));
+  if (!mine.length) return;
+  let sub;
+  if (det) { const sp = unitSpace(lastRead.unitId), c = sp.center, loc = (v) => (Array.isArray(v) && v.length === 3 && v.every((x) => typeof x === 'number') ? v.map((x, k) => r1(x - c[k])) : v);
+    const u = data.parts.find((q) => q.id === lastRead.unitId), pre = ((u && u.label) || lastRead.unitId) + ': ', strip = (n) => String(n || '').slice(pre.length);
+    sub = { meta: { title: 'detail of ' + lastRead.unitId }, parts: data.parts.filter((q) => ids.has(q.id)).map((q) => { const z = clone(q); z.pos = loc(z.pos); if (z.params) { if (z.params.points) z.params.points = z.params.points.map(loc); if (z.params.via) z.params.via = z.params.via.map(loc); if (z.params.parent === lastRead.unitId) delete z.params.parent; } delete z.layer; return z; }),
+      flows: { gas: ((data.flows && data.flows.gas) || []).filter((g) => String(g.name || '').startsWith(pre)).map((g) => Object.assign(clone(g), { name: strip(g.name), box: Array.isArray(g.box) ? g.box.map(loc) : g.box })),
+               water: ((data.flows && data.flows.water) || []).filter((r) => String(r.name || '').startsWith(pre)).map((r) => Object.assign(clone(r), { name: strip(r.name), points: Array.isArray(r.points) ? r.points.map(loc) : r.points })) } };
+  } else sub = data;
+  const json = JSON.stringify(sub);
+  if (json.length > 60000) { setStatus('#aiStatus', 'The model is too large to send back for fixing in one go; fix it in the table, or detail units one at a time.', true); return; }
+  setStatus('#aiStatus', `${auto ? 'Automatic fix round' : 'Fix it'}: sending ${mine.length} check(s) back to ${by}…`);
+  const note = det ? `These parts are the detail of one unit, in LOCAL coordinates (origin = centre of the unit's box ${unitSpace(lastRead.unitId).size.join(' × ')} m). Keep them local and inside that box.\n` : '';
+  const ans = await askReader(who, () => fixPrompt(json, mine, note), 'corrections', signal);
+  showAnswer(ans, by + ' (fix)');
+  const before = openChecks().length, backup = clone(data), lastBak = clone(lastRead);
+  try {
+  if (det) applyDetail(ans.text, by + ' (fixed)', ans.finish, lastRead.unitId);
+  else { const lg = data.meta && data.meta.legend; const keepKey = data.meta && data.meta.key; applyAnswer(ans.text, by + ' (fixed)', ans.finish, lg); if (keepKey && !data.meta.key) data.meta.key = keepKey; if (lastRead.mode === 'layout') { data.meta.phase = 'layout'; groundUnits(); } lastRead = { mode: lastRead.mode, ids: null }; }
+  } catch (e) { data = backup; lastRead = lastBak; renderTable(); build(); throw e; }
+  const after = openChecks().length;
+  if (after > before) { data = backup; lastRead = lastBak; renderTable(); build(); setStatus('#aiStatus', `The fix round made it worse (checks ${before} → ${after}), so the earlier version is kept. Correct the rest in the table, or read again with hints.`, true); fixUI(); return; }
+  setStatus('#aiStatus', `Fix round done: checks ${before} → ${after}.` + (after ? ' Press "Fix it" again, or correct the rest in the table.' : ' All checks pass.'), false);
+  fixUI();
+}
+$('#bFix').addEventListener('click', async () => {
+  if (abort) return; abort = new AbortController(); $('#bRead').disabled = true; $('#bFix').disabled = true; $('#bStop').hidden = false;
+  try { await runFix($('#reader').value, abort.signal, false); }
+  catch (e) { setStatus('#aiStatus', (e && e.name === 'AbortError') ? 'Stopped.' : 'Fix round failed: ' + ((e && e.message) || e), true); }
+  finally { $('#bStop').hidden = true; abort = null; readerUI(); fixUI(); }
+});
+const MODE_NOTES = {
+  whole: 'Reads every part at once. Best for one machine or one patent figure set.',
+  layout: 'Phase 1. Add overview pictures (aerial, top or side views, renders, a flowsheet). The reader places the main units as simple blocks with realistic sizes. Then use Phase 2 on each unit.',
+  detail: 'Phase 2. Clear the drawings, paste close-ups of ONE unit (photos, drawings, data-sheet figures), choose the unit below — or click it in the 3D view — and read. Its detail is modelled inside its space and replaces the block. Works on any model, also the examples and imported .glb files.'
+};
+function refreshUnits() {
+  const sel = $('#unitSel'), cur = sel.value || selId; sel.textContent = '';
+  const units = data.parts.filter((q) => !(q.params && q.params.parent) && q.type !== 'pipe' && q.type !== 'arrow');
+  const sized = units.map((q) => { const sp = built && built.info[q.id] ? unitSpace(q.id) : null; return { q, sp, v: sp ? sp.size[0] * sp.size[1] * sp.size[2] : 0 }; }).sort((a, b) => b.v - a.v);
+  sized.forEach(({ q, sp }) => { const o = document.createElement('option'); o.value = q.id; const done = data.parts.some((z) => z.layer === 'detail of ' + q.id); o.textContent = `${q.label || q.id}${sp ? ` — ${sp.size.map((v) => Math.round(v * 10) / 10).join(' × ')} m` : ''}${done ? ' ✓ detailed' : ''}`; sel.appendChild(o); });
+  if (cur && sized.some((x) => x.q.id === cur)) sel.value = cur;
+  unitInfo();
+}
+function unitInfo(fromSelect) { const id = $('#unitSel').value, sp = id && unitSpace(id); $('#unitInfo').textContent = sp ? `Space: ${sp.size.join(' × ')} m, centre at [${sp.center.join(', ')}]. The new parts are put inside this box and move with the unit.` : ''; if (!fromSelect && id && built && built.info[id] && selId !== id) select(id, false); }
+function modeUI() { const m = $('#rdMode').value; $('#unitBox').hidden = m !== 'detail'; $('#modeNote').textContent = MODE_NOTES[m]; $('#twoPass').closest('label').hidden = m !== 'whole'; if (m === 'detail') refreshUnits(); store.set('p2g.mode', m); }
+$('#rdMode').addEventListener('change', modeUI);
+$('#unitSel').addEventListener('change', () => unitInfo(false));
+{ const m = store.get('p2g.mode'); if (m && MODE_NOTES[m]) $('#rdMode').value = m; }
+modeUI();
 /* ---------- tiled reading: close-ups of each sheet, one request each ---------- */
 let tileSig = '';
 const drawSig = () => src.draws.map((d) => d.label + ':' + (d.blob && d.blob.size)).join('|') + '#' + $('#tileGrid').value;

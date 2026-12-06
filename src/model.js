@@ -867,7 +867,7 @@ P2G.build = function (THREE, data, opts) {
   root.updateMatrixWorld(true);
   // assemblies: params.parent puts a part inside another (it then explodes and moves with it); world position is kept
   parts.forEach((p, i) => {
-    const par = p.params && p.params.parent, id = pid(p, i); if (!par) return;
+    const par = p.params && p.params.parent, id = pid(p, i); if (!par || !info[id]) return;   // routed pipes are built later, in world space
     if (!info[par]) { warn(id, `parent "${par}" is not a part`); return; }
     let a = par, guard = 0; while (a && guard++ < 50) { if (a === id) { warn(id, 'parent chain loops back to itself'); return; } a = info[a] && info[a].p.params && info[a].p.params.parent; }
     info[par].g.attach(info[id].g); info[id].parentId = par;

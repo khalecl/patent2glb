@@ -156,3 +156,11 @@ A separate editor (button **Layout → GLB**) for building floor drawings. Add t
 5. **Download .glb** or **Open in Assembly editor** (then *Send to main view* for the iPhone AR file).
 
 Scanned PDFs have no lines to read; use the DWG of the same sheet. Node check: `node tools/layout_glb.js floor.dwg out.glb [settings.json]` (settings saved from the editor).
+
+## Reading in phases (6 Dec 2026)
+In **AI reader → What to read**:
+- **Phase 1 — overall layout:** add overview pictures (aerial, top or side views, renders, a flowsheet). The reader places the main units as simple blocks with realistic sizes and stands them on the ground.
+- **Phase 2 — detail one unit:** clear the drawings, paste close-ups of one unit, pick the unit (or click it in 3D) and read. The detail is modelled inside the unit's space (its ids start with the unit's id), attached to the unit, and the unit's block becomes a faint outline. Works on any model — layouts, the examples, imported .glb. Reading the same unit again replaces its detail.
+- **Description / notes:** paste the patent text, a data sheet or your notes; the reader trusts them over guesses.
+- **Fix it:** sends the Checks list (plus layout overlaps and detail size checks) back to the reader. One round runs automatically after a read; a round that makes things worse is undone.
+
