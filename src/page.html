@@ -184,7 +184,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
   <aside class="panel" id="panel">
     <section class="pane" data-pane="drawing">
       <h2>Drawing</h2>
-      <p class="small">Your source sheets. Drop images or PDFs here, then go to <b>AI reader</b>. Or open an example from the top bar.</p>
+      <p class="small">Your source sheets. Drop images or PDFs here, or <b>copy a picture and paste it</b> anywhere on this page (Ctrl+V, ⌘V on a Mac) — a screenshot, a figure copied from a PDF or a web page. Then go to <b>AI reader</b>. Or open an example from the top bar.</p>
 
       
       <div class="drop" id="drop" tabindex="0" aria-label="Drop a drawing here">
@@ -197,7 +197,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
       <div class="strip" id="strip" aria-label="Loaded drawing sheets"></div>
       <label class="f">Add drawings — several images and/or PDFs (they are added to the list)<input type="file" id="fDraw" multiple accept="image/png,image/jpeg,application/pdf"></label>
       <div class="row" id="pgWrap" hidden><label class="f">PDF pages to use<input id="pdfPages" placeholder="all, or e.g. 1-5, 7" style="width:14em"></label><button id="bPages" type="button">Use these pages</button></div>
-      <div class="row"><span class="small" id="drawCount"></span><button id="bClear" type="button" hidden>Clear drawings</button></div>
+      <div class="row"><button id="bPaste" type="button" title="Adds the picture you copied (screenshot, figure from a PDF or web page)">Paste copied picture</button><span class="small" id="drawCount"></span><button id="bClear" type="button" hidden>Clear drawings</button></div>
       <label class="f">Optional photo of the real unit<input type="file" id="fPhoto" accept="image/png,image/jpeg"></label>
 
       <div class="row"><button class="go" type="button" data-go="ai">Next: read it with AI →</button></div>
@@ -1024,6 +1024,33 @@ const drop = $('#drop');
 ['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('over'); }));
 ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
 drop.addEventListener('drop', (e) => addFiles(e.dataTransfer.files));
+/* paste a copied picture (screenshot, figure from a PDF or web page) as a drawing sheet */
+let pasteN = 0;
+const pastedFile = (blob) => { const ext = (blob.type.split('/')[1] || 'png').replace('jpeg', 'jpg'); return new File([blob], `Pasted picture ${++pasteN}.${ext}`, { type: blob.type || 'image/png' }); };
+async function addPasted(files) {
+  if (!files.length) return false;
+  if (busy) { setStatus('#bStatus', 'Wait until the current reading has finished, then paste again.', true); return true; }
+  paneTab('drawing'); await addFiles(files);
+  setStatus('#bStatus', `${files.length === 1 ? 'Pasted picture added' : files.length + ' pasted pictures added'} — ${src.draws.length} sheet(s) ready for the AI reader.`);
+  return true;
+}
+document.addEventListener('paste', async (e) => {
+  if (!$('#lay').hidden || !$('#asm').hidden) return;          // the Layout and Assembly editors have their own inputs
+  const cd = e.clipboardData; if (!cd) return;
+  const files = Array.from(cd.files || []).filter((f) => /^image\/|application\/pdf/.test(f.type));
+  if (!files.length) Array.from(cd.items || []).forEach((it) => { if (it.kind === 'file' && /^image\//.test(it.type)) { const f = it.getAsFile(); if (f) files.push(f); } });
+  if (!files.length) return;                                    // plain text: let the text box have it
+  e.preventDefault();
+  await addPasted(files.map((f) => (/^image\//.test(f.type) && !/\.(png|jpe?g|gif|webp|bmp)$/i.test(f.name || '') ? pastedFile(f) : f.name === 'image.png' ? pastedFile(f) : f)));
+});
+$('#bPaste').addEventListener('click', async () => {
+  if (!navigator.clipboard || !navigator.clipboard.read) { setStatus('#aiStatus', 'This browser cannot read the clipboard from a button. Press Ctrl+V (⌘V on a Mac) instead.', true); setStatus('#bStatus', 'Press Ctrl+V (⌘V on a Mac) to paste the picture.', true); return; }
+  try {
+    const items = await navigator.clipboard.read(), files = [];
+    for (const it of items) { const t = it.types.find((x) => /^image\//.test(x)); if (t) files.push(pastedFile(await it.getType(t))); }
+    if (!(await addPasted(files))) setStatus('#bStatus', 'The clipboard has no picture. Copy a picture first (for a screenshot: Win+Shift+S, or ⌘⇧4 then Ctrl on a Mac).', true);
+  } catch (err) { setStatus('#bStatus', 'The browser did not allow reading the clipboard. Press Ctrl+V (⌘V on a Mac) instead.', true); }
+});
 
 /* ---------- Claude reads the drawing ---------- */
 let sample = null, dl = null, abort = null;
