@@ -164,3 +164,9 @@ In **AI reader → What to read**:
 - **Description / notes:** paste the patent text, a data sheet or your notes; the reader trusts them over guesses.
 - **Fix it:** sends the Checks list (plus layout overlaps and detail size checks) back to the reader. One round runs automatically after a read; a round that makes things worse is undone.
 
+## Equipment templates (6 Dec 2026)
+One part expands into a fully detailed unit with its own animated flows, so a reader (or a person) only picks the template and a few numbers:
+`shaft_furnace`, `reformer`, `vessel` (scrubber, column, tank, silo), `stack`, `compressor_group`, `heat_recovery`, `conveyor` (from/to points).
+Example: `{"id":"r1","type":"reformer","label":"Reformer","pos":[26,2,0],"params":{"length":24,"rows":3,"tubes":16}}`.
+Templates turn with `"rot":[0,deg,0]`; pipes connect to their sub-parts (`r1_out`, `shaft_bustle`, `scr_in` …). Parameters are listed in `P2G.TEMPLATES` (src/model.js), which is also what the AI reader is shown.
+

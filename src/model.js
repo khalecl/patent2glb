@@ -76,7 +76,7 @@ P2G.LIQUIDS = ['water', 'cold_water', 'hot_water', 'chilled_water', 'oil', 'fuel
 P2G.FLUID_ALIAS = { gas: 'flue_gas', hot_gas: 'flue_gas', liquid: 'water', feedwater: 'water', warm_air: 'hot_air', vapour: 'steam', vapor: 'steam' };
 P2G.fluid = (k, fallback) => P2G.FLUIDS[k] || P2G.FLUIDS[P2G.FLUID_ALIAS[k]] || P2G.FLUIDS[fallback] || P2G.FLUIDS.water;
 P2G.build = function (THREE, data, opts) {
-  opts = opts || {};
+  opts = opts || {}; if (P2G.expand) data = P2G.expand(data);
   const V = (a) => new THREE.Vector3(a[0] || 0, a[1] || 0, a[2] || 0);
   const num = (x, d) => (Number.isFinite(+x) && x !== '' && x !== null ? +x : d);
   const mats = {};
@@ -1601,6 +1601,121 @@ P2G.arWrap = function (THREE, built, size) {
   built.root.position.set(-c.x * k, -bb.min.y * k, -c.z * k); built.root.scale.setScalar(k);
   w.updateMatrixWorld(true);
   return w;
+};
+
+/* ---------- equipment templates: one part {type:"reformer", params:{…}} expands into many detailed parts and its own flows.
+   The AI (or a person) only chooses the template and a few numbers; the code draws it the way a hand-built model would. ---------- */
+P2G.TEMPLATES = {
+  shaft_furnace: 'gas-based direct reduction shaft furnace (MIDREX/ENERGIRON type). pos = centre of the bottom (DRI discharge). params {diameter: inside diameter m (5.5), height: upper cylinder m (17), cone: lower cone height m (12), bustle: bustle height as fraction of the cylinder (0.27), product: "cold"|"hot", top: true (dome, feed pipe, hopper), cutaway: 100}. Sub-parts for pipes: <id>_bustle (reducing gas in), <id>_offtake (top gas out), <id>_feeder (DRI out), <id>_hopper (pellets in).',
+  reformer: 'box-type gas reformer or fired heater with vertical catalyst tubes and floor burners. pos = centre of the floor. params {length (24), width (6), height (9), rows of tubes (3), tubes per row (16), burner rows (2), burners per row (8)}. The length runs along x before "rot". Sub-parts: <id>_feed (feed gas header, bottom), <id>_out (reformed gas header, top), <id>_flue (flue gas outlet, top at +x end).',
+  vessel: 'vertical vessel: scrubber, column, tank, drum, silo, cyclone. pos = centre of the bottom. params {diameter (3), height (12), head: "dome"|"cone"|"flat", bottom: "flat"|"cone", packing: true for a packed bed or trays (scrubber, column), legs: true, cutaway: 0 or 100, content: fluid kind shown rising inside (e.g. "top_gas")}. Sub-parts: <id>_in (inlet nozzle, low side), <id>_out (outlet nozzle, top).',
+  stack: 'chimney / stack. pos = centre of the bottom. params {height (45), diameter at the base (2.3), top diameter (1.6), plume: fluid kind leaving the top ("exhaust")}.',
+  compressor_group: 'a row of centrifugal compressors or blowers with their motors and headers. pos = centre of the group at floor level. params {count (3), wheel diameter (2.6), spacing (3.6)}. The row runs along x before "rot". Sub-parts: <id>_suction, <id>_discharge (headers).',
+  heat_recovery: 'flue-gas heat recovery box (recuperator, economiser, waste-heat boiler) with finned coil banks inside. pos = centre of the floor. params {length (10), height (10), depth (8), coils (2)}. Sub-parts: <id>_coil1, <id>_coil2 … (top first).',
+  conveyor: 'belt conveyor in a gallery between two points (pos is ignored). params {from: [x,y,z], to: [x,y,z], width (1.8), supports: spacing of support legs m (12), carry: fluid kind of the solids carried ("burden"), color: hex colour of the solids}.'
+};
+P2G.TYPES.push(...Object.keys(P2G.TEMPLATES));
+P2G.expand = function (data) {
+  const parts = (data && data.parts) || [];
+  if (!parts.some((p) => p && P2G.TEMPLATES[p.type])) return data;
+  const num = (x, d) => (Number.isFinite(+x) && x !== '' && x !== null ? +x : d);
+  const out = [], routes = [];
+  parts.forEach((p) => {
+    if (!p || !P2G.TEMPLATES[p.type]) { out.push(p); return; }
+    const q = p.params || {}, id = p.id, P0 = (p.pos || [0, 0, 0]).map((v) => num(v, 0)), a = (num(p.rot && p.rot[1], 0) * Math.PI) / 180, ca = Math.cos(a), sa = Math.sin(a);
+    const W = (v) => [P0[0] + v[0] * ca + v[2] * sa, P0[1] + v[1], P0[2] - v[0] * sa + v[2] * ca];   // local -> world (turn about +y, then move)
+    const D = (v) => [v[0] * ca + v[2] * sa, v[1], -v[0] * sa + v[2] * ca];                          // directions
+    const deg = num(p.rot && p.rot[1], 0), ax = (axis) => (axis === 'y' || Math.round(deg / 90) % 2 === 0 ? axis : axis === 'x' ? 'z' : 'x');
+    const ex = p.explode || [0, 0, 0], lab = p.label || p.type.replace('_', ' ');
+    const sub = (sid, type, label, size, pos, params, extra) => {
+      const o = Object.assign({ id: sid === '' ? id : id + '_' + sid, type, label, ref: sid === '' ? p.ref || '' : '', size: size || [], pos: W(pos || [0, 0, 0]), connections: [], params: params || {} }, extra || {});
+      if (sid !== '') o.params.parent = id; else { o.explode = ex.slice(); if (p.confidence) o.confidence = p.confidence; if (p.detail) o.detail = p.detail; if (p.layer) o.layer = p.layer; if (q.parent) o.params.parent = q.parent; }
+      if (p.layer && sid !== '') o.layer = p.layer;
+      if (deg && (type === 'box' || type === 'casing' || type === 'finned_coil')) o.rot = [0, deg, 0];
+      if (o.params.points) o.params.points = o.params.points.map(W);
+      if (o.params.step) o.params.step = D(o.params.step);
+      if (o.params.axis && type !== 'revolve') o.params.axis = ax(o.params.axis);
+      if (o.params.of && o.params.of.params && o.params.of.params.axis) o.params.of.params.axis = ax(o.params.of.params.axis);
+      out.push(o); return o;
+    };
+    const route = (name, kind, pts, extra) => routes.push(Object.assign({ name: lab + ': ' + name, kind, points: pts.map(W), bands: 3 }, extra || {}));
+    const T = p.type;
+    if (T === 'shaft_furnace') {
+      const RI = num(q.diameter, 5.5) / 2, RO = RI + 0.4, H = num(q.height, 17), C = num(q.cone, 12), cut = num(q.cutaway, 100), y1 = 2.2 + C, y2 = y1 + H, yb = y1 + H * num(q.bustle, 0.27), ri = RI - 0.24;
+      sub('', 'revolve', lab, [], [0, 0, 0], { axis: 'y', cutaway: cut, segments: 64, stations: [[0, 0.85, 0.55], [2.0, 0.85, 0.55], [2.2, 1.2, 0.85], [y1, RO, RI], [y2, RO, RI], [y2 + 2.5, 1.4, 1.1], [y2 + 3.5, 1.4, 1.1]] }, { finish: p.finish || 'carbon_steel' });
+      sub('lining', 'revolve', 'Refractory lining', [], [0, y1, 0], { axis: 'y', cutaway: cut, segments: 64, stations: [[0, RI + 0.02, RI - 0.22], [H, RI + 0.02, RI - 0.22]] }, { finish: 'refractory' });
+      const yr = y1 + H * 0.76;
+      sub('pellets', 'revolve', 'Iron oxide pellets (charged at the top)', [], [0, 0, 0], { axis: 'y', cutaway: cut + 6, closed: true, segments: 48, profile: [[0, yr], [ri, yr], [ri, y2 - 0.4], [ri * 0.65, y2 + 0.4], [0, y2 + 0.7]] }, { finish: 'iron_oxide', explode: [0, 3, 0] });
+      sub('reducing', 'revolve', 'Pellets being reduced (H2 and CO take the oxygen out)', [], [0, 0, 0], { axis: 'y', cutaway: cut + 6, closed: true, segments: 48, profile: [[0, yb], [ri, yb], [ri, yr], [0, yr]] }, { color: '#5b5049', explode: [0, 1.5, 0] });
+      sub('dri', 'revolve', 'Direct reduced iron (DRI) moving down', [], [0, 0, 0], { axis: 'y', cutaway: cut + 6, closed: true, segments: 48, profile: [[0, 1.0], [0.5, 1.0], [0.5, 2.0], [0.8, 2.2], [RI - 0.05, y1], [ri, y1], [ri, yb], [0, yb]] }, { finish: 'dri' });
+      [['pre', 'Pre-heat zone: cold pellets meet the hot gas', y2 - 2, '#c9653a'], ['red', 'Reduction zone: H2 and CO take the oxygen out', (yb + y2) / 2, '#d23a2c'], ['tr', 'Transition zone (below the bustle)', yb - 2.5, '#a08a6a'],
+        ['cool', q.product === 'hot' ? 'Hot discharge cone (hot DRI)' : 'Cooling zone: cooling gas cools the DRI', 2.2 + C * 0.45, q.product === 'hot' ? '#ff8a3a' : '#3fb6e6']].forEach(([zid, zl, y, col]) => {
+        const rr = y >= y1 ? RO + 0.06 : 0.85 + 0.4 + (RO - 1.2) * ((y - 2.2) / C) + 0.06;
+        sub('zone_' + zid, 'revolve', zl, [], [0, y, 0], { axis: 'y', cutaway: cut, segments: 64, stations: [[0, rr + 0.12, rr - 0.02], [0.5, rr + 0.12, rr - 0.02]] }, { color: col });
+      });
+      sub('bustle', 'revolve', 'Bustle pipe (reducing gas enters here)', [], [0, yb - 0.7, 0], { axis: 'y', cutaway: cut, segments: 64, stations: [[0, RO + 1.45, RO], [1.4, RO + 1.45, RO]] }, { finish: 'refractory', explode: [3, 0, 0] });
+      sub('feeder', 'box', 'Burden feeder (DRI discharge)', [1.8, 1.3, 1.8], [0, -1.0, 0], { plain: true }, { finish: 'painted_grey', explode: [0, -1.5, 0] });
+      sub('offtake', 'pipe', 'Top gas offtake', [1.6], [0, 0, 0], { points: [[-0.9, y2 + 2.2, 0], [-RO - 2.5, y2 + 2.2, 0]], material: 'steel' }, { finish: 'carbon_steel', explode: [-2, 2, 0] });
+      if (q.top !== false) {
+        sub('feedpipe', 'revolve', 'Feed pipe with gas seal', [], [0, y2 + 3.5, 0], { axis: 'y', stations: [[0, 0.55, 0.4], [3, 0.55, 0.4]] }, { finish: 'carbon_steel', explode: [0, 4, 0] });
+        sub('hopper', 'revolve', 'Proportioning hopper (pellets in)', [], [0, y2 + 6.5, 0], { axis: 'y', stations: [[0, 0.6, 0.45], [1.2, 2.2, 2.0], [3.6, 2.2, 2.0]] }, { finish: 'painted_grey', explode: [0, 5, 0] });
+      }
+      [-0.9, 0.9].forEach((xo, k) => route('pellets moving down ' + (k + 1), 'burden', [[xo * 0.3, y2 + 9.5, 0], [xo * 0.3, y2 + 3.8, 0.2], [xo, y2 + 0.2, 1.9], [xo, yb, 2.2], [xo * 0.8, y1, 2.0], [xo * 0.3, 3, 0.5], [0, 1, 0], [0, -0.8, 0]], { color: '#9a4322', colorOut: '#3e4146', radius: 0.14, spacing: 1.1 }));
+      [[2.3, 3.2], [0, 3.0], [-2.3, 3.2]].forEach(([x0, z0], k) => { const f = RI / 2.75; route('gas rising through the pellets ' + (k + 1), 'reducing_gas', [[x0 * f, yb, z0 * f], [x0 * 0.75 * f, yb + 0.8, z0 * 0.85 * f], [x0 * 0.55 * f, (yb + y2) / 2, z0 * 0.7 * f], [x0 * 0.35 * f, y2, z0 * 0.55 * f], [-0.6, y2 + 2.2, 0.3], [-RO - 2.4, y2 + 2.2, 0]], { color: '#e2332b', colorOut: '#c27b2e', radius: 0.15, spacing: 1.4 }); });
+      if (q.product !== 'hot') route('cooling gas in the cone', 'cooling_gas', [[-0.8, 2.6, -0.5], [-0.5, 2.2 + C * 0.3, 1.0], [-1.0, 2.2 + C * 0.7, 1.4], [-RO, 2.2 + C * 0.75, 0]], { color: '#4fd1ff', colorOut: '#ffa860', radius: 0.18, spacing: 1.2 });
+    } else if (T === 'reformer') {
+      const L = num(q.length, 24), Wd = num(q.width, 6), Hh = num(q.height, 9), R = Math.max(1, Math.round(num(q.rows, 3))), N = Math.max(2, Math.round(num(q.tubes, 16))), BR = Math.max(1, Math.round(num(q.burnerRows, Math.max(1, R - 1)))), BN = Math.max(1, Math.round(num(q.burners, Math.ceil(N / 2))));
+      sub('', 'casing', lab, [L, Hh, Wd], [0, Hh / 2, 0], { wall: 0.25 }, { finish: p.finish });
+      const dz = R > 1 ? (Wd - 2) / (R - 1) : 0, stepx = (L - 2) / (N - 1);
+      for (let r = 0; r < R; r++) sub('tubes' + (r + 1), 'array', r ? 'Catalyst tubes (row ' + (r + 1) + ')' : 'Catalyst tubes (nickel catalyst inside)', [], [-L / 2 + 1, 0.2, R > 1 ? -Wd / 2 + 1 + r * dz : 0], { of: { type: 'pipe', size: [Math.min(0.3, stepx * 0.3)], params: { points: [[0, 0, 0], [0, Hh, 0]], material: 'steel', flanges: false } }, count: N, step: [stepx, 0, 0] }, { finish: 'stainless' });
+      const dzb = R > 1 ? dz : 1.2, bstep = (L - 3) / Math.max(1, BN - 1);
+      for (let r = 0; r < BR; r++) sub('burners' + (r + 1), 'array', r ? 'Floor burners (row ' + (r + 1) + ')' : 'Floor burners (fuel gas + preheated air)', [], [-L / 2 + 1.5, 0.15, (R > 1 ? -Wd / 2 + 1 + dz / 2 + r * dzb : (r - (BR - 1) / 2) * dzb)], { of: { type: 'flame', size: [Math.min(2.6, Hh * 0.3), 0.55], params: { dir: '+y', fuel: 'gas', sparks: 0 } }, count: BN, step: [BN > 1 ? bstep : 0, 0, 0] });
+      sub('feed', 'pipe', 'Feed gas header (into the tubes)', [0.9], [0, 0, 0], { points: [[-L / 2 + 0.6, -0.4, 0], [L / 2 + 2, -0.4, 0]], material: 'steel', open: 'end' }, { finish: 'insulation', explode: [0, -1, 0] });
+      sub('out', 'pipe', 'Reformed gas header (hot reducing gas out)', [1.1], [0, 0, 0], { points: [[L / 2 - 0.4, Hh + 0.7, 0], [-L / 2 - 0.5, Hh + 0.7, 0]], material: 'steel' }, { finish: 'insulation', explode: [0, 1, 0] });
+      sub('flue', 'box', 'Flue gas outlet', [3.2, 2.2, Math.min(4, Wd * 0.7)], [L / 2 - 1.6, Hh + 1.1, 0], { plain: true }, { finish: 'refractory', explode: [1, 1, 0] });
+      [0.15, 0.5, 0.85].forEach((f, k) => { const x = -L / 2 + 1 + stepx * Math.round((N - 1) * f); route('reforming in a catalyst tube ' + (k + 1), 'process_gas', [[x, 0.2, R > 1 ? Wd / 2 - 1 : 0], [x, Hh - 0.2, R > 1 ? Wd / 2 - 1 : 0], [x, Hh + 0.7, 0]], { color: '#3d7be0', colorOut: '#e2332b', radius: 0.16, spacing: 0.9 }); });
+      route('flue gas', 'exhaust', [[-L / 2 + 2, Hh * 0.4, Wd / 4], [0, Hh * 0.8, Wd / 4], [L / 2 - 1.6, Hh * 0.95, 0], [L / 2 - 1.6, Hh + 2.2, 0]], { color: '#ff4d00', radius: 0.4, spacing: 1.6 });
+    } else if (T === 'vessel') {
+      const R = num(q.diameter, 3) / 2, H = num(q.height, 12), cut = num(q.cutaway, 0), head = q.head || 'dome', bot = q.bottom || 'flat', y0 = q.legs ? 1.2 : 0, hb = bot === 'cone' ? R * 1.2 : 0;
+      const st = [[0, bot === 'cone' ? 0.3 : R, bot === 'cone' ? 0.2 : R - 0.08], [hb, R, R - 0.08], [H - (head === 'flat' ? 0 : R * 0.6), R, R - 0.08]];
+      if (head === 'cone') st.push([H - 0.3, R * 0.35, R * 0.35 - 0.08], [H, R * 0.35, R * 0.35 - 0.08]); else if (head === 'dome') st.push([H - R * 0.3, R * 0.8, R * 0.8 - 0.08], [H - 0.1, R * 0.35, R * 0.35 - 0.08], [H, R * 0.35, R * 0.35 - 0.08]);
+      sub('', 'revolve', lab, [], [0, y0, 0], { axis: 'y', cutaway: cut, segments: 48, stations: st }, { finish: p.finish || 'stainless' });
+      if (q.packing) sub('packing', 'revolve', 'Packed bed / trays (water washes the gas)', [], [0, y0 + H * 0.35, 0], { axis: 'y', cutaway: cut ? cut + 6 : 0, closed: true, segments: 40, profile: [[0, 0], [R - 0.1, 0], [R - 0.1, H * 0.3], [0, H * 0.3]] }, { color: '#b9a37a', explode: [0, 1, 0] });
+      if (q.legs) sub('legs', 'array', 'Legs', [], [0, 0, 0], { of: { type: 'box', size: [0.3, y0 + hb * 0.5, 0.3], params: { plain: true }, pos: [R * 0.75, (y0 + hb * 0.5) / 2, 0] }, count: 4, radius: 0, axis: 'y' }, { finish: 'painted_grey' });
+      sub('in', 'pipe', 'Inlet nozzle', [Math.max(0.3, R * 0.45)], [0, 0, 0], { points: [[-R + 0.05, y0 + hb + Math.max(1, H * 0.12), 0], [-R - 1.2, y0 + hb + Math.max(1, H * 0.12), 0]], material: 'steel' }, { finish: p.finish || 'stainless' });
+      sub('out', 'pipe', 'Outlet nozzle', [Math.max(0.3, R * 0.45)], [0, 0, 0], { points: [[0, y0 + H - 0.05, 0], [0, y0 + H + 1.2, 0]], material: 'steel' }, { finish: p.finish || 'stainless' });
+      if (q.content) route('inside', q.content, [[-R + 0.4, y0 + hb + Math.max(1, H * 0.12), 0], [-R * 0.3, y0 + H * 0.4, R * 0.4], [0, y0 + H * 0.8, R * 0.3], [0, y0 + H + 1.2, 0]], { radius: Math.min(0.35, R * 0.15), spacing: 1.2 });
+    } else if (T === 'stack') {
+      const H = num(q.height, 45), Rb = num(q.diameter, 2.3) / 2, Rt = num(q.top, 1.6) / 2;
+      sub('', 'revolve', lab, [], [0, 0, 0], { axis: 'y', segments: 40, stations: [[0, Rb, Rb - 0.3], [H, Rt, Rt - 0.25]] }, { finish: p.finish || 'galvanized' });
+      sub('base', 'box', 'Stack foundation', [Rb * 3, 0.6, Rb * 3], [0, 0.3, 0], { plain: true }, { finish: 'concrete' });
+      sub('platform', 'revolve', 'Sampling platform', [], [0, H * 0.6, 0], { axis: 'y', segments: 40, stations: [[0, Rb + 1.0, Rb * 0.9], [0.15, Rb + 1.0, Rb * 0.9]] }, { finish: 'painted_grey' });
+      if (q.plume !== false) route('plume', q.plume || 'exhaust', [[0, H - 2, 0], [0, H + 2, 0], [0.8, H + 8, 0.4]], { radius: Rt * 0.5, spacing: 1.4 });
+    } else if (T === 'compressor_group') {
+      const n = Math.max(1, Math.round(num(q.count, 3))), w = num(q.wheel, 2.6), sp = num(q.spacing, w + 1.0), x0 = -((n - 1) * sp) / 2;
+      sub('', 'box', lab, [n * sp + 1, 0.4, w + 3.2], [0, 0.2, 0], { plain: true }, { finish: 'concrete' });
+      sub('units', 'array', 'Compressors', [], [x0, w / 2 + 0.4, -0.4], { of: { type: 'blower', size: [w, w * 0.45], params: { axis: 'z' } }, count: n, step: [sp, 0, 0] }, { finish: 'painted_grey' });
+      sub('motors', 'array', 'Drive motors', [], [x0, w * 0.35 + 0.4, w * 0.45 + 1.0], { of: { type: 'revolve', params: { axis: 'z', stations: [[0, w * 0.32, 0], [w * 0.7, w * 0.32, 0]] } }, count: n, step: [sp, 0, 0] }, { finish: 'painted_blue' });
+      sub('suction', 'pipe', 'Suction header', [Math.max(0.5, w * 0.35)], [0, 0, 0], { points: [[x0 - sp * 0.6, w + 1.0, -w * 0.9], [x0 + (n - 1) * sp + sp * 0.6, w + 1.0, -w * 0.9]], material: 'steel' }, { finish: 'carbon_steel' });
+      sub('discharge', 'pipe', 'Discharge header', [Math.max(0.5, w * 0.3)], [0, 0, 0], { points: [[x0 - sp * 0.6, w * 0.4 + 0.4, -w * 1.3], [x0 + (n - 1) * sp + sp * 0.6, w * 0.4 + 0.4, -w * 1.3]], material: 'steel' }, { finish: 'carbon_steel' });
+    } else if (T === 'heat_recovery') {
+      const L = num(q.length, 10), Hh = num(q.height, 10), Dd = num(q.depth, 8), n = Math.max(1, Math.round(num(q.coils, 2)));
+      sub('', 'casing', lab, [L, Hh, Dd], [0, Hh / 2, 0], { wall: 0.2 }, { finish: p.finish });
+      for (let k = 0; k < n; k++) sub('coil' + (k + 1), 'finned_coil', k ? 'Coil bank ' + (k + 1) : 'Coil bank 1 (hottest gas)', [L * 0.86, (Hh * 0.8) / n * 0.7, Dd * 0.62], [0, Hh - (Hh * 0.8 * (k + 0.5)) / n - Hh * 0.1, 0], { passes: 6, circuits: 3, tubeOD: 0.16, finOD: 0.3, finPitch: 0.35 });
+      route('flue gas through the coils', 'exhaust', [[-L / 2 + 0.5, Hh * 0.95, 1.0], [0, Hh * 0.9, 1.2], [L * 0.2, Hh * 0.5, 1.2], [L / 2 - 0.6, Hh * 0.1, 0.6]], { color: '#ff7a1a', colorOut: '#8a8a8a', radius: 0.4, spacing: 1.3 });
+    } else if (T === 'conveyor') {
+      const A = (q.from || [0, 0, 0]).map((v) => num(v, 0)), Bp = (q.to || [10, 0, 0]).map((v) => num(v, 0)), wd = num(q.width, 1.8), hh = num(q.height, 1.4);
+      const d = [Bp[0] - A[0], Bp[1] - A[1], Bp[2] - A[2]], Lh = Math.hypot(d[0], d[2]), Lf = Math.hypot(Lh, d[1]), yaw = (Math.atan2(-d[2], d[0]) * 180) / Math.PI, pitch = (Math.atan2(d[1], Lh) * 180) / Math.PI;
+      const mid = [(A[0] + Bp[0]) / 2, (A[1] + Bp[1]) / 2, (A[2] + Bp[2]) / 2], o = { id, type: 'box', label: lab, ref: p.ref || '', size: [Lf, hh, wd], pos: mid, connections: [], params: { plain: true }, rot: [0, Math.round(yaw * 100) / 100, Math.round(pitch * 100) / 100], finish: p.finish || 'painted_blue', explode: ex.slice() };
+      if (p.layer) o.layer = p.layer; if (q.parent) o.params.parent = q.parent; out.push(o);
+      const spc = num(q.supports, 12), nS = Math.max(0, Math.floor(Lf / spc) - 0);
+      for (let k = 1; k <= nS; k++) { const f = k / (nS + 1), x = A[0] + d[0] * f, y = A[1] + d[1] * f, z = A[2] + d[2] * f; if (y - hh / 2 > 1) out.push({ id: id + '_leg' + k, type: 'box', label: k === 1 ? 'Gallery supports' : '', ref: '', size: [0.5, y - hh / 2, 0.5], pos: [x, (y - hh / 2) / 2, z], connections: [], params: { plain: true, parent: id }, finish: 'painted_grey', layer: p.layer }); }
+      if (q.carry !== false) routes.push({ name: lab + ': solids carried', kind: q.carry || 'burden', points: [[A[0], A[1] + hh / 2 + 0.2, A[2]], [Bp[0], Bp[1] + hh / 2 + 0.2, Bp[2]]], color: q.color || undefined, radius: 0.2, spacing: 1.4 });
+    }
+  });
+  const flows = Object.assign({ gas: [] }, data.flows || {});
+  flows.water = ((data.flows && data.flows.water) || []).concat(routes);
+  return Object.assign({}, data, { parts: out, flows });
 };
 G.P2G = P2G;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
