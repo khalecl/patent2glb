@@ -75,6 +75,20 @@ P2G.FLUIDS = {
 P2G.LIQUIDS = ['water', 'cold_water', 'hot_water', 'chilled_water', 'oil', 'fuel_oil', 'refrigerant', 'slurry', 'molten_steel'];
 P2G.FLUID_ALIAS = { gas: 'flue_gas', hot_gas: 'flue_gas', liquid: 'water', feedwater: 'water', warm_air: 'hot_air', vapour: 'steam', vapor: 'steam' };
 P2G.fluid = (k, fallback) => P2G.FLUIDS[k] || P2G.FLUIDS[P2G.FLUID_ALIAS[k]] || P2G.FLUIDS[fallback] || P2G.FLUIDS.water;
+/** Topic view: returns a copy of the data showing one topic (data.topics[i]). Parts outside the topic are ghosted
+ * (faint, no label, no explode); the topic's own explode vectors, see-through parts, tints, flows and colour key apply. */
+P2G.topic = function (data, id) {
+  const t = (data && data.topics || []).find((x) => x.id === id); if (!t) return data;
+  const d = JSON.parse(JSON.stringify(data)), on = new Set(t.parts || []), see = new Set(t.see || []), ex = t.explode || {}, tint = t.tint || {};
+  d.parts.forEach((p) => {
+    if (on.has(p.id)) { p.explode = ex[p.id] || [0, 0, 0]; if (see.has(p.id)) p.see = true; if (tint[p.id]) p.color = tint[p.id]; }
+    else { p.ghost = true; p.ref = ''; p.explode = [0, 0, 0]; }
+  });
+  const keep = new Set(t.flows || []);
+  if (d.flows) { d.flows.water = (d.flows.water || []).filter((r) => keep.has(r.name)); d.flows.gas = (d.flows.gas || []).filter((g) => keep.has(g.name)); }
+  d.meta = Object.assign({}, d.meta, { title: ((d.meta && d.meta.title) || 'Model') + ' — ' + t.name, key: t.key || (d.meta && d.meta.key), topicNote: t.note || '' });
+  return d;
+};
 P2G.build = function (THREE, data, opts) {
   opts = opts || {}; if (P2G.expand) data = P2G.expand(data);
   const V = (a) => new THREE.Vector3(a[0] || 0, a[1] || 0, a[2] || 0);
@@ -1039,6 +1053,28 @@ P2G.build = function (THREE, data, opts) {
           if (op !== null) { if (op < 1) setOp(m, op); else { m.transparent = false; m.opacity = 1; m.depthWrite = true; } }
           if (xr) setOp(m, Math.min(m.transparent ? m.opacity : 1, 0.2));
           cache[key] = m;
+        }
+        o.material = m;
+      });
+    });
+  }
+
+  // ---------- topic view (P2G.topic): ghost parts outside the topic, see-through parts inside it ----------
+  {
+    const own = (g, fn) => { const st = [g]; while (st.length) { const o = st.pop(); if (o !== g && o.userData && o.userData.id) continue; fn(o); o.children.forEach((c) => st.push(c)); } };
+    const gc = {};
+    Object.values(info).forEach((it) => {
+      const p = it.p; if (!p.ghost && !p.see) return;
+      own(it.g, (o) => {
+        if (!o.isMesh || !o.material || /^(label|fluid|arrow)/.test(o.material.name)) return;
+        if (p.ghost && p.type === 'flame') { o.visible = false; return; }
+        const k = o.material.uuid + (p.ghost ? '|g' : '|s');
+        let m = gc[k];
+        if (!m) {
+          m = o.material.clone(); m.transparent = true; m.depthWrite = false; m.side = THREE.DoubleSide;
+          if (p.ghost) { if (m.color) m.color.set('#a9b3be'); m.opacity = 0.07; if (m.emissive) m.emissive.set(0x000000); if ('metalness' in m) m.metalness = 0; m.name += ' ghost'; }
+          else { m.opacity = Math.min(m.opacity, 0.35); m.name += ' see-through'; }
+          gc[k] = m;
         }
         o.material = m;
       });

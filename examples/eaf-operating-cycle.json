@@ -1,9 +1,47 @@
 {
  "meta": {
   "title": "Electric arc furnace (EAF) \u2014 tap-to-tap operating cycle",
-  "source": "Generic 3-electrode AC furnace with eccentric bottom tapping (EBT). Layout and movements follow M. Karbowniczek, Electric Arc Furnace Steelmaking (CRC, 2021), ch. 3 and 9, and The Making, Shaping and Treating of Steel, 11th ed., Steelmaking and Refining Volume (AISE, 1998), ch. 10. Not a specific maker's furnace.",
+  "source": "Generic 3-electrode AC furnace with eccentric bottom tapping (EBT). Layout and movements follow M. Karbowniczek, Electric Arc Furnace Steelmaking (CRC, 2021), ch. 3 and 9, and The Making, Shaping and Treating of Steel, 11th ed., Steelmaking and Refining Volume (AISE, 1998), ch. 10. Added details follow Karbowniczek Figs 3.3\u20133.5 and 3.34\u20133.38 (roof), 3.17\u20133.19 (wall panels), 5.5\u20135.6 (door lances), 7.2 and 7.5\u20137.6 (off-gas line), 10.1 (heat balance) and Fruehan Figs 10.50 and 10.64, with the 5th hole and DRI feed from Fruehan \u00a710.1.1.12 and Kieush et al., Metals 2024. Energy numbers: course manual, Day 1 Section 2.5. Not a specific maker's furnace.",
   "units": "m",
-  "notes": "Shell about 7 m across (a typical 100\u2013120 t class). Sizes, the electrode pitch circle and the layout are illustrative, not from a drawing. Sourced movements: roof lifted 200\u2013400 mm and swung 80\u2013100\u00b0 for charging; basket opened about 0.5 m above the shell; EBT furnaces tilt about 15\u201320\u00b0 (here 12\u00b0) to tap. The cycle is compressed to 42 s (a real tap-to-tap is about 35\u201360 min) and tilting runs faster than the real 1\u00b0/s. The flexible cables do not follow the swinging arms.",
+  "key": [
+   [
+    "#ff7a1a",
+    "Off-gas: 4th hole \u2192 post-combustion chamber \u2192 bag filter \u2192 chimney (orange \u2192 grey)"
+   ],
+   [
+    "#9ed8ff",
+    "Air pulled in at the elbow gap (burns the CO)"
+   ],
+   [
+    "#2f6fd6",
+    "Cooling water in (cold) \u2026"
+   ],
+   [
+    "#e8893a",
+    "\u2026 cooling water out (8\u201317 \u00b0C warmer)"
+   ],
+   [
+    "#5a5d63",
+    "DRI fed through the 5th hole"
+   ],
+   [
+    "#cfefff",
+    "Oxygen from the door lances"
+   ],
+   [
+    "#1d1d1f",
+    "Carbon injected to foam the slag"
+   ],
+   [
+    "#c9c0b2",
+    "Canopy-hood fume (charging and tapping)"
+   ],
+   [
+    "#ff7410",
+    "Molten steel (tapping into the ladle)"
+   ]
+  ],
+  "notes": "Use \"Show only\" to look at one topic (DRI feeding, foaming slag, cooling water, off-gas line, energy balance); the rest of the furnace turns faint and the exploded view opens that topic. Shell about 7 m across (a typical 100\u2013120 t class). Sizes, the electrode pitch circle and the layout are illustrative, not from a drawing. Sourced movements: roof lifted 200\u2013400 mm and swung 80\u2013100\u00b0 for charging; basket opened about 0.5 m above the shell; EBT furnaces tilt about 15\u201320\u00b0 (here 12\u00b0) to tap. The cycle is compressed to 42 s (a real tap-to-tap is about 35\u201360 min) and tilting runs faster than the real 1\u00b0/s. The flexible cables do not follow the swinging arms.",
   "cycle": [
    [
     "0\u20133 s",
@@ -27,7 +65,7 @@
    ],
    [
     "21\u201331 s",
-    "meltdown with oxy-fuel burner; off-gas leaves through the 4th-hole elbow"
+    "meltdown: oxy-fuel burner (21\u201326 s), DRI fed through the 5th hole (21.5\u201330.5 s), lances in and slag foams over the arcs (22\u201331 s); off-gas goes through the post-combustion chamber and bag filter"
    ],
    [
     "31\u201333 s",
@@ -1319,7 +1357,7 @@
   {
    "id": "slagdoor",
    "type": "box",
-   "label": "Slag door (working door)",
+   "label": "Slag door (working door; opens for the lances)",
    "ref": "6",
    "size": [
     0.35,
@@ -1334,7 +1372,29 @@
    "connections": [],
    "params": {
     "plain": true,
-    "parent": "cradle"
+    "parent": "cradle",
+    "motion": {
+     "type": "keys",
+     "move": "+y",
+     "keys": [
+      [
+       21.4,
+       0
+      ],
+      [
+       22.0,
+       1.0
+      ],
+      [
+       31.6,
+       1.0
+      ],
+      [
+       32.3,
+       0
+      ]
+     ]
+    }
    },
    "finish": "carbon_steel",
    "explode": [
@@ -2225,58 +2285,6 @@
    ]
   },
   {
-   "id": "fume",
-   "type": "box",
-   "label": "Off-gas source (marker)",
-   "ref": "",
-   "size": [
-    0.02,
-    0.02,
-    0.02
-   ],
-   "pos": [
-    1.95,
-    5.15,
-    -1.25
-   ],
-   "connections": [],
-   "params": {
-    "plain": true,
-    "parent": "elbow",
-    "motion": {
-     "type": "keys",
-     "scale": "xyz",
-     "keys": [
-      [
-       0,
-       0
-      ],
-      [
-       21,
-       0
-      ],
-      [
-       21.8,
-       1
-      ],
-      [
-       31,
-       1
-      ],
-      [
-       31.8,
-       0
-      ]
-     ]
-    }
-   },
-   "explode": [
-    0,
-    0,
-    0
-   ]
-  },
-  {
    "id": "hoses",
    "type": "array",
    "label": "Roof panel water connections",
@@ -2327,52 +2335,6 @@
    "finish": "rubber",
    "explode": [
     0,
-    0,
-    0
-   ]
-  },
-  {
-   "id": "duct",
-   "type": "pipe",
-   "label": "Fixed off-gas duct (to gas cleaning)",
-   "ref": "18",
-   "size": [
-    1.25
-   ],
-   "pos": [
-    0,
-    0,
-    0
-   ],
-   "connections": [],
-   "params": {
-    "points": [
-     [
-      4.15,
-      7.2,
-      -1.25
-     ],
-     [
-      7.5,
-      7.2,
-      -1.25
-     ],
-     [
-      8.6,
-      8.4,
-      -1.25
-     ]
-    ],
-    "material": "steel",
-    "ribs": 0.2,
-    "open": [
-     "start",
-     "end"
-    ]
-   },
-   "finish": "water_cooled",
-   "explode": [
-    1.8,
     0,
     0
    ]
@@ -2464,16 +2426,20 @@
        0
       ],
       [
+       22.5,
+       -0.3
+      ],
+      [
        25,
-       -0.45
+       -0.9
       ],
       [
        31,
-       -0.3
+       -0.6
       ],
       [
        31.5,
-       -0.3
+       -0.6
       ],
       [
        33,
@@ -2784,16 +2750,20 @@
        0
       ],
       [
+       22.5,
+       -0.3
+      ],
+      [
        25,
-       -0.45
+       -0.9
       ],
       [
        31,
-       -0.3
+       -0.6
       ],
       [
        31.5,
-       -0.3
+       -0.6
       ],
       [
        33,
@@ -3104,16 +3074,20 @@
        0
       ],
       [
+       22.5,
+       -0.3
+      ],
+      [
        25,
-       -0.45
+       -0.9
       ],
       [
        31,
-       -0.3
+       -0.6
       ],
       [
        31.5,
-       -0.3
+       -0.6
       ],
       [
        33,
@@ -4421,6 +4395,1707 @@
     0,
     0
    ]
+  },
+  {
+   "id": "hole5",
+   "type": "revolve",
+   "label": "5th hole: DRI feed opening in the roof",
+   "ref": "30",
+   "size": [],
+   "pos": [
+    -1.45,
+    5.28,
+    1.0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.42,
+      0.28
+     ],
+     [
+      0.38,
+      0.42,
+      0.28
+     ]
+    ],
+    "parent": "head"
+   },
+   "finish": "water_cooled",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "drisleeve",
+   "type": "revolve",
+   "label": "Telescopic chute end (raised while the roof swings)",
+   "ref": "31",
+   "size": [],
+   "pos": [
+    -1.45,
+    13.6,
+    1.0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      -7.4,
+      0.3,
+      0.22
+     ],
+     [
+      0,
+      0.3,
+      0.22
+     ]
+    ],
+    "motion": {
+     "type": "keys",
+     "scale": "y",
+     "keys": [
+      [
+       0,
+       1
+      ],
+      [
+       2.4,
+       1
+      ],
+      [
+       3.4,
+       0.06
+      ],
+      [
+       19.2,
+       0.06
+      ],
+      [
+       20.4,
+       1
+      ]
+     ]
+    }
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "drichute",
+   "type": "revolve",
+   "label": "DRI feed chute (fixed)",
+   "ref": "32",
+   "size": [],
+   "pos": [
+    -1.45,
+    13.4,
+    1.0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.36,
+      0.28
+     ],
+     [
+      3.3,
+      0.36,
+      0.28
+     ]
+    ]
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "drifeeder",
+   "type": "box",
+   "label": "Weigh feeder (sets the DRI feed rate to the furnace power)",
+   "ref": "33",
+   "size": [
+    1.0,
+    0.5,
+    1.0
+   ],
+   "pos": [
+    -1.45,
+    16.95,
+    1.0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "dribin",
+   "type": "revolve",
+   "label": "DRI day bin",
+   "ref": "34",
+   "size": [],
+   "pos": [
+    -1.45,
+    17.2,
+    1.0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.3,
+      0.2
+     ],
+     [
+      1.0,
+      1.25,
+      1.15
+     ],
+     [
+      3.0,
+      1.25,
+      1.15
+     ],
+     [
+      3.1,
+      1.25,
+      0
+     ]
+    ]
+   },
+   "finish": "painted_blue",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "driconv",
+   "type": "box",
+   "label": "DRI conveyor from the DR plant (hot DRI needs a sealed, insulated one)",
+   "ref": "35",
+   "size": [
+    14.0,
+    0.5,
+    1.2
+   ],
+   "pos": [
+    -8.45,
+    20.75,
+    1.0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "painted_blue",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "drifeed",
+   "type": "box",
+   "label": "DRI feed (marker)",
+   "ref": "",
+   "size": [
+    0.02,
+    0.02,
+    0.02
+   ],
+   "pos": [
+    -1.45,
+    16.6,
+    1.0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "motion": {
+     "type": "keys",
+     "scale": "xyz",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       21.3,
+       0
+      ],
+      [
+       21.8,
+       1
+      ],
+      [
+       30.5,
+       1
+      ],
+      [
+       31.0,
+       0
+      ]
+     ]
+    }
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "slag",
+   "type": "revolve",
+   "label": "Slag layer: thin at first, then foamed about 3 times thicker to bury the arcs",
+   "ref": "36",
+   "size": [],
+   "pos": [
+    0,
+    2.22,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "cutaway": 106,
+    "closed": true,
+    "profile": [
+     [
+      0,
+      0
+     ],
+     [
+      3.1,
+      0
+     ],
+     [
+      3.1,
+      0.1
+     ],
+     [
+      0,
+      0.1
+     ]
+    ],
+    "parent": "bath",
+    "motion": {
+     "type": "keys",
+     "scale": "y",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       20.6,
+       0
+      ],
+      [
+       21.2,
+       1
+      ],
+      [
+       23.0,
+       1
+      ],
+      [
+       25.5,
+       3
+      ],
+      [
+       31,
+       3
+      ],
+      [
+       32.5,
+       1
+      ],
+      [
+       33,
+       0
+      ]
+     ]
+    }
+   },
+   "explode": [
+    0,
+    0.5,
+    0
+   ],
+   "color": "#a8835c"
+  },
+  {
+   "id": "manipcol",
+   "type": "revolve",
+   "label": "Door manipulator column",
+   "ref": "37",
+   "size": [],
+   "pos": [
+    -7.9,
+    2.3,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.5,
+      0
+     ],
+     [
+      0.25,
+      0.5,
+      0
+     ],
+     [
+      0.25,
+      0.3,
+      0
+     ],
+     [
+      2.9,
+      0.3,
+      0
+     ]
+    ]
+   },
+   "finish": "painted_grey",
+   "explode": [
+    -1.5,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "maniparm",
+   "type": "box",
+   "label": "Manipulator arm",
+   "ref": "",
+   "size": [
+    1.3,
+    0.4,
+    0.5
+   ],
+   "pos": [
+    -7.35,
+    5.1,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "painted_grey",
+   "explode": [
+    -1.5,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "lancecar",
+   "type": "box",
+   "label": "Lance carriage (pushes the lances in through the slag door)",
+   "ref": "38",
+   "size": [
+    1.2,
+    0.5,
+    1.1
+   ],
+   "pos": [
+    -6.75,
+    4.75,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "motion": [
+     {
+      "type": "keys",
+      "move": "+x",
+      "keys": [
+       [
+        22.0,
+        0.0
+       ],
+       [
+        23.2,
+        1.85
+       ],
+       [
+        31.0,
+        1.85
+       ],
+       [
+        31.8,
+        0.0
+       ]
+      ]
+     },
+     {
+      "type": "keys",
+      "move": "-y",
+      "keys": [
+       [
+        22.0,
+        0.0
+       ],
+       [
+        23.2,
+        1.19
+       ],
+       [
+        31.0,
+        1.19
+       ],
+       [
+        31.8,
+        0.0
+       ]
+      ]
+     }
+    ]
+   },
+   "finish": "safety_yellow",
+   "explode": [
+    -1.5,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "lance1",
+   "type": "pipe",
+   "label": "Oxygen lance",
+   "ref": "39",
+   "size": [
+    0.11
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -6.3,
+      4.75,
+      -0.35
+     ],
+     [
+      -4.2,
+      3.1,
+      -0.35
+     ]
+    ],
+    "parent": "lancecar",
+    "material": "steel",
+    "flanges": false
+   },
+   "finish": "copper",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "lance2",
+   "type": "pipe",
+   "label": "Carbon (coal) injection lance",
+   "ref": "40",
+   "size": [
+    0.11
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -6.3,
+      4.75,
+      0.0
+     ],
+     [
+      -4.35,
+      3.2,
+      0.0
+     ]
+    ],
+    "parent": "lancecar",
+    "material": "steel",
+    "flanges": false
+   },
+   "finish": "stainless",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "lance3",
+   "type": "pipe",
+   "label": "Oxygen lance (2)",
+   "ref": "",
+   "size": [
+    0.11
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -6.3,
+      4.75,
+      0.35
+     ],
+     [
+      -4.2,
+      3.1,
+      0.35
+     ]
+    ],
+    "parent": "lancecar",
+    "material": "steel",
+    "flanges": false
+   },
+   "finish": "copper",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o2jet",
+   "type": "box",
+   "label": "Oxygen jet (marker)",
+   "ref": "",
+   "size": [
+    0.02,
+    0.02,
+    0.02
+   ],
+   "pos": [
+    -4.2,
+    3.1,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "motion": {
+     "type": "keys",
+     "scale": "xyz",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       22.9,
+       0
+      ],
+      [
+       23.3,
+       1
+      ],
+      [
+       30.8,
+       1
+      ],
+      [
+       31.0,
+       0
+      ]
+     ]
+    },
+    "parent": "lancecar"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "cjet",
+   "type": "box",
+   "label": "Carbon jet (marker)",
+   "ref": "",
+   "size": [
+    0.02,
+    0.02,
+    0.02
+   ],
+   "pos": [
+    -4.35,
+    3.2,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "motion": {
+     "type": "keys",
+     "scale": "xyz",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       22.9,
+       0
+      ],
+      [
+       23.3,
+       1
+      ],
+      [
+       30.8,
+       1
+      ],
+      [
+       31.0,
+       0
+      ]
+     ]
+    },
+    "parent": "lancecar"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "wsupring",
+   "type": "revolve",
+   "label": "Cooling water supply ring (cold water in)",
+   "ref": "41",
+   "size": [],
+   "pos": [
+    0,
+    2.36,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "cutaway": 100,
+    "stations": [
+     [
+      0,
+      3.8,
+      3.62
+     ],
+     [
+      0.16,
+      3.8,
+      3.62
+     ]
+    ],
+    "parent": "cradle"
+   },
+   "explode": [
+    0,
+    -0.6,
+    0
+   ],
+   "color": "#2f6fd6"
+  },
+  {
+   "id": "wretring",
+   "type": "revolve",
+   "label": "Cooling water return ring (warm water out, 8\u201317 \u00b0C warmer)",
+   "ref": "42",
+   "size": [],
+   "pos": [
+    0,
+    4.5,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "cutaway": 100,
+    "stations": [
+     [
+      0,
+      3.8,
+      3.62
+     ],
+     [
+      0.16,
+      3.8,
+      3.62
+     ]
+    ],
+    "parent": "cradle"
+   },
+   "explode": [
+    0,
+    3.4,
+    0
+   ],
+   "color": "#d5603a"
+  },
+  {
+   "id": "cwpumps",
+   "type": "box",
+   "label": "Cooling water pumps",
+   "ref": "43",
+   "size": [
+    2.4,
+    1.1,
+    1.6
+   ],
+   "pos": [
+    -8.4,
+    0.55,
+    6.6
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "painted_blue",
+   "explode": [
+    -1.5,
+    0,
+    1.5
+   ]
+  },
+  {
+   "id": "cwtower",
+   "type": "revolve",
+   "label": "Cooling tower (gives the furnace heat to the air)",
+   "ref": "44",
+   "size": [],
+   "pos": [
+    -12.0,
+    0,
+    8.6
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "cutaway": 100,
+    "stations": [
+     [
+      0,
+      2.0,
+      1.85
+     ],
+     [
+      2.6,
+      1.55,
+      1.4
+     ],
+     [
+      3.8,
+      1.75,
+      1.6
+     ]
+    ]
+   },
+   "finish": "concrete",
+   "explode": [
+    -2.5,
+    0,
+    2.0
+   ]
+  },
+  {
+   "id": "cwsupply",
+   "type": "pipe",
+   "label": "Supply main (cold water to the furnace)",
+   "ref": "45",
+   "size": [
+    0.32
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -7.2,
+      0.55,
+      6.6
+     ],
+     [
+      -4.8,
+      0.55,
+      4.4
+     ],
+     [
+      -3.4,
+      2.44,
+      2.3
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.5
+   },
+   "explode": [
+    -1.0,
+    -0.4,
+    1.0
+   ],
+   "color": "#2f6fd6"
+  },
+  {
+   "id": "cwreturn",
+   "type": "pipe",
+   "label": "Return main (warm water back to the tower)",
+   "ref": "46",
+   "size": [
+    0.32
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -3.4,
+      4.58,
+      2.3
+     ],
+     [
+      -5.2,
+      4.58,
+      4.6
+     ],
+     [
+      -12.0,
+      4.58,
+      8.6
+     ],
+     [
+      -12.0,
+      3.7,
+      8.6
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.5
+   },
+   "explode": [
+    -1.0,
+    0.6,
+    1.0
+   ],
+   "color": "#d5603a"
+  },
+  {
+   "id": "sleeve",
+   "type": "pipe",
+   "label": "Air gap + sliding sleeve: outside air is pulled in here",
+   "ref": "18",
+   "size": [
+    1.3
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      4.15,
+      7.2,
+      -1.25
+     ],
+     [
+      5.1,
+      7.2,
+      -1.25
+     ]
+    ],
+    "material": "steel",
+    "ribs": 0.2,
+    "open": [
+     "start",
+     "end"
+    ]
+   },
+   "finish": "water_cooled",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "pcc",
+   "type": "revolve",
+   "label": "Post-combustion chamber: CO burns to CO2 (max 1000 \u00b0C, CO about 0)",
+   "ref": "47",
+   "size": [],
+   "pos": [
+    6.6,
+    1.2,
+    -1.25
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "cutaway": 100,
+    "stations": [
+     [
+      0,
+      0.35,
+      0.2
+     ],
+     [
+      1.6,
+      1.6,
+      1.45
+     ],
+     [
+      8.0,
+      1.6,
+      1.45
+     ],
+     [
+      8.6,
+      0.9,
+      0.75
+     ]
+    ]
+   },
+   "finish": "water_cooled",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "pccflame",
+   "type": "flame",
+   "label": "CO burning with the gap air",
+   "ref": "",
+   "size": [
+    2.0,
+    0.8
+   ],
+   "pos": [
+    6.6,
+    7.0,
+    -1.25
+   ],
+   "connections": [],
+   "params": {
+    "dir": "-y",
+    "fuel": "gas",
+    "sparks": 0,
+    "motion": {
+     "type": "keys",
+     "scale": "xyz",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       21,
+       0
+      ],
+      [
+       21.8,
+       1
+      ],
+      [
+       31,
+       1
+      ],
+      [
+       31.8,
+       0
+      ]
+     ]
+    }
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "wcduct",
+   "type": "pipe",
+   "label": "Water-cooled duct (first section)",
+   "ref": "48",
+   "size": [
+    1.4
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      8.0,
+      3.0,
+      -1.25
+     ],
+     [
+      15.0,
+      3.0,
+      -1.25
+     ]
+    ],
+    "material": "steel",
+    "ribs": 0.25,
+    "open": [
+     "start",
+     "end"
+    ]
+   },
+   "finish": "water_cooled",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "duct2",
+   "type": "pipe",
+   "label": "Off-gas duct (100\u2013300 m in a real shop; shortened): gas cools to below 350 \u00b0C",
+   "ref": "49",
+   "size": [
+    1.4
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      15.0,
+      3.0,
+      -1.25
+     ],
+     [
+      23.1,
+      3.0,
+      -1.25
+     ]
+    ],
+    "material": "steel",
+    "open": [
+     "start",
+     "end"
+    ]
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mixer",
+   "type": "box",
+   "label": "Mixing point: primary gas meets the canopy-hood gas",
+   "ref": "50",
+   "size": [
+    1.8,
+    1.8,
+    1.8
+   ],
+   "pos": [
+    24.0,
+    3.0,
+    -1.25
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "duct3",
+   "type": "pipe",
+   "label": "Duct to the bag filter",
+   "ref": "",
+   "size": [
+    1.4
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      24.9,
+      3.0,
+      -1.25
+     ],
+     [
+      26.4,
+      3.0,
+      -1.25
+     ],
+     [
+      26.4,
+      6.5,
+      -1.25
+     ],
+     [
+      28.0,
+      6.5,
+      -1.25
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.9
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "baghouse",
+   "type": "casing",
+   "label": "Bag filter (baghouse): dust is caught on fabric bags",
+   "ref": "51",
+   "size": [
+    10,
+    6,
+    6
+   ],
+   "pos": [
+    33.0,
+    5.5,
+    -1.25
+   ],
+   "connections": [],
+   "params": {
+    "wall": 0.15
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "bags1",
+   "type": "array",
+   "label": "Filter bags",
+   "ref": "",
+   "size": [],
+   "pos": [
+    28.8,
+    3.0,
+    -2.45
+   ],
+   "connections": [],
+   "params": {
+    "of": {
+     "type": "revolve",
+     "params": {
+      "axis": "y",
+      "stations": [
+       [
+        0,
+        0.2,
+        0
+       ],
+       [
+        5.0,
+        0.2,
+        0
+       ]
+      ]
+     }
+    },
+    "count": 8,
+    "step": [
+     1.2,
+     0,
+     0
+    ]
+   },
+   "finish": "galvanized",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "bags2",
+   "type": "array",
+   "label": "Filter bags (2)",
+   "ref": "",
+   "size": [],
+   "pos": [
+    28.8,
+    3.0,
+    -0.050000000000000044
+   ],
+   "connections": [],
+   "params": {
+    "of": {
+     "type": "revolve",
+     "params": {
+      "axis": "y",
+      "stations": [
+       [
+        0,
+        0.2,
+        0
+       ],
+       [
+        5.0,
+        0.2,
+        0
+       ]
+      ]
+     }
+    },
+    "count": 8,
+    "step": [
+     1.2,
+     0,
+     0
+    ]
+   },
+   "finish": "galvanized",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hoppers",
+   "type": "array",
+   "label": "Dust hoppers",
+   "ref": "",
+   "size": [],
+   "pos": [
+    29.7,
+    0.9,
+    -1.25
+   ],
+   "connections": [],
+   "params": {
+    "of": {
+     "type": "revolve",
+     "params": {
+      "axis": "y",
+      "stations": [
+       [
+        0,
+        0.25,
+        0
+       ],
+       [
+        1.6,
+        1.5,
+        0
+       ]
+      ]
+     }
+    },
+    "count": 3,
+    "step": [
+     3.3,
+     0,
+     0
+    ]
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    -0.6,
+    0
+   ]
+  },
+  {
+   "id": "fanduct",
+   "type": "pipe",
+   "label": "Clean gas duct to the fans",
+   "ref": "",
+   "size": [
+    1.2
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      38.0,
+      5.5,
+      -1.25
+     ],
+     [
+      39.3,
+      5.5,
+      -1.25
+     ],
+     [
+      39.3,
+      1.5,
+      -1.25
+     ],
+     [
+      41.8,
+      1.5,
+      -1.25
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.8
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "idfans",
+   "type": "array",
+   "label": "Induced-draft fans (they pull the whole system)",
+   "ref": "52",
+   "size": [],
+   "pos": [
+    40.6,
+    1.5,
+    -2.65
+   ],
+   "connections": [],
+   "params": {
+    "of": {
+     "type": "blower",
+     "size": [
+      2.2,
+      1.0
+     ],
+     "params": {
+      "axis": "z"
+     }
+    },
+    "count": 2,
+    "step": [
+     0,
+     0,
+     2.8
+    ]
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "chimney",
+   "type": "revolve",
+   "label": "Chimney (max about 120 \u00b0C)",
+   "ref": "53",
+   "size": [],
+   "pos": [
+    43.0,
+    0,
+    -1.25
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      1.3,
+      1.1
+     ],
+     [
+      22,
+      1.05,
+      0.85
+     ]
+    ]
+   },
+   "finish": "galvanized",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "canopy",
+   "type": "box",
+   "label": "Canopy hood: catches charging and tapping fume (max 110 \u00b0C)",
+   "ref": "54",
+   "size": [
+    12.0,
+    1.4,
+    10.0
+   ],
+   "pos": [
+    0,
+    22.0,
+    -1.0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "opacity": 0.55
+  },
+  {
+   "id": "canopyduct",
+   "type": "pipe",
+   "label": "Canopy-hood duct",
+   "ref": "",
+   "size": [
+    1.5
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      6.0,
+      22.4,
+      -1.25
+     ],
+     [
+      24.0,
+      22.4,
+      -1.25
+     ],
+     [
+      24.0,
+      3.9,
+      -1.25
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 1.0
+   },
+   "finish": "galvanized",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "fumefix",
+   "type": "box",
+   "label": "Off-gas source (marker)",
+   "ref": "",
+   "size": [
+    0.02,
+    0.02,
+    0.02
+   ],
+   "pos": [
+    0.6,
+    2.6,
+    -0.3
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "motion": {
+     "type": "keys",
+     "scale": "xyz",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       21,
+       0
+      ],
+      [
+       21.8,
+       1
+      ],
+      [
+       31,
+       1
+      ],
+      [
+       31.8,
+       0
+      ]
+     ]
+    }
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hoodfume",
+   "type": "box",
+   "label": "Canopy fume (marker)",
+   "ref": "",
+   "size": [
+    0.02,
+    0.02,
+    0.02
+   ],
+   "pos": [
+    0,
+    9.0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "motion": {
+     "type": "keys",
+     "scale": "xyz",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       10.4,
+       0
+      ],
+      [
+       10.9,
+       1
+      ],
+      [
+       14.0,
+       1
+      ],
+      [
+       14.5,
+       0
+      ],
+      [
+       35.0,
+       0
+      ],
+      [
+       35.5,
+       1
+      ],
+      [
+       39.0,
+       1
+      ],
+      [
+       39.5,
+       0
+      ]
+     ]
+    }
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
   }
  ],
  "flows": {
@@ -4451,19 +6126,167 @@
       -1.25
      ],
      [
-      7.5,
+      5.3,
       7.2,
       -1.25
      ],
      [
-      8.6,
-      8.4,
+      6.4,
+      7.0,
+      -0.95
+     ],
+     [
+      6.6,
+      4.0,
+      -0.85
+     ],
+     [
+      7.6,
+      3.0,
+      -1.25
+     ],
+     [
+      23.1,
+      3.0,
+      -1.25
+     ],
+     [
+      26.4,
+      3.0,
+      -1.25
+     ],
+     [
+      26.4,
+      6.5,
+      -1.25
+     ],
+     [
+      28.4,
+      6.5,
+      -1.25
+     ],
+     [
+      32.0,
+      4.6,
+      -1.25
+     ],
+     [
+      37.6,
+      6.0,
+      -1.25
+     ],
+     [
+      39.3,
+      5.5,
+      -1.25
+     ],
+     [
+      39.3,
+      1.5,
+      -1.25
+     ],
+     [
+      43.0,
+      1.5,
+      -1.25
+     ],
+     [
+      43.0,
+      21.0,
       -1.25
      ]
     ],
-    "follow": "fume",
-    "radius": 0.16,
-    "spacing": 0.5
+    "follow": "fumefix",
+    "color": "#ff7a1a",
+    "colorOut": "#9a8f86",
+    "bands": 3,
+    "radius": 0.2,
+    "spacing": 1.1
+   },
+   {
+    "name": "air in at the gap 1",
+    "kind": "air",
+    "points": [
+     [
+      3.85,
+      8.6,
+      -1.25
+     ],
+     [
+      3.85,
+      7.6,
+      -1.25
+     ],
+     [
+      4.6,
+      7.2,
+      -1.25
+     ]
+    ],
+    "follow": "fumefix",
+    "color": "#9ed8ff",
+    "radius": 0.1,
+    "spacing": 0.3
+   },
+   {
+    "name": "air in at the gap 2",
+    "kind": "air",
+    "points": [
+     [
+      3.85,
+      5.8,
+      -1.25
+     ],
+     [
+      3.85,
+      6.8,
+      -1.25
+     ],
+     [
+      4.6,
+      7.2,
+      -1.25
+     ]
+    ],
+    "follow": "fumefix",
+    "color": "#9ed8ff",
+    "radius": 0.1,
+    "spacing": 0.3
+   },
+   {
+    "name": "canopy fume",
+    "kind": "exhaust",
+    "points": [
+     [
+      0,
+      9.0,
+      0
+     ],
+     [
+      0,
+      21.2,
+      -0.8
+     ],
+     [
+      5.5,
+      22.4,
+      -1.25
+     ],
+     [
+      24.0,
+      22.4,
+      -1.25
+     ],
+     [
+      24.0,
+      4.0,
+      -1.25
+     ]
+    ],
+    "follow": "hoodfume",
+    "color": "#c9c0b2",
+    "radius": 0.22,
+    "spacing": 1.4
    },
    {
     "name": "tapping stream",
@@ -4484,9 +6307,2745 @@
     "radius": 0.15,
     "spacing": 0.12,
     "speed": 2
+   },
+   {
+    "name": "DRI feed",
+    "kind": "burden",
+    "points": [
+     [
+      -1.45,
+      16.6,
+      1.0
+     ],
+     [
+      -1.45,
+      5.7,
+      1.0
+     ],
+     [
+      -1.0,
+      4.2,
+      0.65
+     ],
+     [
+      -0.35,
+      2.5,
+      0.2
+     ]
+    ],
+    "follow": "drifeed",
+    "color": "#5a5d63",
+    "radius": 0.1,
+    "spacing": 0.38
+   },
+   {
+    "name": "oxygen jet 1",
+    "kind": "air",
+    "points": [
+     [
+      -4.2,
+      3.1,
+      -0.35
+     ],
+     [
+      -3.55,
+      2.68,
+      -0.35
+     ],
+     [
+      -3.15,
+      2.45,
+      -0.35
+     ]
+    ],
+    "follow": "o2jet",
+    "color": "#cfefff",
+    "radius": 0.07,
+    "spacing": 0.16
+   },
+   {
+    "name": "oxygen jet 2",
+    "kind": "air",
+    "points": [
+     [
+      -4.2,
+      3.1,
+      0.35
+     ],
+     [
+      -3.55,
+      2.68,
+      0.35
+     ],
+     [
+      -3.15,
+      2.45,
+      0.35
+     ]
+    ],
+    "follow": "o2jet",
+    "color": "#cfefff",
+    "radius": 0.07,
+    "spacing": 0.16
+   },
+   {
+    "name": "carbon injection",
+    "kind": "burden",
+    "points": [
+     [
+      -4.35,
+      3.2,
+      0
+     ],
+     [
+      -3.7,
+      2.8,
+      0
+     ],
+     [
+      -3.25,
+      2.6,
+      0
+     ]
+    ],
+    "follow": "cjet",
+    "color": "#1d1d1f",
+    "radius": 0.06,
+    "spacing": 0.14
+   },
+   {
+    "name": "cooling water, wall panel 1",
+    "kind": "cold_water",
+    "points": [
+     [
+      -3.584,
+      2.44,
+      -0.96
+     ],
+     [
+      -3.246,
+      2.58,
+      -0.87
+     ],
+     [
+      -3.171,
+      2.58,
+      -1.11
+     ],
+     [
+      -3.08,
+      2.58,
+      -1.344
+     ],
+     [
+      -2.971,
+      2.58,
+      -1.57
+     ],
+     [
+      -2.845,
+      2.58,
+      -1.788
+     ],
+     [
+      -2.703,
+      2.58,
+      -1.995
+     ],
+     [
+      -2.547,
+      2.58,
+      -2.192
+     ],
+     [
+      -2.376,
+      2.58,
+      -2.376
+     ],
+     [
+      -2.376,
+      3.02,
+      -2.376
+     ],
+     [
+      -2.547,
+      3.02,
+      -2.192
+     ],
+     [
+      -2.703,
+      3.02,
+      -1.995
+     ],
+     [
+      -2.845,
+      3.02,
+      -1.788
+     ],
+     [
+      -2.971,
+      3.02,
+      -1.57
+     ],
+     [
+      -3.08,
+      3.02,
+      -1.344
+     ],
+     [
+      -3.171,
+      3.02,
+      -1.11
+     ],
+     [
+      -3.246,
+      3.02,
+      -0.87
+     ],
+     [
+      -3.246,
+      3.46,
+      -0.87
+     ],
+     [
+      -3.171,
+      3.46,
+      -1.11
+     ],
+     [
+      -3.08,
+      3.46,
+      -1.344
+     ],
+     [
+      -2.971,
+      3.46,
+      -1.57
+     ],
+     [
+      -2.845,
+      3.46,
+      -1.788
+     ],
+     [
+      -2.703,
+      3.46,
+      -1.995
+     ],
+     [
+      -2.547,
+      3.46,
+      -2.192
+     ],
+     [
+      -2.376,
+      3.46,
+      -2.376
+     ],
+     [
+      -2.376,
+      3.9,
+      -2.376
+     ],
+     [
+      -2.547,
+      3.9,
+      -2.192
+     ],
+     [
+      -2.703,
+      3.9,
+      -1.995
+     ],
+     [
+      -2.845,
+      3.9,
+      -1.788
+     ],
+     [
+      -2.971,
+      3.9,
+      -1.57
+     ],
+     [
+      -3.08,
+      3.9,
+      -1.344
+     ],
+     [
+      -3.171,
+      3.9,
+      -1.11
+     ],
+     [
+      -3.246,
+      3.9,
+      -0.87
+     ],
+     [
+      -3.246,
+      4.34,
+      -0.87
+     ],
+     [
+      -3.171,
+      4.34,
+      -1.11
+     ],
+     [
+      -3.08,
+      4.34,
+      -1.344
+     ],
+     [
+      -2.971,
+      4.34,
+      -1.57
+     ],
+     [
+      -2.845,
+      4.34,
+      -1.788
+     ],
+     [
+      -2.703,
+      4.34,
+      -1.995
+     ],
+     [
+      -2.547,
+      4.34,
+      -2.192
+     ],
+     [
+      -2.376,
+      4.34,
+      -2.376
+     ],
+     [
+      -2.623,
+      4.58,
+      -2.623
+     ]
+    ],
+    "follow": "walls",
+    "color": "#2f6fd6",
+    "colorOut": "#e8893a",
+    "bands": 2,
+    "radius": 0.07,
+    "spacing": 0.45
+   },
+   {
+    "name": "cooling water, wall panel 2",
+    "kind": "cold_water",
+    "points": [
+     [
+      -2.233,
+      2.44,
+      -2.963
+     ],
+     [
+      -2.022,
+      2.58,
+      -2.683
+     ],
+     [
+      -1.816,
+      2.58,
+      -2.827
+     ],
+     [
+      -1.6,
+      2.58,
+      -2.955
+     ],
+     [
+      -1.374,
+      2.58,
+      -3.066
+     ],
+     [
+      -1.141,
+      2.58,
+      -3.16
+     ],
+     [
+      -0.902,
+      2.58,
+      -3.237
+     ],
+     [
+      -0.658,
+      2.58,
+      -3.295
+     ],
+     [
+      -0.409,
+      2.58,
+      -3.335
+     ],
+     [
+      -0.409,
+      3.02,
+      -3.335
+     ],
+     [
+      -0.658,
+      3.02,
+      -3.295
+     ],
+     [
+      -0.902,
+      3.02,
+      -3.237
+     ],
+     [
+      -1.141,
+      3.02,
+      -3.16
+     ],
+     [
+      -1.374,
+      3.02,
+      -3.066
+     ],
+     [
+      -1.6,
+      3.02,
+      -2.955
+     ],
+     [
+      -1.816,
+      3.02,
+      -2.827
+     ],
+     [
+      -2.022,
+      3.02,
+      -2.683
+     ],
+     [
+      -2.022,
+      3.46,
+      -2.683
+     ],
+     [
+      -1.816,
+      3.46,
+      -2.827
+     ],
+     [
+      -1.6,
+      3.46,
+      -2.955
+     ],
+     [
+      -1.374,
+      3.46,
+      -3.066
+     ],
+     [
+      -1.141,
+      3.46,
+      -3.16
+     ],
+     [
+      -0.902,
+      3.46,
+      -3.237
+     ],
+     [
+      -0.658,
+      3.46,
+      -3.295
+     ],
+     [
+      -0.409,
+      3.46,
+      -3.335
+     ],
+     [
+      -0.409,
+      3.9,
+      -3.335
+     ],
+     [
+      -0.658,
+      3.9,
+      -3.295
+     ],
+     [
+      -0.902,
+      3.9,
+      -3.237
+     ],
+     [
+      -1.141,
+      3.9,
+      -3.16
+     ],
+     [
+      -1.374,
+      3.9,
+      -3.066
+     ],
+     [
+      -1.6,
+      3.9,
+      -2.955
+     ],
+     [
+      -1.816,
+      3.9,
+      -2.827
+     ],
+     [
+      -2.022,
+      3.9,
+      -2.683
+     ],
+     [
+      -2.022,
+      4.34,
+      -2.683
+     ],
+     [
+      -1.816,
+      4.34,
+      -2.827
+     ],
+     [
+      -1.6,
+      4.34,
+      -2.955
+     ],
+     [
+      -1.374,
+      4.34,
+      -3.066
+     ],
+     [
+      -1.141,
+      4.34,
+      -3.16
+     ],
+     [
+      -0.902,
+      4.34,
+      -3.237
+     ],
+     [
+      -0.658,
+      4.34,
+      -3.295
+     ],
+     [
+      -0.409,
+      4.34,
+      -3.335
+     ],
+     [
+      -0.452,
+      4.58,
+      -3.682
+     ]
+    ],
+    "follow": "walls",
+    "color": "#2f6fd6",
+    "colorOut": "#e8893a",
+    "bands": 2,
+    "radius": 0.07,
+    "spacing": 0.45
+   },
+   {
+    "name": "cooling water, wall panel 3",
+    "kind": "cold_water",
+    "points": [
+     [
+      0.065,
+      2.44,
+      -3.709
+     ],
+     [
+      0.059,
+      2.58,
+      -3.359
+     ],
+     [
+      0.31,
+      2.58,
+      -3.346
+     ],
+     [
+      0.559,
+      2.58,
+      -3.313
+     ],
+     [
+      0.805,
+      2.58,
+      -3.262
+     ],
+     [
+      1.046,
+      2.58,
+      -3.193
+     ],
+     [
+      1.282,
+      2.58,
+      -3.106
+     ],
+     [
+      1.51,
+      2.58,
+      -3.001
+     ],
+     [
+      1.731,
+      2.58,
+      -2.88
+     ],
+     [
+      1.731,
+      3.02,
+      -2.88
+     ],
+     [
+      1.51,
+      3.02,
+      -3.001
+     ],
+     [
+      1.282,
+      3.02,
+      -3.106
+     ],
+     [
+      1.046,
+      3.02,
+      -3.193
+     ],
+     [
+      0.805,
+      3.02,
+      -3.262
+     ],
+     [
+      0.559,
+      3.02,
+      -3.313
+     ],
+     [
+      0.31,
+      3.02,
+      -3.346
+     ],
+     [
+      0.059,
+      3.02,
+      -3.359
+     ],
+     [
+      0.059,
+      3.46,
+      -3.359
+     ],
+     [
+      0.31,
+      3.46,
+      -3.346
+     ],
+     [
+      0.559,
+      3.46,
+      -3.313
+     ],
+     [
+      0.805,
+      3.46,
+      -3.262
+     ],
+     [
+      1.046,
+      3.46,
+      -3.193
+     ],
+     [
+      1.282,
+      3.46,
+      -3.106
+     ],
+     [
+      1.51,
+      3.46,
+      -3.001
+     ],
+     [
+      1.731,
+      3.46,
+      -2.88
+     ],
+     [
+      1.731,
+      3.9,
+      -2.88
+     ],
+     [
+      1.51,
+      3.9,
+      -3.001
+     ],
+     [
+      1.282,
+      3.9,
+      -3.106
+     ],
+     [
+      1.046,
+      3.9,
+      -3.193
+     ],
+     [
+      0.805,
+      3.9,
+      -3.262
+     ],
+     [
+      0.559,
+      3.9,
+      -3.313
+     ],
+     [
+      0.31,
+      3.9,
+      -3.346
+     ],
+     [
+      0.059,
+      3.9,
+      -3.359
+     ],
+     [
+      0.059,
+      4.34,
+      -3.359
+     ],
+     [
+      0.31,
+      4.34,
+      -3.346
+     ],
+     [
+      0.559,
+      4.34,
+      -3.313
+     ],
+     [
+      0.805,
+      4.34,
+      -3.262
+     ],
+     [
+      1.046,
+      4.34,
+      -3.193
+     ],
+     [
+      1.282,
+      4.34,
+      -3.106
+     ],
+     [
+      1.51,
+      4.34,
+      -3.001
+     ],
+     [
+      1.731,
+      4.34,
+      -2.88
+     ],
+     [
+      1.911,
+      4.58,
+      -3.18
+     ]
+    ],
+    "follow": "walls",
+    "color": "#2f6fd6",
+    "colorOut": "#e8893a",
+    "bands": 2,
+    "radius": 0.07,
+    "spacing": 0.45
+   },
+   {
+    "name": "cooling water, wall panel 4",
+    "kind": "cold_water",
+    "points": [
+     [
+      2.335,
+      2.44,
+      -2.883
+     ],
+     [
+      2.115,
+      2.58,
+      -2.611
+     ],
+     [
+      2.304,
+      2.58,
+      -2.446
+     ],
+     [
+      2.48,
+      2.58,
+      -2.267
+     ],
+     [
+      2.643,
+      2.58,
+      -2.075
+     ],
+     [
+      2.79,
+      2.58,
+      -1.872
+     ],
+     [
+      2.922,
+      2.58,
+      -1.658
+     ],
+     [
+      3.038,
+      2.58,
+      -1.435
+     ],
+     [
+      3.137,
+      2.58,
+      -1.204
+     ],
+     [
+      3.137,
+      3.02,
+      -1.204
+     ],
+     [
+      3.038,
+      3.02,
+      -1.435
+     ],
+     [
+      2.922,
+      3.02,
+      -1.658
+     ],
+     [
+      2.79,
+      3.02,
+      -1.872
+     ],
+     [
+      2.643,
+      3.02,
+      -2.075
+     ],
+     [
+      2.48,
+      3.02,
+      -2.267
+     ],
+     [
+      2.304,
+      3.02,
+      -2.446
+     ],
+     [
+      2.115,
+      3.02,
+      -2.611
+     ],
+     [
+      2.115,
+      3.46,
+      -2.611
+     ],
+     [
+      2.304,
+      3.46,
+      -2.446
+     ],
+     [
+      2.48,
+      3.46,
+      -2.267
+     ],
+     [
+      2.643,
+      3.46,
+      -2.075
+     ],
+     [
+      2.79,
+      3.46,
+      -1.872
+     ],
+     [
+      2.922,
+      3.46,
+      -1.658
+     ],
+     [
+      3.038,
+      3.46,
+      -1.435
+     ],
+     [
+      3.137,
+      3.46,
+      -1.204
+     ],
+     [
+      3.137,
+      3.9,
+      -1.204
+     ],
+     [
+      3.038,
+      3.9,
+      -1.435
+     ],
+     [
+      2.922,
+      3.9,
+      -1.658
+     ],
+     [
+      2.79,
+      3.9,
+      -1.872
+     ],
+     [
+      2.643,
+      3.9,
+      -2.075
+     ],
+     [
+      2.48,
+      3.9,
+      -2.267
+     ],
+     [
+      2.304,
+      3.9,
+      -2.446
+     ],
+     [
+      2.115,
+      3.9,
+      -2.611
+     ],
+     [
+      2.115,
+      4.34,
+      -2.611
+     ],
+     [
+      2.304,
+      4.34,
+      -2.446
+     ],
+     [
+      2.48,
+      4.34,
+      -2.267
+     ],
+     [
+      2.643,
+      4.34,
+      -2.075
+     ],
+     [
+      2.79,
+      4.34,
+      -1.872
+     ],
+     [
+      2.922,
+      4.34,
+      -1.658
+     ],
+     [
+      3.038,
+      4.34,
+      -1.435
+     ],
+     [
+      3.137,
+      4.34,
+      -1.204
+     ],
+     [
+      3.464,
+      4.58,
+      -1.33
+     ]
+    ],
+    "follow": "walls",
+    "color": "#2f6fd6",
+    "colorOut": "#e8893a",
+    "bands": 2,
+    "radius": 0.07,
+    "spacing": 0.45
+   },
+   {
+    "name": "cooling water, roof circuit 1",
+    "kind": "cold_water",
+    "points": [
+     [
+      -3.477,
+      4.813,
+      0.932
+     ],
+     [
+      -3.188,
+      4.913,
+      0.854
+     ],
+     [
+      -3.262,
+      4.913,
+      0.502
+     ],
+     [
+      -3.297,
+      4.913,
+      0.144
+     ],
+     [
+      -3.293,
+      4.913,
+      -0.216
+     ],
+     [
+      -3.25,
+      4.913,
+      -0.573
+     ],
+     [
+      -3.168,
+      4.913,
+      -0.923
+     ],
+     [
+      -3.049,
+      4.913,
+      -1.263
+     ],
+     [
+      -2.893,
+      4.913,
+      -1.587
+     ],
+     [
+      -2.703,
+      4.913,
+      -1.893
+     ],
+     [
+      -2.481,
+      4.913,
+      -2.176
+     ],
+     [
+      -2.229,
+      4.913,
+      -2.433
+     ],
+     [
+      -1.951,
+      4.913,
+      -2.661
+     ],
+     [
+      -1.65,
+      4.913,
+      -2.858
+     ],
+     [
+      -1.329,
+      4.913,
+      -3.021
+     ],
+     [
+      -0.992,
+      4.913,
+      -3.147
+     ],
+     [
+      -0.644,
+      4.913,
+      -3.237
+     ],
+     [
+      -0.288,
+      4.913,
+      -3.287
+     ],
+     [
+      -0.261,
+      5.013,
+      -2.989
+     ],
+     [
+      -0.585,
+      5.013,
+      -2.942
+     ],
+     [
+      -0.902,
+      5.013,
+      -2.861
+     ],
+     [
+      -1.208,
+      5.013,
+      -2.746
+     ],
+     [
+      -1.5,
+      5.013,
+      -2.598
+     ],
+     [
+      -1.774,
+      5.013,
+      -2.419
+     ],
+     [
+      -2.027,
+      5.013,
+      -2.212
+     ],
+     [
+      -2.256,
+      5.013,
+      -1.978
+     ],
+     [
+      -2.457,
+      5.013,
+      -1.721
+     ],
+     [
+      -2.63,
+      5.013,
+      -1.443
+     ],
+     [
+      -2.772,
+      5.013,
+      -1.148
+     ],
+     [
+      -2.88,
+      5.013,
+      -0.839
+     ],
+     [
+      -2.954,
+      5.013,
+      -0.521
+     ],
+     [
+      -2.994,
+      5.013,
+      -0.196
+     ],
+     [
+      -2.997,
+      5.013,
+      0.131
+     ],
+     [
+      -2.965,
+      5.013,
+      0.456
+     ],
+     [
+      -2.898,
+      5.013,
+      0.776
+     ],
+     [
+      -2.608,
+      5.113,
+      0.699
+     ],
+     [
+      -2.669,
+      5.113,
+      0.411
+     ],
+     [
+      -2.697,
+      5.113,
+      0.118
+     ],
+     [
+      -2.694,
+      5.113,
+      -0.177
+     ],
+     [
+      -2.659,
+      5.113,
+      -0.469
+     ],
+     [
+      -2.592,
+      5.113,
+      -0.756
+     ],
+     [
+      -2.494,
+      5.113,
+      -1.033
+     ],
+     [
+      -2.367,
+      5.113,
+      -1.299
+     ],
+     [
+      -2.212,
+      5.113,
+      -1.549
+     ],
+     [
+      -2.03,
+      5.113,
+      -1.78
+     ],
+     [
+      -1.824,
+      5.113,
+      -1.991
+     ],
+     [
+      -1.597,
+      5.113,
+      -2.177
+     ],
+     [
+      -1.35,
+      5.113,
+      -2.338
+     ],
+     [
+      -1.087,
+      5.113,
+      -2.471
+     ],
+     [
+      -0.812,
+      5.113,
+      -2.575
+     ],
+     [
+      -0.527,
+      5.113,
+      -2.648
+     ],
+     [
+      -0.235,
+      5.113,
+      -2.69
+     ],
+     [
+      -0.209,
+      5.213,
+      -2.391
+     ],
+     [
+      -0.468,
+      5.213,
+      -2.354
+     ],
+     [
+      -0.722,
+      5.213,
+      -2.289
+     ],
+     [
+      -0.967,
+      5.213,
+      -2.197
+     ],
+     [
+      -1.2,
+      5.213,
+      -2.078
+     ],
+     [
+      -1.419,
+      5.213,
+      -1.935
+     ],
+     [
+      -1.621,
+      5.213,
+      -1.769
+     ],
+     [
+      -1.804,
+      5.213,
+      -1.582
+     ],
+     [
+      -1.966,
+      5.213,
+      -1.377
+     ],
+     [
+      -2.104,
+      5.213,
+      -1.154
+     ],
+     [
+      -2.217,
+      5.213,
+      -0.918
+     ],
+     [
+      -2.304,
+      5.213,
+      -0.672
+     ],
+     [
+      -2.364,
+      5.213,
+      -0.417
+     ],
+     [
+      -2.395,
+      5.213,
+      -0.157
+     ],
+     [
+      -2.398,
+      5.213,
+      0.105
+     ],
+     [
+      -2.372,
+      5.213,
+      0.365
+     ],
+     [
+      -2.318,
+      5.213,
+      0.621
+     ],
+     [
+      -2.028,
+      5.313,
+      0.544
+     ],
+     [
+      -2.076,
+      5.313,
+      0.319
+     ],
+     [
+      -2.098,
+      5.313,
+      0.092
+     ],
+     [
+      -2.096,
+      5.313,
+      -0.137
+     ],
+     [
+      -2.068,
+      5.313,
+      -0.365
+     ],
+     [
+      -2.016,
+      5.313,
+      -0.588
+     ],
+     [
+      -1.94,
+      5.313,
+      -0.804
+     ],
+     [
+      -1.841,
+      5.313,
+      -1.01
+     ],
+     [
+      -1.72,
+      5.313,
+      -1.205
+     ],
+     [
+      -1.579,
+      5.313,
+      -1.385
+     ],
+     [
+      -1.419,
+      5.313,
+      -1.548
+     ],
+     [
+      -1.242,
+      5.313,
+      -1.694
+     ],
+     [
+      -1.05,
+      5.313,
+      -1.819
+     ],
+     [
+      -0.846,
+      5.313,
+      -1.922
+     ],
+     [
+      -0.631,
+      5.313,
+      -2.003
+     ],
+     [
+      -0.41,
+      5.313,
+      -2.06
+     ],
+     [
+      -0.183,
+      5.313,
+      -2.092
+     ],
+     [
+      -0.161,
+      5.397,
+      -1.843
+     ],
+     [
+      -0.361,
+      5.397,
+      -1.814
+     ],
+     [
+      -0.556,
+      5.397,
+      -1.764
+     ],
+     [
+      -0.745,
+      5.397,
+      -1.693
+     ],
+     [
+      -0.925,
+      5.397,
+      -1.602
+     ],
+     [
+      -1.094,
+      5.397,
+      -1.492
+     ],
+     [
+      -1.25,
+      5.397,
+      -1.364
+     ],
+     [
+      -1.391,
+      5.397,
+      -1.22
+     ],
+     [
+      -1.515,
+      5.397,
+      -1.061
+     ],
+     [
+      -1.622,
+      5.397,
+      -0.89
+     ],
+     [
+      -1.709,
+      5.397,
+      -0.708
+     ],
+     [
+      -1.776,
+      5.397,
+      -0.518
+     ],
+     [
+      -1.822,
+      5.397,
+      -0.321
+     ],
+     [
+      -1.846,
+      5.397,
+      -0.121
+     ],
+     [
+      -1.848,
+      5.397,
+      0.081
+     ],
+     [
+      -1.828,
+      5.397,
+      0.281
+     ],
+     [
+      -1.787,
+      5.397,
+      0.479
+     ],
+     [
+      -3.477,
+      4.813,
+      0.932
+     ]
+    ],
+    "follow": "roof",
+    "color": "#2f6fd6",
+    "colorOut": "#e8893a",
+    "bands": 2,
+    "radius": 0.07,
+    "spacing": 0.7
+   },
+   {
+    "name": "cooling water, roof circuit 2",
+    "kind": "cold_water",
+    "points": [
+     [
+      0.314,
+      4.813,
+      -3.586
+     ],
+     [
+      0.288,
+      4.913,
+      -3.287
+     ],
+     [
+      0.636,
+      4.913,
+      -3.238
+     ],
+     [
+      0.977,
+      4.913,
+      -3.152
+     ],
+     [
+      1.307,
+      4.913,
+      -3.03
+     ],
+     [
+      1.622,
+      4.913,
+      -2.874
+     ],
+     [
+      1.919,
+      4.913,
+      -2.685
+     ],
+     [
+      2.194,
+      4.913,
+      -2.465
+     ],
+     [
+      2.444,
+      4.913,
+      -2.218
+     ],
+     [
+      2.666,
+      4.913,
+      -1.945
+     ],
+     [
+      2.858,
+      4.913,
+      -1.65
+     ],
+     [
+      3.017,
+      4.913,
+      -1.336
+     ],
+     [
+      3.142,
+      4.913,
+      -1.008
+     ],
+     [
+      3.232,
+      4.913,
+      -0.667
+     ],
+     [
+      3.284,
+      4.913,
+      -0.319
+     ],
+     [
+      3.3,
+      4.913,
+      0.032
+     ],
+     [
+      3.278,
+      4.913,
+      0.383
+     ],
+     [
+      3.218,
+      4.913,
+      0.73
+     ],
+     [
+      3.122,
+      4.913,
+      1.068
+     ],
+     [
+      2.991,
+      4.913,
+      1.395
+     ],
+     [
+      2.719,
+      5.013,
+      1.268
+     ],
+     [
+      2.838,
+      5.013,
+      0.971
+     ],
+     [
+      2.926,
+      5.013,
+      0.664
+     ],
+     [
+      2.98,
+      5.013,
+      0.348
+     ],
+     [
+      3.0,
+      5.013,
+      0.029
+     ],
+     [
+      2.986,
+      5.013,
+      -0.29
+     ],
+     [
+      2.938,
+      5.013,
+      -0.607
+     ],
+     [
+      2.857,
+      5.013,
+      -0.916
+     ],
+     [
+      2.743,
+      5.013,
+      -1.215
+     ],
+     [
+      2.598,
+      5.013,
+      -1.5
+     ],
+     [
+      2.424,
+      5.013,
+      -1.768
+     ],
+     [
+      2.222,
+      5.013,
+      -2.016
+     ],
+     [
+      1.994,
+      5.013,
+      -2.241
+     ],
+     [
+      1.744,
+      5.013,
+      -2.441
+     ],
+     [
+      1.475,
+      5.013,
+      -2.612
+     ],
+     [
+      1.188,
+      5.013,
+      -2.755
+     ],
+     [
+      0.888,
+      5.013,
+      -2.865
+     ],
+     [
+      0.578,
+      5.013,
+      -2.944
+     ],
+     [
+      0.261,
+      5.013,
+      -2.989
+     ],
+     [
+      0.235,
+      5.113,
+      -2.69
+     ],
+     [
+      0.52,
+      5.113,
+      -2.649
+     ],
+     [
+      0.799,
+      5.113,
+      -2.579
+     ],
+     [
+      1.069,
+      5.113,
+      -2.479
+     ],
+     [
+      1.327,
+      5.113,
+      -2.351
+     ],
+     [
+      1.57,
+      5.113,
+      -2.197
+     ],
+     [
+      1.795,
+      5.113,
+      -2.017
+     ],
+     [
+      1.999,
+      5.113,
+      -1.814
+     ],
+     [
+      2.181,
+      5.113,
+      -1.591
+     ],
+     [
+      2.338,
+      5.113,
+      -1.35
+     ],
+     [
+      2.469,
+      5.113,
+      -1.093
+     ],
+     [
+      2.571,
+      5.113,
+      -0.824
+     ],
+     [
+      2.644,
+      5.113,
+      -0.546
+     ],
+     [
+      2.687,
+      5.113,
+      -0.261
+     ],
+     [
+      2.7,
+      5.113,
+      0.026
+     ],
+     [
+      2.682,
+      5.113,
+      0.313
+     ],
+     [
+      2.633,
+      5.113,
+      0.597
+     ],
+     [
+      2.555,
+      5.113,
+      0.874
+     ],
+     [
+      2.447,
+      5.113,
+      1.141
+     ],
+     [
+      2.175,
+      5.213,
+      1.014
+     ],
+     [
+      2.271,
+      5.213,
+      0.777
+     ],
+     [
+      2.341,
+      5.213,
+      0.531
+     ],
+     [
+      2.384,
+      5.213,
+      0.279
+     ],
+     [
+      2.4,
+      5.213,
+      0.023
+     ],
+     [
+      2.389,
+      5.213,
+      -0.232
+     ],
+     [
+      2.35,
+      5.213,
+      -0.485
+     ],
+     [
+      2.285,
+      5.213,
+      -0.733
+     ],
+     [
+      2.194,
+      5.213,
+      -0.972
+     ],
+     [
+      2.078,
+      5.213,
+      -1.2
+     ],
+     [
+      1.939,
+      5.213,
+      -1.414
+     ],
+     [
+      1.777,
+      5.213,
+      -1.613
+     ],
+     [
+      1.596,
+      5.213,
+      -1.793
+     ],
+     [
+      1.396,
+      5.213,
+      -1.953
+     ],
+     [
+      1.18,
+      5.213,
+      -2.09
+     ],
+     [
+      0.951,
+      5.213,
+      -2.204
+     ],
+     [
+      0.711,
+      5.213,
+      -2.292
+     ],
+     [
+      0.463,
+      5.213,
+      -2.355
+     ],
+     [
+      0.209,
+      5.213,
+      -2.391
+     ],
+     [
+      0.183,
+      5.313,
+      -2.092
+     ],
+     [
+      0.405,
+      5.313,
+      -2.061
+     ],
+     [
+      0.622,
+      5.313,
+      -2.006
+     ],
+     [
+      0.832,
+      5.313,
+      -1.928
+     ],
+     [
+      1.032,
+      5.313,
+      -1.829
+     ],
+     [
+      1.221,
+      5.313,
+      -1.708
+     ],
+     [
+      1.396,
+      5.313,
+      -1.569
+     ],
+     [
+      1.555,
+      5.313,
+      -1.411
+     ],
+     [
+      1.697,
+      5.313,
+      -1.238
+     ],
+     [
+      1.819,
+      5.313,
+      -1.05
+     ],
+     [
+      1.92,
+      5.313,
+      -0.85
+     ],
+     [
+      2.0,
+      5.313,
+      -0.641
+     ],
+     [
+      2.057,
+      5.313,
+      -0.425
+     ],
+     [
+      2.09,
+      5.313,
+      -0.203
+     ],
+     [
+      2.1,
+      5.313,
+      0.02
+     ],
+     [
+      2.086,
+      5.313,
+      0.244
+     ],
+     [
+      2.048,
+      5.313,
+      0.464
+     ],
+     [
+      1.987,
+      5.313,
+      0.68
+     ],
+     [
+      1.903,
+      5.313,
+      0.887
+     ],
+     [
+      1.677,
+      5.397,
+      0.782
+     ],
+     [
+      1.75,
+      5.397,
+      0.599
+     ],
+     [
+      1.804,
+      5.397,
+      0.409
+     ],
+     [
+      1.837,
+      5.397,
+      0.215
+     ],
+     [
+      1.85,
+      5.397,
+      0.018
+     ],
+     [
+      1.841,
+      5.397,
+      -0.179
+     ],
+     [
+      1.812,
+      5.397,
+      -0.374
+     ],
+     [
+      1.762,
+      5.397,
+      -0.565
+     ],
+     [
+      1.692,
+      5.397,
+      -0.749
+     ],
+     [
+      1.602,
+      5.397,
+      -0.925
+     ],
+     [
+      1.495,
+      5.397,
+      -1.09
+     ],
+     [
+      1.37,
+      5.397,
+      -1.243
+     ],
+     [
+      1.23,
+      5.397,
+      -1.382
+     ],
+     [
+      1.076,
+      5.397,
+      -1.505
+     ],
+     [
+      0.909,
+      5.397,
+      -1.611
+     ],
+     [
+      0.733,
+      5.397,
+      -1.699
+     ],
+     [
+      0.548,
+      5.397,
+      -1.767
+     ],
+     [
+      0.357,
+      5.397,
+      -1.815
+     ],
+     [
+      0.161,
+      5.397,
+      -1.843
+     ],
+     [
+      0.314,
+      4.813,
+      -3.586
+     ]
+    ],
+    "follow": "roof",
+    "color": "#2f6fd6",
+    "colorOut": "#e8893a",
+    "bands": 2,
+    "radius": 0.07,
+    "spacing": 0.7
+   },
+   {
+    "name": "cooling water supply main",
+    "kind": "cold_water",
+    "points": [
+     [
+      -12.0,
+      0.5,
+      8.6
+     ],
+     [
+      -8.4,
+      0.55,
+      6.6
+     ],
+     [
+      -7.2,
+      0.55,
+      6.6
+     ],
+     [
+      -4.8,
+      0.55,
+      4.4
+     ],
+     [
+      -3.4,
+      2.44,
+      2.3
+     ]
+    ],
+    "color": "#2f6fd6",
+    "radius": 0.1,
+    "spacing": 0.6
+   },
+   {
+    "name": "cooling water return main",
+    "kind": "cold_water",
+    "points": [
+     [
+      -3.4,
+      4.58,
+      2.3
+     ],
+     [
+      -5.2,
+      4.58,
+      4.6
+     ],
+     [
+      -12.0,
+      4.58,
+      8.6
+     ],
+     [
+      -12.0,
+      3.9,
+      8.6
+     ],
+     [
+      -12.0,
+      1.2,
+      8.6
+     ]
+    ],
+    "color": "#e8893a",
+    "radius": 0.1,
+    "spacing": 0.6
    }
   ]
  },
+ "topics": [
+  {
+   "id": "dri",
+   "name": "DRI feeding through the 5th hole",
+   "note": "DRI runs from the day bin through a weigh feeder and a chute into a 5th hole in the roof, and drops into the hot spot between the electrodes while the arcs are on (21.5\u201330.5 s here). The roof stays closed, so no heat escapes; every roof opening for a scrap basket costs about 10\u201320 kWh/t. Feed rate is matched to the power: about 34 kg/min per MW for cold DRI, up to about 55 for hot DRI. Hot DRI (about 600 \u00b0C) saves about 20\u201330% of the EAF electricity.",
+   "parts": [
+    "hole5",
+    "drisleeve",
+    "drichute",
+    "drifeeder",
+    "dribin",
+    "driconv",
+    "drifeed",
+    "roof",
+    "delta",
+    "bath",
+    "elec1",
+    "elec2",
+    "elec3",
+    "arc1",
+    "arc2",
+    "arc3"
+   ],
+   "flows": [
+    "DRI feed"
+   ],
+   "explode": {
+    "roof": [
+     0,
+     1.0,
+     0
+    ],
+    "delta": [
+     0,
+     1.0,
+     0
+    ],
+    "hole5": [
+     0,
+     1.0,
+     0
+    ],
+    "drisleeve": [
+     0,
+     2.4,
+     0
+    ],
+    "drichute": [
+     0,
+     3.4,
+     0
+    ],
+    "drifeeder": [
+     0,
+     4.2,
+     0
+    ],
+    "dribin": [
+     0,
+     5.0,
+     0
+    ],
+    "driconv": [
+     0,
+     5.0,
+     0
+    ],
+    "bath": [
+     0,
+     -0.8,
+     0
+    ]
+   },
+   "key": [
+    [
+     "#5a5d63",
+     "DRI: day bin \u2192 weigh feeder \u2192 chute \u2192 5th hole \u2192 hot spot between the electrodes"
+    ],
+    [
+     "#ff7410",
+     "Molten steel bath (hot heel) that melts the DRI"
+    ],
+    [
+     "#3f6fb5",
+     "Bin and conveyor bringing DRI from the DR plant"
+    ]
+   ]
+  },
+  {
+   "id": "slag",
+   "name": "Foaming slag and the door lances",
+   "note": "Without foam (21\u201322.5 s) the slag is thin and the long arcs shine onto the walls: only about 40% of the arc energy reaches the steel. From 22 s the manipulator pushes the lances in through the slag door: oxygen into the steel, carbon into the slag. The CO bubbles foam the slag from about 10 cm to about 30 cm and it buries the arcs, so 60\u201390% of the arc energy goes into the steel (Fruehan Fig. 10.64). Compare 21\u201322.5 s (arcs in the open) with 25\u201331 s (arcs hidden in the foam).",
+   "parts": [
+    "bath",
+    "slag",
+    "manipcol",
+    "maniparm",
+    "lancecar",
+    "lance1",
+    "lance2",
+    "lance3",
+    "o2jet",
+    "cjet",
+    "slagdoor",
+    "elec1",
+    "elec2",
+    "elec3",
+    "arc1",
+    "arc2",
+    "arc3"
+   ],
+   "flows": [
+    "oxygen jet 1",
+    "oxygen jet 2",
+    "carbon injection"
+   ],
+   "explode": {
+    "bath": [
+     0,
+     -0.6,
+     0
+    ],
+    "slag": [
+     0,
+     0.5,
+     0
+    ],
+    "manipcol": [
+     -1.6,
+     0,
+     0
+    ],
+    "maniparm": [
+     -1.6,
+     0,
+     0
+    ],
+    "lancecar": [
+     -1.6,
+     0,
+     0
+    ],
+    "slagdoor": [
+     -0.8,
+     1.2,
+     0
+    ]
+   },
+   "key": [
+    [
+     "#a8835c",
+     "Slag: thin at first, then foamed about 3\u00d7 thicker so it covers the arcs"
+    ],
+    [
+     "#cfefff",
+     "Oxygen from the two oxygen lances (into the steel)"
+    ],
+    [
+     "#1d1d1f",
+     "Carbon (coal) from the carbon lance (into the slag): with the oxygen it makes CO bubbles"
+    ],
+    [
+     "#ff7410",
+     "Molten steel"
+    ]
+   ]
+  },
+  {
+   "id": "water",
+   "name": "Cooling water (panels and roof)",
+   "note": "Water-cooled panels line the wall above the slag line, and the roof is made of water-cooled tubes. Each panel and each roof circuit has its own water in and out: in at the bottom, out at the top. About 9% of the furnace energy (about 54 kWh/t) leaves in this water. The water comes back 8\u201317 \u00b0C warmer and gives the heat to the air in the cooling tower. The walls are see-through here so you can see the water inside the panels.",
+   "parts": [
+    "walls",
+    "headers",
+    "wsupring",
+    "wretring",
+    "roof",
+    "hoses",
+    "elbow",
+    "doorframe",
+    "cwpumps",
+    "cwtower",
+    "cwsupply",
+    "cwreturn"
+   ],
+   "see": [
+    "walls"
+   ],
+   "flows": [
+    "cooling water, wall panel 1",
+    "cooling water, wall panel 2",
+    "cooling water, wall panel 3",
+    "cooling water, wall panel 4",
+    "cooling water, roof circuit 1",
+    "cooling water, roof circuit 2",
+    "cooling water supply main",
+    "cooling water return main"
+   ],
+   "explode": {
+    "wsupring": [
+     0,
+     -0.7,
+     0
+    ],
+    "wretring": [
+     0,
+     0.7,
+     0
+    ],
+    "roof": [
+     0,
+     1.8,
+     0
+    ],
+    "hoses": [
+     0,
+     1.8,
+     0
+    ],
+    "elbow": [
+     0,
+     1.8,
+     0
+    ],
+    "cwsupply": [
+     -0.8,
+     -0.4,
+     0.8
+    ],
+    "cwreturn": [
+     -0.8,
+     0.6,
+     0.8
+    ],
+    "cwpumps": [
+     -1.5,
+     0,
+     1.5
+    ],
+    "cwtower": [
+     -2.5,
+     0,
+     2.0
+    ]
+   },
+   "key": [
+    [
+     "#2f6fd6",
+     "Cold water in (supply ring at the bottom, roof circuits from the edge)"
+    ],
+    [
+     "#e8893a",
+     "Warm water out (8\u201317 \u00b0C warmer) to the return ring and the cooling tower"
+    ],
+    [
+     "#4a5058",
+     "Water-cooled panels, roof tubes and the off-gas elbow"
+    ]
+   ]
+  },
+  {
+   "id": "offgas",
+   "name": "Off-gas line (4th hole to chimney)",
+   "note": "Numbers from Karbowniczek Fig. 7.2 (a 160 t furnace). At the 4th hole the gas is up to 1700 \u00b0C with up to 30% CO (500\u20131000 Nm\u00b3/min). Air pulled in at the gap burns the CO in the post-combustion chamber (max 1000 \u00b0C, CO about 0, 2000\u20132500 Nm\u00b3/min). The long duct cools the gas below 350 \u00b0C; canopy-hood gas (max 110 \u00b0C) joins it; the bag filter takes out the dust; the fans send about 20,000 Nm\u00b3/min (max 120 \u00b0C) up the chimney. About 22% of the furnace energy (about 132 kWh/t) leaves this way.",
+   "parts": [
+    "elbow",
+    "sleeve",
+    "pcc",
+    "pccflame",
+    "wcduct",
+    "duct2",
+    "mixer",
+    "duct3",
+    "baghouse",
+    "bags1",
+    "bags2",
+    "hoppers",
+    "fanduct",
+    "idfans",
+    "chimney",
+    "canopy",
+    "canopyduct",
+    "fumefix",
+    "hoodfume"
+   ],
+   "flows": [
+    "off-gas",
+    "air in at the gap 1",
+    "air in at the gap 2",
+    "canopy fume"
+   ],
+   "explode": {
+    "elbow": [
+     0,
+     0.6,
+     0
+    ],
+    "sleeve": [
+     0.6,
+     0,
+     0
+    ],
+    "pcc": [
+     1.6,
+     0,
+     0
+    ],
+    "pccflame": [
+     1.6,
+     0,
+     0
+    ],
+    "wcduct": [
+     2.6,
+     0,
+     0
+    ],
+    "duct2": [
+     3.6,
+     0,
+     0
+    ],
+    "mixer": [
+     4.6,
+     0,
+     0
+    ],
+    "duct3": [
+     5.6,
+     0,
+     0
+    ],
+    "baghouse": [
+     6.8,
+     0,
+     0
+    ],
+    "bags1": [
+     6.8,
+     0,
+     2.8
+    ],
+    "bags2": [
+     6.8,
+     0,
+     2.8
+    ],
+    "hoppers": [
+     6.8,
+     -0.8,
+     0
+    ],
+    "fanduct": [
+     8.0,
+     0,
+     0
+    ],
+    "idfans": [
+     8.6,
+     0,
+     0
+    ],
+    "chimney": [
+     9.6,
+     0,
+     0
+    ],
+    "canopy": [
+     0,
+     1.5,
+     0
+    ],
+    "canopyduct": [
+     4.6,
+     1.5,
+     0
+    ]
+   },
+   "key": [
+    [
+     "#ff7a1a",
+     "Off-gas: up to 1700 \u00b0C and 30% CO at the 4th hole, cooled to about 120 \u00b0C at the chimney (orange \u2192 grey)"
+    ],
+    [
+     "#9ed8ff",
+     "Outside air pulled in at the gap: it burns the CO"
+    ],
+    [
+     "#c9c0b2",
+     "Canopy-hood fume from charging and tapping"
+    ]
+   ]
+  },
+  {
+   "id": "energy",
+   "name": "Energy balance (where 600 kWh/t goes)",
+   "note": "Numbers from the course manual (Day 1, Section 2.5 worked example); the flow shape follows Karbowniczek Fig. 10.1. Out: liquid steel 58% = 348 kWh/t, slag 9% = 54, cooling water 9% = 54, off-gas 22% = 132, other 2% = 12 (radiation, electrical losses). Check: 348 + 54 + 54 + 132 + 12 = 600 kWh/t. Parts are coloured by where the energy comes in or goes out.",
+   "parts": [
+    "transformer",
+    "cable1",
+    "cable2",
+    "cable3",
+    "arm1",
+    "arm2",
+    "arm3",
+    "burner",
+    "burnerflame",
+    "lancecar",
+    "lance1",
+    "lance2",
+    "lance3",
+    "bath",
+    "slag",
+    "ladlesteel",
+    "walls",
+    "roof",
+    "elbow",
+    "sleeve",
+    "pcc",
+    "wcduct",
+    "duct2",
+    "chimney",
+    "elec1",
+    "elec2",
+    "elec3",
+    "arc1",
+    "arc2",
+    "arc3"
+   ],
+   "flows": [
+    "off-gas",
+    "tapping stream",
+    "cooling water, wall panel 1",
+    "cooling water, wall panel 2",
+    "cooling water, wall panel 3",
+    "cooling water, wall panel 4",
+    "cooling water, roof circuit 1",
+    "cooling water, roof circuit 2"
+   ],
+   "tint": {
+    "transformer": "#8a5cd6",
+    "cable1": "#8a5cd6",
+    "cable2": "#8a5cd6",
+    "cable3": "#8a5cd6",
+    "arm1": "#8a5cd6",
+    "arm2": "#8a5cd6",
+    "arm3": "#8a5cd6",
+    "burner": "#e0b000",
+    "lancecar": "#e0b000",
+    "lance1": "#e0b000",
+    "lance2": "#e0b000",
+    "lance3": "#e0b000",
+    "slag": "#a8835c",
+    "walls": "#2f80ff",
+    "roof": "#2f80ff",
+    "elbow": "#2f80ff",
+    "sleeve": "#c27b2e",
+    "pcc": "#c27b2e",
+    "wcduct": "#c27b2e",
+    "duct2": "#c27b2e",
+    "chimney": "#c27b2e"
+   },
+   "explode": {
+    "transformer": [
+     -1.5,
+     0,
+     -1.0
+    ],
+    "walls": [
+     0,
+     0.8,
+     0
+    ],
+    "roof": [
+     0,
+     1.6,
+     0
+    ],
+    "elbow": [
+     0,
+     1.6,
+     0
+    ],
+    "bath": [
+     0,
+     -0.6,
+     0
+    ],
+    "slag": [
+     0,
+     0.5,
+     0
+    ],
+    "sleeve": [
+     1.2,
+     0,
+     0
+    ],
+    "pcc": [
+     2.0,
+     0,
+     0
+    ],
+    "wcduct": [
+     2.8,
+     0,
+     0
+    ],
+    "duct2": [
+     3.6,
+     0,
+     0
+    ],
+    "chimney": [
+     4.4,
+     0,
+     0
+    ]
+   },
+   "key": [
+    [
+     "#8a5cd6",
+     "In: electricity (transformer \u2192 cables \u2192 arms \u2192 electrodes \u2192 arcs)"
+    ],
+    [
+     "#e0b000",
+     "In: burner gas and the heat of oxygen reactions"
+    ],
+    [
+     "#ff7410",
+     "Out: liquid steel 58% = 348 kWh/t (the useful part)"
+    ],
+    [
+     "#a8835c",
+     "Out: slag 9% = 54 kWh/t"
+    ],
+    [
+     "#2f80ff",
+     "Out: cooling water 9% = 54 kWh/t"
+    ],
+    [
+     "#c27b2e",
+     "Out: off-gas 22% = 132 kWh/t"
+    ],
+    [
+     "#a9b3be",
+     "Out: other 2% = 12 kWh/t (radiation, electrical losses)"
+    ]
+   ]
+  }
+ ],
  "style": {
   "cycle": 42
  }

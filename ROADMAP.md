@@ -83,3 +83,11 @@ Researched from manufacturer and standards pages (API 610 types, KSB ring-sectio
 - Fixes: "Hide" no longer empties the viewer; labels stay under the "What am I seeing?" box.
 - Open items: real reformers have several hundred tubes (48 drawn); no HBI briquetting machine; product routes show both cold and hot DRI at once.
 
+## Done — EAF details and the topic view (6 Dec 2026)
+- EAF: 5th roof hole with DRI day bin, weigh feeder, fixed chute and telescopic chute end (raised while the roof swings); DRI fed 21.5–30.5 s.
+- EAF: slag layer that foams about 3× over the arcs (22–31 s); door manipulator with two oxygen lances and a carbon lance; slag door opens; electrodes bore deeper into the foam.
+- EAF: cooling water — supply and return rings, four wall panels (in at the bottom, out at the top), two roof circuits, mains, pumps and a cooling tower.
+- EAF: off-gas line from Karbowniczek Fig. 7.2 — air gap and sliding sleeve, post-combustion chamber with CO flame, water-cooled duct, duct, mixing point, bag filter with bags and hoppers, induced-draft fans, chimney, canopy hood and its duct.
+- Topic view: `topics[]` in the parts JSON (`id, name, note, parts, flows, see, tint, explode, key`). `P2G.topic(data, id)` ghosts every other part (faint grey, no label, no explode), keeps only the topic's flows and uses its key and note. "Show only" picker in the viewer; Download .glb and AR use the topic shown.
+- Open items: the whole-furnace AR "running" file is about 40 MB (pick a topic first for a smaller one); water routes are drawn on four panels and two roof circuits only; the supply and return mains are fixed and do not tilt with the furnace.
+

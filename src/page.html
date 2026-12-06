@@ -65,7 +65,7 @@ h1{font-size:clamp(30px,4vw,44px)}h2{font-size:24px}h3{font-size:17px}
 .stage .grp .chip,.stage .grp button{min-height:32px;padding:4px 9px;font-size:13px}.stage .grp .chip input{width:14px;height:14px}
 .hud.b{flex-direction:row;flex-wrap:wrap;align-items:flex-end;gap:6px}
 .vstat.err{background:rgba(120,20,20,.9)}
-.vstat{position:absolute;left:12px;top:70px;max-width:min(560px,70%);z-index:3;color:#eef1f3;background:rgba(14,18,22,.8);border-radius:7px;padding:6px 10px;font-size:13px}.vstat:empty{display:none}
+.stage.hastopic .vstat{top:112px}.vstat{position:absolute;left:12px;top:70px;max-width:min(560px,70%);z-index:3;color:#eef1f3;background:rgba(14,18,22,.8);border-radius:7px;padding:6px 10px;font-size:13px}.vstat:empty{display:none}
 .aiwho{border-left:3px solid var(--water);padding:6px 10px;background:var(--card);border-radius:6px;font-size:14px}
 .lookgrid.one{grid-template-columns:minmax(0,1fr)}
 .stage canvas{display:block;position:absolute;inset:0;width:100%;height:100%}
@@ -78,7 +78,7 @@ h1{font-size:clamp(30px,4vw,44px)}h2{font-size:24px}h3{font-size:17px}
 .lbl.sub{background:#ffd24a;color:#1a1a1a;border:0;padding:1px 5px}
 .hud{position:absolute;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;z-index:2}
 .hud.t{top:12px;justify-content:space-between;color:#dfe4e8;font-size:13px}.hud.b{bottom:12px}
-.hud .meta{background:rgba(16,20,24,.72);padding:6px 10px;border-radius:6px;max-width:60%}
+.hud .meta{background:rgba(16,20,24,.72);padding:6px 10px;border-radius:6px;max-width:60%}.hud .meta .topic{display:flex;align-items:center;gap:6px;margin-top:6px;pointer-events:auto}.hud .meta .topic select{font-size:14px;padding:3px 6px;border-radius:5px;max-width:100%}.legend .tnote{margin:6px 0 4px;color:#cfd8df}
 .hud .meta b{display:block;font:600 15px "Barlow Semi Condensed",sans-serif;color:#fff}
 button,.chip{font:600 14px Barlow,sans-serif;min-height:40px;padding:8px 14px;border-radius:7px;border:1px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer}
 button:focus-visible,.chip:focus-within,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--water);outline-offset:2px}
@@ -296,7 +296,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
     <div class="legend" id="legend" hidden></div>
     <div class="walkpad" id="walkPad" hidden aria-label="Walk controls"><span class="small">Drag to look · W A S D or arrows to walk · Shift = faster · Esc = stop</span><div class="pad"><button type="button" data-k="f" aria-label="Forward">▲</button><button type="button" data-k="l" aria-label="Left">◀</button><button type="button" data-k="b" aria-label="Back">▼</button><button type="button" data-k="r" aria-label="Right">▶</button></div></div>
     <div class="hud t">
-      <div class="meta"><b id="mTitle">Economizer</b><span id="mStats">—</span></div>
+      <div class="meta"><b id="mTitle">Economizer</b><span id="mStats">—</span><label class="topic" id="topicRow" hidden>Show only: <select id="topicSel" aria-label="Show only one topic of this model"></select></label></div>
       <div class="row">
         <button id="bJson" type="button">Parts JSON</button>
       </div>
@@ -563,6 +563,7 @@ function walkStep(dt) {
   addEventListener('keyup', (e) => { if (map[e.code]) WALK.k[map[e.code]] = false; WALK.k.fast = e.shiftKey; });
   document.querySelectorAll('#walkPad [data-k]').forEach((b) => { const on = (v) => (e) => { e.preventDefault(); WALK.k[b.dataset.k] = v; }; b.addEventListener('pointerdown', on(true)); ['pointerup', 'pointerleave', 'pointercancel'].forEach((t) => b.addEventListener(t, on(false))); });
   $('#tWalk').addEventListener('change', (e) => walkSet(e.target.checked));
+  $('#topicSel').addEventListener('change', () => { build(); const t = $('#topicSel').selectedOptions[0]; setStatus('#bStatus', $('#topicSel').value ? 'Only “' + t.textContent + '” is solid; Exploded view opens this topic.' : 'Showing the whole model.'); });
 })();
 renderer.setAnimationLoop(() => { const dt = clock.getDelta(); if (mixer) mixer.update(dt); if (selBox) selBox.update(); if (WALK.on) walkStep(dt); else ctl.update(); renderer.render(scene, cam); lr.render(scene, cam); if (lblList.length && lr.domElement.style.display !== 'none' && ++lblTick % 4 === 0) declutter(); });
 
@@ -581,16 +582,25 @@ function disposeBuilt() {
   if (selBox) { scene.remove(selBox); selBox = null; }
 }
 // "What am I seeing?" — a colour key for models that carry meta.key [[colour, text], …]
-function showKey(sel, items) {
+function showKey(sel, items, note) {
   const el = $(sel); if (!el) return; el.innerHTML = '';
   if (!Array.isArray(items) || !items.length) { el.hidden = true; return; }
   const d = document.createElement('details'); d.open = innerWidth > 900; const sm = document.createElement('summary'); sm.textContent = 'What am I seeing?'; d.appendChild(sm);
+  if (note) { const n = document.createElement('div'); n.className = 'tnote'; n.textContent = note; d.appendChild(n); }
   items.forEach(([c, t]) => { const r = document.createElement('div'); r.className = 'lg'; const i = document.createElement('i'); i.style.background = c; const sp = document.createElement('span'); sp.textContent = t; r.append(i, sp); d.appendChild(r); });
   el.appendChild(d); el.hidden = false;
 }
+// topic view: a model can list data.topics; the picker shows one topic and ghosts the rest
+function syncTopics() {
+  const ts = Array.isArray(data.topics) ? data.topics : [], sel = $('#topicSel'), cur = sel.value;
+  sel.innerHTML = ''; $('#topicRow').hidden = !ts.length; $('#stage').classList.toggle('hastopic', !!ts.length); if (!ts.length) return;
+  [['', 'Whole model']].concat(ts.map((t) => [t.id, t.name])).forEach(([v, n]) => { const o = document.createElement('option'); o.value = v; o.textContent = n; sel.appendChild(o); });
+  sel.value = ts.some((t) => t.id === cur) ? cur : '';
+}
+function viewData() { const t = $('#topicSel') && $('#topicSel').value; return t && P2G.topic ? P2G.topic(data, t) : data; }
 function build() {
-  let r;
-  try { r = P2G.build(THREE, data); } catch (e) { setStatus('#bStatus', 'Build failed: ' + e.message, true); return false; }
+  let r; syncTopics(); const vd = viewData();
+  try { r = P2G.build(THREE, vd); } catch (e) { setStatus('#bStatus', 'Build failed: ' + e.message, true); return false; }
   disposeBuilt();
   built = r;
   lblList = [];
@@ -603,8 +613,9 @@ function build() {
   document.querySelectorAll('#anims [data-clip]').forEach((cb) => { cb.disabled = !actions[cb.dataset.clip]; cb.closest('label').hidden = !actions[cb.dataset.clip]; }); syncClips(true);
   { const xd = P2G.expand ? P2G.expand(data) : data, ks = ((xd.flows && xd.flows.water) || []).map((r) => r.kind || 'water'), has = (f) => ks.some(f), L = has((k) => P2G.LIQUIDS.includes(k)), S = has((k) => k === 'burden'), Gs = has((k) => !P2G.LIQUIDS.includes(k) && k !== 'burden'), w = [L && 'liquid', Gs && 'gas', S && 'solids'].filter(Boolean); $('#wfLab').textContent = !ks.length || (L && !Gs && !S) ? 'Water flow' : (w.length > 1 ? w.slice(0, -1).join(', ') + ' and ' + w[w.length - 1] : w[0]).replace(/^./, (c) => c.toUpperCase()) + ' flow'; }
   applyWire(); fit();
+  if (vd !== data) { const tp = data.topics.find((t) => t.id === $('#topicSel').value), bb = new THREE.Box3(); (tp.parts || []).forEach((id) => { const it = r.info[id]; if (it) bb.expandByObject(it.g); }); if (!bb.isEmpty()) fit(bb); }
   let tris = 0; r.root.traverse((o) => { if (o.isMesh) tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; });
-  $('#mTitle').textContent = (data.meta && data.meta.title) || 'Model'; showKey('#legend', data.meta && data.meta.key);
+  $('#mTitle').textContent = (vd.meta && vd.meta.title) || 'Model'; showKey('#legend', vd.meta && vd.meta.key, vd.meta && vd.meta.topicNote);
   $('#mStats').textContent = `${data.parts.length} parts · ${Math.round(tris / 1000)}k triangles · ${r.clips.length} animations`;
   dirty = false; $('#bBuild').textContent = 'Build 3D';
   if (selId) select(selId, false);
@@ -1756,7 +1767,7 @@ function zip(files) {
   return new Blob(chunks.concat(cen, [new Uint8Array(e.buffer)]), { type: 'application/zip' });
 }
 const slug = () => (((data.meta && data.meta.title) || 'model').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 48) || 'model');
-function exportGLB() { const r = P2G.build(THREE, data); if ($('#tGlbLabels').checked) P2G.addTags(THREE, r, { mode: 'full' }); return new Promise((res, rej) => new THREE.GLTFExporter().parse(r.root, (b) => res(new Uint8Array(b)), rej, { binary: true, animations: r.clips })); }
+function exportGLB() { const r = P2G.build(THREE, viewData()); if ($('#tGlbLabels').checked) P2G.addTags(THREE, r, { mode: 'full' }); return new Promise((res, rej) => new THREE.GLTFExporter().parse(r.root, (b) => res(new Uint8Array(b)), rej, { binary: true, animations: r.clips })); }
 function glbSummary(u) { const dv = new DataView(u.buffer, u.byteOffset), len = dv.getUint32(12, true), j = JSON.parse(new TextDecoder().decode(u.subarray(20, 20 + len))); return { magic: dv.getUint32(0, true) === 0x46546c67, anims: (j.animations || []).map((a) => a.name), nodes: (j.nodes || []).length }; }
 function browserSave(filename, blob, note) {
   try { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); setStatus('#bStatus', note || 'Saved ' + filename + '.'); }
@@ -1818,7 +1829,7 @@ async function drawQR() {
 }
 async function makeUSDZ(mode, size, labels) {
   const T = await import('three'), { USDZExporter } = await import('three/addons/exporters/USDZExporter.js');
-  const b = P2G.build(T, data, { finSpacing: 2 });
+  const b = P2G.build(T, viewData(), { finSpacing: 2 });
   P2G.addTags(T, b, { mode: labels, title: (data.meta && data.meta.title) || '' });
   const clip = P2G.arClip(T, b, mode), scene = P2G.arWrap(T, b, size);
   const buf = await new USDZExporter().parseAsync(scene, { quickLookCompatible: true, animations: [clip] });
