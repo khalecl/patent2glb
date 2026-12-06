@@ -212,8 +212,8 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
         <p class="small" id="nvNote"></p>
         <label class="f">Base URL<input id="nvBase" spellcheck="false" autocomplete="off"></label>
         <label class="f">API key (kept only in this browser)<input id="nvKey" type="password" spellcheck="false" autocomplete="off"></label>
-        <label class="f">Vision model (must accept images)<input id="nvModel" list="nvModels" spellcheck="false" autocomplete="off"></label>
-        <datalist id="nvModels"></datalist>
+        <label class="f">Vision model (must accept images)<select id="nvPick" aria-label="Choose a model"><option value="">Press “List models” to fill this list</option></select></label>
+        <label class="f">Model name (filled by the list; you can also type one)<input id="nvModel" spellcheck="false" autocomplete="off"></label>
         <label class="chip"><input type="checkbox" id="nvThink"> Let the model think first (slower; can run out of tokens before the answer)</label>
         <div class="row"><button id="bNvModels" type="button">List models</button><button id="bNvTest" type="button">Test connection</button></div>
       </div>
@@ -1055,10 +1055,23 @@ function loadProv(k) {
   const d = PROVIDERS[k] || PROVIDERS.custom; nv = Object.assign({ prov: k, base: d.base, key: '', model: d.model, think: false }, profiles[k] || {}, { prov: k });
   $('#nvProv').value = k; $('#nvBase').value = nv.base; $('#nvKey').value = nv.key; $('#nvModel').value = nv.model; $('#nvThink').checked = !!nv.think;
   $('#nvKey').placeholder = d.nokey ? 'not needed' : k === 'nvidia' ? 'nvapi-…' : 'paste your key'; $('#nvNote').textContent = d.note || '';
-  const dl = $('#nvModels'); dl.textContent = ''; (nv.models || (d.model ? [d.model] : [])).forEach((m) => { const o = document.createElement('option'); o.value = m; dl.appendChild(o); });
+  fillPick(nv.models || [], nv.vis || []);
+}
+function fillPick(list, vis) {
+  const sel = $('#nvPick'), cur = $('#nvModel').value.trim(); sel.textContent = '';
+  const add = (parent, v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; parent.appendChild(o); return o; };
+  if (!list || !list.length) { add(sel, '', 'Press “List models” to fill this list'); if (cur) add(sel, cur, cur).selected = true; return; }
+  const vs = new Set(vis || []), g1 = document.createElement('optgroup'), g2 = document.createElement('optgroup');
+  g1.label = 'Likely accept images (use one of these)'; g2.label = 'Other models (text only, embeddings, safety…)';
+  list.forEach((m) => add(vs.has(m) ? g1 : g2, m, m));
+  if (g1.children.length) sel.appendChild(g1); if (g2.children.length) sel.appendChild(g2);
+  if (cur && !list.includes(cur)) add(sel, cur, cur + ' (typed — not in the list)');
+  sel.value = cur;
 }
 function saveProv() { nv = Object.assign(nv, { base: $('#nvBase').value.trim().replace(/\/+$/, ''), key: $('#nvKey').value.trim(), model: $('#nvModel').value.trim(), think: $('#nvThink').checked }); profiles[nv.prov] = Object.assign({}, nv); store.set('p2g.ai', JSON.stringify(Object.assign(profiles, { _last: nv.prov }))); }
 loadProv(PROVIDERS[profiles._last] ? profiles._last : 'nvidia');
+$('#nvPick').addEventListener('change', () => { if ($('#nvPick').value) { $('#nvModel').value = $('#nvPick').value; saveProv(); $('#nvModel').dispatchEvent(new Event('change')); } });
+$('#nvModel').addEventListener('change', () => fillPick(nv.models || [], nv.vis || []));
 $('#nvProv').addEventListener('change', () => { loadProv($('#nvProv').value); profiles._last = nv.prov; store.set('p2g.ai', JSON.stringify(profiles)); readerUI(); });
 ['nvBase', 'nvKey', 'nvModel', 'nvThink'].forEach((id) => $('#' + id).addEventListener('change', () => { saveProv(); readerUI(); }));
 const savedReader = store.get('p2g.reader');
@@ -1265,10 +1278,12 @@ $('#bNvModels').addEventListener('click', async () => {
   try {
     const r = await fetch(nv.base + '/models', { headers: aiHeaders(false) }); if (!r.ok) throw nvError(r.status, await r.text().catch(() => ''));
     const j = await r.json(), arr = (j.data || j.models || []).map((m) => ({ id: m.id || m.name || '', vis: /vision|vl\b|-vl|vlm|image|multimodal|gemma-3|llava|pixtral|gpt-4o|gpt-4\.1|gpt-5|claude|gemini|llama-4|qwen2\.5-vl|qwen3-vl|nemotron.*vl|phi-4-multimodal/i.test((m.id || m.name || '') + ' ' + JSON.stringify(m.architecture || m.input_modalities || '')) })).filter((m) => m.id);
+    arr.forEach((m) => { if (/embed|retriever|rerank|safety|guard|detector|pii|parse/i.test(m.id)) m.vis = false; });
     arr.sort((a, b) => (b.vis - a.vis) || a.id.localeCompare(b.id));
-    const dl = $('#nvModels'); dl.textContent = ''; arr.forEach((m) => { const o = document.createElement('option'); o.value = m.id.replace(/^models\//, ''); o.label = m.vis ? 'likely accepts images' : ''; dl.appendChild(o); });
-    nv.models = arr.map((m) => m.id.replace(/^models\//, '')).slice(0, 400); saveProv();
-    setStatus('#aiStatus', `${arr.length} models; ${arr.filter((m) => m.vis).length} look like vision models (listed first). Click the model box to choose.`);
+    nv.models = arr.map((m) => m.id.replace(/^models\//, '')).slice(0, 400); nv.vis = arr.filter((m) => m.vis).map((m) => m.id.replace(/^models\//, ''));
+    if (!$('#nvModel').value.trim() && nv.vis.length) $('#nvModel').value = nv.vis[0];
+    fillPick(nv.models, nv.vis); saveProv();
+    setStatus('#aiStatus', `${arr.length} models; ${arr.filter((m) => m.vis).length} look like vision models. Choose one in the “Vision model” list.`);
   } catch (e) { setStatus('#aiStatus', 'Could not list models: ' + e.message, true); }
   finally { $('#bNvModels').disabled = false; }
 });
