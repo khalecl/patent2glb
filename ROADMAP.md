@@ -107,3 +107,11 @@ Researched from manufacturer and standards pages (API 610 types, KSB ring-sectio
 - Electricity: new fluid `electric_current`; current dots along cables, arms and electrodes and between the arcs in the bath, shown only while the power is on; new topic "Electricity and the arcs" (Karbowniczek ch. 4; Fruehan 10.1.1.9–10.2, Table 10.18).
 - Lance carriage pulls back before the furnace tilts; telescopic chute end lifts after power off.
 - Open: cables and cooling mains do not tilt with the furnace (joints open slightly during tilting); the bath surface tilts with the vessel instead of staying level.
+
+## Done — four steel-course models, Reset view, New empty (6 Dec 2026)
+- New examples: EAF off-gas heat recovery + hot DRI (`whr`), ladle preheater with recuperator (`lp`), compressed air with leaks (`ca`), Plant Q site overview with meters (`site`). Shared helpers in `tools/gen_common.py`; extra examples are bundled as one JSON object (`EXX`).
+- Fix: flow routes that follow a moving part are now measured in the drawn pose (every keyed part is put back to its drawn pose while the routes are built). Before, routes on parts whose motion did not start at zero were shifted (the EAF current dots were 2.2 m low; dots on the swinging ladle lid were off to the side).
+- EAF current dots run on the outside of the cables, arms and electrodes (inside, they were hidden), and up the cable legs.
+- Ghosted parts no longer show their builder sub-labels in a topic view.
+- Reset view clears the selection, Follow, "This part alone" and "Show only"; New empty starts an empty model.
+- Open: no Plant Q figures yet in the site overview; flows on the site model are small at full-site zoom.

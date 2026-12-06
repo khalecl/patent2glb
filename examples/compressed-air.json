@@ -1,0 +1,2427 @@
+{
+ "meta": {
+  "title": "Compressed air system with leaks",
+  "source": "Generic plant compressed air system, not Plant Q. Figures and practice from the Energy Management Handbook (Fairmont Press, 2018), ch. 22 Compressed Air Systems (§22.6 operating characteristics and leaks, §22.8 assessment, §22.9 demand-side savings).",
+  "units": "m",
+  "notes": "The cycle is 24 s: production 0–14 s, then a no-production period when only the leaks and the drain take air. Sizes are illustrative. Leak rings are drawn large so they can be seen; real leaks are often too small to see and are found by sound or with an ultrasonic detector. Figures in the notes are the handbook’s US units (scfm, psig) and its own example, not Plant Q data.",
+  "exNote": "Compressed air: two screw compressors, a receiver, a dryer and a header feeding four users. Red rings and red dots are leaks: they keep blowing when production stops at 14 s, which is how a plant measures its leak rate. Use “Show only” for the leaks, the supply side or the demand side.",
+  "key": [
+   [
+    "#9ed8ff",
+    "Compressed air made in the compressor house"
+   ],
+   [
+    "#5fb3ff",
+    "Air used by the plant (pulse-jet cleaning, valves, tools) — stops when production stops"
+   ],
+   [
+    "#ff4d4d",
+    "Air lost: leaks L1–L3 and the timer drain L4 — they never stop"
+   ],
+   [
+    "#e2332b",
+    "Red rings mark the leak points"
+   ]
+  ],
+  "cycle": [
+   [
+    "0–14 s",
+    "production: users take air, leaks blow"
+   ],
+   [
+    "14–24 s",
+    "no production: users stop, the leaks and the timer drain still take air"
+   ],
+   [
+    "2, 10, 18 s",
+    "timer drain opens and blows air with the water"
+   ]
+  ]
+ },
+ "parts": [
+  {
+   "id": "slab",
+   "type": "box",
+   "label": "Compressor house floor",
+   "ref": "",
+   "size": [
+    12,
+    0.2,
+    9
+   ],
+   "pos": [
+    -7.5,
+    -0.1,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "concrete",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "house",
+   "type": "box",
+   "label": "Compressor house (walls drawn see-through)",
+   "ref": "",
+   "size": [
+    12,
+    6,
+    9
+   ],
+   "pos": [
+    -7.5,
+    3,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "color": "#9aa7b4",
+   "opacity": 0.12
+  },
+  {
+   "id": "comp1",
+   "type": "box",
+   "label": "Rotary screw compressor 1 (enclosed package, load/unload control)",
+   "ref": "1",
+   "size": [
+    2.6,
+    2.0,
+    1.8
+   ],
+   "pos": [
+    -11.0,
+    1.0,
+    -2.2
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "painted_blue",
+   "explode": [
+    0,
+    0,
+    -1.6
+   ]
+  },
+  {
+   "id": "cfan1",
+   "type": "fan",
+   "label": "Package cooling fan 1",
+   "ref": "",
+   "size": [
+    1.0
+   ],
+   "pos": [
+    -11.4,
+    2.05,
+    -2.2
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "blades": 5
+   },
+   "explode": [
+    0,
+    0.6,
+    -1.6
+   ]
+  },
+  {
+   "id": "cdis1",
+   "type": "pipe",
+   "label": "Compressor discharge (after the built-in aftercooler)",
+   "ref": "",
+   "size": [
+    0.16
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -9.7,
+      1.6,
+      -2.2
+     ],
+     [
+      -8.8,
+      1.6,
+      -2.2
+     ],
+     [
+      -8.8,
+      2.6,
+      -2.2
+     ],
+     [
+      -8.8,
+      2.6,
+      -0.6
+     ],
+     [
+      -7.9,
+      2.6,
+      -0.6
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.3
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    0,
+    -0.8
+   ]
+  },
+  {
+   "id": "comp2",
+   "type": "box",
+   "label": "Rotary screw compressor 2 (enclosed package, load/unload control)",
+   "ref": "",
+   "size": [
+    2.6,
+    2.0,
+    1.8
+   ],
+   "pos": [
+    -11.0,
+    1.0,
+    1.6
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "painted_blue",
+   "explode": [
+    0,
+    0,
+    1.6
+   ]
+  },
+  {
+   "id": "cfan2",
+   "type": "fan",
+   "label": "Package cooling fan 2",
+   "ref": "",
+   "size": [
+    1.0
+   ],
+   "pos": [
+    -11.4,
+    2.05,
+    1.6
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "blades": 5
+   },
+   "explode": [
+    0,
+    0.6,
+    1.6
+   ]
+  },
+  {
+   "id": "cdis2",
+   "type": "pipe",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.16
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -9.7,
+      1.6,
+      1.6
+     ],
+     [
+      -8.8,
+      1.6,
+      1.6
+     ],
+     [
+      -8.8,
+      2.6,
+      1.6
+     ],
+     [
+      -8.8,
+      2.6,
+      -0.6
+     ],
+     [
+      -7.9,
+      2.6,
+      -0.6
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.3
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    0,
+    0.8
+   ]
+  },
+  {
+   "id": "wetrx",
+   "type": "tank",
+   "label": "Wet air receiver (storage, first water drop-out)",
+   "ref": "3",
+   "size": [
+    1.5,
+    2.6
+   ],
+   "pos": [
+    -7.1,
+    1.85,
+    -0.6
+   ],
+   "connections": [],
+   "params": {},
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    0,
+    -1.2
+   ]
+  },
+  {
+   "id": "drain",
+   "type": "revolve",
+   "label": "Timer drain valve (opens every few minutes, loses air each time)",
+   "ref": "L4",
+   "size": [],
+   "pos": [
+    -7.1,
+    0.25,
+    -0.6
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.12,
+      0
+     ],
+     [
+      0.3,
+      0.12,
+      0
+     ]
+    ]
+   },
+   "explode": [
+    0,
+    -0.4,
+    -1.2
+   ],
+   "color": "#e2332b"
+  },
+  {
+   "id": "rxout",
+   "type": "pipe",
+   "label": "Receiver outlet",
+   "ref": "",
+   "size": [
+    0.16
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -6.35,
+      2.8,
+      -0.6
+     ],
+     [
+      -5.6,
+      2.8,
+      -0.6
+     ],
+     [
+      -5.6,
+      2.8,
+      0.9
+     ],
+     [
+      -5.2,
+      2.8,
+      0.9
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.3
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "dryer",
+   "type": "box",
+   "label": "Refrigerated air dryer",
+   "ref": "4",
+   "size": [
+    1.4,
+    1.8,
+    1.2
+   ],
+   "pos": [
+    -4.5,
+    0.9,
+    0.9
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    0,
+    1.2
+   ]
+  },
+  {
+   "id": "filter",
+   "type": "revolve",
+   "label": "Line filter",
+   "ref": "5",
+   "size": [],
+   "pos": [
+    -3.3,
+    2.2,
+    0.9
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.16,
+      0
+     ],
+     [
+      0.7,
+      0.16,
+      0
+     ]
+    ]
+   },
+   "finish": "stainless",
+   "explode": [
+    0,
+    0,
+    1.2
+   ]
+  },
+  {
+   "id": "dryout",
+   "type": "pipe",
+   "label": "Dry air to the header",
+   "ref": "",
+   "size": [
+    0.16
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -3.8,
+      1.6,
+      0.9
+     ],
+     [
+      -3.3,
+      1.6,
+      0.9
+     ],
+     [
+      -3.3,
+      2.2,
+      0.9
+     ],
+     [
+      -3.3,
+      2.9,
+      0.9
+     ],
+     [
+      -3.3,
+      4.5,
+      0.9
+     ],
+     [
+      -2.5,
+      4.5,
+      0
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.3
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "pg1",
+   "type": "sensor",
+   "label": "Pressure gauge at the compressors (discharge pressure)",
+   "ref": "P1",
+   "size": [
+    0.5,
+    0.06
+   ],
+   "pos": [
+    -3.3,
+    4.75,
+    0.9
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y"
+   },
+   "explode": [
+    0,
+    0.4,
+    0
+   ]
+  },
+  {
+   "id": "seq",
+   "type": "box",
+   "label": "Central sequencer (stages the compressors on one pressure signal)",
+   "ref": "6",
+   "size": [
+    0.6,
+    1.0,
+    0.3
+   ],
+   "pos": [
+    -9.0,
+    1.4,
+    4.2
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    0,
+    0.8
+   ]
+  },
+  {
+   "id": "header",
+   "type": "pipe",
+   "label": "Main header (overhead ring main, drawn straight)",
+   "ref": "7",
+   "size": [
+    0.2
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -2.5,
+      4.5,
+      0
+     ],
+     [
+      22.5,
+      4.5,
+      0
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.30000000000000004
+   },
+   "finish": "painted_blue",
+   "explode": [
+    0,
+    0.8,
+    0
+   ]
+  },
+  {
+   "id": "support1",
+   "type": "revolve",
+   "label": "Pipe rack column",
+   "ref": "",
+   "size": [],
+   "pos": [
+    1.5,
+    0,
+    -0.5
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.12,
+      0
+     ],
+     [
+      4.8,
+      0.12,
+      0
+     ]
+    ]
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "support2",
+   "type": "revolve",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    7.5,
+    0,
+    -0.5
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.12,
+      0
+     ],
+     [
+      4.8,
+      0.12,
+      0
+     ]
+    ]
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "support3",
+   "type": "revolve",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    13.5,
+    0,
+    -0.5
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.12,
+      0
+     ],
+     [
+      4.8,
+      0.12,
+      0
+     ]
+    ]
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "support4",
+   "type": "revolve",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    19.5,
+    0,
+    -0.5
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.12,
+      0
+     ],
+     [
+      4.8,
+      0.12,
+      0
+     ]
+    ]
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "pg2",
+   "type": "sensor",
+   "label": "Pressure gauge at the far end (end-use pressure)",
+   "ref": "P2",
+   "size": [
+    0.5,
+    0.06
+   ],
+   "pos": [
+    22.5,
+    4.75,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y"
+   },
+   "explode": [
+    0,
+    0.4,
+    0
+   ]
+  },
+  {
+   "id": "drop1",
+   "type": "pipe",
+   "label": "Drop to the user (from the top of the header)",
+   "ref": "",
+   "size": [
+    0.1
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      2.0,
+      4.6,
+      0
+     ],
+     [
+      2.0,
+      4.95,
+      0
+     ],
+     [
+      2.0,
+      4.95,
+      1.2
+     ],
+     [
+      2.0,
+      1.6,
+      1.2
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.3
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    0,
+    0.6
+   ]
+  },
+  {
+   "id": "frl1",
+   "type": "box",
+   "label": "Filter-regulator-lubricator (FRL) set",
+   "ref": "8",
+   "size": [
+    0.35,
+    0.5,
+    0.25
+   ],
+   "pos": [
+    2.0,
+    1.35,
+    1.2
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    0,
+    0.6
+   ]
+  },
+  {
+   "id": "drop2",
+   "type": "pipe",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.1
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      8.0,
+      4.6,
+      0
+     ],
+     [
+      8.0,
+      4.95,
+      0
+     ],
+     [
+      8.0,
+      4.95,
+      1.2
+     ],
+     [
+      8.0,
+      1.6,
+      1.2
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.3
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    0,
+    0.6
+   ]
+  },
+  {
+   "id": "frl2",
+   "type": "box",
+   "label": "FRL set (2)",
+   "ref": "",
+   "size": [
+    0.35,
+    0.5,
+    0.25
+   ],
+   "pos": [
+    8.0,
+    1.35,
+    1.2
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    0,
+    0.6
+   ]
+  },
+  {
+   "id": "drop3",
+   "type": "pipe",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.1
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      14.0,
+      4.6,
+      0
+     ],
+     [
+      14.0,
+      4.95,
+      0
+     ],
+     [
+      14.0,
+      4.95,
+      1.2
+     ],
+     [
+      14.0,
+      1.6,
+      1.2
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.3
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    0,
+    0.6
+   ]
+  },
+  {
+   "id": "frl3",
+   "type": "box",
+   "label": "FRL set (3)",
+   "ref": "",
+   "size": [
+    0.35,
+    0.5,
+    0.25
+   ],
+   "pos": [
+    14.0,
+    1.35,
+    1.2
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    0,
+    0.6
+   ]
+  },
+  {
+   "id": "drop4",
+   "type": "pipe",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.1
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      20.0,
+      4.6,
+      0
+     ],
+     [
+      20.0,
+      4.95,
+      0
+     ],
+     [
+      20.0,
+      4.95,
+      1.2
+     ],
+     [
+      20.0,
+      1.6,
+      1.2
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.3
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    0,
+    0.6
+   ]
+  },
+  {
+   "id": "frl4",
+   "type": "box",
+   "label": "FRL set (4)",
+   "ref": "",
+   "size": [
+    0.35,
+    0.5,
+    0.25
+   ],
+   "pos": [
+    20.0,
+    1.35,
+    1.2
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    0,
+    0.6
+   ]
+  },
+  {
+   "id": "bagfilter",
+   "type": "box",
+   "label": "Bag filter pulse-jet cleaning (EAF fume plant)",
+   "ref": "9",
+   "size": [
+    2.4,
+    3.0,
+    1.6
+   ],
+   "pos": [
+    2.0,
+    1.5,
+    3.0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    0,
+    1.4
+   ]
+  },
+  {
+   "id": "pulsehdr",
+   "type": "pipe",
+   "label": "Pulse-air header and diaphragm valves",
+   "ref": "",
+   "size": [
+    0.22
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      1.0,
+      3.1,
+      2.4
+     ],
+     [
+      3.0,
+      3.1,
+      2.4
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.33,
+    "flanges": false
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    0,
+    1.4
+   ]
+  },
+  {
+   "id": "u1line",
+   "type": "pipe",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.08
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      2.0,
+      1.1,
+      1.2
+     ],
+     [
+      2.0,
+      0.6,
+      1.2
+     ],
+     [
+      2.0,
+      0.6,
+      2.0
+     ],
+     [
+      1.2,
+      0.6,
+      2.0
+     ],
+     [
+      1.2,
+      3.1,
+      2.2
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.3
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    0,
+    1.0
+   ]
+  },
+  {
+   "id": "valveact",
+   "type": "box",
+   "label": "Pneumatic valve actuators (DRI plant)",
+   "ref": "10",
+   "size": [
+    0.5,
+    0.8,
+    0.5
+   ],
+   "pos": [
+    8.0,
+    0.7,
+    2.6
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "painted_red",
+   "explode": [
+    0,
+    0,
+    1.4
+   ]
+  },
+  {
+   "id": "valvebody",
+   "type": "revolve",
+   "label": "Process valve (gas line)",
+   "ref": "",
+   "size": [],
+   "pos": [
+    8.0,
+    0.1,
+    2.6
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.3,
+      0
+     ],
+     [
+      0.4,
+      0.3,
+      0
+     ]
+    ]
+   },
+   "finish": "cast_iron",
+   "explode": [
+    0,
+    0,
+    1.4
+   ]
+  },
+  {
+   "id": "u2line",
+   "type": "pipe",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.06
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      8.0,
+      1.1,
+      1.2
+     ],
+     [
+      8.0,
+      1.0,
+      2.0
+     ],
+     [
+      8.0,
+      1.1,
+      2.6
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.3,
+    "flanges": false
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    0,
+    1.0
+   ]
+  },
+  {
+   "id": "hose",
+   "type": "pipe",
+   "label": "Workshop tools (hose reel): rubber hose",
+   "ref": "11",
+   "size": [
+    0.06
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      14.0,
+      1.1,
+      1.2
+     ],
+     [
+      14.0,
+      0.5,
+      1.6
+     ],
+     [
+      14.8,
+      0.3,
+      2.6
+     ],
+     [
+      15.6,
+      0.9,
+      3.2
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.4,
+    "flanges": false
+   },
+   "finish": "rubber",
+   "explode": [
+    0,
+    0,
+    1.2
+   ]
+  },
+  {
+   "id": "tool",
+   "type": "box",
+   "label": "Pneumatic tool (impact wrench)",
+   "ref": "",
+   "size": [
+    0.4,
+    0.3,
+    0.2
+   ],
+   "pos": [
+    15.75,
+    1.0,
+    3.25
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    0,
+    1.2
+   ]
+  },
+  {
+   "id": "bench",
+   "type": "box",
+   "label": "Workbench",
+   "ref": "",
+   "size": [
+    2.2,
+    0.9,
+    1.0
+   ],
+   "pos": [
+    15.8,
+    0.45,
+    3.6
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    0,
+    1.2
+   ]
+  },
+  {
+   "id": "blowtube",
+   "type": "pipe",
+   "label": "Open blow-off tube (cleaning): open copper tube blowing all the time",
+   "ref": "12",
+   "size": [
+    0.03
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      20.0,
+      1.1,
+      1.2
+     ],
+     [
+      20.0,
+      1.0,
+      1.9
+     ],
+     [
+      20.0,
+      0.8,
+      2.6
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.3,
+    "flanges": false
+   },
+   "finish": "copper",
+   "explode": [
+    0,
+    0,
+    1.2
+   ]
+  },
+  {
+   "id": "leakL1",
+   "type": "revolve",
+   "label": "Leak L1: flange gasket on the header",
+   "ref": "L1",
+   "size": [],
+   "pos": [
+    4.4,
+    4.5,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "x",
+    "stations": [
+     [
+      -0.1,
+      0.16,
+      0.12
+     ],
+     [
+      0.1,
+      0.16,
+      0.12
+     ]
+    ]
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "color": "#e2332b"
+  },
+  {
+   "id": "leakL2",
+   "type": "revolve",
+   "label": "Leak L2: worn FRL bowl seal",
+   "ref": "L2",
+   "size": [],
+   "pos": [
+    8.0,
+    1.35,
+    1.2
+   ],
+   "connections": [],
+   "params": {
+    "axis": "x",
+    "stations": [
+     [
+      -0.1,
+      0.16,
+      0.12
+     ],
+     [
+      0.1,
+      0.16,
+      0.12
+     ]
+    ]
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "color": "#e2332b"
+  },
+  {
+   "id": "leakL3",
+   "type": "revolve",
+   "label": "Leak L3: quick-disconnect coupling on the hose",
+   "ref": "L3",
+   "size": [],
+   "pos": [
+    14.0,
+    1.1,
+    1.25
+   ],
+   "connections": [],
+   "params": {
+    "axis": "x",
+    "stations": [
+     [
+      -0.1,
+      0.16,
+      0.12
+     ],
+     [
+      0.1,
+      0.16,
+      0.12
+     ]
+    ]
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "color": "#e2332b"
+  },
+  {
+   "id": "prod",
+   "type": "box",
+   "label": "Production running (marker)",
+   "ref": "",
+   "size": [
+    0.02,
+    0.02,
+    0.02
+   ],
+   "pos": [
+    6,
+    0.2,
+    1
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "explode": null,
+    "motion": {
+     "type": "keys",
+     "scale": "xyz",
+     "keys": [
+      [
+       0,
+       1
+      ],
+      [
+       13.5,
+       1
+      ],
+      [
+       14,
+       0
+      ],
+      [
+       23.5,
+       0
+      ],
+      [
+       24,
+       1
+      ]
+     ]
+    }
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "drainopen",
+   "type": "box",
+   "label": "Drain open (marker)",
+   "ref": "",
+   "size": [
+    0.02,
+    0.02,
+    0.02
+   ],
+   "pos": [
+    -7.1,
+    0.2,
+    -0.6
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "explode": null,
+    "motion": {
+     "type": "keys",
+     "scale": "xyz",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       2.0,
+       0
+      ],
+      [
+       2.2,
+       1
+      ],
+      [
+       3.0,
+       1
+      ],
+      [
+       3.2,
+       0
+      ],
+      [
+       10.0,
+       0
+      ],
+      [
+       10.2,
+       1
+      ],
+      [
+       11.0,
+       1
+      ],
+      [
+       11.2,
+       0
+      ],
+      [
+       18.0,
+       0
+      ],
+      [
+       18.2,
+       1
+      ],
+      [
+       19.0,
+       1
+      ],
+      [
+       19.2,
+       0
+      ]
+     ]
+    }
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "flows": {
+  "gas": [],
+  "water": [
+   {
+    "name": "air from compressor 1",
+    "kind": "air",
+    "points": [
+     [
+      -11.5,
+      1.6,
+      -2.2
+     ],
+     [
+      -9.7,
+      1.6,
+      -2.2
+     ],
+     [
+      -8.8,
+      1.6,
+      -2.2
+     ],
+     [
+      -8.8,
+      2.6,
+      -2.2
+     ],
+     [
+      -8.8,
+      2.6,
+      -0.6
+     ],
+     [
+      -7.9,
+      2.6,
+      -0.6
+     ],
+     [
+      -7.1,
+      2.6,
+      -0.6
+     ]
+    ],
+    "color": "#9ed8ff",
+    "radius": 0.09,
+    "spacing": 0.45
+   },
+   {
+    "name": "air from compressor 2",
+    "kind": "air",
+    "points": [
+     [
+      -11.5,
+      1.6,
+      1.6
+     ],
+     [
+      -9.7,
+      1.6,
+      1.6
+     ],
+     [
+      -8.8,
+      1.6,
+      1.6
+     ],
+     [
+      -8.8,
+      2.6,
+      1.6
+     ],
+     [
+      -8.8,
+      2.6,
+      -0.6
+     ],
+     [
+      -7.9,
+      2.6,
+      -0.6
+     ],
+     [
+      -7.1,
+      2.6,
+      -0.6
+     ]
+    ],
+    "color": "#9ed8ff",
+    "radius": 0.09,
+    "spacing": 0.45
+   },
+   {
+    "name": "air through the receiver, dryer and filter",
+    "kind": "air",
+    "points": [
+     [
+      -7.1,
+      2.6,
+      -0.6
+     ],
+     [
+      -6.35,
+      2.8,
+      -0.6
+     ],
+     [
+      -5.6,
+      2.8,
+      -0.6
+     ],
+     [
+      -5.6,
+      2.8,
+      0.9
+     ],
+     [
+      -5.2,
+      2.8,
+      0.9
+     ],
+     [
+      -4.5,
+      1.6,
+      0.9
+     ],
+     [
+      -3.8,
+      1.6,
+      0.9
+     ],
+     [
+      -3.3,
+      1.6,
+      0.9
+     ],
+     [
+      -3.3,
+      4.5,
+      0.9
+     ],
+     [
+      -2.5,
+      4.5,
+      0
+     ]
+    ],
+    "color": "#9ed8ff",
+    "radius": 0.09,
+    "spacing": 0.45
+   },
+   {
+    "name": "air along the header",
+    "kind": "air",
+    "points": [
+     [
+      -2.5,
+      4.5,
+      0
+     ],
+     [
+      22.5,
+      4.5,
+      0
+     ]
+    ],
+    "color": "#9ed8ff",
+    "radius": 0.1,
+    "spacing": 0.5
+   },
+   {
+    "name": "air to user 1",
+    "kind": "air",
+    "points": [
+     [
+      2.0,
+      4.6,
+      0
+     ],
+     [
+      2.0,
+      4.95,
+      0
+     ],
+     [
+      2.0,
+      4.95,
+      1.2
+     ],
+     [
+      2.0,
+      1.1,
+      1.2
+     ]
+    ],
+    "color": "#5fb3ff",
+    "follow": "prod",
+    "radius": 0.07,
+    "spacing": 0.35
+   },
+   {
+    "name": "air to user 2",
+    "kind": "air",
+    "points": [
+     [
+      8.0,
+      4.6,
+      0
+     ],
+     [
+      8.0,
+      4.95,
+      0
+     ],
+     [
+      8.0,
+      4.95,
+      1.2
+     ],
+     [
+      8.0,
+      1.1,
+      1.2
+     ]
+    ],
+    "color": "#5fb3ff",
+    "follow": "prod",
+    "radius": 0.07,
+    "spacing": 0.35
+   },
+   {
+    "name": "air to user 3",
+    "kind": "air",
+    "points": [
+     [
+      14.0,
+      4.6,
+      0
+     ],
+     [
+      14.0,
+      4.95,
+      0
+     ],
+     [
+      14.0,
+      4.95,
+      1.2
+     ],
+     [
+      14.0,
+      1.1,
+      1.2
+     ]
+    ],
+    "color": "#5fb3ff",
+    "follow": "prod",
+    "radius": 0.07,
+    "spacing": 0.35
+   },
+   {
+    "name": "air to user 4",
+    "kind": "air",
+    "points": [
+     [
+      20.0,
+      4.6,
+      0
+     ],
+     [
+      20.0,
+      4.95,
+      0
+     ],
+     [
+      20.0,
+      4.95,
+      1.2
+     ],
+     [
+      20.0,
+      1.1,
+      1.2
+     ]
+    ],
+    "color": "#5fb3ff",
+    "radius": 0.07,
+    "spacing": 0.35
+   },
+   {
+    "name": "blow-off tube (blows all the time)",
+    "kind": "air",
+    "points": [
+     [
+      20.0,
+      1.1,
+      1.2
+     ],
+     [
+      20.0,
+      1.0,
+      1.9
+     ],
+     [
+      20.0,
+      0.8,
+      2.6
+     ],
+     [
+      20.0,
+      0.5,
+      3.6
+     ],
+     [
+      20.0,
+      0.3,
+      4.4
+     ]
+    ],
+    "color": "#5fb3ff",
+    "radius": 0.07,
+    "spacing": 0.3
+   },
+   {
+    "name": "pulse-jet air",
+    "kind": "air",
+    "points": [
+     [
+      2.0,
+      1.1,
+      1.2
+     ],
+     [
+      2.0,
+      0.6,
+      1.2
+     ],
+     [
+      2.0,
+      0.6,
+      2.0
+     ],
+     [
+      1.2,
+      0.6,
+      2.0
+     ],
+     [
+      1.2,
+      3.1,
+      2.2
+     ],
+     [
+      1.2,
+      3.1,
+      2.4
+     ],
+     [
+      3.0,
+      3.1,
+      2.4
+     ]
+    ],
+    "color": "#5fb3ff",
+    "follow": "prod",
+    "radius": 0.07,
+    "spacing": 0.35
+   },
+   {
+    "name": "air to the valve actuator",
+    "kind": "air",
+    "points": [
+     [
+      8.0,
+      1.1,
+      1.2
+     ],
+     [
+      8.0,
+      1.0,
+      2.0
+     ],
+     [
+      8.0,
+      1.1,
+      2.6
+     ]
+    ],
+    "color": "#5fb3ff",
+    "follow": "prod",
+    "radius": 0.06,
+    "spacing": 0.3
+   },
+   {
+    "name": "air to the tool",
+    "kind": "air",
+    "points": [
+     [
+      14.0,
+      1.1,
+      1.2
+     ],
+     [
+      14.0,
+      0.5,
+      1.6
+     ],
+     [
+      14.8,
+      0.3,
+      2.6
+     ],
+     [
+      15.6,
+      0.9,
+      3.2
+     ]
+    ],
+    "color": "#5fb3ff",
+    "follow": "prod",
+    "radius": 0.06,
+    "spacing": 0.3
+   },
+   {
+    "name": "leak L1",
+    "kind": "air",
+    "points": [
+     [
+      4.4,
+      4.38,
+      0.05
+     ],
+     [
+      4.5,
+      3.9,
+      0.3
+     ],
+     [
+      4.7,
+      3.1,
+      0.6
+     ]
+    ],
+    "color": "#ff4d4d",
+    "radius": 0.07,
+    "spacing": 0.12,
+    "speed": 2
+   },
+   {
+    "name": "leak L2",
+    "kind": "air",
+    "points": [
+     [
+      8.15,
+      1.3,
+      1.25
+     ],
+     [
+      8.6,
+      1.1,
+      1.5
+     ],
+     [
+      9.2,
+      0.8,
+      1.8
+     ]
+    ],
+    "color": "#ff4d4d",
+    "radius": 0.07,
+    "spacing": 0.12,
+    "speed": 2
+   },
+   {
+    "name": "leak L3",
+    "kind": "air",
+    "points": [
+     [
+      14.05,
+      1.05,
+      1.3
+     ],
+     [
+      14.4,
+      0.95,
+      1.7
+     ],
+     [
+      14.9,
+      0.8,
+      2.1
+     ]
+    ],
+    "color": "#ff4d4d",
+    "radius": 0.07,
+    "spacing": 0.12,
+    "speed": 2
+   },
+   {
+    "name": "timer drain blowing air with the water",
+    "kind": "air",
+    "points": [
+     [
+      -7.1,
+      0.25,
+      -0.6
+     ],
+     [
+      -7.1,
+      0.05,
+      -0.6
+     ],
+     [
+      -6.4,
+      0.05,
+      -0.2
+     ],
+     [
+      -5.6,
+      0.08,
+      0.4
+     ]
+    ],
+    "color": "#ff4d4d",
+    "follow": "drainopen",
+    "radius": 0.08,
+    "spacing": 0.12,
+    "speed": 2
+   }
+  ]
+ },
+ "style": {
+  "cycle": 24
+ },
+ "topics": [
+  {
+   "id": "leaks",
+   "name": "Leaks and the no-production test",
+   "note": "Plants without a leak programme commonly lose about 20% of their compressed air output to leaks (Energy Management Handbook §22.6.3 and §22.9.1). Watch the cycle: from 14 s production stops and the users take no air, but the leaks and the timer drain keep blowing, so the compressors keep running. The output in such a quiet period is the leak rate. In the handbook example, 700 scfm of leaks at 0.19 kW/scfm, 8,760 h/year and $0.12/kWh cost about $139,810 per year. Find leaks by ear or, better, with an ultrasonic detector; tag them and repair them. Replace timer drains with no-loss drains.",
+   "parts": [
+    "header",
+    "drop1",
+    "drop2",
+    "drop3",
+    "frl1",
+    "frl2",
+    "frl3",
+    "hose",
+    "leakL1",
+    "leakL2",
+    "leakL3",
+    "drain",
+    "wetrx",
+    "comp1",
+    "comp2",
+    "prod",
+    "drainopen"
+   ],
+   "see": [
+    "header",
+    "wetrx",
+    "comp1",
+    "comp2"
+   ],
+   "flows": [
+    "leak L1",
+    "leak L2",
+    "leak L3",
+    "timer drain blowing air with the water",
+    "air along the header"
+   ],
+   "explode": {
+    "leakL1": [
+     0,
+     1.2,
+     0
+    ],
+    "leakL2": [
+     0,
+     0,
+     1.2
+    ],
+    "leakL3": [
+     0,
+     0,
+     1.2
+    ],
+    "drain": [
+     0,
+     -0.8,
+     0
+    ]
+   },
+   "key": [
+    [
+     "#ff4d4d",
+     "Air lost through leaks and the timer drain (never stops)"
+    ],
+    [
+     "#9ed8ff",
+     "Air the compressors must still make to feed the leaks"
+    ]
+   ]
+  },
+  {
+   "id": "supply",
+   "name": "Supply side: compressors, receiver, dryer",
+   "note": "Industrial compressors at full load use about 0.17–0.24 kW per scfm at 100 psig; at part load the kW per scfm gets worse (Energy Management Handbook §22.6.1). Load/unload control with enough storage, and a central sequencer that runs the compressors as one system, keep the machines near full load. Set the discharge pressure only as high as the users need: if the compressors are more than 10 psi above the end-use pressure, look for savings. A rule of thumb from the handbook: storage of less than about 3 US gallons per scfm of compressor capacity is a saving opportunity.",
+   "parts": [
+    "comp1",
+    "comp2",
+    "cfan1",
+    "cfan2",
+    "cdis1",
+    "cdis2",
+    "wetrx",
+    "drain",
+    "rxout",
+    "dryer",
+    "filter",
+    "dryout",
+    "pg1",
+    "seq"
+   ],
+   "flows": [
+    "air from compressor 1",
+    "air from compressor 2",
+    "air through the receiver, dryer and filter"
+   ],
+   "explode": {
+    "comp1": [
+     0,
+     0,
+     -1.6
+    ],
+    "comp2": [
+     0,
+     0,
+     1.6
+    ],
+    "cfan1": [
+     0,
+     1.0,
+     -1.6
+    ],
+    "cfan2": [
+     0,
+     1.0,
+     1.6
+    ],
+    "wetrx": [
+     0,
+     0,
+     -1.4
+    ],
+    "dryer": [
+     0,
+     0,
+     1.4
+    ],
+    "filter": [
+     0,
+     0,
+     1.4
+    ],
+    "seq": [
+     0,
+     0,
+     1.0
+    ]
+   },
+   "key": [
+    [
+     "#9ed8ff",
+     "Compressed air: compressors → receiver → dryer → filter → header"
+    ]
+   ]
+  },
+  {
+   "id": "demand",
+   "name": "Demand side: users and wasteful uses",
+   "note": "Reduce the demand first: every scfm not used saves compressor power, and a smaller demand may need fewer compressors. Open tubes waste air; a 1/8-inch open tube at 100 psig uses about 26 scfm, and an air-saver nozzle on it about 9 scfm (Energy Management Handbook §22.9.2). Shut air off automatically (solenoid valves) when a line stops. Each drop leaves from the top of the header so water in the main does not run into the tools.",
+   "parts": [
+    "header",
+    "drop1",
+    "drop2",
+    "drop3",
+    "drop4",
+    "frl1",
+    "frl2",
+    "frl3",
+    "frl4",
+    "bagfilter",
+    "pulsehdr",
+    "u1line",
+    "valveact",
+    "valvebody",
+    "u2line",
+    "hose",
+    "tool",
+    "bench",
+    "blowtube",
+    "pg2",
+    "prod"
+   ],
+   "see": [
+    "header"
+   ],
+   "flows": [
+    "air to user 1",
+    "air to user 2",
+    "air to user 3",
+    "air to user 4",
+    "blow-off tube (blows all the time)",
+    "pulse-jet air",
+    "air to the valve actuator",
+    "air to the tool"
+   ],
+   "explode": {
+    "bagfilter": [
+     0,
+     0,
+     1.6
+    ],
+    "pulsehdr": [
+     0,
+     0,
+     1.6
+    ],
+    "valveact": [
+     0,
+     0,
+     1.6
+    ],
+    "valvebody": [
+     0,
+     0,
+     1.6
+    ],
+    "tool": [
+     0,
+     0,
+     1.4
+    ],
+    "bench": [
+     0,
+     0,
+     1.4
+    ],
+    "hose": [
+     0,
+     0,
+     1.2
+    ],
+    "blowtube": [
+     0,
+     0,
+     1.2
+    ]
+   },
+   "key": [
+    [
+     "#5fb3ff",
+     "Air used by the plant (stops at 14 s, when production stops) — except the open blow-off tube, which never stops"
+    ]
+   ]
+  }
+ ]
+}

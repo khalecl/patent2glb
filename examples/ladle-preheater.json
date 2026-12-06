@@ -1,0 +1,2055 @@
+{
+ "meta": {
+  "title": "Ladle preheater with recuperator (vertical)",
+  "source": "Generic vertical ladle preheater, not a specific maker. Ladle heating practice: The Making, Shaping and Treating of Steel (Fruehan, 1998) §4.5 and §11.2.1 (preheaters horizontal or vertical, Fig. 4.34; lining temperatures Fig. 11.4–11.6). Recuperators: Fruehan §6 (Fig. 6.4, flow types); Energy Management Handbook (2018) §8.8.2.",
+  "units": "m",
+  "notes": "Ladle about 4 m tall and 4 m across (a 100–120 t class); sizes are illustrative. The cycle is compressed to 30 s: a real preheat of a cold ladle takes many hours, and a hot ladle between heats is kept warm for minutes to an hour. Flue gas, burner and recuperator hang on the swing arm so they move with the lid.",
+  "exNote": "Vertical ladle preheater: the ladle car brings the ladle in, the lid swings over and lowers, the burner fires down into the ladle, and the flue gas leaves through the lid into a counter-flow recuperator that preheats the combustion air. Use “Show only” for the burner and lining, or for the recuperator.",
+  "key": [
+   [
+    "#d9b23a",
+    "Natural gas to the burner"
+   ],
+   [
+    "#9ed8ff",
+    "Combustion air: cold from the fan …"
+   ],
+   [
+    "#ff9a4a",
+    "… preheated in the recuperator tubes, then to the burner"
+   ],
+   [
+    "#ff5a1a",
+    "Hot combustion gas: down into the ladle, up the walls, out through the lid …"
+   ],
+   [
+    "#8a8a8a",
+    "… gives its heat to the air in the recuperator, then leaves by the stack"
+   ],
+   [
+    "#ff7a2a",
+    "Hot face of the lining warming up"
+   ]
+  ],
+  "cycle": [
+   [
+    "0–4 s",
+    "ladle car brings the ladle in"
+   ],
+   [
+    "4–7 s",
+    "lid swings over and lowers"
+   ],
+   [
+    "7.5–23.5 s",
+    "burner on: gas heats the lining; flue gas heats the air in the recuperator"
+   ],
+   [
+    "24–26.5 s",
+    "lid lifts and swings away"
+   ],
+   [
+    "26.5–29.5 s",
+    "hot ladle leaves for the EAF"
+   ]
+  ]
+ },
+ "parts": [
+  {
+   "id": "ladle",
+   "type": "revolve",
+   "label": "Steel ladle (shell, cut open)",
+   "ref": "1",
+   "size": [],
+   "pos": [
+    0,
+    0.6,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "cutaway": 110,
+    "stations": [
+     [
+      0,
+      1.6,
+      0
+     ],
+     [
+      0.35,
+      1.65,
+      0
+     ],
+     [
+      0.36,
+      1.65,
+      1.4
+     ],
+     [
+      1.1,
+      1.72,
+      1.48
+     ],
+     [
+      1.12,
+      1.8,
+      1.48
+     ],
+     [
+      1.3,
+      1.8,
+      1.48
+     ],
+     [
+      1.32,
+      1.74,
+      1.5
+     ],
+     [
+      2.6,
+      1.86,
+      1.62
+     ],
+     [
+      2.62,
+      1.94,
+      1.62
+     ],
+     [
+      2.8,
+      1.94,
+      1.62
+     ],
+     [
+      2.82,
+      1.88,
+      1.64
+     ],
+     [
+      3.8,
+      1.95,
+      1.72
+     ],
+     [
+      4.0,
+      2.05,
+      1.72
+     ]
+    ],
+    "motion": {
+     "type": "keys",
+     "move": "+z",
+     "keys": [
+      [
+       0,
+       10
+      ],
+      [
+       1,
+       10
+      ],
+      [
+       4,
+       0
+      ],
+      [
+       26.5,
+       0
+      ],
+      [
+       29.5,
+       10
+      ]
+     ]
+    }
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "lining",
+   "type": "revolve",
+   "label": "Refractory working lining (magnesia-carbon or dolomite)",
+   "ref": "2",
+   "size": [],
+   "pos": [
+    0,
+    0.6,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "cutaway": 114,
+    "stations": [
+     [
+      0.36,
+      1.4,
+      1.15
+     ],
+     [
+      3.98,
+      1.7,
+      1.45
+     ]
+    ],
+    "parent": "ladle"
+   },
+   "finish": "refractory",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "bottom",
+   "type": "revolve",
+   "label": "Bottom lining with the well block and porous plug",
+   "ref": "3",
+   "size": [],
+   "pos": [
+    0,
+    0.6,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "cutaway": 114,
+    "closed": true,
+    "profile": [
+     [
+      0,
+      0.36
+     ],
+     [
+      1.4,
+      0.36
+     ],
+     [
+      1.4,
+      0.72
+     ],
+     [
+      0,
+      0.72
+     ]
+    ],
+    "parent": "ladle"
+   },
+   "finish": "refractory",
+   "explode": [
+    0,
+    -0.5,
+    0
+   ]
+  },
+  {
+   "id": "hotface",
+   "type": "revolve",
+   "label": "Hot face of the lining (glows as it heats; the real heat-up takes hours)",
+   "ref": "4",
+   "size": [],
+   "pos": [
+    0,
+    4.55,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "cutaway": 116,
+    "stations": [
+     [
+      -3.2,
+      1.16,
+      1.12
+     ],
+     [
+      0,
+      1.46,
+      1.42
+     ]
+    ],
+    "parent": "ladle",
+    "motion": {
+     "type": "keys",
+     "scale": "y",
+     "keys": [
+      [
+       0,
+       0.02
+      ],
+      [
+       7.5,
+       0.02
+      ],
+      [
+       20,
+       1
+      ],
+      [
+       26,
+       1
+      ],
+      [
+       29.5,
+       0.02
+      ]
+     ]
+    }
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "color": "#ff7a2a",
+   "opacity": 0.85
+  },
+  {
+   "id": "trunnion1",
+   "type": "revolve",
+   "label": "Trunnion (crane lifting pin)",
+   "ref": "",
+   "size": [],
+   "pos": [
+    0,
+    3.3,
+    1.98
+   ],
+   "connections": [],
+   "params": {
+    "axis": "z",
+    "stations": [
+     [
+      0,
+      0.2,
+      0
+     ],
+     [
+      0.4,
+      0.2,
+      0
+     ]
+    ],
+    "parent": "ladle"
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "trunnion2",
+   "type": "revolve",
+   "label": "Trunnion (2)",
+   "ref": "",
+   "size": [],
+   "pos": [
+    0,
+    3.3,
+    -2.38
+   ],
+   "connections": [],
+   "params": {
+    "axis": "z",
+    "stations": [
+     [
+      0,
+      0.2,
+      0
+     ],
+     [
+      0.4,
+      0.2,
+      0
+     ]
+    ],
+    "parent": "ladle"
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "car",
+   "type": "box",
+   "label": "Ladle transfer car",
+   "ref": "5",
+   "size": [
+    4.6,
+    0.6,
+    3.4
+   ],
+   "pos": [
+    0,
+    0.3,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "motion": {
+     "type": "keys",
+     "move": "+z",
+     "keys": [
+      [
+       0,
+       10
+      ],
+      [
+       1,
+       10
+      ],
+      [
+       4,
+       0
+      ],
+      [
+       26.5,
+       0
+      ],
+      [
+       29.5,
+       10
+      ]
+     ]
+    }
+   },
+   "finish": "safety_yellow",
+   "explode": [
+    0,
+    -0.4,
+    0
+   ]
+  },
+  {
+   "id": "rails",
+   "type": "box",
+   "label": "Car rails",
+   "ref": "",
+   "size": [
+    3.0,
+    0.12,
+    16
+   ],
+   "pos": [
+    0,
+    0.06,
+    6
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "column",
+   "type": "revolve",
+   "label": "Swing column (the arm turns and lifts on it)",
+   "ref": "6",
+   "size": [],
+   "pos": [
+    -4.2,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.7,
+      0
+     ],
+     [
+      0.4,
+      0.7,
+      0
+     ],
+     [
+      0.42,
+      0.42,
+      0
+     ],
+     [
+      8.4,
+      0.42,
+      0
+     ]
+    ]
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "head",
+   "type": "revolve",
+   "label": "Slewing head with rotary joint for the gas",
+   "ref": "7",
+   "size": [],
+   "pos": [
+    -4.2,
+    7.0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.62,
+      0
+     ],
+     [
+      1.5,
+      0.62,
+      0
+     ]
+    ],
+    "motion": [
+     {
+      "type": "keys",
+      "turn": "y",
+      "pivot": [
+       0,
+       0,
+       0
+      ],
+      "keys": [
+       [
+        0,
+        90
+       ],
+       [
+        4,
+        90
+       ],
+       [
+        6,
+        0
+       ],
+       [
+        24.5,
+        0
+       ],
+       [
+        26.5,
+        90
+       ]
+      ]
+     },
+     {
+      "type": "keys",
+      "move": "+y",
+      "keys": [
+       [
+        0,
+        0.6
+       ],
+       [
+        6,
+        0.6
+       ],
+       [
+        7,
+        0
+       ],
+       [
+        24,
+        0
+       ],
+       [
+        24.5,
+        0.6
+       ],
+       [
+        30,
+        0.6
+       ]
+      ]
+     }
+    ]
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "arm",
+   "type": "box",
+   "label": "Swing arm",
+   "ref": "8",
+   "size": [
+    4.9,
+    0.6,
+    0.7
+   ],
+   "pos": [
+    -1.95,
+    7.6,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "parent": "head"
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    1.2,
+    0
+   ]
+  },
+  {
+   "id": "hanger1",
+   "type": "pipe",
+   "label": "Lid hangers",
+   "ref": "",
+   "size": [
+    0.12
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      0.0,
+      5.2,
+      1.6
+     ],
+     [
+      0.0,
+      7.3,
+      0.48
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.1,
+    "parent": "head",
+    "flanges": false
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    1.2,
+    0
+   ]
+  },
+  {
+   "id": "hanger2",
+   "type": "pipe",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.12
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -1.386,
+      5.2,
+      -0.8
+     ],
+     [
+      -0.416,
+      7.3,
+      -0.24
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.1,
+    "parent": "head",
+    "flanges": false
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    1.2,
+    0
+   ]
+  },
+  {
+   "id": "hanger3",
+   "type": "pipe",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.12
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      1.386,
+      5.2,
+      -0.8
+     ],
+     [
+      0.416,
+      7.3,
+      -0.24
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.1,
+    "parent": "head",
+    "flanges": false
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    1.2,
+    0
+   ]
+  },
+  {
+   "id": "lid",
+   "type": "revolve",
+   "label": "Preheater lid (refractory-lined cover)",
+   "ref": "9",
+   "size": [],
+   "pos": [
+    0,
+    4.65,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "cutaway": 110,
+    "stations": [
+     [
+      0,
+      2.35,
+      0.25
+     ],
+     [
+      0.55,
+      2.35,
+      0.25
+     ],
+     [
+      0.56,
+      2.1,
+      0.25
+     ],
+     [
+      0.62,
+      2.1,
+      0.25
+     ]
+    ],
+    "parent": "head"
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    1.2,
+    0
+   ]
+  },
+  {
+   "id": "lidlining",
+   "type": "revolve",
+   "label": "Lid lining (ceramic fibre)",
+   "ref": "",
+   "size": [],
+   "pos": [
+    0,
+    4.65,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "cutaway": 114,
+    "stations": [
+     [
+      0,
+      2.15,
+      0.28
+     ],
+     [
+      0.3,
+      2.15,
+      0.28
+     ]
+    ],
+    "parent": "head"
+   },
+   "finish": "insulation",
+   "explode": [
+    0,
+    1.2,
+    0
+   ]
+  },
+  {
+   "id": "burner",
+   "type": "revolve",
+   "label": "Gas burner (fires down into the ladle)",
+   "ref": "10",
+   "size": [],
+   "pos": [
+    0,
+    4.5,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.16,
+      0
+     ],
+     [
+      0.4,
+      0.22,
+      0
+     ],
+     [
+      0.42,
+      0.34,
+      0
+     ],
+     [
+      1.6,
+      0.34,
+      0
+     ],
+     [
+      1.62,
+      0.2,
+      0
+     ],
+     [
+      1.9,
+      0.2,
+      0
+     ]
+    ],
+    "parent": "head"
+   },
+   "finish": "stainless",
+   "explode": [
+    0,
+    2.4,
+    0
+   ]
+  },
+  {
+   "id": "flame",
+   "type": "flame",
+   "label": "Burner flame",
+   "ref": "",
+   "size": [
+    3.0,
+    0.75
+   ],
+   "pos": [
+    0,
+    4.48,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "dir": "-y",
+    "fuel": "gas",
+    "sparks": 4,
+    "parent": "head",
+    "explode": null,
+    "motion": {
+     "type": "keys",
+     "scale": "xyz",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       7.3,
+       0
+      ],
+      [
+       7.8,
+       1
+      ],
+      [
+       23.3,
+       1
+      ],
+      [
+       23.8,
+       0
+      ]
+     ]
+    }
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "flue",
+   "type": "pipe",
+   "label": "Flue gas duct (lid outlet → recuperator)",
+   "ref": "11",
+   "size": [
+    0.55
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      1.3,
+      5.2,
+      -0.7
+     ],
+     [
+      1.3,
+      5.95,
+      -0.7
+     ],
+     [
+      0.4,
+      5.95,
+      -1.25
+     ],
+     [
+      -1.55,
+      5.95,
+      -1.25
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.8250000000000001,
+    "parent": "head"
+   },
+   "finish": "insulation",
+   "explode": [
+    0.8,
+    1.6,
+    -0.6
+   ]
+  },
+  {
+   "id": "recup",
+   "type": "revolve",
+   "label": "Recuperator shell (flue gas rises outside the tubes)",
+   "ref": "12",
+   "size": [],
+   "pos": [
+    -2.3,
+    5.5,
+    -1.25
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "cutaway": 110,
+    "stations": [
+     [
+      0,
+      0.75,
+      0.68
+     ],
+     [
+      4.5,
+      0.75,
+      0.68
+     ]
+    ],
+    "parent": "head"
+   },
+   "finish": "insulation",
+   "explode": [
+    0,
+    1.6,
+    -1.6
+   ]
+  },
+  {
+   "id": "tubes",
+   "type": "array",
+   "label": "Air tubes (air flows down inside them: counter-flow)",
+   "ref": "13",
+   "size": [],
+   "pos": [
+    -2.3,
+    7.75,
+    -1.25
+   ],
+   "connections": [],
+   "params": {
+    "of": {
+     "type": "revolve",
+     "params": {
+      "axis": "y",
+      "stations": [
+       [
+        -2.1,
+        0.07,
+        0.055
+       ],
+       [
+        2.1,
+        0.07,
+        0.055
+       ]
+      ]
+     }
+    },
+    "count": 10,
+    "radius": 0.42,
+    "axis": "y",
+    "parent": "head"
+   },
+   "finish": "stainless",
+   "explode": [
+    0,
+    1.6,
+    -2.6
+   ]
+  },
+  {
+   "id": "recupcap",
+   "type": "revolve",
+   "label": "Recuperator air headers (top in, bottom out)",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -2.3,
+    5.15,
+    -1.25
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.75,
+      0
+     ],
+     [
+      0.35,
+      0.75,
+      0
+     ]
+    ],
+    "parent": "head"
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    1.6,
+    -1.6
+   ]
+  },
+  {
+   "id": "recuptop",
+   "type": "revolve",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -2.3,
+    10.0,
+    -1.25
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.75,
+      0
+     ],
+     [
+      0.35,
+      0.75,
+      0
+     ]
+    ],
+    "parent": "head"
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    1.6,
+    -1.6
+   ]
+  },
+  {
+   "id": "stack",
+   "type": "pipe",
+   "label": "Stack (cooled flue gas out)",
+   "ref": "14",
+   "size": [
+    0.5
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -1.65,
+      9.6,
+      -1.25
+     ],
+     [
+      -0.9,
+      9.6,
+      -1.25
+     ],
+     [
+      -0.9,
+      12.4,
+      -1.25
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.75,
+    "parent": "head"
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0.6,
+    2.4,
+    -1.6
+   ]
+  },
+  {
+   "id": "fan",
+   "type": "blower",
+   "label": "Combustion air fan",
+   "ref": "15",
+   "size": [
+    0.9,
+    0.5
+   ],
+   "pos": [
+    -3.6,
+    8.7,
+    -1.65
+   ],
+   "connections": [],
+   "params": {
+    "axis": "x",
+    "parent": "head"
+   },
+   "explode": [
+    -0.8,
+    1.6,
+    -1.6
+   ]
+  },
+  {
+   "id": "airin",
+   "type": "pipe",
+   "label": "Cold air to the recuperator",
+   "ref": "",
+   "size": [
+    0.36
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -3.2,
+      8.7,
+      -1.85
+     ],
+     [
+      -3.2,
+      10.6,
+      -1.85
+     ],
+     [
+      -2.3,
+      10.6,
+      -1.55
+     ],
+     [
+      -2.3,
+      10.35,
+      -1.25
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.54,
+    "parent": "head"
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    -0.4,
+    1.6,
+    -1.6
+   ],
+   "color": "#2f6fd6"
+  },
+  {
+   "id": "hotair",
+   "type": "pipe",
+   "label": "Hot air main (recuperator → burner)",
+   "ref": "16",
+   "size": [
+    0.4
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -2.3,
+      5.65,
+      -0.75
+     ],
+     [
+      -2.3,
+      5.65,
+      -0.3
+     ],
+     [
+      -0.6,
+      5.65,
+      -0.3
+     ],
+     [
+      -0.3,
+      5.65,
+      0
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.6000000000000001,
+    "parent": "head"
+   },
+   "finish": "insulation",
+   "explode": [
+    0,
+    2.0,
+    -0.8
+   ],
+   "color": "#e8893a"
+  },
+  {
+   "id": "gasfix",
+   "type": "pipe",
+   "label": "Natural gas supply (fixed)",
+   "ref": "17",
+   "size": [
+    0.14
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -7.5,
+      0.6,
+      2.2
+     ],
+     [
+      -4.6,
+      0.6,
+      2.2
+     ],
+     [
+      -4.6,
+      0.6,
+      0.6
+     ],
+     [
+      -4.6,
+      8.6,
+      0.6
+     ],
+     [
+      -4.2,
+      8.6,
+      0.6
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.3
+   },
+   "finish": "painted_green",
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "color": "#d9b23a"
+  },
+  {
+   "id": "valves",
+   "type": "box",
+   "label": "Gas safety shut-off valves (double block and bleed) and flow control",
+   "ref": "18",
+   "size": [
+    0.5,
+    0.9,
+    0.5
+   ],
+   "pos": [
+    -6.4,
+    1.0,
+    2.2
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "safety_yellow",
+   "explode": [
+    0,
+    0,
+    0.8
+   ]
+  },
+  {
+   "id": "gasarm",
+   "type": "pipe",
+   "label": "Gas line on the arm",
+   "ref": "",
+   "size": [
+    0.12
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -4.2,
+      8.6,
+      0.6
+     ],
+     [
+      -3.6,
+      8.6,
+      0.45
+     ],
+     [
+      0,
+      8.6,
+      0.45
+     ],
+     [
+      0,
+      6.7,
+      0.45
+     ],
+     [
+      0,
+      6.45,
+      0.1
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.3,
+    "parent": "head"
+   },
+   "finish": "painted_green",
+   "explode": [
+    0,
+    2.4,
+    0
+   ],
+   "color": "#d9b23a"
+  },
+  {
+   "id": "onfix",
+   "type": "box",
+   "label": "Burner on (marker, fixed)",
+   "ref": "",
+   "size": [
+    0.02,
+    0.02,
+    0.02
+   ],
+   "pos": [
+    -4.2,
+    1,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "explode": null,
+    "motion": {
+     "type": "keys",
+     "scale": "xyz",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       7,
+       0
+      ],
+      [
+       7.5,
+       1
+      ],
+      [
+       23.5,
+       1
+      ],
+      [
+       24,
+       0
+      ]
+     ]
+    }
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "onhead",
+   "type": "box",
+   "label": "Burner on (marker, on the arm)",
+   "ref": "",
+   "size": [
+    0.02,
+    0.02,
+    0.02
+   ],
+   "pos": [
+    -4.2,
+    7.6,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "explode": null,
+    "motion": {
+     "type": "keys",
+     "scale": "xyz",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       7,
+       0
+      ],
+      [
+       7.5,
+       1
+      ],
+      [
+       23.5,
+       1
+      ],
+      [
+       24,
+       0
+      ]
+     ]
+    },
+    "parent": "head"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "flows": {
+  "gas": [],
+  "water": [
+   {
+    "name": "natural gas (fixed line)",
+    "kind": "fuel_gas",
+    "points": [
+     [
+      -7.5,
+      0.6,
+      2.2
+     ],
+     [
+      -4.6,
+      0.6,
+      2.2
+     ],
+     [
+      -4.6,
+      0.6,
+      0.6
+     ],
+     [
+      -4.6,
+      8.6,
+      0.6
+     ],
+     [
+      -4.2,
+      8.6,
+      0.6
+     ]
+    ],
+    "color": "#d9b23a",
+    "follow": "onfix",
+    "radius": 0.08,
+    "spacing": 0.5
+   },
+   {
+    "name": "natural gas to the burner",
+    "kind": "fuel_gas",
+    "points": [
+     [
+      -4.2,
+      8.6,
+      0.6
+     ],
+     [
+      -3.6,
+      8.6,
+      0.45
+     ],
+     [
+      0,
+      8.6,
+      0.45
+     ],
+     [
+      0,
+      6.7,
+      0.45
+     ],
+     [
+      0,
+      6.45,
+      0.1
+     ]
+    ],
+    "color": "#d9b23a",
+    "follow": "onhead",
+    "radius": 0.08,
+    "spacing": 0.5
+   },
+   {
+    "name": "hot combustion gas in the ladle 1",
+    "kind": "flue_gas",
+    "points": [
+     [
+      0,
+      4.0,
+      0
+     ],
+     [
+      0,
+      1.8,
+      0
+     ],
+     [
+      -0.846,
+      1.5,
+      -0.308
+     ],
+     [
+      -1.222,
+      2.2,
+      -0.445
+     ],
+     [
+      -1.269,
+      4.0,
+      -0.462
+     ],
+     [
+      1.3,
+      4.8,
+      -0.7
+     ],
+     [
+      1.3,
+      5.2,
+      -0.7
+     ]
+    ],
+    "color": "#ff5a1a",
+    "follow": "onhead",
+    "radius": 0.12,
+    "spacing": 0.55
+   },
+   {
+    "name": "hot combustion gas in the ladle 2",
+    "kind": "flue_gas",
+    "points": [
+     [
+      0,
+      4.0,
+      0
+     ],
+     [
+      0,
+      1.8,
+      0
+     ],
+     [
+      0.156,
+      1.5,
+      -0.886
+     ],
+     [
+      0.226,
+      2.2,
+      -1.28
+     ],
+     [
+      0.234,
+      4.0,
+      -1.329
+     ],
+     [
+      1.3,
+      4.8,
+      -0.7
+     ],
+     [
+      1.3,
+      5.2,
+      -0.7
+     ]
+    ],
+    "color": "#ff5a1a",
+    "follow": "onhead",
+    "radius": 0.12,
+    "spacing": 0.55
+   },
+   {
+    "name": "hot combustion gas in the ladle 3",
+    "kind": "flue_gas",
+    "points": [
+     [
+      0,
+      4.0,
+      0
+     ],
+     [
+      0,
+      1.8,
+      0
+     ],
+     [
+      0.846,
+      1.5,
+      0.308
+     ],
+     [
+      1.222,
+      2.2,
+      0.445
+     ],
+     [
+      1.269,
+      4.0,
+      0.462
+     ],
+     [
+      1.3,
+      4.8,
+      -0.7
+     ],
+     [
+      1.3,
+      5.2,
+      -0.7
+     ]
+    ],
+    "color": "#ff5a1a",
+    "follow": "onhead",
+    "radius": 0.12,
+    "spacing": 0.55
+   },
+   {
+    "name": "flue gas through the recuperator",
+    "kind": "flue_gas",
+    "points": [
+     [
+      1.3,
+      5.2,
+      -0.7
+     ],
+     [
+      1.3,
+      5.95,
+      -0.7
+     ],
+     [
+      0.4,
+      5.95,
+      -1.25
+     ],
+     [
+      -1.55,
+      5.95,
+      -1.25
+     ],
+     [
+      -1.8,
+      6.3,
+      -1.15
+     ],
+     [
+      -1.85,
+      9.4,
+      -1.15
+     ],
+     [
+      -1.65,
+      9.6,
+      -1.25
+     ],
+     [
+      -0.9,
+      9.6,
+      -1.25
+     ],
+     [
+      -0.9,
+      12.4,
+      -1.25
+     ]
+    ],
+    "color": "#ff5a1a",
+    "colorOut": "#8a8a8a",
+    "bands": 3,
+    "follow": "onhead",
+    "radius": 0.16,
+    "spacing": 0.6
+   },
+   {
+    "name": "combustion air through the recuperator",
+    "kind": "air",
+    "points": [
+     [
+      -3.6,
+      8.7,
+      -1.65
+     ],
+     [
+      -3.2,
+      8.7,
+      -1.85
+     ],
+     [
+      -3.2,
+      10.6,
+      -1.85
+     ],
+     [
+      -2.3,
+      10.6,
+      -1.55
+     ],
+     [
+      -2.3,
+      10.2,
+      -1.25
+     ],
+     [
+      -2.72,
+      9.8,
+      -1.25
+     ],
+     [
+      -2.72,
+      5.7,
+      -1.25
+     ],
+     [
+      -2.3,
+      5.65,
+      -1.15
+     ],
+     [
+      -2.3,
+      5.65,
+      -0.75
+     ],
+     [
+      -2.3,
+      5.65,
+      -0.3
+     ],
+     [
+      -0.6,
+      5.65,
+      -0.3
+     ],
+     [
+      -0.3,
+      5.65,
+      0
+     ]
+    ],
+    "color": "#9ed8ff",
+    "colorOut": "#ff9a4a",
+    "bands": 3,
+    "follow": "onhead",
+    "radius": 0.13,
+    "spacing": 0.55
+   }
+  ]
+ },
+ "style": {
+  "cycle": 30
+ },
+ "topics": [
+  {
+   "id": "ladle",
+   "name": "Burner, lid and ladle lining",
+   "note": "The lid closes the ladle so the burner heats the lining, not the shop. A cold, dry lining needs hours: in one published model the hot face rose quickly but the cold face stayed below 100 °C after about 5.5 h, and the bricks went on taking heat for up to 12 h (Fruehan Fig. 11.4 and 11.5). Most preheaters reach a hot face of about 1000–1100 °C (Fruehan Fig. 4.29). Heating too fast causes a steep temperature gradient, shell stress and thermal shock. Between heats, a lid or cover on the ladle keeps the heat in.",
+   "parts": [
+    "ladle",
+    "lining",
+    "bottom",
+    "hotface",
+    "lid",
+    "lidlining",
+    "burner",
+    "flame",
+    "hanger1",
+    "hanger2",
+    "hanger3",
+    "gasarm",
+    "onhead"
+   ],
+   "flows": [
+    "natural gas to the burner",
+    "hot combustion gas in the ladle 1",
+    "hot combustion gas in the ladle 2",
+    "hot combustion gas in the ladle 3"
+   ],
+   "explode": {
+    "lid": [
+     0,
+     2.2,
+     0
+    ],
+    "lidlining": [
+     0,
+     1.6,
+     0
+    ],
+    "burner": [
+     0,
+     3.4,
+     0
+    ],
+    "hanger1": [
+     0,
+     2.2,
+     0
+    ],
+    "hanger2": [
+     0,
+     2.2,
+     0
+    ],
+    "hanger3": [
+     0,
+     2.2,
+     0
+    ],
+    "gasarm": [
+     0,
+     3.4,
+     0
+    ],
+    "lining": [
+     0,
+     0,
+     0
+    ],
+    "bottom": [
+     0,
+     -0.8,
+     0
+    ],
+    "hotface": [
+     0,
+     0,
+     0
+    ]
+   },
+   "key": [
+    [
+     "#ff5a1a",
+     "Hot combustion gas inside the ladle"
+    ],
+    [
+     "#ff7a2a",
+     "Hot face of the lining warming up"
+    ],
+    [
+     "#d9b23a",
+     "Natural gas"
+    ]
+   ]
+  },
+  {
+   "id": "recup",
+   "name": "Recuperator (air preheating)",
+   "note": "A recuperator is a gas-to-air heat exchanger: the flue gas leaving the ladle heats the combustion air going to the burner, so less gas is burned for the same heat. Here it is counter-flow: air enters at the top and flows down inside the tubes, gas rises outside them. Counter-flow gives the highest air preheat; cross-flow gives the best heat-transfer rate per m² (Fruehan §6). The saving grows with the flue gas temperature and the air preheat temperature (Fruehan Fig. 6.4). Hotter air may need a new burner, larger air lines with expansion joints, a bigger fan and recuperator protection (Energy Management Handbook §8.8.2).",
+   "parts": [
+    "recup",
+    "tubes",
+    "recupcap",
+    "recuptop",
+    "flue",
+    "stack",
+    "fan",
+    "airin",
+    "hotair",
+    "burner",
+    "onhead"
+   ],
+   "flows": [
+    "flue gas through the recuperator",
+    "combustion air through the recuperator"
+   ],
+   "explode": {
+    "recup": [
+     0,
+     0,
+     -1.8
+    ],
+    "tubes": [
+     0,
+     0,
+     -3.2
+    ],
+    "recupcap": [
+     0,
+     -1.0,
+     -1.8
+    ],
+    "recuptop": [
+     0,
+     1.0,
+     -1.8
+    ],
+    "stack": [
+     0,
+     1.6,
+     -1.8
+    ],
+    "fan": [
+     -1.2,
+     0,
+     -1.8
+    ],
+    "airin": [
+     -0.6,
+     0.8,
+     -1.8
+    ]
+   },
+   "key": [
+    [
+     "#9ed8ff",
+     "Cold combustion air …"
+    ],
+    [
+     "#ff9a4a",
+     "… hot air to the burner"
+    ],
+    [
+     "#ff5a1a",
+     "Flue gas in (hot) …"
+    ],
+    [
+     "#8a8a8a",
+     "… flue gas out to the stack (cooler)"
+    ]
+   ]
+  }
+ ]
+}

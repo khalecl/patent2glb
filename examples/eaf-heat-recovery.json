@@ -1,0 +1,2361 @@
+{
+ "meta": {
+  "title": "EAF off-gas heat recovery (steam) and hot DRI charging",
+  "source": "Generic layout, not a maker’s drawing and not Plant Q. Off-gas heat recovery: Tenova iRecovery (EU Innovation Centre for Industrial Transformation; Tenova product page; Tenova AIM 2016 article: ECS, WHB and Ruths accumulator); AIST news, Siemens EAF steam generation (22.5 kWh/t); Energy Management Handbook (2018) §8.8.8 waste heat boilers. Hot DRI: Kieush et al., Metals 2024, 14, 873 (project file 1024766).",
+  "units": "m",
+  "notes": "The furnace is simplified (see the detailed EAF example for its own parts). The cycle is 40 s: power on 3–31 s; the tapping and turnaround that follow are not drawn. Boiler, drum and accumulator sizes are illustrative. Whether steam recovery pays at Plant Q depends on having steady steam users (for example a vacuum degasser) or a turbine.",
+  "exNote": "EAF heat recovery: the off-gas duct becomes a boiler, steam goes to a drum and a steam accumulator that evens out the furnace’s on–off pattern; and hot DRI from the DR plant goes straight into the furnace through an insulated, nitrogen-blanketed bin. Use “Show only” for the steam side or for hot DRI.",
+  "key": [
+   [
+    "#ff7a1a",
+    "Off-gas from the furnace (about 1,700 °C) …"
+   ],
+   [
+    "#8a8a8a",
+    "… cooled to about 200 °C by making steam"
+   ],
+   [
+    "#2f6fd6",
+    "Boiler water and feedwater"
+   ],
+   [
+    "#e8893a",
+    "Steam-water mixture rising to the drum"
+   ],
+   [
+    "#e9eef2",
+    "Saturated steam: into the accumulator while the arcs burn, out to the users all the time"
+   ],
+   [
+    "#ff8a3a",
+    "Hot DRI (about 700 °C) from the DR plant straight into the furnace"
+   ],
+   [
+    "#7ad1a6",
+    "Nitrogen blanket on the hot DRI bin"
+   ]
+  ],
+  "cycle": [
+   [
+    "0–3 s",
+    "power off (end of turnaround)"
+   ],
+   [
+    "3–31 s",
+    "power on: off-gas makes steam; hot DRI fed through the 5th hole"
+   ],
+   [
+    "31–40 s",
+    "power off (tapping and turnaround): no off-gas, but the accumulator still sends steam to the users"
+   ]
+  ]
+ },
+ "parts": [
+  {
+   "id": "shell",
+   "type": "revolve",
+   "label": "EAF shell with water-cooled panels (simplified)",
+   "ref": "1",
+   "size": [],
+   "pos": [
+    0,
+    0.8,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "cutaway": 100,
+    "stations": [
+     [
+      0,
+      2.6,
+      2.3
+     ],
+     [
+      0.9,
+      3.3,
+      3.0
+     ],
+     [
+      1.0,
+      3.5,
+      3.2
+     ],
+     [
+      4.0,
+      3.5,
+      3.2
+     ]
+    ]
+   },
+   "finish": "water_cooled",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "bath",
+   "type": "revolve",
+   "label": "Molten steel bath",
+   "ref": "",
+   "size": [],
+   "pos": [
+    0,
+    1.0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "cutaway": 106,
+    "closed": true,
+    "profile": [
+     [
+      0,
+      0.6
+     ],
+     [
+      2.4,
+      0.98
+     ],
+     [
+      3.12,
+      1.6
+     ],
+     [
+      3.12,
+      2.1
+     ],
+     [
+      0,
+      2.1
+     ]
+    ]
+   },
+   "finish": "molten_steel",
+   "explode": [
+    0,
+    -0.6,
+    0
+   ]
+  },
+  {
+   "id": "roof",
+   "type": "revolve",
+   "label": "Water-cooled roof",
+   "ref": "2",
+   "size": [],
+   "pos": [
+    0,
+    4.8,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "cutaway": 100,
+    "stations": [
+     [
+      0,
+      3.5,
+      3.3
+     ],
+     [
+      0.4,
+      3.4,
+      0.9
+     ],
+     [
+      0.8,
+      1.1,
+      0.95
+     ]
+    ]
+   },
+   "finish": "water_cooled",
+   "explode": [
+    0,
+    1.0,
+    0
+   ]
+  },
+  {
+   "id": "elec1",
+   "type": "revolve",
+   "label": "Graphite electrodes",
+   "ref": "3",
+   "size": [],
+   "pos": [
+    0.0,
+    3.3,
+    0.75
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.3,
+      0
+     ],
+     [
+      7.0,
+      0.3,
+      0
+     ]
+    ]
+   },
+   "finish": "graphite",
+   "explode": [
+    0,
+    2.0,
+    0
+   ]
+  },
+  {
+   "id": "arc1",
+   "type": "flame",
+   "label": "Electric arc",
+   "ref": "",
+   "size": [
+    0.7,
+    0.6
+   ],
+   "pos": [
+    0.0,
+    3.3,
+    0.75
+   ],
+   "connections": [],
+   "params": {
+    "dir": "-y",
+    "fuel": "arc",
+    "sparks": 4,
+    "explode": null,
+    "motion": {
+     "type": "keys",
+     "scale": "xyz",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       3,
+       0
+      ],
+      [
+       3.6,
+       1
+      ],
+      [
+       30.5,
+       1
+      ],
+      [
+       31,
+       0
+      ]
+     ]
+    }
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "elec2",
+   "type": "revolve",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -0.65,
+    3.3,
+    -0.375
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.3,
+      0
+     ],
+     [
+      7.0,
+      0.3,
+      0
+     ]
+    ]
+   },
+   "finish": "graphite",
+   "explode": [
+    0,
+    2.0,
+    0
+   ]
+  },
+  {
+   "id": "arc2",
+   "type": "flame",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.7,
+    0.6
+   ],
+   "pos": [
+    -0.65,
+    3.3,
+    -0.375
+   ],
+   "connections": [],
+   "params": {
+    "dir": "-y",
+    "fuel": "arc",
+    "sparks": 4,
+    "explode": null,
+    "motion": {
+     "type": "keys",
+     "scale": "xyz",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       3,
+       0
+      ],
+      [
+       3.6,
+       1
+      ],
+      [
+       30.5,
+       1
+      ],
+      [
+       31,
+       0
+      ]
+     ]
+    }
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "elec3",
+   "type": "revolve",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    0.65,
+    3.3,
+    -0.375
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.3,
+      0
+     ],
+     [
+      7.0,
+      0.3,
+      0
+     ]
+    ]
+   },
+   "finish": "graphite",
+   "explode": [
+    0,
+    2.0,
+    0
+   ]
+  },
+  {
+   "id": "arc3",
+   "type": "flame",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.7,
+    0.6
+   ],
+   "pos": [
+    0.65,
+    3.3,
+    -0.375
+   ],
+   "connections": [],
+   "params": {
+    "dir": "-y",
+    "fuel": "arc",
+    "sparks": 4,
+    "explode": null,
+    "motion": {
+     "type": "keys",
+     "scale": "xyz",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       3,
+       0
+      ],
+      [
+       3.6,
+       1
+      ],
+      [
+       30.5,
+       1
+      ],
+      [
+       31,
+       0
+      ]
+     ]
+    }
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "elbow",
+   "type": "pipe",
+   "label": "Water-cooled elbow (4th hole)",
+   "ref": "4",
+   "size": [
+    1.1
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      1.95,
+      5.2,
+      -1.25
+     ],
+     [
+      1.95,
+      6.4,
+      -1.25
+     ],
+     [
+      3.6,
+      7.2,
+      -1.25
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.9,
+    "ribs": 0.16
+   },
+   "finish": "water_cooled",
+   "explode": [
+    0.8,
+    0.8,
+    0
+   ]
+  },
+  {
+   "id": "ecs",
+   "type": "pipe",
+   "label": "Evaporative cooling duct (ECS): the duct walls are boiler tubes, water boils inside them",
+   "ref": "5",
+   "size": [
+    1.6
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      4.3,
+      7.2,
+      -1.25
+     ],
+     [
+      11.5,
+      7.2,
+      -1.25
+     ],
+     [
+      13.0,
+      7.2,
+      -1.25
+     ],
+     [
+      13.0,
+      13.0,
+      -1.25
+     ],
+     [
+      15.0,
+      15.0,
+      -1.25
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 1.4,
+    "ribs": 0.2
+   },
+   "finish": "water_cooled",
+   "explode": [
+    2.0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "whb",
+   "type": "box",
+   "label": "Waste heat boiler (WHB): gas flows down past tube banks",
+   "ref": "6",
+   "size": [
+    4.0,
+    12.0,
+    3.4
+   ],
+   "pos": [
+    17.5,
+    9.0,
+    -1.25
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "explode": [
+    3.0,
+    0,
+    0
+   ],
+   "color": "#a7b4c2",
+   "opacity": 0.28
+  },
+  {
+   "id": "bank1",
+   "type": "finned_coil",
+   "label": "Tube banks (evaporator, then economizer)",
+   "ref": "7",
+   "size": [
+    3.4,
+    2.0,
+    2.6
+   ],
+   "pos": [
+    17.5,
+    12.5,
+    -1.25
+   ],
+   "connections": [],
+   "params": {
+    "passes": 6,
+    "circuits": 3,
+    "tubeOD": 0.09,
+    "finOD": 0.16,
+    "finPitch": 0.2
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    3.0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "bank2",
+   "type": "finned_coil",
+   "label": "",
+   "ref": "",
+   "size": [
+    3.4,
+    2.0,
+    2.6
+   ],
+   "pos": [
+    17.5,
+    9.5,
+    -1.25
+   ],
+   "connections": [],
+   "params": {
+    "passes": 6,
+    "circuits": 3,
+    "tubeOD": 0.09,
+    "finOD": 0.16,
+    "finPitch": 0.2
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    3.0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "bank3",
+   "type": "finned_coil",
+   "label": "",
+   "ref": "",
+   "size": [
+    3.4,
+    2.0,
+    2.6
+   ],
+   "pos": [
+    17.5,
+    6.5,
+    -1.25
+   ],
+   "connections": [],
+   "params": {
+    "passes": 6,
+    "circuits": 3,
+    "tubeOD": 0.09,
+    "finOD": 0.16,
+    "finPitch": 0.2
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    3.0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "whbin",
+   "type": "pipe",
+   "label": "",
+   "ref": "",
+   "size": [
+    1.6
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      15.0,
+      15.0,
+      -1.25
+     ],
+     [
+      17.5,
+      15.0,
+      -1.25
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 2.4000000000000004,
+    "flanges": false
+   },
+   "finish": "water_cooled",
+   "explode": [
+    2.4,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "whbout",
+   "type": "pipe",
+   "label": "Off-gas to the bag filter (about 200 °C)",
+   "ref": "8",
+   "size": [
+    1.4
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      17.5,
+      3.0,
+      -1.25
+     ],
+     [
+      17.5,
+      1.6,
+      -1.25
+     ],
+     [
+      21.5,
+      1.6,
+      -1.25
+     ],
+     [
+      27.0,
+      1.6,
+      -1.25
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 2.0999999999999996
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    3.8,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "bagf",
+   "type": "box",
+   "label": "Bag filter and fan (not drawn in detail)",
+   "ref": "",
+   "size": [
+    5,
+    7,
+    4
+   ],
+   "pos": [
+    30.0,
+    3.5,
+    -1.25
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "explode": [
+    4.2,
+    0,
+    0
+   ],
+   "color": "#9aa7b4",
+   "opacity": 0.2
+  },
+  {
+   "id": "drum",
+   "type": "boiler",
+   "label": "Steam drum (water and steam separate here)",
+   "ref": "9",
+   "size": [
+    1.6,
+    6.0
+   ],
+   "pos": [
+    15.5,
+    19.0,
+    -1.25
+   ],
+   "connections": [],
+   "params": {
+    "axis": "x"
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    2.0,
+    0
+   ]
+  },
+  {
+   "id": "riser1",
+   "type": "pipe",
+   "label": "Risers (steam-water mixture up to the drum)",
+   "ref": "10",
+   "size": [
+    0.22
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      10.0,
+      7.9,
+      -0.3
+     ],
+     [
+      10.0,
+      18.5,
+      -0.3
+     ],
+     [
+      12.8,
+      18.5,
+      -0.75
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.33,
+    "flanges": false
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    1.4,
+    0.6
+   ],
+   "color": "#e8893a"
+  },
+  {
+   "id": "riser2",
+   "type": "pipe",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.22
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      13.0,
+      10.0,
+      -0.3
+     ],
+     [
+      13.0,
+      18.5,
+      -0.3
+     ],
+     [
+      13.0,
+      18.5,
+      -0.75
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.33,
+    "flanges": false
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    1.4,
+    0.6
+   ],
+   "color": "#e8893a"
+  },
+  {
+   "id": "riser3",
+   "type": "pipe",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.22
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      16.7,
+      15.0,
+      -0.3
+     ],
+     [
+      16.7,
+      18.5,
+      -0.3
+     ],
+     [
+      16.7,
+      18.5,
+      -0.75
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.33,
+    "flanges": false
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    1.4,
+    0.6
+   ],
+   "color": "#e8893a"
+  },
+  {
+   "id": "riser4",
+   "type": "pipe",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.22
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      18.3,
+      13.0,
+      -0.3
+     ],
+     [
+      18.3,
+      18.5,
+      -0.3
+     ],
+     [
+      18.2,
+      18.5,
+      -0.75
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.33,
+    "flanges": false
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    1.4,
+    0.6
+   ],
+   "color": "#e8893a"
+  },
+  {
+   "id": "downcomer",
+   "type": "pipe",
+   "label": "Downcomer (water from the drum to the pumps)",
+   "ref": "11",
+   "size": [
+    0.3
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      12.9,
+      19.0,
+      -1.85
+     ],
+     [
+      11.0,
+      19.0,
+      -1.85
+     ],
+     [
+      11.0,
+      0.9,
+      -1.85
+     ],
+     [
+      11.0,
+      0.9,
+      3.0
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.44999999999999996
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    0,
+    1.2
+   ],
+   "color": "#2f6fd6"
+  },
+  {
+   "id": "circp",
+   "type": "pump",
+   "label": "Forced circulation pump",
+   "ref": "12",
+   "size": [],
+   "pos": [
+    11.0,
+    0.7,
+    3.6
+   ],
+   "connections": [],
+   "params": {
+    "kind": "end_suction",
+    "impeller": 0.4
+   },
+   "explode": [
+    0,
+    0,
+    1.4
+   ]
+  },
+  {
+   "id": "circout",
+   "type": "pipe",
+   "label": "Pump to the boiler tubes (inlet headers)",
+   "ref": "",
+   "size": [
+    0.26
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      11.6,
+      1.2,
+      3.6
+     ],
+     [
+      12.4,
+      1.2,
+      3.6
+     ],
+     [
+      12.4,
+      1.2,
+      -0.25
+     ],
+     [
+      12.4,
+      6.2,
+      -0.25
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.39
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    0,
+    1.0
+   ],
+   "color": "#2f6fd6"
+  },
+  {
+   "id": "fwtank",
+   "type": "boiler",
+   "label": "Feedwater tank and deaerator",
+   "ref": "13",
+   "size": [
+    1.8,
+    5.0
+   ],
+   "pos": [
+    21.0,
+    2.2,
+    5.0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "x"
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    0,
+    1.4
+   ]
+  },
+  {
+   "id": "fwline",
+   "type": "pipe",
+   "label": "Feedwater to the drum",
+   "ref": "",
+   "size": [
+    0.16
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      18.5,
+      2.2,
+      5.0
+     ],
+     [
+      16.0,
+      2.2,
+      5.0
+     ],
+     [
+      16.0,
+      2.2,
+      0.35
+     ],
+     [
+      16.0,
+      19.9,
+      0.35
+     ],
+     [
+      16.0,
+      19.9,
+      -1.25
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.3
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    0,
+    1.0
+   ],
+   "color": "#2f6fd6"
+  },
+  {
+   "id": "steam1",
+   "type": "pipe",
+   "label": "Saturated steam to the accumulator",
+   "ref": "14",
+   "size": [
+    0.35
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      17.5,
+      19.8,
+      -1.25
+     ],
+     [
+      19.5,
+      19.8,
+      -1.25
+     ],
+     [
+      19.5,
+      19.8,
+      -7.0
+     ],
+     [
+      19.5,
+      5.4,
+      -7.0
+     ],
+     [
+      21.0,
+      4.6,
+      -7.0
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.5249999999999999
+   },
+   "finish": "insulation",
+   "explode": [
+    0,
+    0,
+    -1.4
+   ],
+   "color": "#e9eef2"
+  },
+  {
+   "id": "accu",
+   "type": "boiler",
+   "label": "Steam accumulator (Ruths type): stores steam as hot water under pressure, evens out the peaks",
+   "ref": "15",
+   "size": [
+    3.2,
+    12.0
+   ],
+   "pos": [
+    27.5,
+    3.2,
+    -7.0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "x"
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    0,
+    -2.2
+   ]
+  },
+  {
+   "id": "saddle1",
+   "type": "box",
+   "label": "Saddles",
+   "ref": "",
+   "size": [
+    0.8,
+    1.6,
+    2.6
+   ],
+   "pos": [
+    24.0,
+    0.8,
+    -7.0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "concrete",
+   "explode": [
+    0,
+    0,
+    -2.2
+   ]
+  },
+  {
+   "id": "saddle2",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.8,
+    1.6,
+    2.6
+   ],
+   "pos": [
+    31.0,
+    0.8,
+    -7.0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "concrete",
+   "explode": [
+    0,
+    0,
+    -2.2
+   ]
+  },
+  {
+   "id": "steam2",
+   "type": "pipe",
+   "label": "Steady steam to the users",
+   "ref": "16",
+   "size": [
+    0.3
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      33.5,
+      3.2,
+      -7.0
+     ],
+     [
+      36.0,
+      3.2,
+      -7.0
+     ],
+     [
+      36.0,
+      3.2,
+      -4.0
+     ],
+     [
+      38.0,
+      3.2,
+      -4.0
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.44999999999999996
+   },
+   "finish": "insulation",
+   "explode": [
+    0,
+    0,
+    -1.4
+   ],
+   "color": "#e9eef2"
+  },
+  {
+   "id": "users",
+   "type": "box",
+   "label": "Steam users: vacuum degasser, heating, or a steam turbine-generator",
+   "ref": "17",
+   "size": [
+    5,
+    5,
+    5
+   ],
+   "pos": [
+    41.0,
+    2.5,
+    -4.0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "explode": [
+    1.4,
+    0,
+    -1.4
+   ],
+   "color": "#9aa7b4",
+   "opacity": 0.22
+  },
+  {
+   "id": "drishaft",
+   "type": "revolve",
+   "label": "DR plant shaft furnace (bottom part only)",
+   "ref": "18",
+   "size": [],
+   "pos": [
+    -30.0,
+    4.0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "cutaway": 100,
+    "stations": [
+     [
+      0,
+      0.8,
+      0.5
+     ],
+     [
+      2.0,
+      0.8,
+      0.5
+     ],
+     [
+      2.2,
+      1.2,
+      0.85
+     ],
+     [
+      9.0,
+      3.15,
+      2.75
+     ],
+     [
+      14.0,
+      3.15,
+      2.75
+     ]
+    ]
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "color": "#9aa7b4",
+   "opacity": 0.3
+  },
+  {
+   "id": "hotdis",
+   "type": "pipe",
+   "label": "Hot discharge (no cooling gas loop: DRI leaves at about 700 °C)",
+   "ref": "19",
+   "size": [
+    0.7
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -30.0,
+      4.0,
+      0
+     ],
+     [
+      -30.0,
+      2.0,
+      0
+     ],
+     [
+      -28.0,
+      1.6,
+      0
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 1.0499999999999998,
+    "flanges": false
+   },
+   "finish": "insulation",
+   "explode": [
+    0,
+    -0.6,
+    0
+   ]
+  },
+  {
+   "id": "hotconv",
+   "type": "box",
+   "label": "Hot DRI conveyor in an insulated, inerted housing",
+   "ref": "20",
+   "size": [
+    27.98,
+    1.2,
+    1.6
+   ],
+   "pos": [
+    -17.25,
+    10.55,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "rot": [
+    0,
+    0,
+    39.78
+   ],
+   "finish": "insulation",
+   "explode": [
+    0,
+    1.0,
+    0
+   ]
+  },
+  {
+   "id": "hotbin",
+   "type": "revolve",
+   "label": "Hot DRI surge bin (insulated, nitrogen-blanketed; a short buffer, not storage)",
+   "ref": "21",
+   "size": [],
+   "pos": [
+    -3.45,
+    15.0,
+    1.0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "cutaway": 100,
+    "stations": [
+     [
+      0,
+      0.3,
+      0.2
+     ],
+     [
+      1.2,
+      1.4,
+      1.25
+     ],
+     [
+      4.5,
+      1.4,
+      1.25
+     ],
+     [
+      4.6,
+      1.4,
+      0
+     ]
+    ]
+   },
+   "finish": "insulation",
+   "explode": [
+    -0.8,
+    1.8,
+    0
+   ]
+  },
+  {
+   "id": "n2",
+   "type": "pipe",
+   "label": "Nitrogen to the bin (keeps air out so hot DRI cannot re-oxidise)",
+   "ref": "22",
+   "size": [
+    0.08
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -14.0,
+      0.5,
+      4.0
+     ],
+     [
+      -14.0,
+      19.0,
+      4.0
+     ],
+     [
+      -3.45,
+      19.0,
+      4.0
+     ],
+     [
+      -3.45,
+      19.0,
+      1.6
+     ],
+     [
+      -3.45,
+      19.65,
+      1.6
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.3,
+    "flanges": false
+   },
+   "finish": "painted_green",
+   "explode": [
+    0,
+    1.8,
+    0.6
+   ],
+   "color": "#7ad1a6"
+  },
+  {
+   "id": "feeder",
+   "type": "box",
+   "label": "Feeder (sets the DRI feed rate to the furnace power)",
+   "ref": "23",
+   "size": [
+    1.2,
+    0.6,
+    1.2
+   ],
+   "pos": [
+    -3.45,
+    14.6,
+    1.0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "painted_grey",
+   "explode": [
+    -0.8,
+    1.6,
+    0
+   ]
+  },
+  {
+   "id": "chute",
+   "type": "pipe",
+   "label": "Insulated chute to the 5th roof hole",
+   "ref": "24",
+   "size": [
+    0.5
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -3.45,
+      14.3,
+      1.0
+     ],
+     [
+      -3.45,
+      12.0,
+      1.0
+     ],
+     [
+      -1.45,
+      7.0,
+      1.0
+     ],
+     [
+      -1.45,
+      5.3,
+      1.0
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.75,
+    "flanges": false
+   },
+   "finish": "insulation",
+   "explode": [
+    -0.6,
+    1.2,
+    0
+   ]
+  },
+  {
+   "id": "on",
+   "type": "box",
+   "label": "Power on (marker)",
+   "ref": "",
+   "size": [
+    0.02,
+    0.02,
+    0.02
+   ],
+   "pos": [
+    0,
+    9,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "explode": null,
+    "motion": {
+     "type": "keys",
+     "scale": "xyz",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       3,
+       0
+      ],
+      [
+       3.6,
+       1
+      ],
+      [
+       30.5,
+       1
+      ],
+      [
+       31,
+       0
+      ]
+     ]
+    }
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "flows": {
+  "gas": [],
+  "water": [
+   {
+    "name": "off-gas through the ECS and the boiler",
+    "kind": "off_gas",
+    "points": [
+     [
+      0.6,
+      3.0,
+      -0.3
+     ],
+     [
+      1.95,
+      5.2,
+      -1.25
+     ],
+     [
+      1.95,
+      6.4,
+      -1.25
+     ],
+     [
+      3.6,
+      7.2,
+      -1.25
+     ],
+     [
+      11.5,
+      7.2,
+      -1.25
+     ],
+     [
+      13.0,
+      7.2,
+      -1.25
+     ],
+     [
+      13.0,
+      13.0,
+      -1.25
+     ],
+     [
+      15.0,
+      15.0,
+      -1.25
+     ],
+     [
+      17.5,
+      15.0,
+      -1.25
+     ],
+     [
+      17.5,
+      11.0,
+      -1.65
+     ],
+     [
+      17.5,
+      8.0,
+      -0.85
+     ],
+     [
+      17.5,
+      3.0,
+      -1.25
+     ],
+     [
+      17.5,
+      1.6,
+      -1.25
+     ],
+     [
+      27.0,
+      1.6,
+      -1.25
+     ]
+    ],
+    "color": "#ff7a1a",
+    "colorOut": "#8a8a8a",
+    "bands": 3,
+    "follow": "on",
+    "radius": 0.3,
+    "spacing": 1.0
+   },
+   {
+    "name": "steam-water mixture rising 1",
+    "kind": "steam",
+    "points": [
+     [
+      10.0,
+      7.9,
+      -0.3
+     ],
+     [
+      10.0,
+      18.5,
+      -0.3
+     ],
+     [
+      12.8,
+      18.5,
+      -0.75
+     ]
+    ],
+    "color": "#e8893a",
+    "colorOut": "#e9eef2",
+    "bands": 3,
+    "follow": "on",
+    "radius": 0.09,
+    "spacing": 0.5
+   },
+   {
+    "name": "steam-water mixture rising 2",
+    "kind": "steam",
+    "points": [
+     [
+      13.0,
+      10.0,
+      -0.3
+     ],
+     [
+      13.0,
+      18.5,
+      -0.3
+     ],
+     [
+      13.0,
+      18.5,
+      -0.75
+     ]
+    ],
+    "color": "#e8893a",
+    "colorOut": "#e9eef2",
+    "bands": 3,
+    "follow": "on",
+    "radius": 0.09,
+    "spacing": 0.5
+   },
+   {
+    "name": "steam-water mixture rising 3",
+    "kind": "steam",
+    "points": [
+     [
+      16.7,
+      15.0,
+      -0.3
+     ],
+     [
+      16.7,
+      18.5,
+      -0.3
+     ],
+     [
+      16.7,
+      18.5,
+      -0.75
+     ]
+    ],
+    "color": "#e8893a",
+    "colorOut": "#e9eef2",
+    "bands": 3,
+    "follow": "on",
+    "radius": 0.09,
+    "spacing": 0.5
+   },
+   {
+    "name": "steam-water mixture rising 4",
+    "kind": "steam",
+    "points": [
+     [
+      18.3,
+      13.0,
+      -0.3
+     ],
+     [
+      18.3,
+      18.5,
+      -0.3
+     ],
+     [
+      18.2,
+      18.5,
+      -0.75
+     ]
+    ],
+    "color": "#e8893a",
+    "colorOut": "#e9eef2",
+    "bands": 3,
+    "follow": "on",
+    "radius": 0.09,
+    "spacing": 0.5
+   },
+   {
+    "name": "boiler water circulating",
+    "kind": "water",
+    "points": [
+     [
+      12.9,
+      19.0,
+      -1.85
+     ],
+     [
+      11.0,
+      19.0,
+      -1.85
+     ],
+     [
+      11.0,
+      0.9,
+      -1.85
+     ],
+     [
+      11.0,
+      0.9,
+      3.0
+     ],
+     [
+      11.0,
+      0.9,
+      3.6
+     ],
+     [
+      11.6,
+      1.2,
+      3.6
+     ],
+     [
+      12.4,
+      1.2,
+      3.6
+     ],
+     [
+      12.4,
+      1.2,
+      -0.25
+     ],
+     [
+      12.4,
+      6.2,
+      -0.25
+     ]
+    ],
+    "color": "#2f6fd6",
+    "radius": 0.11,
+    "spacing": 0.6
+   },
+   {
+    "name": "feedwater",
+    "kind": "water",
+    "points": [
+     [
+      18.5,
+      2.2,
+      5.0
+     ],
+     [
+      16.0,
+      2.2,
+      5.0
+     ],
+     [
+      16.0,
+      2.2,
+      0.35
+     ],
+     [
+      16.0,
+      19.9,
+      0.35
+     ],
+     [
+      16.0,
+      19.9,
+      -1.25
+     ]
+    ],
+    "color": "#2f6fd6",
+    "radius": 0.07,
+    "spacing": 0.6
+   },
+   {
+    "name": "steam into the accumulator (only while the furnace runs)",
+    "kind": "steam",
+    "points": [
+     [
+      17.5,
+      19.8,
+      -1.25
+     ],
+     [
+      19.5,
+      19.8,
+      -1.25
+     ],
+     [
+      19.5,
+      19.8,
+      -7.0
+     ],
+     [
+      19.5,
+      5.4,
+      -7.0
+     ],
+     [
+      21.0,
+      4.6,
+      -7.0
+     ],
+     [
+      23.0,
+      3.4,
+      -7.0
+     ]
+    ],
+    "color": "#e9eef2",
+    "follow": "on",
+    "radius": 0.14,
+    "spacing": 0.7
+   },
+   {
+    "name": "steady steam to the users",
+    "kind": "steam",
+    "points": [
+     [
+      33.5,
+      3.2,
+      -7.0
+     ],
+     [
+      36.0,
+      3.2,
+      -7.0
+     ],
+     [
+      36.0,
+      3.2,
+      -4.0
+     ],
+     [
+      38.0,
+      3.2,
+      -4.0
+     ],
+     [
+      40.0,
+      3.2,
+      -4.0
+     ]
+    ],
+    "color": "#e9eef2",
+    "radius": 0.12,
+    "spacing": 0.7
+   },
+   {
+    "name": "hot DRI (about 700 °C) to the furnace",
+    "kind": "burden",
+    "points": [
+     [
+      -30.0,
+      4.0,
+      0
+     ],
+     [
+      -30.0,
+      2.0,
+      0
+     ],
+     [
+      -28.0,
+      2.4,
+      0
+     ],
+     [
+      -6.5,
+      20.3,
+      0
+     ],
+     [
+      -3.45,
+      20.3,
+      1.0
+     ],
+     [
+      -3.45,
+      15.6,
+      1.0
+     ],
+     [
+      -3.45,
+      14.3,
+      1.0
+     ],
+     [
+      -3.45,
+      12.0,
+      1.0
+     ],
+     [
+      -1.45,
+      7.0,
+      1.0
+     ],
+     [
+      -1.45,
+      5.3,
+      1.0
+     ],
+     [
+      -0.58,
+      2.4,
+      0.4
+     ]
+    ],
+    "color": "#ff8a3a",
+    "follow": "on",
+    "radius": 0.16,
+    "spacing": 0.8
+   },
+   {
+    "name": "nitrogen blanket",
+    "kind": "process_gas",
+    "points": [
+     [
+      -14.0,
+      0.5,
+      4.0
+     ],
+     [
+      -14.0,
+      19.0,
+      4.0
+     ],
+     [
+      -3.45,
+      19.0,
+      4.0
+     ],
+     [
+      -3.45,
+      19.0,
+      1.6
+     ],
+     [
+      -3.45,
+      19.65,
+      1.6
+     ]
+    ],
+    "color": "#7ad1a6",
+    "radius": 0.06,
+    "spacing": 0.8
+   }
+  ]
+ },
+ "style": {
+  "cycle": 40
+ },
+ "topics": [
+  {
+   "id": "steam",
+   "name": "Off-gas heat recovery (steam)",
+   "note": "In a normal EAF the off-gas duct is cooled with cold water and the heat is thrown away (about 22% of the furnace energy in the course energy balance, Day 1 §2.5). Here the duct walls are boiler tubes: water at boiling point flows through them and turns to steam (evaporative cooling, ECS), and a waste heat boiler (WHB) takes more heat from the gas, from about 1,700 °C down to about 200 °C (Tenova iRecovery). The furnace makes off-gas only while the arcs burn, so the steam comes in peaks; a Ruths steam accumulator stores it and sends steam to the users steadily. Watch the cycle: steam goes into the accumulator only from 3 to 31 s, but the users get steam all the time. A Siemens system in a Turkish mill showed a saving of 22.5 kWh per tonne of steel (AIST news). A plain waste heat boiler makes saturated steam; superheated steam needs an extra superheater (Energy Management Handbook §8.8.8).",
+   "parts": [
+    "elbow",
+    "ecs",
+    "whb",
+    "bank1",
+    "bank2",
+    "bank3",
+    "whbin",
+    "whbout",
+    "drum",
+    "riser1",
+    "riser2",
+    "riser3",
+    "riser4",
+    "downcomer",
+    "circp",
+    "circout",
+    "fwtank",
+    "fwline",
+    "steam1",
+    "accu",
+    "saddle1",
+    "saddle2",
+    "steam2",
+    "users",
+    "on"
+   ],
+   "see": [
+    "whb",
+    "users"
+   ],
+   "flows": [
+    "off-gas through the ECS and the boiler",
+    "steam-water mixture rising 1",
+    "steam-water mixture rising 2",
+    "steam-water mixture rising 3",
+    "steam-water mixture rising 4",
+    "boiler water circulating",
+    "feedwater",
+    "steam into the accumulator (only while the furnace runs)",
+    "steady steam to the users"
+   ],
+   "explode": {
+    "drum": [
+     0,
+     2.4,
+     0
+    ],
+    "bank1": [
+     0,
+     0,
+     3.0
+    ],
+    "bank2": [
+     0,
+     0,
+     3.0
+    ],
+    "bank3": [
+     0,
+     0,
+     3.0
+    ],
+    "accu": [
+     0,
+     0,
+     -2.4
+    ],
+    "circp": [
+     0,
+     0,
+     1.6
+    ],
+    "fwtank": [
+     0,
+     0,
+     1.6
+    ]
+   },
+   "key": [
+    [
+     "#ff7a1a",
+     "Off-gas from the furnace (about 1,700 °C) …"
+    ],
+    [
+     "#8a8a8a",
+     "… cooled to about 200 °C by making steam"
+    ],
+    [
+     "#2f6fd6",
+     "Boiler water and feedwater"
+    ],
+    [
+     "#e8893a",
+     "Steam-water mixture rising to the drum"
+    ],
+    [
+     "#e9eef2",
+     "Saturated steam: into the accumulator while the arcs burn, out to the users all the time"
+    ]
+   ]
+  },
+  {
+   "id": "hotdri",
+   "name": "Hot DRI charging",
+   "note": "DRI can leave the DR shaft hot, at about 700 °C, and go straight to the EAF by hot transport vessels, pneumatic transport, hot conveyors or gravity. This can cut EAF electricity by about 20–30% compared with cold charging, and the DRI melts faster, so tap-to-tap time falls (Kieush et al., Metals 2024, 14, 873). Hot DRI can be fed faster: about 55 kg/(min·MW) hot against 34 cold (same review). Hot DRI must be kept from air: ordinary DRI must not be stored in bins or silos above 65 °C, so a hot-charging system uses insulated, inerted equipment and only a short surge bin. The DR plant and the melt shop must then run in step.",
+   "parts": [
+    "drishaft",
+    "hotdis",
+    "hotconv",
+    "hotbin",
+    "n2",
+    "feeder",
+    "chute",
+    "roof",
+    "shell",
+    "bath",
+    "elec1",
+    "elec2",
+    "elec3",
+    "arc1",
+    "arc2",
+    "arc3",
+    "on"
+   ],
+   "see": [
+    "shell",
+    "roof",
+    "drishaft"
+   ],
+   "flows": [
+    "hot DRI (about 700 °C) to the furnace",
+    "nitrogen blanket"
+   ],
+   "explode": {
+    "hotbin": [
+     -1.0,
+     1.8,
+     0
+    ],
+    "feeder": [
+     -1.0,
+     1.2,
+     0
+    ],
+    "chute": [
+     -0.6,
+     0.8,
+     0
+    ],
+    "hotconv": [
+     0,
+     1.2,
+     0
+    ],
+    "n2": [
+     0,
+     1.8,
+     1.0
+    ]
+   },
+   "key": [
+    [
+     "#ff8a3a",
+     "Hot DRI (about 700 °C) from the DR plant straight into the furnace"
+    ],
+    [
+     "#7ad1a6",
+     "Nitrogen blanket on the hot DRI bin"
+    ]
+   ]
+  }
+ ]
+}

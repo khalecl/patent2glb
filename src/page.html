@@ -164,7 +164,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
 
 <header class="appbar">
   <div class="brand"><b>Patent2GLB</b><span>2D drawings → animated 3D models</span></div>
-  <div class="row exrow"><span class="small">Example</span><select id="exSel" aria-label="Example"><option value="eco">Economizer — US 3,910,236</option><option value="hr">Heat recovery — US 4,040,477</option><option value="gt">Gas turbine — generic (new shapes)</option><option value="pj">Oil-well pump jack — motions</option><option value="pm">Pumps, motors &amp; steam turbine</option><option value="eaf">Electric arc furnace — operating cycle (scrap bucket)</option><option value="eafd">Electric arc furnace — detailed (DRI feed, slag, cooling water, off-gas)</option><option value="dri">Direct reduction (DRI) plant — MIDREX-type</option><option value="floor">Office floor — HVAC &amp; lighting (walk inside)</option></select><button id="bExample" type="button">Open</button></div>
+  <div class="row exrow"><span class="small">Example</span><select id="exSel" aria-label="Example"><option value="eco">Economizer — US 3,910,236</option><option value="hr">Heat recovery — US 4,040,477</option><option value="gt">Gas turbine — generic (new shapes)</option><option value="pj">Oil-well pump jack — motions</option><option value="pm">Pumps, motors &amp; steam turbine</option><option value="eaf">Electric arc furnace — operating cycle (scrap bucket)</option><option value="eafd">Electric arc furnace — detailed (DRI feed, slag, cooling water, off-gas)</option><option value="dri">Direct reduction (DRI) plant — MIDREX-type</option><option value="whr">EAF off-gas heat recovery and hot DRI charging</option><option value="lp">Ladle preheater with recuperator</option><option value="ca">Compressed air system with leaks</option><option value="site">Plant Q site overview with energy meters</option><option value="floor">Office floor — HVAC &amp; lighting (walk inside)</option></select><button id="bExample" type="button">Open</button><button id="bNew" type="button" title="Clear everything and start a new, empty model">New empty</button></div>
   <div class="row modes">
     <button id="bLay" type="button" title="Building floor drawings (DWG) to an animated 3D floor">Layout → GLB</button>
     <button id="bAsm" type="button" title="Put several models together">Assembly editor</button>
@@ -313,7 +313,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
       <label class="chip"><input type="checkbox" id="tWire"> Wireframe</label>
       <label class="chip" title="See-through casings, ducts, pipes and housings — also in .glb and AR"><input type="checkbox" id="tXray"> X-ray</label>
       <label class="chip" title="Bake number-and-name tags into the downloaded .glb"><input type="checkbox" id="tGlbLabels"> Labels in .glb</label>
-      <button id="bFit" type="button">Reset view</button>
+      <button id="bFit" type="button" title="Whole model, nothing selected, camera back to the start">Reset view</button>
     </div></div>
     <div class="status vstat" id="bStatus" role="status"></div>
   </section>
@@ -329,7 +329,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
     <aside class="asm-l">
       <section>
         <h3>Components</h3>
-        <div class="row"><select id="aAddSel" aria-label="Component to add"><option value="cur">Current model (main view)</option><option value="eco">Economizer example</option><option value="hr">Heat recovery example</option><option value="gt">Gas turbine example</option><option value="pj">Pump jack example</option><option value="pm">Pumps &amp; drives example</option><option value="eaf">Electric arc furnace example</option><option value="eafd">Electric arc furnace, detailed</option><option value="dri">DRI plant example</option></select><button id="aAdd" type="button">Add</button></div>
+        <div class="row"><select id="aAddSel" aria-label="Component to add"><option value="cur">Current model (main view)</option><option value="eco">Economizer example</option><option value="hr">Heat recovery example</option><option value="gt">Gas turbine example</option><option value="pj">Pump jack example</option><option value="pm">Pumps &amp; drives example</option><option value="eaf">Electric arc furnace example</option><option value="eafd">Electric arc furnace, detailed</option><option value="dri">DRI plant example</option><option value="whr">EAF heat recovery example</option><option value="lp">Ladle preheater example</option><option value="ca">Compressed air example</option><option value="site">Site overview example</option></select><button id="aAdd" type="button">Add</button></div>
         <label class="f">Add files — parts JSON from this tool, or any .glb model<input type="file" id="aFile" multiple accept=".json,.glb,application/json,model/gltf-binary"></label>
         <div id="aList" class="alist"></div>
       </section>
@@ -441,6 +441,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
 <script type="application/json" id="example5-data">/*EXAMPLE5*/</script>
 <script type="application/json" id="example6-data">/*EXAMPLE6*/</script>
 <script type="application/json" id="example8-data">/*EXAMPLE8*/</script>
+<script type="application/json" id="examplesx-data">/*EXAMPLESX*/</script>
 <script type="application/json" id="example7-data">/*EXAMPLE7*/</script>
 <script type="application/json" id="promptex-data">/*PROMPTEX*/</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
@@ -458,7 +459,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
 const $ = (s) => document.querySelector(s);
 if (THREE.ColorManagement) THREE.ColorManagement.legacyMode = false;   // colours are sRGB in, linear in .glb (so other viewers show them right)
 const IMG = { sheet: '{{SHEET}}', photo: '{{PHOTO}}', fig2: '{{FIG2}}', hr: '{{HR}}' };
-const EXAMPLE = JSON.parse($('#example-data').textContent), EXAMPLE2 = JSON.parse($('#example2-data').textContent), EXAMPLE3 = JSON.parse($('#example3-data').textContent), EXAMPLE4 = JSON.parse($('#example4-data').textContent), EXAMPLE5 = JSON.parse($('#example5-data').textContent), EXAMPLE6 = JSON.parse($('#example6-data').textContent), EXAMPLE7 = JSON.parse($('#example7-data').textContent), EXAMPLE8 = JSON.parse($('#example8-data').textContent), PROMPT_EX = JSON.parse($('#promptex-data').textContent);
+const EXAMPLE = JSON.parse($('#example-data').textContent), EXAMPLE2 = JSON.parse($('#example2-data').textContent), EXAMPLE3 = JSON.parse($('#example3-data').textContent), EXAMPLE4 = JSON.parse($('#example4-data').textContent), EXAMPLE5 = JSON.parse($('#example5-data').textContent), EXAMPLE6 = JSON.parse($('#example6-data').textContent), EXAMPLE7 = JSON.parse($('#example7-data').textContent), EXAMPLE8 = JSON.parse($('#example8-data').textContent), EXX = JSON.parse($('#examplesx-data').textContent), PROMPT_EX = JSON.parse($('#promptex-data').textContent);
 const clone = (o) => JSON.parse(JSON.stringify(o));
 let data = clone(EXAMPLE), built = null, mixer = null, actions = {}, selId = null, selBox = null, dirty = false, lastRead = null;
 const src = { draws: [], photo: null, isExample: true };
@@ -574,7 +575,7 @@ renderer.setAnimationLoop(() => { const dt = clock.getDelta(); if (mixer) mixer.
 
 function fit(focus) {
   if (!built) return; if (!(focus && focus.isBox3)) focus = null; FOC.to = null;
-  const bb = focus || new THREE.Box3().setFromObject(built.root), c = bb.getCenter(new THREE.Vector3()), rad = bb.getSize(new THREE.Vector3()).length() / 2;
+  let bb = focus || new THREE.Box3().setFromObject(built.root); if (bb.isEmpty()) bb = new THREE.Box3(new THREE.Vector3(-2, 0, -2), new THREE.Vector3(2, 2, 2)); const c = bb.getCenter(new THREE.Vector3()), rad = bb.getSize(new THREE.Vector3()).length() / 2;
   const fov = (cam.fov * Math.PI) / 180, hf = Math.min(fov, 2 * Math.atan(Math.tan(fov / 2) * cam.aspect));
   cam.position.copy(c).add(new THREE.Vector3(0.5, 0.35, 1).normalize().multiplyScalar((rad / Math.sin(hf / 2)) * 0.82));
   ctl.target.copy(c); ctl.update();
@@ -658,7 +659,7 @@ function build() {
   disposeBuilt();
   built = r;
   lblList = [];
-  r.labels.forEach((l) => { const pp = r.info[l.id] && r.info[l.id].p; if (!l.sub && pp && !pp.ref && pp.type !== 'arrow') return; const d = document.createElement('div'); d.className = 'lbl' + (l.sub ? ' sub' : ''); d.textContent = l.text; const o = new THREE.CSS2DObject(d); o.position.copy(l.local); l.obj.add(o);
+  r.labels.forEach((l) => { const pp = r.info[l.id] && r.info[l.id].p; if (!l.sub && pp && !pp.ref && pp.type !== 'arrow') return; if (l.sub && pp && pp.ghost) return; const d = document.createElement('div'); d.className = 'lbl' + (l.sub ? ' sub' : ''); d.textContent = l.text; const o = new THREE.CSS2DObject(d); o.position.copy(l.local); l.obj.add(o);
     const it = r.info[l.id], sz = it ? new THREE.Box3().setFromObject(it.g).getSize(new THREE.Vector3()).length() : 0; lblList.push({ el: d, obj: l.obj, pri: (l.sub ? 0 : 1000) + sz, dy: 0 }); });
   lblList.sort((a, b) => b.pri - a.pri);
   scene.add(r.root);
@@ -717,7 +718,26 @@ function applyWire() { const w = $('#tWire').checked; if (built) built.root.trav
 document.querySelectorAll('#anims [data-clip]').forEach((cb) => { if (reduce) cb.checked = false; cb.addEventListener('change', () => syncClips()); });
 $('#tLabels').addEventListener('change', (e) => { lr.domElement.style.display = e.target.checked ? '' : 'none'; });
 $('#tWire').addEventListener('change', applyWire);
-$('#bFit').addEventListener('click', fit);
+$('#bFit').addEventListener('click', resetView);
+// Reset view: back to the whole model with nothing selected (stops Follow, leaves "This part alone" and "Show only")
+function resetView() {
+  if (WALK.on) walkSet(false);
+  selId = null; FOC.to = null; FOC.last = null; if (selBox) { scene.remove(selBox); selBox = null; }
+  document.querySelectorAll('#tbl tbody tr.sel').forEach((tr) => tr.classList.remove('sel'));
+  const rebuild = !!aloneId || !!($('#topicSel') && $('#topicSel').value); aloneId = null; if ($('#topicSel')) $('#topicSel').value = '';
+  if (rebuild) build(); else fit();
+  showSelBar(); setStatus('#bStatus', 'Showing the whole model.');
+}
+// New empty model: clears the parts, drawings, photo and the last AI answer
+$('#bNew').addEventListener('click', () => {
+  if (data.parts.length && !confirm('Clear the current model and start a new, empty one? Download the .glb or the parts JSON first if you want to keep it.')) return;
+  lastRead = null; selId = null; aloneId = null; if (selBox) { scene.remove(selBox); selBox = null; }
+  data = { meta: { title: 'New model', units: 'm', notes: '' }, parts: [], flows: {} };
+  src.draws = []; src.photo = null; src.isExample = false; $('#exThumbs').hidden = true; $('#pgWrap').hidden = true; renderStrip(0);
+  if ($('#topicSel')) $('#topicSel').value = '';
+  $('#pNote').textContent = 'Empty model. Add drawings and let the AI reader make the parts, add rows in the parts table, or paste a parts JSON.';
+  setStatus('#aiStatus', ''); renderTable(); build(); showSelBar(); setStatus('#bStatus', 'New empty model.');
+});
 
 // click a part in 3D to find its row
 const ray = new THREE.Raycaster(); let down = null;
@@ -1022,13 +1042,13 @@ async function loadFloor() {
 function showExample(which) {
   src.draws.forEach((d) => d.url && d.url.startsWith('blob:') && URL.revokeObjectURL(d.url)); pdfs = [];
   if (which === 'hr') { src.draws = [{ blob: b64Blob(IMG.hr), url: IMG.hr, label: 'US 4,040,477 sheets 1–4' }]; src.photo = null; $('#exThumbs').hidden = true; }
-  else if (which === 'gt' || which === 'pj' || which === 'pm' || which === 'eaf' || which === 'eafd' || which === 'dri' || which === 'floor') { src.draws = []; src.photo = null; $('#exThumbs').hidden = true; }
+  else if (EXX[which] || which === 'gt' || which === 'pj' || which === 'pm' || which === 'eaf' || which === 'eafd' || which === 'dri' || which === 'floor') { src.draws = []; src.photo = null; $('#exThumbs').hidden = true; }
   else { src.draws = [{ blob: b64Blob(IMG.sheet), url: IMG.sheet, label: 'US 3,910,236 sheet' }]; src.photo = b64Blob(IMG.photo); $('#photoImg').src = IMG.photo; $('#fig2Img').src = IMG.fig2; $('#exThumbs').hidden = false; }
   src.isExample = true; $('#pgWrap').hidden = true; renderStrip(0);
 }
 $('#bExample').addEventListener('click', () => {
-  lastRead = null; selId = null; aloneId = null; const which = $('#exSel').value; if (which === 'floor') { loadFloor(); return; } showExample(which); data = clone(which === 'hr' ? EXAMPLE2 : which === 'gt' ? EXAMPLE3 : which === 'pj' ? EXAMPLE4 : which === 'pm' ? EXAMPLE5 : which === 'eaf' ? EXAMPLE6 : which === 'eafd' ? EXAMPLE8 : which === 'dri' ? EXAMPLE7 : EXAMPLE); renderTable(); build();
-  $('#pNote').textContent = which === 'eafd' ? 'The same furnace with the steel-course details: DRI fed through a 5th roof hole, foaming slag with door lances, the cooling-water circuit (pumps, cooling tower) and the off-gas line to the chimney. Use “Show only” to see one topic, and click any part to centre on it; “This part alone” plays only that part’s own animation.' : which === 'dri' ? 'Generic gas-based shaft furnace module of the MIDREX type (not Midrex drawings). Pellets go in at the top and move down; hot reducing gas (H2 + CO) enters at the bustle and rises; the top gas is cleaned, compressed, mixed with natural gas and reformed again. The flue gas heats the combustion air and the feed gas before the stack. Open "What am I seeing?" for the colours.' : which === 'eaf' ? 'Generic 3-electrode AC furnace with eccentric bottom tapping, built from the general shapes. The Operating cycle animation plays one heat: electrodes up, roof lifts and swings, the basket drops the scrap, roof back, arcs strike, scrap melts, the furnace tilts to tap into the ladle. Times are shortened; real heats take about an hour.' : which === 'hr' ? 'Built-in reading of US 4,040,477 (hand-made test model, sizes guessed) — no AI call. Edit any cell, then Build 3D.' : which === 'gt' ? 'Generic gas turbine built from the general shapes (revolve, blade rows, arrays, structures) with flames in the combustor cans — not a specific patent.' : which === 'pm' ? 'Four drive trains: end-suction pump + 15 kW motor, 5-stage ring-section pump + 55 kW motor, 8-stage vertical in-line pump + 4 kW motor, and a 9-stage steam turbine driving a 6-stage axially split boiler-feed pump. Play Exploded to open the casings.' : which === 'pj' ? 'Generic beam pump: motor and cranks rotate, the walking beam rocks like a pendulum, the pitman arms and polished rod move up and down — all in step. Edit them under Look & flows → Motions.' : 'Built-in reading of US 3,910,236 — no AI call. Edit any cell, then Build 3D.';
+  lastRead = null; selId = null; aloneId = null; const which = $('#exSel').value; if (which === 'floor') { loadFloor(); return; } showExample(which); data = clone(EXX[which] ? EXX[which] : which === 'hr' ? EXAMPLE2 : which === 'gt' ? EXAMPLE3 : which === 'pj' ? EXAMPLE4 : which === 'pm' ? EXAMPLE5 : which === 'eaf' ? EXAMPLE6 : which === 'eafd' ? EXAMPLE8 : which === 'dri' ? EXAMPLE7 : EXAMPLE); renderTable(); build();
+  $('#pNote').textContent = EXX[which] ? (EXX[which].meta.exNote || '') : which === 'eafd' ? 'The same furnace with the steel-course details: DRI fed through a 5th roof hole, foaming slag with door lances, the cooling-water circuit (pumps, cooling tower) and the off-gas line to the chimney. Use “Show only” to see one topic, and click any part to centre on it; “This part alone” plays only that part’s own animation.' : which === 'dri' ? 'Generic gas-based shaft furnace module of the MIDREX type (not Midrex drawings). Pellets go in at the top and move down; hot reducing gas (H2 + CO) enters at the bustle and rises; the top gas is cleaned, compressed, mixed with natural gas and reformed again. The flue gas heats the combustion air and the feed gas before the stack. Open "What am I seeing?" for the colours.' : which === 'eaf' ? 'Generic 3-electrode AC furnace with eccentric bottom tapping, built from the general shapes. The Operating cycle animation plays one heat: electrodes up, roof lifts and swings, the basket drops the scrap, roof back, arcs strike, scrap melts, the furnace tilts to tap into the ladle. Times are shortened; real heats take about an hour.' : which === 'hr' ? 'Built-in reading of US 4,040,477 (hand-made test model, sizes guessed) — no AI call. Edit any cell, then Build 3D.' : which === 'gt' ? 'Generic gas turbine built from the general shapes (revolve, blade rows, arrays, structures) with flames in the combustor cans — not a specific patent.' : which === 'pm' ? 'Four drive trains: end-suction pump + 15 kW motor, 5-stage ring-section pump + 55 kW motor, 8-stage vertical in-line pump + 4 kW motor, and a 9-stage steam turbine driving a 6-stage axially split boiler-feed pump. Play Exploded to open the casings.' : which === 'pj' ? 'Generic beam pump: motor and cranks rotate, the walking beam rocks like a pendulum, the pitman arms and polished rod move up and down — all in step. Edit them under Look & flows → Motions.' : 'Built-in reading of US 3,910,236 — no AI call. Edit any cell, then Build 3D.';
   setStatus('#aiStatus', '');
 });
 const loadScript = (u) => new Promise((res, rej) => { const s = document.createElement('script'); s.src = u; s.onload = res; s.onerror = () => rej(new Error('could not load ' + u)); document.head.appendChild(s); });
@@ -1868,7 +1888,7 @@ async function unsqueeze(t) { return inflate(unb64u(t)); }
 function slim(d) { const c = clone(d); delete c.workspace; if (c.meta) { delete c.meta.legend; delete c.meta.notes; } c.parts.forEach((p) => { delete p.connections; if (p.confidence !== 'low') delete p.confidence; }); return c; }
 async function phoneLink() {   // -> { url, segs: [[text, QR mode], ...] }
   const tail = `&ar=${arMode()}&s=${arSize()}&l=${arLabels()}`, cur = JSON.stringify(data);
-  const ex = cur === JSON.stringify(EXAMPLE) ? 'eco' : cur === JSON.stringify(EXAMPLE2) ? 'hr' : cur === JSON.stringify(EXAMPLE3) ? 'gt' : cur === JSON.stringify(EXAMPLE4) ? 'pj' : cur === JSON.stringify(EXAMPLE5) ? 'pm' : cur === JSON.stringify(EXAMPLE6) ? 'eaf' : cur === JSON.stringify(EXAMPLE8) ? 'eafd' : cur === JSON.stringify(EXAMPLE7) ? 'dri' : '';
+  const ex = cur === JSON.stringify(EXAMPLE) ? 'eco' : cur === JSON.stringify(EXAMPLE2) ? 'hr' : cur === JSON.stringify(EXAMPLE3) ? 'gt' : cur === JSON.stringify(EXAMPLE4) ? 'pj' : cur === JSON.stringify(EXAMPLE5) ? 'pm' : cur === JSON.stringify(EXAMPLE6) ? 'eaf' : cur === JSON.stringify(EXAMPLE8) ? 'eafd' : cur === JSON.stringify(EXAMPLE7) ? 'dri' : Object.keys(EXX).find((k) => cur === JSON.stringify(EXX[k])) || '';
   if (ex) { const url = PUBLIC_URL + '#ex=' + ex + tail; return { url, segs: [[url, 'Byte']] }; }
   if (data.assets && Object.keys(data.assets).length) return { url: '', segs: [], big: 'This model includes an imported .glb, which is far too big for a QR code. Download the .usdz and AirDrop it to the iPhone.' };
   const z = await deflate(slim(data)), head = PUBLIC_URL + '#n=' + z.length + '&a=', body = enc42(z);
@@ -1946,6 +1966,7 @@ async function fromHash() {
     else if (h.get('ex') === 'eaf') { showExample('eaf'); data = clone(EXAMPLE6); loaded = true; }
     else if (h.get('ex') === 'eafd') { showExample('eafd'); data = clone(EXAMPLE8); loaded = true; }
     else if (h.get('ex') === 'dri') { showExample('dri'); data = clone(EXAMPLE7); loaded = true; }
+    else if (EXX[h.get('ex')]) { showExample(h.get('ex')); data = clone(EXX[h.get('ex')]); loaded = true; }
     else if (h.get('ex') === 'floor') { setTimeout(loadFloor, 0); }
     else if (h.get('ex') === 'eco') { loaded = true; }
     else if (h.get('a') || h.get('m')) { data = normalize(h.get('a') ? await inflate(dec42(h.get('a'), +h.get('n'))) : await unsqueeze(h.get('m'))); src.draws = []; src.isExample = false; renderStrip(0); $('#exThumbs').hidden = true; loaded = true; }
@@ -2226,7 +2247,7 @@ $('#bAsm').addEventListener('click', openAsm);
 $('#aClose').addEventListener('click', closeAsm);
 $('#asm').addEventListener('keydown', (e) => { if (e.key === 'Escape' && !AS.sel.length) closeAsm(); });
 $('#aReset').addEventListener('click', () => { AS.comps.forEach((c) => c.obj && aScene.remove(c.obj)); AS.comps = []; AS.links = []; AS.sel = []; AS.n = 0; aTC.detach(); renderList(); renderSel(); aSt('Empty workspace. Add components on the left.'); });
-const EXS = { eco: () => EXAMPLE, hr: () => EXAMPLE2, gt: () => EXAMPLE3, pj: () => EXAMPLE4, pm: () => EXAMPLE5, eaf: () => EXAMPLE6, eafd: () => EXAMPLE8, dri: () => EXAMPLE7 };
+const EXS = { eco: () => EXAMPLE, hr: () => EXAMPLE2, gt: () => EXAMPLE3, pj: () => EXAMPLE4, pm: () => EXAMPLE5, eaf: () => EXAMPLE6, eafd: () => EXAMPLE8, dri: () => EXAMPLE7 }; Object.keys(EXX).forEach((k) => { EXS[k] = () => EXX[k]; });
 $('#aAdd').addEventListener('click', async () => {
   const v = $('#aAddSel').value, d = v === 'cur' ? stripWs(data) : clone(EXS[v]());
   if (d.workspace) delete d.workspace;

@@ -269,8 +269,8 @@ W.append({'name':'DRI on the conveyor to the day bin','kind':'burden','points':[
 W.append({'name':'slag pouring into the pot','kind':'molten_steel','points':[[-4.05,1.5,0],[-4.5,0.8,0],[-4.95,-0.1,0],[-5.0,-0.75,0]],'follow':'slagflow','color':'#c2461a','radius':0.15,'spacing':0.12,'speed':2})
 for i,(ex,ez,mx) in enumerate(EPOS):
     zb=round(-7.0+0.6*i,2)
-    W.append({'name':f'current, cable {i+1}','kind':'electric_current','points':[[-5.72,3.9,zb],[-4.2,CY,zb],[mx,CY,MZ-0.6]],'follow':'power','radius':0.08,'spacing':0.45})
-    W.append({'name':f'current, arm and electrode {i+1}','kind':'electric_current','points':[[mx,8.35,MZ-0.6],[mx,8.35,MZ+0.35],[ex,8.35,ez],[ex,7.9,ez],[ex,3.35,ez]],'follow':f'cur{i+1}','radius':0.08,'spacing':0.4})
+    W.append({'name':f'current, cable {i+1}','kind':'electric_current','points':[[-5.72,4.12,zb],[-4.2,CY+0.2,zb],[mx,CY+0.2,MZ-0.6],[mx+0.18,CY+0.4,MZ-0.6],[mx+0.18,7.3,MZ-0.6]],'follow':'power','radius':0.08,'spacing':0.45})
+    W.append({'name':f'current, arm and electrode {i+1}','kind':'electric_current','points':[[mx,8.6,MZ-0.6],[mx,8.6,MZ+0.35],[ex,8.6,ez],[ex+0.45,8.0,ez],[ex+0.36,3.35,ez]],'follow':f'cur{i+1}','radius':0.08,'spacing':0.4})
 W.append({'name':'current through the bath','kind':'electric_current','points':[[EPOS[0][0],2.25,EPOS[0][1]],[EPOS[1][0],2.25,EPOS[1][1]],[EPOS[2][0],2.25,EPOS[2][1]],[EPOS[0][0],2.25,EPOS[0][1]]],'follow':'bathcur','radius':0.07,'spacing':0.22})
 CURR=[w['name'] for w in W if w['kind']=='electric_current']
 FLOW_NAMES=[w['name'] for w in W]

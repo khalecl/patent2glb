@@ -13,6 +13,12 @@ ex6=json.dumps(json.load(open(os.path.join(ROOT,'examples','pumps-motors.json'))
 ex7=json.dumps(json.load(open(os.path.join(ROOT,'examples','eaf-operating-cycle.json'))),separators=(',',':')).replace('<','\\u003c')
 ex9=json.dumps(json.load(open(os.path.join(ROOT,'examples','eaf-detailed.json'))),separators=(',',':'),ensure_ascii=False).replace('<','\\u003c')
 ex8=json.dumps(json.load(open(os.path.join(ROOT,'examples','dri-plant.json'))),separators=(',',':'),ensure_ascii=False).replace('<','\\u003c')
+EXX={}
+for k,f in (('whr','eaf-heat-recovery.json'),('lp','ladle-preheater.json'),('ca','compressed-air.json'),('site','plant-q-site.json')):
+    fp=os.path.join(ROOT,'examples',f)
+    if os.path.exists(fp): EXX[k]=json.load(open(fp))
+exx=json.dumps(EXX,separators=(',',':'),ensure_ascii=False).replace('<','\\u003c')
+p=p.replace('/*EXAMPLESX*/',exx)
 p=p.replace('/*EXAMPLE8*/',ex9).replace('/*EXAMPLE7*/',ex8).replace('/*EXAMPLE6*/',ex7).replace('/*EXAMPLE5*/',ex6).replace('/*EXAMPLE4*/',ex5).replace('/*EXAMPLE3*/',ex4).replace('/*EXAMPLE*/',ex).replace('/*EXAMPLE2*/',ex2).replace('/*PROMPTEX*/',ex3).replace('/*MODEL*/',open(S+'model.js').read()).replace('/*LAYOUT*/',open(S+'layout.js').read()).replace('/*LAYOUTUI*/',open(S+'layout-ui.js').read())
 p=p.replace('{{SHEET}}',uri('sheet.jpg')).replace('{{PHOTO}}',uri('photo.jpg')).replace('{{FIG2}}',uri('fig2.jpg')).replace('{{HR}}',uri('hr-sheets.jpg'))
 open(os.path.join(ROOT,'index.html'),'w').write(p); print(len(p))

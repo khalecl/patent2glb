@@ -1357,6 +1357,9 @@ P2G.build = function (THREE, data, opts) {
     let routes = (data.flows && data.flows.water) || [];
     if (!(data.flows && 'water' in data.flows) && !routes.length) { const ch = parts.filter((p) => ['pipe', 'header', 'finned_coil', 'valve3'].includes(p.type)).map((p) => p.id); if (ch.length) routes = [{ name: 'main', parts: ch }]; }
     const tracks = []; const built = [];
+    // routes are drawn in the modelled pose: put every keyed part back to its drawn pose while the routes are measured
+    const kSaved = Object.values(info).filter((it) => it.kBase).map((it) => { const o = [it, it.g.position.clone(), it.g.quaternion.clone(), it.g.scale.clone()]; it.g.position.copy(it.kBase.pos); it.g.quaternion.copy(it.kBase.quat); it.g.scale.copy(it.kBase.scale); return o; });
+    root.updateMatrixWorld(true);
     routes.forEach((rt) => {
       (rt.parts || []).forEach((id) => { if (!info[id]) warn('', `water route "${rt.name || ''}" mentions unknown part "${id}"`); });
       const ids = (rt.parts || []).filter((id) => info[id]), pts = [], spans = {};
@@ -1397,6 +1400,7 @@ P2G.build = function (THREE, data, opts) {
       }
       if (pts.length > 1) built.push({ rt, pts, L: Lrun, spans, parent });
     });
+    kSaved.forEach(([it, p, q, sc]) => { it.g.position.copy(p); it.g.quaternion.copy(q); it.g.scale.copy(sc); }); root.updateMatrixWorld(true);
     const Lmax = Math.max(0, ...built.map((b) => b.L));
     const T = Math.max(3, Math.min(30, Math.max(6, Math.min(20, Lmax / 1.8)) / speed));
     built.forEach((b) => {
