@@ -24,7 +24,7 @@ async def main():
         await step('AR', lambda: pg.click('#bAR'), 1500)
         print('ar dialog open', await pg.evaluate("document.querySelector('#arDlg').open"))
         await pg.keyboard.press('Escape')
-        for ex in ('hr','gt','pj','pm','eaf'):
+        for ex in ('hr','gt','pj','pm','eaf','eafd','dri'):
             await pg.select_option('#exSel',ex); await step('example '+ex, lambda: pg.click('#bExample'),1500)
             print('   ', await pg.evaluate("document.querySelector('#mTitle').textContent"), await pg.evaluate("[...document.querySelectorAll('#anims label:not([hidden])')].map(l=>l.textContent.trim()).join('|')"))
         await pg.click('.rail [data-tab=ai]'); await pg.wait_for_timeout(300)

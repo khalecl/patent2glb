@@ -83,6 +83,13 @@ Researched from manufacturer and standards pages (API 610 types, KSB ring-sectio
 - Fixes: "Hide" no longer empties the viewer; labels stay under the "What am I seeing?" box.
 - Open items: real reformers have several hundred tubes (48 drawn); no HBI briquetting machine; product routes show both cold and hot DRI at once.
 
+## Done — Two EAF examples, part focus and "This part alone" (6 Dec 2026)
+- The EAF is two examples again: `#ex=eaf` is the operating cycle with the scrap bucket (as on 4 Dec, `tools/gen_eaf.py`); `#ex=eafd` is the detailed furnace (`tools/gen_eaf_detail.py`, `examples/eaf-detailed.json`, `/*EXAMPLE8*/`).
+- Detailed EAF: the cooling-water pumps are real `pump` + `motor` parts (duty and standby, plinth, suction header, discharge); the cooling tower has a fill, a fan stack and a turning fan, with water falling and air rising; DRI runs along the conveyor into the day bin.
+- Clicking a part (in 3D, in the parts table or in the checks) centres the view on it and frames it; **Follow** keeps it in the middle while it moves.
+- **This part alone** shows only the selected part and what is fixed to it, with its own animations; its parent chain stays as faint ghosts so it still moves the way it does in the whole model. Pumps and turbines get their internal flow, and machines open in X-ray with the rotor kept solid.
+- X-ray now also works on pumps, turbines and motors (casing see-through, rotor solid).
+
 ## Done — EAF details and the topic view (6 Dec 2026)
 - EAF: 5th roof hole with DRI day bin, weigh feeder, fixed chute and telescopic chute end (raised while the roof swings); DRI fed 21.5–30.5 s.
 - EAF: slag layer that foams about 3× over the arcs (22–31 s); door manipulator with two oxygen lances and a carbon lance; slag door opens; electrodes bore deeper into the foam.

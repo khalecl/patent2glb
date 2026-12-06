@@ -1034,16 +1034,20 @@ P2G.build = function (THREE, data, opts) {
   // ---------- looks: finish, colour, opacity, x-ray ----------
   const style = data.style || {};
   {
-    const ACCENT = new Set(['yellow', 'panel', 'signal']), XRAY = new Set(['casing', 'duct', 'box', 'tank', 'boiler', 'blower', 'header', 'valve3', 'fan', 'louver', 'pipe']);
+    const ACCENT = new Set(['yellow', 'panel', 'signal']), XRAY = new Set(['casing', 'duct', 'box', 'tank', 'boiler', 'blower', 'header', 'valve3', 'fan', 'louver', 'pipe', 'pump', 'turbine', 'motor']), MACH = new Set(['pump', 'turbine', 'motor', 'blower', 'fan']);
     const cache = {}, setOp = (m, v) => { m.transparent = true; m.opacity = v; m.depthWrite = false; m.side = THREE.DoubleSide; };
     Object.values(info).forEach((it) => {
       const p = it.p, fin = p.finish || (style.finishes && style.finishes[p.type]) || '', col = p.color || '';
       const op = p.opacity !== undefined && p.opacity !== null && p.opacity !== '' ? Math.max(0.05, Math.min(1, num(p.opacity, 1))) : null;
-      const xr = !!style.xray && XRAY.has(p.type) && op === null;
-      if (!fin && !col && op === null && !xr) return;
+      const xr0 = !!style.xray && XRAY.has(p.type) && op === null;
+      if (!fin && !col && op === null && !xr0) return;
       const F = P2G.FINISHES[fin];
+      // X-ray on a machine: the casing turns see-through, the rotor (impeller, blades, shaft) stays solid so its turning shows
+      const rots = MACH.has(p.type) ? [it.rotor].concat(it.rotors || []).filter(Boolean) : [];
+      const inRotor = (o) => { for (let a = o; a && a !== it.g; a = a.parent) if (rots.includes(a)) return true; return false; };
       it.g.traverse((o) => {
         if (!o.isMesh || !o.material || ACCENT.has(o.material.name) || /^(label|fluid|arrow)/.test(o.material.name)) return;
+        const xr = xr0 && !(rots.length && inRotor(o));
         const key = o.material.uuid + '|' + fin + '|' + col + '|' + op + '|' + xr;
         let m = cache[key];
         if (!m) {
