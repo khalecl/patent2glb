@@ -214,7 +214,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
         <label class="f">API key (kept only in this browser)<input id="nvKey" type="password" spellcheck="false" autocomplete="off"></label>
         <label class="f">Vision model (must accept images)<select id="nvPick" aria-label="Choose a model"><option value="">Press “List models” to fill this list</option></select></label>
         <label class="f">Model name (filled by the list; you can also type one)<input id="nvModel" spellcheck="false" autocomplete="off"></label>
-        <label class="chip"><input type="checkbox" id="nvThink"> Let the model think first (slower; can run out of tokens before the answer)</label>
+        <label class="chip" title="The model reasons before answering. Slower, and it can use up the token limit before the answer; it did not improve drawing reading in our tests."><input type="checkbox" id="nvThink"> Let the model think first (slower)</label>
         <div class="row"><button id="bNvModels" type="button">List models</button><button id="bNvTest" type="button">Test connection</button></div>
       </div>
       <label class="chip"><input type="checkbox" id="twoPass" checked> Two steps: list the reference numbers first, then the parts</label>
@@ -3196,9 +3196,10 @@ function legendPrompt(hints, hasPhoto, nDraw, tiled) {
   return `You read engineering and patent drawings. This is step 1 of 2: build the REFERENCE LEGEND only.
 ${sheetsLine(nDraw, tiled, hasPhoto)}
 
-Find every reference numeral or letter written on the drawings or in the text (for example 11, 21, 30, D, FS, B). For each, give the name the patent itself uses. Read the text pages carefully — they say "a coil 11", "header 21" etc.
+Find every reference numeral or letter that is actually written on these drawings or text pages. For each, give the name the document itself uses; text pages often say it directly ("a coil 11"). Copy numbers only from the images — none are given in these instructions.
+If the drawing has NO reference numbers but writes the part names on it (a flowsheet or labelled diagram), make one entry per labelled item: ref "L1", "L2", … in reading order (top-left to bottom-right) and the label text exactly as written as the name.
 Return ONLY one JSON object, no prose, no code fences:
-{"title": "short name of the invention", "source": "patent number and figures if visible", "legend": [{"ref": "11", "name": "economizer coil", "physical": true}], "flows": "1–3 sentences: what flows where and in which direction, using the reference numbers"}
+{"title": "short name of the invention", "source": "patent number and figures if visible", "legend": [{"ref": "<number or letter as printed>", "name": "<name used in the document>", "physical": true}], "flows": "1–3 sentences: what flows where and in which direction, using the reference numbers"}
 Set "physical": false for numbers that are not separate parts (the whole apparatus, an area, a passage, a line of section, a direction).
 If you cannot read a name, write "?" — never invent a number or a name. List each number once, sorted.
 ${hints ? '\nThe user adds: ' + hints : ''}`;
@@ -3279,12 +3280,26 @@ function salvageJSON(str) {
   let out = str.slice(0, good + 1); for (let k = goodStack.length - 1; k >= 0; k--) out += goodStack[k] === '{' ? '}' : ']';
   return { value: JSON.parse(out), salvaged: true };
 }
+function fixClosers(str) {
+  // replace a closing bracket of the wrong kind (e.g. "]" where "}" is open) and close what is still open
+  let out = '', inS = false, esc = false; const stack = [];
+  for (const c of str) {
+    if (inS) { out += c; if (esc) esc = false; else if (c === '\\') esc = true; else if (c === '"') inS = false; continue; }
+    if (c === '"') { inS = true; out += c; continue; }
+    if (c === '{' || c === '[') { stack.push(c); out += c; continue; }
+    if (c === '}' || c === ']') { if (!stack.length) continue; out += stack.pop() === '{' ? '}' : ']'; if (!stack.length) break; continue; }
+    out += c;
+  }
+  if (inS) out += '"'; while (stack.length) out += stack.pop() === '{' ? '}' : ']';
+  return out;
+}
 function extractJSON(t) {
   const s = cleanAnswer(t), fence = s.match(/```(?:json)?\s*([\s\S]*?)(```|$)/i);
   const body = fence && fence[1].includes('{') ? fence[1] : s, a = body.indexOf('{');
   if (a < 0) throw new Error('no JSON object');
   const b = body.lastIndexOf('}');
-  if (b > a) { try { return { value: JSON.parse(body.slice(a, b + 1)), salvaged: false }; } catch (e) { /* fall through to salvage */ } }
+  if (b > a) { try { return { value: JSON.parse(body.slice(a, b + 1)), salvaged: false }; } catch (e) { /* try a bracket repair, then salvage */ } }
+  try { return { value: JSON.parse(fixClosers(body.slice(a))), salvaged: false }; } catch (e) { /* fall through to salvage */ }
   return salvageJSON(body.slice(a));
 }
 async function smallJpeg(blob, maxLen) {
