@@ -11,6 +11,7 @@ Built-in examples (load instantly, no AI call):
 - **Gas turbine — generic single-shaft** (illustration, not a patent): built only from the general shapes — cut-away revolved casings, 10 compressor stages, 8 combustor cans, 3 turbine stages, diffuser, skid, platform and stairs. Air → combustion → exhaust flows; rotor spins.
 - **Office floor — HVAC & lighting** (`examples/office-floor.glb`, fetched when chosen; made with Layout → GLB from a real office floor's HVAC and lighting DWGs, names removed): walls and core, 600 mm floor tiles and ceiling grid, lights, diffusers, FCUs and ducts sized from their tags with SMACNA joints; airflow and an exploded-by-trade view. Tick **Walk inside** to walk through it. Link: `#ex=floor`.
 - **Electric arc furnace — operating cycle** (generic 3-electrode AC furnace with eccentric bottom tapping, not a specific maker's furnace; layout and movements from Karbowniczek, *Electric Arc Furnace Steelmaking*, and *The Making, Shaping and Treating of Steel*, ch. 10). The **Operating cycle** animation plays one heat in 42 s: electrodes up, roof lifts and swings, the clamshell basket drops the scrap, roof back, arcs strike, scrap melts with an oxy-fuel burner and off-gas leaves through the 4th-hole elbow, the furnace tilts 12° and taps into the ladle, hot heel stays. Link: `#ex=eaf`.
+- **Direct reduction (DRI) plant — MIDREX-type** (generic gas-based shaft furnace module, not Midrex drawings; sizes and temperatures from published sources listed in the model). Shaft furnace with cut-away (pre-heat, reduction, transition and cooling zones), bustle, reformer with catalyst tubes and floor burners, energy recovery, hot fan and stack, top gas scrubber, process gas compressors, cooling gas loop, cold DRI silo and a hot DRI option to the melt shop. The **Gas and solids flow** animation runs the whole gas loop and the pellets turning into DRI; "What am I seeing?" explains the colours. Made by `tools/gen_dri.py`. Link: `#ex=dri`.
 
 Parts are labelled with each patent's reference numbers.
 
@@ -115,7 +116,7 @@ index.html          built single-file page (served by GitHub Pages)
 src/page.html       page template (UI, viewer, Claude reading, export)
 src/model.js        parametric builder: P2G.build(THREE, data) -> { root, clips, labels }
 src/example.json    the economizer parts list (read from US 3,910,236 + photo)
-examples/           US 4,040,477 heat recovery parts list; eaf-operating-cycle.json (EAF with a timed sequence); prompt-example.json (made-up format example given to the reader)
+examples/           US 4,040,477 heat recovery parts list; eaf-operating-cycle.json (EAF with a timed sequence); dri-plant.json (DRI plant, made by tools/gen_dri.py); prompt-example.json (made-up format example given to the reader)
 src/img/            example drawing sheet, Fig. 2 and unit photo
 tools/build.py      inlines src/ into index.html
 tools/export_glb.js builds a parts JSON in Node and exports a .glb (same exporter as the page)

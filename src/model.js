@@ -42,7 +42,9 @@ P2G.FINISHES = {
   scrap: { label: 'Steel scrap (rusty)', color: '#6b4a36', metal: 0.5, rough: 0.85 },
   molten_steel: { label: 'Molten steel (glowing)', color: '#ff7410', metal: 0, rough: 0.4, glow: 0.9 },
   slag: { label: 'Molten slag (glowing)', color: '#c2461a', metal: 0, rough: 0.6, glow: 0.9 },
-  water_cooled: { label: 'Water-cooled panels (dark steel)', color: '#4a5058', metal: 0.7, rough: 0.45 }
+  water_cooled: { label: 'Water-cooled panels (dark steel)', color: '#4a5058', metal: 0.7, rough: 0.45 },
+  iron_oxide: { label: 'Iron oxide pellets', color: '#9c3f1c', metal: 0.1, rough: 0.9 },
+  dri: { label: 'Direct reduced iron (DRI)', color: '#45484d', metal: 0.45, rough: 0.8 }
 };
 // Fluids for flow particles. shape: drop (liquid), puff (gas/smoke/steam, grows), streak (air, stretched along the flow)
 P2G.FLUIDS = {
@@ -63,8 +65,14 @@ P2G.FLUIDS = {
   refrigerant: { label: 'Refrigerant', color: '#3fe0c8', opacity: 0.6, shape: 'drop', bubbles: true, glow: 0.6 },
   slurry: { label: 'Slurry', color: '#8a6a4a', opacity: 0.9, shape: 'drop', glow: 0 },
   molten_steel: { label: 'Molten steel', color: '#ff7410', opacity: 0.95, shape: 'drop', glow: 1.0 },
-  off_gas: { label: 'Furnace off-gas (hot → cooled)', color: '#ff7a1a', colorOut: '#9a8f86', opacity: 0.7, shape: 'puff', grow: 1.7, glow: 0.7 }
+  off_gas: { label: 'Furnace off-gas (hot → cooled)', color: '#ff7a1a', colorOut: '#9a8f86', opacity: 0.7, shape: 'puff', grow: 1.7, glow: 0.7 },
+  reducing_gas: { label: 'Reducing gas (H2 + CO, hot)', color: '#e2332b', opacity: 0.75, shape: 'puff', grow: 1.2, glow: 0.8 },
+  top_gas: { label: 'Top gas (hot, dusty → cleaned)', color: '#c27b2e', colorOut: '#3d7be0', opacity: 0.7, shape: 'puff', grow: 1.2, glow: 0.4 },
+  process_gas: { label: 'Process / feed gas', color: '#3d7be0', opacity: 0.7, shape: 'puff', grow: 1.1, glow: 0.4 },
+  cooling_gas: { label: 'Cooling gas', color: '#4fd1ff', opacity: 0.65, shape: 'puff', grow: 1.1, glow: 0.4 },
+  burden: { label: 'Pellets / DRI (solids)', color: '#9a4322', colorOut: '#3e4146', opacity: 0.97, shape: 'drop', glow: 0.1 }
 };
+P2G.LIQUIDS = ['water', 'cold_water', 'hot_water', 'chilled_water', 'oil', 'fuel_oil', 'refrigerant', 'slurry', 'molten_steel'];
 P2G.FLUID_ALIAS = { gas: 'flue_gas', hot_gas: 'flue_gas', liquid: 'water', feedwater: 'water', warm_air: 'hot_air', vapour: 'steam', vapor: 'steam' };
 P2G.fluid = (k, fallback) => P2G.FLUIDS[k] || P2G.FLUIDS[P2G.FLUID_ALIAS[k]] || P2G.FLUIDS[fallback] || P2G.FLUIDS.water;
 P2G.build = function (THREE, data, opts) {
@@ -1354,7 +1362,7 @@ P2G.build = function (THREE, data, opts) {
       const rt = b.rt, F = P2G.fluid(rt.kind, 'water'), cin = rt.color || F.color, cout = rt.colorOut || F.colorOut || '';
       let u0 = 0, u1 = 1;
       if (cout && rt.changeAt) { if (b.spans[rt.changeAt]) { u0 = b.spans[rt.changeAt][0] / b.L; u1 = b.spans[rt.changeAt][1] / b.L; } else warn('', `water route "${rt.name || ''}": changeAt part "${rt.changeAt}" is not on the route`); }
-      const op = num(rt.opacity, F.opacity), bands = makeBands(F, cin, cout, u0, u1, 6, op), size = num(rt.size, 1);
+      const op = num(rt.opacity, F.opacity), bands = makeBands(F, cin, cout, u0, u1, Math.max(2, Math.min(8, Math.round(num(rt.bands, 6)))), op), size = num(rt.size, 1);
       const pr = (rt.parts || []).map((id) => info[id] && info[id].p.type === 'pipe' && info[id].p.params && info[id].p.params.material !== 'signal' ? num((info[id].p.size || [])[0], 0) / 2 : 0).filter((x) => x > 0);
       const pipeR = pr.length ? pr.reduce((a, c) => a + c, 0) / pr.length : 0.03;
       const r = num(rt.radius, pipeR * (style.xray ? 0.8 : 1.35)) * size, dens = num(rt.density, 1), spacing = num(rt.spacing, 0.45) / dens / (style.xray ? 1.8 : 1), loops = Math.max(1, Math.round(num(rt.speed, 1)));

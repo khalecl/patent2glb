@@ -1,0 +1,2962 @@
+{
+ "meta": {
+  "title": "Direct reduction (DRI) plant — MIDREX-type gas loop and shaft furnace",
+  "source": "Generic gas-based shaft furnace DR module of the MIDREX type, drawn from published descriptions: Kobelco Technology Review No. 29 (MIDREX process, shaft sizes); Primetals Metals Magazine 2019 (7.15 m shaft, 18–20 reformer bays); Midrex \"Direct From Midrex\" Q1 2026 (top gas 350–400 °C); US patents 6,524,356 and 10,604,815 (bustle gas about 900–930 °C; top gas split about 2/3 process gas, 1/3 fuel); Energy Management Handbook and the course manual (heat recovery temperatures); Kieush et al., Metals 2024, 14, 873 (hot DRI, 20–30% saving). Not a specific plant and not Midrex drawings.",
+  "units": "m",
+  "notes": "Shaft 5.5 m inside diameter (a 1 Mt/y class; MIDREX shafts are built at 5.0, 5.5, 6.5, 7.15 and 7.5 m). Upper shaft about 15 m high. Real reformers have several hundred catalyst tubes; 48 are drawn. Tower, stack and conveyor lengths are illustrative and shortened. The model shows both product routes: a real module either cools the DRI in the lower cone (cold DRI) or discharges it hot (hot DRI or HBI). Temperatures in the key are typical published values, not plant data.",
+  "key": [
+   [
+    "#e2332b",
+    "Hot reducing gas, H₂ + CO, about 900–950 °C: reformer → bustle → up through the pellets"
+   ],
+   [
+    "#c27b2e",
+    "Top gas leaving the shaft (about 350–400 °C, dusty) → cleaned and cooled in the scrubber"
+   ],
+   [
+    "#3d7be0",
+    "Process gas (2/3 of the top gas) + natural gas = feed gas → preheated → reformed in the tubes (blue → red)"
+   ],
+   [
+    "#d9b23a",
+    "Top gas fuel (1/3 of the top gas) to the reformer burners"
+   ],
+   [
+    "#b6e34a",
+    "Natural gas: into the feed gas, and to enrich the reducing gas"
+   ],
+   [
+    "#9ed8ff",
+    "Combustion air, preheated by the flue gas (light blue → orange)"
+   ],
+   [
+    "#ff4d00",
+    "Reformer flue gas: gives its heat to air and feed gas, then leaves by the stack (orange → grey)"
+   ],
+   [
+    "#4fd1ff",
+    "Cooling gas loop in the lower cone (cold DRI plants only)"
+   ],
+   [
+    "#9a4322",
+    "Iron oxide pellets moving down and turning into DRI (red-brown → dark grey)"
+   ],
+   [
+    "#ff8a3a",
+    "Hot DRI option: carried hot to the EAF (saves about 20–30% of EAF electricity)"
+   ]
+  ]
+ },
+ "parts": [
+  {
+   "id": "shaft",
+   "type": "revolve",
+   "label": "Shaft furnace (reduction furnace)",
+   "ref": "1",
+   "size": [],
+   "pos": [
+    0,
+    10.0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "cutaway": 100,
+    "stations": [
+     [
+      0,
+      0.85,
+      0.55
+     ],
+     [
+      2.0,
+      0.85,
+      0.55
+     ],
+     [
+      2.2,
+      1.2,
+      0.85
+     ],
+     [
+      14,
+      3.15,
+      2.75
+     ],
+     [
+      31,
+      3.15,
+      2.75
+     ],
+     [
+      33.5,
+      1.4,
+      1.1
+     ],
+     [
+      34.5,
+      1.4,
+      1.1
+     ]
+    ],
+    "segments": 64
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "lining",
+   "type": "revolve",
+   "label": "Refractory lining (upper shaft)",
+   "ref": "2",
+   "size": [],
+   "pos": [
+    0,
+    24,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "cutaway": 100,
+    "stations": [
+     [
+      0,
+      2.77,
+      2.53
+     ],
+     [
+      17,
+      2.77,
+      2.53
+     ]
+    ],
+    "segments": 64
+   },
+   "finish": "refractory",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "burden_pre",
+   "type": "revolve",
+   "label": "Iron oxide pellets (charged cold at the top)",
+   "ref": "3",
+   "size": [],
+   "pos": [
+    0,
+    10.0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "cutaway": 106,
+    "closed": true,
+    "segments": 48,
+    "profile": [
+     [
+      0,
+      27.0
+     ],
+     [
+      2.51,
+      27.0
+     ],
+     [
+      2.51,
+      30.6
+     ],
+     [
+      1.8,
+      31.4
+     ],
+     [
+      0,
+      31.7
+     ]
+    ]
+   },
+   "finish": "iron_oxide",
+   "explode": [
+    0,
+    3.0,
+    0
+   ]
+  },
+  {
+   "id": "burden_red",
+   "type": "revolve",
+   "label": "Pellets being reduced (oxygen removed by H2 and CO)",
+   "ref": "4",
+   "size": [],
+   "pos": [
+    0,
+    10.0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "cutaway": 106,
+    "closed": true,
+    "segments": 48,
+    "profile": [
+     [
+      0,
+      18.5
+     ],
+     [
+      2.51,
+      18.5
+     ],
+     [
+      2.51,
+      27.0
+     ],
+     [
+      0,
+      27.0
+     ]
+    ]
+   },
+   "explode": [
+    0,
+    1.5,
+    0
+   ],
+   "color": "#5b5049"
+  },
+  {
+   "id": "burden_dri",
+   "type": "revolve",
+   "label": "Direct reduced iron (DRI) moving down",
+   "ref": "5",
+   "size": [],
+   "pos": [
+    0,
+    10.0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "cutaway": 106,
+    "closed": true,
+    "segments": 48,
+    "profile": [
+     [
+      0,
+      1.0
+     ],
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      2.0
+     ],
+     [
+      0.8,
+      2.2
+     ],
+     [
+      2.7,
+      14.0
+     ],
+     [
+      2.51,
+      14.0
+     ],
+     [
+      2.51,
+      18.5
+     ],
+     [
+      0,
+      18.5
+     ]
+    ]
+   },
+   "finish": "dri",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "zone_pre",
+   "type": "revolve",
+   "label": "Pre-heat zone: cold pellets meet the hot gas",
+   "ref": "6",
+   "size": [],
+   "pos": [
+    0,
+    39.0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "cutaway": 100,
+    "stations": [
+     [
+      0,
+      3.33,
+      3.19
+     ],
+     [
+      0.5,
+      3.33,
+      3.19
+     ]
+    ],
+    "segments": 64
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "color": "#c9653a"
+  },
+  {
+   "id": "zone_red",
+   "type": "revolve",
+   "label": "Reduction zone: H2 and CO take the oxygen out",
+   "ref": "7",
+   "size": [],
+   "pos": [
+    0,
+    33.0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "cutaway": 100,
+    "stations": [
+     [
+      0,
+      3.33,
+      3.19
+     ],
+     [
+      0.5,
+      3.33,
+      3.19
+     ]
+    ],
+    "segments": 64
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "color": "#d23a2c"
+  },
+  {
+   "id": "zone_tr",
+   "type": "revolve",
+   "label": "Transition zone (below the bustle)",
+   "ref": "8",
+   "size": [],
+   "pos": [
+    0,
+    25.0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "cutaway": 100,
+    "stations": [
+     [
+      0,
+      3.33,
+      3.19
+     ],
+     [
+      0.5,
+      3.33,
+      3.19
+     ]
+    ],
+    "segments": 64
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "color": "#a08a6a"
+  },
+  {
+   "id": "zone_cool",
+   "type": "revolve",
+   "label": "Cooling zone: cooling gas cools the DRI (cold DRI plants)",
+   "ref": "9",
+   "size": [],
+   "pos": [
+    0,
+    17.5,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "cutaway": 100,
+    "stations": [
+     [
+      0,
+      2.490416666666667,
+      2.350416666666667
+     ],
+     [
+      0.5,
+      2.490416666666667,
+      2.350416666666667
+     ]
+    ],
+    "segments": 64
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "color": "#3fb6e6"
+  },
+  {
+   "id": "bustle",
+   "type": "revolve",
+   "label": "Bustle pipe (ring main: reducing gas enters the shaft here)",
+   "ref": "10",
+   "size": [],
+   "pos": [
+    0,
+    27.8,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "cutaway": 100,
+    "stations": [
+     [
+      0,
+      4.6,
+      3.15
+     ],
+     [
+      1.4,
+      4.6,
+      3.15
+     ]
+    ],
+    "segments": 64
+   },
+   "finish": "refractory",
+   "explode": [
+    3.0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "feeder",
+   "type": "box",
+   "label": "Burden feeder (controls how fast the bed moves down)",
+   "ref": "11",
+   "size": [
+    1.8,
+    1.3,
+    1.8
+   ],
+   "pos": [
+    0,
+    9.0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    -1.5,
+    0
+   ]
+  },
+  {
+   "id": "feedleg",
+   "type": "revolve",
+   "label": "Feed pipe with gas seal",
+   "ref": "12",
+   "size": [],
+   "pos": [
+    0,
+    44.5,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.55,
+      0.4
+     ],
+     [
+      3.0,
+      0.55,
+      0.4
+     ]
+    ]
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    4.0,
+    0
+   ]
+  },
+  {
+   "id": "hopper",
+   "type": "revolve",
+   "label": "Proportioning hopper (pellets in)",
+   "ref": "13",
+   "size": [],
+   "pos": [
+    0,
+    47.5,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.6,
+      0.45
+     ],
+     [
+      1.2,
+      2.2,
+      2.0
+     ],
+     [
+      3.6,
+      2.2,
+      2.0
+     ]
+    ]
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    5.0,
+    0
+   ]
+  },
+  {
+   "id": "chargeconv",
+   "type": "box",
+   "label": "Pellet charging conveyor (shortened)",
+   "ref": "14",
+   "size": [
+    76.2,
+    1.6,
+    2.4
+   ],
+   "pos": [
+    -32.25,
+    27.8,
+    0.0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "rot": [
+    0,
+    0,
+    38.66
+   ],
+   "finish": "painted_blue",
+   "explode": [
+    -3,
+    5,
+    0
+   ]
+  },
+  {
+   "id": "tower",
+   "type": "structure",
+   "label": "Shaft furnace tower (steel structure)",
+   "ref": "15",
+   "size": [
+    13,
+    52,
+    13
+   ],
+   "pos": [
+    0,
+    26,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "kind": "frame",
+    "bays": [
+     1,
+     1
+    ],
+    "levels": 9,
+    "member": 0.35
+   },
+   "finish": "painted_blue",
+   "explode": [
+    -9,
+    0,
+    -9
+   ]
+  },
+  {
+   "id": "reformer",
+   "type": "casing",
+   "label": "MIDREX-type reformer (catalyst tubes, burners in the floor)",
+   "ref": "16",
+   "size": [
+    24,
+    9,
+    6
+   ],
+   "pos": [
+    26,
+    6.5,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "wall": 0.25
+   },
+   "explode": [
+    0,
+    0,
+    7
+   ]
+  },
+  {
+   "id": "tubes1",
+   "type": "array",
+   "label": "Reformer tubes filled with nickel catalyst",
+   "ref": "17",
+   "size": [],
+   "pos": [
+    15.0,
+    2.2,
+    -1.5
+   ],
+   "connections": [],
+   "params": {
+    "of": {
+     "type": "pipe",
+     "size": [
+      0.26
+     ],
+     "params": {
+      "points": [
+       [
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        9.0,
+        0
+       ]
+      ],
+      "material": "steel",
+      "flanges": false
+     }
+    },
+    "count": 16,
+    "step": [
+     1.47,
+     0,
+     0
+    ]
+   },
+   "finish": "stainless",
+   "explode": [
+    0,
+    0,
+    7
+   ]
+  },
+  {
+   "id": "tubes2",
+   "type": "array",
+   "label": "Reformer tubes (2)",
+   "ref": "",
+   "size": [],
+   "pos": [
+    15.0,
+    2.2,
+    0.0
+   ],
+   "connections": [],
+   "params": {
+    "of": {
+     "type": "pipe",
+     "size": [
+      0.26
+     ],
+     "params": {
+      "points": [
+       [
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        9.0,
+        0
+       ]
+      ],
+      "material": "steel",
+      "flanges": false
+     }
+    },
+    "count": 16,
+    "step": [
+     1.47,
+     0,
+     0
+    ]
+   },
+   "finish": "stainless",
+   "explode": [
+    0,
+    0,
+    7
+   ]
+  },
+  {
+   "id": "tubes3",
+   "type": "array",
+   "label": "Reformer tubes (3)",
+   "ref": "",
+   "size": [],
+   "pos": [
+    15.0,
+    2.2,
+    1.5
+   ],
+   "connections": [],
+   "params": {
+    "of": {
+     "type": "pipe",
+     "size": [
+      0.26
+     ],
+     "params": {
+      "points": [
+       [
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        9.0,
+        0
+       ]
+      ],
+      "material": "steel",
+      "flanges": false
+     }
+    },
+    "count": 16,
+    "step": [
+     1.47,
+     0,
+     0
+    ]
+   },
+   "finish": "stainless",
+   "explode": [
+    0,
+    0,
+    7
+   ]
+  },
+  {
+   "id": "burners1",
+   "type": "array",
+   "label": "Reformer burners (top gas fuel + natural gas, preheated air)",
+   "ref": "18",
+   "size": [],
+   "pos": [
+    15.7,
+    2.15,
+    -0.75
+   ],
+   "connections": [],
+   "params": {
+    "of": {
+     "type": "flame",
+     "size": [
+      2.6,
+      0.55
+     ],
+     "params": {
+      "dir": "+y",
+      "fuel": "gas",
+      "sparks": 0
+     }
+    },
+    "count": 8,
+    "step": [
+     2.94,
+     0,
+     0
+    ]
+   },
+   "explode": [
+    0,
+    0,
+    7
+   ]
+  },
+  {
+   "id": "burners2",
+   "type": "array",
+   "label": "Reformer burners (2)",
+   "ref": "",
+   "size": [],
+   "pos": [
+    15.7,
+    2.15,
+    0.75
+   ],
+   "connections": [],
+   "params": {
+    "of": {
+     "type": "flame",
+     "size": [
+      2.6,
+      0.55
+     ],
+     "params": {
+      "dir": "+y",
+      "fuel": "gas",
+      "sparks": 0
+     }
+    },
+    "count": 8,
+    "step": [
+     2.94,
+     0,
+     0
+    ]
+   },
+   "explode": [
+    0,
+    0,
+    7
+   ]
+  },
+  {
+   "id": "feedhdr",
+   "type": "pipe",
+   "label": "Feed gas header (into the tubes)",
+   "ref": "19",
+   "size": [
+    0.9
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      14.6,
+      1.6,
+      0
+     ],
+     [
+      40.0,
+      1.6,
+      0
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 1.08,
+    "open": "end"
+   },
+   "finish": "insulation",
+   "explode": [
+    0,
+    -1.0,
+    7
+   ]
+  },
+  {
+   "id": "outhdr",
+   "type": "pipe",
+   "label": "Reformed gas header (hot reducing gas out)",
+   "ref": "20",
+   "size": [
+    1.1
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      37.6,
+      11.7,
+      0
+     ],
+     [
+      13.5,
+      11.7,
+      0
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 1.32
+   },
+   "finish": "insulation",
+   "explode": [
+    0,
+    1.0,
+    7
+   ]
+  },
+  {
+   "id": "rgmain",
+   "type": "pipe",
+   "label": "Reducing gas main to the bustle (refractory lined)",
+   "ref": "21",
+   "size": [
+    1.6
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      13.5,
+      11.7,
+      0
+     ],
+     [
+      8.0,
+      11.7,
+      0
+     ],
+     [
+      8.0,
+      28.5,
+      0
+     ],
+     [
+      4.6,
+      28.5,
+      0
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 2.0
+   },
+   "finish": "insulation",
+   "explode": [
+    2.0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "ngenrich",
+   "type": "pipe",
+   "label": "Natural gas (and optional oxygen) added to the reducing gas",
+   "ref": "22",
+   "size": [
+    0.4
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      16,
+      0.8,
+      17
+     ],
+     [
+      10.5,
+      0.8,
+      17
+     ],
+     [
+      10.5,
+      20,
+      0.0
+     ],
+     [
+      8.8,
+      20,
+      0.0
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.6
+   },
+   "finish": "safety_yellow",
+   "explode": [
+    1.0,
+    0,
+    2.0
+   ]
+  },
+  {
+   "id": "flueduct",
+   "type": "box",
+   "label": "Flue gas duct (reformer to energy recovery)",
+   "ref": "23",
+   "size": [
+    4.0,
+    3.0,
+    4.2
+   ],
+   "pos": [
+    39.6,
+    12.4,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "refractory",
+   "explode": [
+    2.0,
+    1.0,
+    5
+   ]
+  },
+  {
+   "id": "hr",
+   "type": "casing",
+   "label": "Energy recovery unit (flue gas heats air and feed gas)",
+   "ref": "24",
+   "size": [
+    10,
+    10,
+    8
+   ],
+   "pos": [
+    46,
+    9,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "wall": 0.2
+   },
+   "explode": [
+    4,
+    0,
+    6
+   ]
+  },
+  {
+   "id": "airpre",
+   "type": "finned_coil",
+   "label": "Combustion air preheater (air to about 675 °C)",
+   "ref": "25",
+   "size": [
+    8.6,
+    2.6,
+    5.0
+   ],
+   "pos": [
+    46,
+    11.6,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "passes": 6,
+    "circuits": 3,
+    "tubeOD": 0.16,
+    "finOD": 0.3,
+    "finPitch": 0.35
+   },
+   "explode": [
+    4,
+    1.5,
+    6
+   ]
+  },
+  {
+   "id": "feedpre",
+   "type": "finned_coil",
+   "label": "Feed gas preheater (feed gas to about 540 °C)",
+   "ref": "26",
+   "size": [
+    8.6,
+    2.6,
+    5.0
+   ],
+   "pos": [
+    46,
+    6.6,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "passes": 6,
+    "circuits": 3,
+    "tubeOD": 0.16,
+    "finOD": 0.3,
+    "finPitch": 0.35
+   },
+   "explode": [
+    4,
+    -1.5,
+    6
+   ]
+  },
+  {
+   "id": "stackduct",
+   "type": "pipe",
+   "label": "Cooled flue gas duct",
+   "ref": "",
+   "size": [
+    2.2
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      51.2,
+      5.5,
+      0
+     ],
+     [
+      57.8,
+      5.5,
+      0
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 2.64
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    6,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hotfan",
+   "type": "blower",
+   "label": "Hot fan (ejector) pulling the flue gas",
+   "ref": "27",
+   "size": [
+    3.0,
+    1.4
+   ],
+   "pos": [
+    54.5,
+    3.2,
+    1.8
+   ],
+   "connections": [],
+   "params": {
+    "axis": "z"
+   },
+   "finish": "painted_grey",
+   "explode": [
+    6,
+    0,
+    3
+   ]
+  },
+  {
+   "id": "stack",
+   "type": "revolve",
+   "label": "Stack (cooled flue gas out)",
+   "ref": "28",
+   "size": [],
+   "pos": [
+    58,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      2.3,
+      1.9
+     ],
+     [
+      46,
+      1.6,
+      1.3
+     ]
+    ]
+   },
+   "finish": "galvanized",
+   "explode": [
+    8,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "topgas",
+   "type": "pipe",
+   "label": "Top gas offtake (gas leaves the shaft at about 350–400 °C)",
+   "ref": "29",
+   "size": [
+    1.8
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -1.6,
+      42.4,
+      0
+     ],
+     [
+      -7,
+      42.4,
+      0
+     ],
+     [
+      -7,
+      42.4,
+      9.0
+     ],
+     [
+      -13,
+      42.4,
+      9.0
+     ],
+     [
+      -13,
+      3.0,
+      9.0
+     ],
+     [
+      -15.5,
+      3.0,
+      9.0
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 2.0
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    -3,
+    2,
+    2
+   ]
+  },
+  {
+   "id": "scrubber",
+   "type": "revolve",
+   "label": "Top gas scrubber (water washes out dust and steam)",
+   "ref": "30",
+   "size": [],
+   "pos": [
+    -18.0,
+    0,
+    9.0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "cutaway": 100,
+    "stations": [
+     [
+      0,
+      2.6,
+      2.45
+     ],
+     [
+      14,
+      2.6,
+      2.45
+     ],
+     [
+      15.5,
+      1.0,
+      0.85
+     ],
+     [
+      16.2,
+      1.0,
+      0.85
+     ]
+    ]
+   },
+   "finish": "stainless",
+   "explode": [
+    -6,
+    0,
+    3
+   ]
+  },
+  {
+   "id": "cleangas",
+   "type": "pipe",
+   "label": "Clean top gas header",
+   "ref": "31",
+   "size": [
+    1.6
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -18.0,
+      16.2,
+      9.0
+     ],
+     [
+      -18.0,
+      18.5,
+      9.0
+     ],
+     [
+      -18.0,
+      18.5,
+      14.5
+     ],
+     [
+      2.0,
+      18.5,
+      14.5
+     ],
+     [
+      2.0,
+      2.2,
+      14.5
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 1.8
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    -3,
+    2,
+    4
+   ]
+  },
+  {
+   "id": "comps",
+   "type": "array",
+   "label": "Process gas compressors (about 2/3 of the top gas)",
+   "ref": "32",
+   "size": [],
+   "pos": [
+    5.0,
+    1.7,
+    14.5
+   ],
+   "connections": [],
+   "params": {
+    "of": {
+     "type": "blower",
+     "size": [
+      2.6,
+      1.2
+     ],
+     "params": {
+      "axis": "z"
+     }
+    },
+    "count": 3,
+    "step": [
+     3.6,
+     0,
+     0
+    ]
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    0,
+    5
+   ]
+  },
+  {
+   "id": "procgas",
+   "type": "pipe",
+   "label": "Process gas line (to natural gas mixing)",
+   "ref": "33",
+   "size": [
+    1.3
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      2.0,
+      2.2,
+      14.5
+     ],
+     [
+      13.5,
+      2.2,
+      14.5
+     ],
+     [
+      13.5,
+      3.6,
+      12.4
+     ],
+     [
+      49.0,
+      3.6,
+      12.4
+     ],
+     [
+      49.0,
+      3.6,
+      5.0
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 1.56,
+    "open": "end"
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    0,
+    5
+   ]
+  },
+  {
+   "id": "fuelgas",
+   "type": "pipe",
+   "label": "Top gas fuel to the reformer burners (about 1/3)",
+   "ref": "34",
+   "size": [
+    0.9
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      2.0,
+      18.5,
+      14.5
+     ],
+     [
+      12.5,
+      18.5,
+      14.5
+     ],
+     [
+      12.5,
+      1.55,
+      2.4
+     ],
+     [
+      37.0,
+      1.55,
+      2.4
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 1.2
+   },
+   "finish": "painted_green",
+   "explode": [
+    0,
+    0,
+    6
+   ]
+  },
+  {
+   "id": "ngline",
+   "type": "pipe",
+   "label": "Natural gas supply",
+   "ref": "35",
+   "size": [
+    0.5
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      62,
+      0.8,
+      17
+     ],
+     [
+      16,
+      0.8,
+      17
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.6,
+    "open": "start"
+   },
+   "finish": "safety_yellow",
+   "explode": [
+    0,
+    0,
+    3
+   ]
+  },
+  {
+   "id": "ngmix",
+   "type": "pipe",
+   "label": "Natural gas mixed into the process gas (= feed gas)",
+   "ref": "",
+   "size": [
+    0.4
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      30,
+      0.8,
+      17
+     ],
+     [
+      30,
+      3.6,
+      12.4
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.6
+   },
+   "finish": "safety_yellow",
+   "explode": [
+    0,
+    0,
+    3
+   ]
+  },
+  {
+   "id": "feedhot",
+   "type": "pipe",
+   "label": "Hot feed gas to the reformer",
+   "ref": "36",
+   "size": [
+    1.1
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      42.0,
+      6.6,
+      -4.6
+     ],
+     [
+      40.0,
+      6.6,
+      -4.6
+     ],
+     [
+      40.0,
+      1.6,
+      -4.6
+     ],
+     [
+      40.0,
+      1.6,
+      0
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 1.32
+   },
+   "finish": "insulation",
+   "explode": [
+    2,
+    0,
+    -3
+   ]
+  },
+  {
+   "id": "airblower",
+   "type": "blower",
+   "label": "Main air blower (combustion air)",
+   "ref": "37",
+   "size": [
+    2.6,
+    1.2
+   ],
+   "pos": [
+    55.0,
+    1.6,
+    10.0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "z"
+   },
+   "finish": "painted_grey",
+   "explode": [
+    5,
+    0,
+    3
+   ]
+  },
+  {
+   "id": "airin",
+   "type": "pipe",
+   "label": "Combustion air duct to the preheater",
+   "ref": "",
+   "size": [
+    1.4
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      55.0,
+      1.6,
+      10.0
+     ],
+     [
+      55.0,
+      1.6,
+      -6.0
+     ],
+     [
+      49.0,
+      1.6,
+      -6.0
+     ],
+     [
+      49.0,
+      11.6,
+      -6.0
+     ],
+     [
+      49.0,
+      11.6,
+      -4.2
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 1.68
+   },
+   "finish": "galvanized",
+   "explode": [
+    5,
+    0,
+    -3
+   ]
+  },
+  {
+   "id": "airhot",
+   "type": "pipe",
+   "label": "Hot combustion air to the burners",
+   "ref": "38",
+   "size": [
+    1.4
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      41.6,
+      11.6,
+      -3.8
+     ],
+     [
+      40.6,
+      11.6,
+      -6.2
+     ],
+     [
+      40.6,
+      1.55,
+      -6.2
+     ],
+     [
+      37.0,
+      1.55,
+      -2.4
+     ],
+     [
+      15.0,
+      1.55,
+      -2.4
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 1.4
+   },
+   "finish": "insulation",
+   "explode": [
+    2,
+    0,
+    -4
+   ]
+  },
+  {
+   "id": "coolout",
+   "type": "pipe",
+   "label": "Cooling gas out of the cone",
+   "ref": "39",
+   "size": [
+    1.0
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -2.3,
+      20.5,
+      0
+     ],
+     [
+      -7.5,
+      20.5,
+      0
+     ],
+     [
+      -7.5,
+      20.5,
+      -9.0
+     ],
+     [
+      -9.0,
+      20.5,
+      -9.0
+     ],
+     [
+      -9.0,
+      3.0,
+      -9.0
+     ],
+     [
+      -9.3,
+      3.0,
+      -9.0
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 1.2
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    -3,
+    0,
+    -3
+   ]
+  },
+  {
+   "id": "coolscrub",
+   "type": "revolve",
+   "label": "Cooling gas scrubber",
+   "ref": "40",
+   "size": [],
+   "pos": [
+    -11.0,
+    0,
+    -9.0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "cutaway": 100,
+    "stations": [
+     [
+      0,
+      1.7,
+      1.55
+     ],
+     [
+      10,
+      1.7,
+      1.55
+     ],
+     [
+      11,
+      0.7,
+      0.55
+     ],
+     [
+      11.6,
+      0.7,
+      0.55
+     ]
+    ]
+   },
+   "finish": "stainless",
+   "explode": [
+    -5,
+    0,
+    -4
+   ]
+  },
+  {
+   "id": "coolcomp",
+   "type": "blower",
+   "label": "Cooling gas compressor",
+   "ref": "41",
+   "size": [
+    2.2,
+    1.0
+   ],
+   "pos": [
+    -4.5,
+    1.5,
+    -12.0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "z"
+   },
+   "finish": "painted_grey",
+   "explode": [
+    -2,
+    0,
+    -5
+   ]
+  },
+  {
+   "id": "coolin",
+   "type": "pipe",
+   "label": "Cooling gas back into the cone (with some natural gas)",
+   "ref": "42",
+   "size": [
+    0.8
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -11.0,
+      11.6,
+      -9.0
+     ],
+     [
+      -11.0,
+      13.0,
+      -9.0
+     ],
+     [
+      -4.5,
+      13.0,
+      -9.0
+     ],
+     [
+      -4.5,
+      13.0,
+      -2.6
+     ],
+     [
+      -1.0,
+      13.0,
+      -0.6
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 1.0
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    -2,
+    0,
+    -4
+   ]
+  },
+  {
+   "id": "cdriconv",
+   "type": "box",
+   "label": "Cold DRI (CDRI) conveyor",
+   "ref": "43",
+   "size": [
+    1.8,
+    1.4,
+    43.04
+   ],
+   "pos": [
+    0.0,
+    17.5,
+    -21.0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "rot": [
+    27.99,
+    0,
+    0
+   ],
+   "finish": "painted_blue",
+   "explode": [
+    0,
+    -1,
+    -4
+   ]
+  },
+  {
+   "id": "silo",
+   "type": "revolve",
+   "label": "Cold DRI storage silo (kept cool and inert)",
+   "ref": "44",
+   "size": [],
+   "pos": [
+    0,
+    0,
+    -44
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      4.2,
+      4.0
+     ],
+     [
+      22,
+      4.2,
+      4.0
+     ],
+     [
+      25,
+      1.0,
+      0.8
+     ]
+    ]
+   },
+   "finish": "concrete",
+   "explode": [
+    0,
+    0,
+    -6
+   ]
+  },
+  {
+   "id": "hotconv",
+   "type": "box",
+   "label": "Hot DRI transport conveyor (option: hot DRI at about 600 °C+ to the EAF, distances under 200 m)",
+   "ref": "45",
+   "size": [
+    1.8,
+    1.4,
+    27.85
+   ],
+   "pos": [
+    0.0,
+    8.2,
+    16.1
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "rot": [
+    176.71,
+    0,
+    0
+   ],
+   "finish": "insulation",
+   "explode": [
+    0,
+    -1,
+    5
+   ]
+  },
+  {
+   "id": "meltshop",
+   "type": "box",
+   "label": "Melt shop with the EAF (hot DRI charging)",
+   "ref": "46",
+   "size": [
+    18,
+    14,
+    12
+   ],
+   "pos": [
+    0,
+    7,
+    37
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "explode": [
+    0,
+    0,
+    8
+   ],
+   "color": "#9aa7b4",
+   "opacity": 0.25
+  }
+ ],
+ "flows": {
+  "gas": [],
+  "water": [
+   {
+    "name": "reducing gas",
+    "kind": "reducing_gas",
+    "points": [
+     [
+      37.6,
+      11.7,
+      0
+     ],
+     [
+      13.5,
+      11.7,
+      0
+     ],
+     [
+      8.0,
+      11.7,
+      0
+     ],
+     [
+      8.0,
+      28.5,
+      0
+     ],
+     [
+      4.4,
+      28.5,
+      0
+     ],
+     [
+      3.9,
+      28.5,
+      2.0
+     ],
+     [
+      2.6,
+      28.5,
+      3.4
+     ]
+    ],
+    "color": "#e2332b",
+    "radius": 0.32,
+    "spacing": 1.6
+   },
+   {
+    "name": "gas rising through the pellets 1",
+    "kind": "reducing_gas",
+    "points": [
+     [
+      2.415,
+      28.5,
+      3.36
+     ],
+     [
+      1.725,
+      29.3,
+      2.72
+     ],
+     [
+      1.265,
+      35,
+      2.24
+     ],
+     [
+      0.805,
+      41.0,
+      1.76
+     ],
+     [
+      -0.6,
+      42.4,
+      0.3
+     ],
+     [
+      -1.6,
+      42.4,
+      0
+     ]
+    ],
+    "color": "#e2332b",
+    "colorOut": "#c27b2e",
+    "bands": 3,
+    "radius": 0.15,
+    "spacing": 1.4
+   },
+   {
+    "name": "gas rising through the pellets 2",
+    "kind": "reducing_gas",
+    "points": [
+     [
+      0.0,
+      28.5,
+      3.15
+     ],
+     [
+      0.0,
+      29.3,
+      2.55
+     ],
+     [
+      0.0,
+      35,
+      2.1
+     ],
+     [
+      0.0,
+      41.0,
+      1.65
+     ],
+     [
+      -0.6,
+      42.4,
+      0.3
+     ],
+     [
+      -1.6,
+      42.4,
+      0
+     ]
+    ],
+    "color": "#e2332b",
+    "colorOut": "#c27b2e",
+    "bands": 3,
+    "radius": 0.15,
+    "spacing": 1.4
+   },
+   {
+    "name": "gas rising through the pellets 3",
+    "kind": "reducing_gas",
+    "points": [
+     [
+      -2.415,
+      28.5,
+      3.36
+     ],
+     [
+      -1.725,
+      29.3,
+      2.72
+     ],
+     [
+      -1.265,
+      35,
+      2.24
+     ],
+     [
+      -0.805,
+      41.0,
+      1.76
+     ],
+     [
+      -0.6,
+      42.4,
+      0.3
+     ],
+     [
+      -1.6,
+      42.4,
+      0
+     ]
+    ],
+    "color": "#e2332b",
+    "colorOut": "#c27b2e",
+    "bands": 3,
+    "radius": 0.15,
+    "spacing": 1.4
+   },
+   {
+    "name": "top gas",
+    "kind": "top_gas",
+    "points": [
+     [
+      -1.6,
+      42.4,
+      0
+     ],
+     [
+      -7,
+      42.4,
+      0
+     ],
+     [
+      -7,
+      42.4,
+      9.0
+     ],
+     [
+      -13,
+      42.4,
+      9.0
+     ],
+     [
+      -13,
+      3.0,
+      9.0
+     ],
+     [
+      -17.0,
+      3.0,
+      9.0
+     ],
+     [
+      -18.0,
+      5.0,
+      9.0
+     ],
+     [
+      -18.0,
+      15.8,
+      9.0
+     ]
+    ],
+    "color": "#c27b2e",
+    "colorOut": "#3d7be0",
+    "bands": 3,
+    "radius": 0.34,
+    "spacing": 1.9
+   },
+   {
+    "name": "process gas",
+    "kind": "process_gas",
+    "points": [
+     [
+      -18.0,
+      16.2,
+      9.0
+     ],
+     [
+      -18.0,
+      18.5,
+      9.0
+     ],
+     [
+      -18.0,
+      18.5,
+      14.5
+     ],
+     [
+      2.0,
+      18.5,
+      14.5
+     ],
+     [
+      2.0,
+      2.2,
+      14.5
+     ],
+     [
+      13.5,
+      2.2,
+      14.5
+     ],
+     [
+      13.5,
+      3.6,
+      12.4
+     ],
+     [
+      49.0,
+      3.6,
+      12.4
+     ],
+     [
+      49.0,
+      3.6,
+      4.4
+     ],
+     [
+      49.0,
+      6.6,
+      0
+     ],
+     [
+      43.0,
+      6.6,
+      0
+     ],
+     [
+      42.0,
+      6.6,
+      -4.6
+     ],
+     [
+      40.0,
+      6.6,
+      -4.6
+     ],
+     [
+      40.0,
+      1.6,
+      -4.6
+     ],
+     [
+      40.0,
+      1.6,
+      0
+     ],
+     [
+      15.0,
+      1.6,
+      0
+     ]
+    ],
+    "color": "#3d7be0",
+    "radius": 0.3,
+    "spacing": 2.8
+   },
+   {
+    "name": "reforming in a catalyst tube 1",
+    "kind": "process_gas",
+    "points": [
+     [
+      17.94,
+      2.2,
+      1.5
+     ],
+     [
+      17.94,
+      11.2,
+      1.5
+     ],
+     [
+      17.94,
+      11.7,
+      0.6
+     ]
+    ],
+    "color": "#3d7be0",
+    "colorOut": "#e2332b",
+    "bands": 3,
+    "radius": 0.16,
+    "spacing": 0.9
+   },
+   {
+    "name": "reforming in a catalyst tube 2",
+    "kind": "process_gas",
+    "points": [
+     [
+      25.29,
+      2.2,
+      1.5
+     ],
+     [
+      25.29,
+      11.2,
+      1.5
+     ],
+     [
+      25.29,
+      11.7,
+      0.6
+     ]
+    ],
+    "color": "#3d7be0",
+    "colorOut": "#e2332b",
+    "bands": 3,
+    "radius": 0.16,
+    "spacing": 0.9
+   },
+   {
+    "name": "reforming in a catalyst tube 3",
+    "kind": "process_gas",
+    "points": [
+     [
+      32.64,
+      2.2,
+      1.5
+     ],
+     [
+      32.64,
+      11.2,
+      1.5
+     ],
+     [
+      32.64,
+      11.7,
+      0.6
+     ]
+    ],
+    "color": "#3d7be0",
+    "colorOut": "#e2332b",
+    "bands": 3,
+    "radius": 0.16,
+    "spacing": 0.9
+   },
+   {
+    "name": "top gas fuel",
+    "kind": "fuel_gas",
+    "points": [
+     [
+      2.0,
+      18.5,
+      14.5
+     ],
+     [
+      12.5,
+      18.5,
+      14.5
+     ],
+     [
+      12.5,
+      1.55,
+      2.4
+     ],
+     [
+      37.0,
+      1.55,
+      2.4
+     ]
+    ],
+    "color": "#d9b23a",
+    "radius": 0.26,
+    "spacing": 2.2
+   },
+   {
+    "name": "natural gas",
+    "kind": "fuel_gas",
+    "points": [
+     [
+      62,
+      0.8,
+      17
+     ],
+     [
+      30,
+      0.8,
+      17
+     ],
+     [
+      30,
+      3.6,
+      12.4
+     ]
+    ],
+    "color": "#b6e34a",
+    "radius": 0.22,
+    "spacing": 2.0
+   },
+   {
+    "name": "natural gas enrichment",
+    "kind": "fuel_gas",
+    "points": [
+     [
+      30,
+      0.8,
+      17
+     ],
+     [
+      10.5,
+      0.8,
+      17
+     ],
+     [
+      10.5,
+      20,
+      0.0
+     ],
+     [
+      8.8,
+      20,
+      0.0
+     ]
+    ],
+    "color": "#b6e34a",
+    "radius": 0.2,
+    "spacing": 2.0
+   },
+   {
+    "name": "combustion air",
+    "kind": "air",
+    "points": [
+     [
+      55.0,
+      1.6,
+      11.5
+     ],
+     [
+      55.0,
+      1.6,
+      -6.0
+     ],
+     [
+      49.0,
+      1.6,
+      -6.0
+     ],
+     [
+      49.0,
+      11.6,
+      -6.0
+     ],
+     [
+      49.0,
+      11.6,
+      0
+     ],
+     [
+      43.0,
+      11.6,
+      0
+     ],
+     [
+      42.0,
+      11.6,
+      -4.6
+     ],
+     [
+      40.6,
+      11.6,
+      -6.2
+     ],
+     [
+      40.6,
+      1.55,
+      -6.2
+     ],
+     [
+      37.0,
+      1.55,
+      -2.4
+     ],
+     [
+      15.0,
+      1.55,
+      -2.4
+     ]
+    ],
+    "color": "#9ed8ff",
+    "colorOut": "#ff9a4a",
+    "bands": 3,
+    "radius": 0.3,
+    "spacing": 2.3
+   },
+   {
+    "name": "reformer flue gas",
+    "kind": "exhaust",
+    "points": [
+     [
+      16.0,
+      4.5,
+      1.5
+     ],
+     [
+      26,
+      8.5,
+      1.5
+     ],
+     [
+      37.0,
+      10.0,
+      1.0
+     ],
+     [
+      39.6,
+      12.4,
+      0
+     ],
+     [
+      42.5,
+      13.2,
+      0
+     ],
+     [
+      46,
+      12.8,
+      1.2
+     ],
+     [
+      48.5,
+      9.0,
+      1.2
+     ],
+     [
+      50.2,
+      5.5,
+      0.6
+     ],
+     [
+      54,
+      5.5,
+      0
+     ],
+     [
+      58,
+      5.5,
+      0
+     ],
+     [
+      58,
+      46,
+      0
+     ]
+    ],
+    "color": "#ff4d00",
+    "colorOut": "#8a8a8a",
+    "bands": 3,
+    "radius": 0.42,
+    "spacing": 2.0
+   },
+   {
+    "name": "cooling gas loop",
+    "kind": "cooling_gas",
+    "points": [
+     [
+      -1.0,
+      13.0,
+      -0.6
+     ],
+     [
+      -0.6,
+      15,
+      1.0
+     ],
+     [
+      -1.2,
+      18.5,
+      1.6
+     ],
+     [
+      -2.3,
+      20.5,
+      0
+     ],
+     [
+      -7.5,
+      20.5,
+      0
+     ],
+     [
+      -7.5,
+      20.5,
+      -9.0
+     ],
+     [
+      -9.0,
+      20.5,
+      -9.0
+     ],
+     [
+      -9.0,
+      3.0,
+      -9.0
+     ],
+     [
+      -10.0,
+      3.0,
+      -9.0
+     ],
+     [
+      -11.0,
+      5,
+      -9.0
+     ],
+     [
+      -11.0,
+      11.6,
+      -9.0
+     ],
+     [
+      -11.0,
+      13.0,
+      -9.0
+     ],
+     [
+      -4.5,
+      13.0,
+      -9.0
+     ],
+     [
+      -4.5,
+      13.0,
+      -2.6
+     ],
+     [
+      -1.0,
+      13.0,
+      -0.6
+     ]
+    ],
+    "color": "#4fd1ff",
+    "colorOut": "#ffa860",
+    "bands": 3,
+    "radius": 0.2,
+    "spacing": 1.7
+   },
+   {
+    "name": "pellets moving down 1",
+    "kind": "burden",
+    "points": [
+     [
+      -0.27,
+      50.5,
+      0
+     ],
+     [
+      -0.27,
+      44.8,
+      0.2
+     ],
+     [
+      -0.9,
+      41.2,
+      1.9
+     ],
+     [
+      -0.9,
+      30,
+      2.2
+     ],
+     [
+      -0.72,
+      24,
+      2.0
+     ],
+     [
+      -0.27,
+      14,
+      0.5
+     ],
+     [
+      0,
+      11,
+      0
+     ],
+     [
+      0,
+      9.2,
+      0
+     ]
+    ],
+    "color": "#9a4322",
+    "colorOut": "#3e4146",
+    "bands": 3,
+    "radius": 0.14,
+    "spacing": 1.1
+   },
+   {
+    "name": "pellets moving down 2",
+    "kind": "burden",
+    "points": [
+     [
+      0.27,
+      50.5,
+      0
+     ],
+     [
+      0.27,
+      44.8,
+      0.2
+     ],
+     [
+      0.9,
+      41.2,
+      1.9
+     ],
+     [
+      0.9,
+      30,
+      2.2
+     ],
+     [
+      0.72,
+      24,
+      2.0
+     ],
+     [
+      0.27,
+      14,
+      0.5
+     ],
+     [
+      0,
+      11,
+      0
+     ],
+     [
+      0,
+      9.2,
+      0
+     ]
+    ],
+    "color": "#9a4322",
+    "colorOut": "#3e4146",
+    "bands": 3,
+    "radius": 0.14,
+    "spacing": 1.1
+   },
+   {
+    "name": "cold DRI to storage",
+    "kind": "burden",
+    "points": [
+     [
+      0,
+      9.2,
+      0
+     ],
+     [
+      0,
+      8.2,
+      -2.0
+     ],
+     [
+      0,
+      28.3,
+      -40.0
+     ],
+     [
+      0,
+      25.5,
+      -43.0
+     ]
+    ],
+    "color": "#3e4146",
+    "radius": 0.22,
+    "spacing": 1.7
+   },
+   {
+    "name": "hot DRI option to the melt shop",
+    "kind": "burden",
+    "points": [
+     [
+      0,
+      9.2,
+      0
+     ],
+     [
+      0,
+      8.2,
+      2.2
+     ],
+     [
+      0,
+      9.8,
+      30.0
+     ],
+     [
+      0,
+      8.0,
+      32.5
+     ]
+    ],
+    "color": "#ff8a3a",
+    "radius": 0.22,
+    "spacing": 1.6
+   }
+  ]
+ },
+ "style": {}
+}

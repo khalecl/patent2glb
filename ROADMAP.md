@@ -75,3 +75,11 @@ Researched from manufacturer and standards pages (API 610 types, KSB ring-sectio
 - Viewer toolbar grouped (Animations / View); animation buttons the model lacks are hidden; status messages shown on the viewer and cleared after a few seconds.
 - Layout → GLB empty state: big file button, drag-and-drop, and a link to the finished office floor.
 - Walk inside collides only with building meshes (faster).
+
+## Done — DRI plant example (6 Dec 2026)
+- `#ex=dri`: generic MIDREX-type direct reduction module for the steel course (Day 1 1.2–2.2, Day 2 3.2 and 3.4, Day 3 4.2–4.3). Generator `tools/gen_dri.py`.
+- New fluids (reducing_gas, top_gas, process_gas, cooling_gas, burden) and finishes (iron_oxide, dri). Routes may set `bands` (fewer colour steps, smaller files).
+- The flow chip now says what flows (Water / Liquid and gas / Gas and solids flow).
+- Fixes: "Hide" no longer empties the viewer; labels stay under the "What am I seeing?" box.
+- Open items: real reformers have several hundred tubes (48 drawn); no HBI briquetting machine; product routes show both cold and hot DRI at once.
+
