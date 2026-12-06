@@ -98,3 +98,12 @@ Researched from manufacturer and standards pages (API 610 types, KSB ring-sectio
 - Topic view: `topics[]` in the parts JSON (`id, name, note, parts, flows, see, tint, explode, key`). `P2G.topic(data, id)` ghosts every other part (faint grey, no label, no explode), keeps only the topic's flows and uses its key and note. "Show only" picker in the viewer; Download .glb and AR use the topic shown.
 - Open items: the whole-furnace AR "running" file is about 40 MB (pick a topic first for a smaller one); water routes are drawn on four panels and two roof circuits only; the supply and return mains are fixed and do not tilt with the furnace.
 
+
+## Done — detailed EAF as a DRI-fed heat, deslagging and electricity (6 Dec 2026)
+- `#ex=eafd`: removed the scrap basket, clamshell bottom, crane ropes, falling scrap and the scrap charge; Plant Q feeds DRI automatically through the 5th hole, so the roof stays closed and the gantry no longer lifts or swings in the cycle. `#ex=eaf` (scrap bucket cycle) is unchanged.
+- New 42 s cycle: hot heel → electrodes down (2–4 s) → power on 4–28.5 s with DRI feeding, lances in, slag foaming and a rising bath → electrodes up → back tilt 15° with slag pouring into a new slag pot (Fruehan 10.1.1.7; Karbowniczek p.206) → ladle car in → tilt 12° forward and tap → ladle car out.
+- Oxy-fuel burner kept on standby (low flame): burners serve cold spots in scrap practice (Fruehan 10.7.2).
+- Masts now move with their arms; each flexible cable has a vertical leg that stretches and shrinks with the arm, so cable and arm stay joined.
+- Electricity: new fluid `electric_current`; current dots along cables, arms and electrodes and between the arcs in the bath, shown only while the power is on; new topic "Electricity and the arcs" (Karbowniczek ch. 4; Fruehan 10.1.1.9–10.2, Table 10.18).
+- Lance carriage pulls back before the furnace tilts; telescopic chute end lifts after power off.
+- Open: cables and cooling mains do not tilt with the furnace (joints open slightly during tilting); the bath surface tilts with the vessel instead of staying level.

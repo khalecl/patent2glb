@@ -70,7 +70,8 @@ P2G.FLUIDS = {
   top_gas: { label: 'Top gas (hot, dusty → cleaned)', color: '#c27b2e', colorOut: '#3d7be0', opacity: 0.7, shape: 'puff', grow: 1.2, glow: 0.4 },
   process_gas: { label: 'Process / feed gas', color: '#3d7be0', opacity: 0.7, shape: 'puff', grow: 1.1, glow: 0.4 },
   cooling_gas: { label: 'Cooling gas', color: '#4fd1ff', opacity: 0.65, shape: 'puff', grow: 1.1, glow: 0.4 },
-  burden: { label: 'Pellets / DRI (solids)', color: '#9a4322', colorOut: '#3e4146', opacity: 0.97, shape: 'drop', glow: 0.1 }
+  burden: { label: 'Pellets / DRI (solids)', color: '#9a4322', colorOut: '#3e4146', opacity: 0.97, shape: 'drop', glow: 0.1 },
+  electric_current: { label: 'Electric current (path only; AC)', color: '#d7b4ff', opacity: 0.95, shape: 'drop', glow: 1.2 }
 };
 P2G.LIQUIDS = ['water', 'cold_water', 'hot_water', 'chilled_water', 'oil', 'fuel_oil', 'refrigerant', 'slurry', 'molten_steel'];
 P2G.FLUID_ALIAS = { gas: 'flue_gas', hot_gas: 'flue_gas', liquid: 'water', feedwater: 'water', warm_air: 'hot_air', vapour: 'steam', vapor: 'steam' };

@@ -1,6 +1,6 @@
 {
  "meta": {
-  "title": "Electric arc furnace (EAF) \u2014 detailed: DRI feed, slag, cooling water, off-gas",
+  "title": "Electric arc furnace (EAF) \u2014 detailed: DRI-fed heat",
   "source": "Generic 3-electrode AC furnace with eccentric bottom tapping (EBT). Layout and movements follow M. Karbowniczek, Electric Arc Furnace Steelmaking (CRC, 2021), ch. 3 and 9, and The Making, Shaping and Treating of Steel, 11th ed., Steelmaking and Refining Volume (AISE, 1998), ch. 10. Added details follow Karbowniczek Figs 3.3\u20133.5 and 3.34\u20133.38 (roof), 3.17\u20133.19 (wall panels), 5.5\u20135.6 (door lances), 7.2 and 7.5\u20137.6 (off-gas line), 10.1 (heat balance) and Fruehan Figs 10.50 and 10.64, with the 5th hole and DRI feed from Fruehan \u00a710.1.1.12 and Kieush et al., Metals 2024. Energy numbers: course manual, Day 1 Section 2.5. Not a specific maker's furnace.",
   "units": "m",
   "key": [
@@ -38,46 +38,54 @@
    ],
    [
     "#c9c0b2",
-    "Canopy-hood fume (charging and tapping)"
+    "Canopy-hood fume (deslagging and tapping)"
+   ],
+   [
+    "#c2461a",
+    "Slag pouring into the slag pot"
+   ],
+   [
+    "#d7b4ff",
+    "Electric current path to the arcs"
    ],
    [
     "#ff7410",
     "Molten steel (tapping into the ladle)"
    ]
   ],
-  "notes": "Use \"Show only\" to look at one topic (DRI feeding, foaming slag, cooling water, off-gas line, energy balance); the rest of the furnace turns faint and the exploded view opens that topic. Shell about 7 m across (a typical 100\u2013120 t class). Sizes, the electrode pitch circle and the layout are illustrative, not from a drawing. Sourced movements: roof lifted 200\u2013400 mm and swung 80\u2013100\u00b0 for charging; basket opened about 0.5 m above the shell; EBT furnaces tilt about 15\u201320\u00b0 (here 12\u00b0) to tap. The cycle is compressed to 42 s (a real tap-to-tap is about 35\u201360 min) and tilting runs faster than the real 1\u00b0/s. The flexible cables do not follow the swinging arms.",
+  "notes": "A DRI-fed heat: DRI goes in continuously through the 5th roof hole onto a hot heel, so there is no scrap basket and the roof stays closed. Use \"Show only\" for one topic (DRI feeding, foaming slag and deslagging, cooling water, off-gas line, electricity, energy balance); the rest turns faint and the exploded view opens that topic. Shell about 7 m across (a 100\u2013120 t class); sizes and layout are illustrative, not from a drawing. Sourced: continuous DRI feeding through the 5th hole into the hot spot, flat bath, hot heel up to 30% (Kieush et al. 2024); tilt back 15\u201320\u00b0 to deslag and 15\u201320\u00b0 forward for EBT tapping, here 12\u00b0 (Fruehan 10.1.1.7); oxy-fuel burners are for cold spots in scrap, so here they stay on standby. The cycle is compressed to 42 s (a real DRI heat is about an hour) and tilting runs faster than the real 1\u00b0/s. Flexible cables and cooling-water mains are drawn as rigid pipes: during tilting their joints open slightly.",
   "cycle": [
    [
-    "0\u20133 s",
-    "electrodes raised"
+    "0\u20132 s",
+    "turnaround: hot heel in the furnace, taphole refilled, ladle away"
    ],
    [
-    "3\u20138 s",
-    "roof lifts and swings out"
+    "2\u20134 s",
+    "electrodes down, arcs strike"
    ],
    [
-    "6\u201315 s",
-    "basket comes over, opens, scrap drops"
+    "4\u201328.5 s",
+    "power on: DRI fed through the 5th hole, lances in, slag foams over the arcs, bath rises; off-gas through the post-combustion chamber and bag filter"
    ],
    [
-    "14\u201319 s",
-    "roof swings back and lowers"
+    "28.5\u201330 s",
+    "arcs off, electrodes up, chute end and lances pulled back"
    ],
    [
-    "19\u201321 s",
-    "electrodes bore down, arcs strike"
+    "30\u201334 s",
+    "tilt back 15\u00b0: slag pours over the door sill into the slag pot"
    ],
    [
-    "21\u201331 s",
-    "meltdown: oxy-fuel burner (21\u201326 s), DRI fed through the 5th hole (21.5\u201330.5 s), lances in and slag foams over the arcs (22\u201331 s); off-gas goes through the post-combustion chamber and bag filter"
+    "31\u201334 s",
+    "ladle car comes in"
    ],
    [
-    "31\u201333 s",
-    "arcs off, electrodes up"
+    "34\u201339 s",
+    "tilt forward 12\u00b0: eccentric bottom tapping into the ladle (hot heel stays)"
    ],
    [
-    "33\u201340.5 s",
-    "tilt, eccentric bottom tapping into the ladle, tilt back (hot heel stays)"
+    "39\u201342 s",
+    "tilt back; ladle car takes the steel away"
    ]
   ]
  },
@@ -215,19 +223,39 @@
       ],
       "keys": [
        [
-        33,
+        0,
         0
        ],
        [
-        36,
+        30,
+        0
+       ],
+       [
+        32,
+        15.0
+       ],
+       [
+        33,
+        15.0
+       ],
+       [
+        34,
+        0
+       ],
+       [
+        34.2,
+        0
+       ],
+       [
+        36.5,
         -12.0
        ],
        [
-        38.5,
+        39,
         -12.0
        ],
        [
-        40.5,
+        41,
         0
        ]
       ]
@@ -237,19 +265,39 @@
       "move": "+x",
       "keys": [
        [
-        33,
+        0,
         0
        ],
        [
-        36,
+        30,
+        0
+       ],
+       [
+        32,
+        -1.047
+       ],
+       [
+        33,
+        -1.047
+       ],
+       [
+        34,
+        0
+       ],
+       [
+        34.2,
+        0
+       ],
+       [
+        36.5,
         0.838
        ],
        [
-        38.5,
+        39,
         0.838
        ],
        [
-        40.5,
+        41,
         0
        ]
       ]
@@ -1382,19 +1430,23 @@
      "move": "+y",
      "keys": [
       [
-       21.4,
+       0,
        0
       ],
       [
-       22.0,
+       4.0,
+       0
+      ],
+      [
+       4.6,
        1.0
       ],
       [
-       31.6,
+       33.2,
        1.0
       ],
       [
-       32.3,
+       33.9,
        0
       ]
      ]
@@ -1442,8 +1494,8 @@
   {
    "id": "bath",
    "type": "revolve",
-   "label": "Molten steel bath",
-   "ref": "",
+   "label": "Molten steel bath (hot heel at the start, rises as DRI melts)",
+   "ref": "8",
    "size": [],
    "pos": [
     0,
@@ -1491,19 +1543,19 @@
        -0.42
       ],
       [
-       21,
+       4,
        -0.42
       ],
       [
-       31,
+       28.5,
        0
       ],
       [
-       35.2,
+       36.3,
        0
       ],
       [
-       38.3,
+       39,
        -0.42
       ]
      ]
@@ -1517,87 +1569,9 @@
    ]
   },
   {
-   "id": "scrap",
-   "type": "revolve",
-   "label": "Scrap charge",
-   "ref": "",
-   "size": [],
-   "pos": [
-    0,
-    1.0,
-    0
-   ],
-   "connections": [],
-   "params": {
-    "axis": "y",
-    "cutaway": 100,
-    "closed": true,
-    "segments": 14,
-    "profile": [
-     [
-      0,
-      0.6
-     ],
-     [
-      2.9,
-      1.15
-     ],
-     [
-      3.05,
-      1.9
-     ],
-     [
-      2.6,
-      2.9
-     ],
-     [
-      1.6,
-      3.5
-     ],
-     [
-      0,
-      3.7
-     ]
-    ],
-    "parent": "cradle",
-    "motion": {
-     "type": "keys",
-     "scale": "y",
-     "keys": [
-      [
-       0,
-       0
-      ],
-      [
-       11.3,
-       0
-      ],
-      [
-       12.8,
-       1.0
-      ],
-      [
-       21,
-       1.0
-      ],
-      [
-       30,
-       0.0
-      ]
-     ]
-    }
-   },
-   "finish": "scrap",
-   "explode": [
-    0,
-    1.2,
-    0
-   ]
-  },
-  {
    "id": "burner",
    "type": "pipe",
-   "label": "Oxy-fuel burner",
+   "label": "Oxy-fuel burner (standby: little use with a flat DRI bath)",
    "ref": "7",
    "size": [
     0.22
@@ -1664,19 +1638,19 @@
        0
       ],
       [
-       21,
+       3.6,
        0
       ],
       [
-       21.6,
-       1
+       4.0,
+       0.35
       ],
       [
-       25.5,
-       1
+       28.5,
+       0.35
       ],
       [
-       26.2,
+       29.0,
        0
       ]
      ]
@@ -1691,7 +1665,7 @@
   {
    "id": "column",
    "type": "revolve",
-   "label": "Roof lifting and swing column",
+   "label": "Roof lifting and swing column (swings the roof only for relining and repairs)",
    "ref": "12",
    "size": [],
    "pos": [
@@ -1736,7 +1710,7 @@
   {
    "id": "head",
    "type": "revolve",
-   "label": "Gantry head (lifts and swings)",
+   "label": "Gantry head (roof stays closed: DRI comes in through the 5th hole)",
    "ref": "13",
    "size": [],
    "pos": [
@@ -1759,58 +1733,7 @@
       0
      ]
     ],
-    "parent": "cradle",
-    "motion": [
-     {
-      "type": "keys",
-      "move": "+y",
-      "keys": [
-       [
-        3,
-        0
-       ],
-       [
-        4.5,
-        0.4
-       ],
-       [
-        17.5,
-        0.4
-       ],
-       [
-        19,
-        0
-       ]
-      ]
-     },
-     {
-      "type": "keys",
-      "turn": "y",
-      "pivot": [
-       0,
-       0,
-       0
-      ],
-      "keys": [
-       [
-        4.5,
-        0
-       ],
-       [
-        8,
-        90
-       ],
-       [
-        14.5,
-        90
-       ],
-       [
-        17.5,
-        0
-       ]
-      ]
-     }
-    ]
+    "parent": "cradle"
    },
    "finish": "painted_grey",
    "explode": [
@@ -2346,7 +2269,7 @@
   {
    "id": "mast1",
    "type": "box",
-   "label": "Electrode mast",
+   "label": "Electrode mast (moves up and down with its arm)",
    "ref": "19",
    "size": [
     0.5,
@@ -2361,7 +2284,45 @@
    "connections": [],
    "params": {
     "plain": true,
-    "parent": "head"
+    "parent": "head",
+    "motion": {
+     "type": "keys",
+     "move": "+y",
+     "keys": [
+      [
+       0,
+       2.2
+      ],
+      [
+       2,
+       2.2
+      ],
+      [
+       4,
+       -0.35
+      ],
+      [
+       8.5,
+       -0.95
+      ],
+      [
+       18,
+       -0.8
+      ],
+      [
+       28.5,
+       -0.6
+      ],
+      [
+       28.8,
+       -0.6
+      ],
+      [
+       30,
+       2.2
+      ]
+     ]
+    }
    },
    "finish": "painted_grey",
    "explode": [
@@ -2414,39 +2375,31 @@
        2.2
       ],
       [
-       1,
+       2,
        2.2
       ],
       [
-       1.01,
-       2.2
+       4,
+       -0.35
       ],
       [
-       19,
-       2.2
+       8.5,
+       -0.95
       ],
       [
-       21,
-       0
+       18,
+       -0.8
       ],
       [
-       22.5,
-       -0.3
-      ],
-      [
-       25,
-       -0.9
-      ],
-      [
-       31,
+       28.5,
        -0.6
       ],
       [
-       31.5,
+       28.8,
        -0.6
       ],
       [
-       33,
+       30,
        2.2
       ]
      ]
@@ -2643,19 +2596,19 @@
        0
       ],
       [
-       20.4,
+       3.4,
        0
       ],
       [
-       21,
+       3.8,
        1
       ],
       [
-       31,
+       28.5,
        1
       ],
       [
-       31.6,
+       29.0,
        0
       ]
      ]
@@ -2670,7 +2623,7 @@
   {
    "id": "mast2",
    "type": "box",
-   "label": "Electrode mast (2)",
+   "label": "Electrode mast (moves up and down with its arm) (2)",
    "ref": "",
    "size": [
     0.5,
@@ -2685,7 +2638,45 @@
    "connections": [],
    "params": {
     "plain": true,
-    "parent": "head"
+    "parent": "head",
+    "motion": {
+     "type": "keys",
+     "move": "+y",
+     "keys": [
+      [
+       0,
+       2.2
+      ],
+      [
+       2,
+       2.2
+      ],
+      [
+       4,
+       -0.35
+      ],
+      [
+       8.5,
+       -0.95
+      ],
+      [
+       18,
+       -0.8
+      ],
+      [
+       28.5,
+       -0.6
+      ],
+      [
+       28.8,
+       -0.6
+      ],
+      [
+       30,
+       2.2
+      ]
+     ]
+    }
    },
    "finish": "painted_grey",
    "explode": [
@@ -2738,39 +2729,31 @@
        2.2
       ],
       [
-       1,
+       2,
        2.2
       ],
       [
-       1.01,
-       2.2
+       4,
+       -0.35
       ],
       [
-       19,
-       2.2
+       8.5,
+       -0.95
       ],
       [
-       21,
-       0
+       18,
+       -0.8
       ],
       [
-       22.5,
-       -0.3
-      ],
-      [
-       25,
-       -0.9
-      ],
-      [
-       31,
+       28.5,
        -0.6
       ],
       [
-       31.5,
+       28.8,
        -0.6
       ],
       [
-       33,
+       30,
        2.2
       ]
      ]
@@ -2967,19 +2950,19 @@
        0
       ],
       [
-       20.4,
+       3.4,
        0
       ],
       [
-       21,
+       3.8,
        1
       ],
       [
-       31,
+       28.5,
        1
       ],
       [
-       31.6,
+       29.0,
        0
       ]
      ]
@@ -2994,7 +2977,7 @@
   {
    "id": "mast3",
    "type": "box",
-   "label": "Electrode mast (3)",
+   "label": "Electrode mast (moves up and down with its arm) (3)",
    "ref": "",
    "size": [
     0.5,
@@ -3009,7 +2992,45 @@
    "connections": [],
    "params": {
     "plain": true,
-    "parent": "head"
+    "parent": "head",
+    "motion": {
+     "type": "keys",
+     "move": "+y",
+     "keys": [
+      [
+       0,
+       2.2
+      ],
+      [
+       2,
+       2.2
+      ],
+      [
+       4,
+       -0.35
+      ],
+      [
+       8.5,
+       -0.95
+      ],
+      [
+       18,
+       -0.8
+      ],
+      [
+       28.5,
+       -0.6
+      ],
+      [
+       28.8,
+       -0.6
+      ],
+      [
+       30,
+       2.2
+      ]
+     ]
+    }
    },
    "finish": "painted_grey",
    "explode": [
@@ -3062,39 +3083,31 @@
        2.2
       ],
       [
-       1,
+       2,
        2.2
       ],
       [
-       1.01,
-       2.2
+       4,
+       -0.35
       ],
       [
-       19,
-       2.2
+       8.5,
+       -0.95
       ],
       [
-       21,
-       0
+       18,
+       -0.8
       ],
       [
-       22.5,
-       -0.3
-      ],
-      [
-       25,
-       -0.9
-      ],
-      [
-       31,
+       28.5,
        -0.6
       ],
       [
-       31.5,
+       28.8,
        -0.6
       ],
       [
-       33,
+       30,
        2.2
       ]
      ]
@@ -3291,19 +3304,19 @@
        0
       ],
       [
-       20.4,
+       3.4,
        0
       ],
       [
-       21,
+       3.8,
        1
       ],
       [
-       31,
+       28.5,
        1
       ],
       [
-       31.6,
+       29.0,
        0
       ]
      ]
@@ -3383,7 +3396,7 @@
   {
    "id": "cable1",
    "type": "pipe",
-   "label": "Flexible secondary cables",
+   "label": "Flexible water-cooled cables (U-loop, bottom run)",
    "ref": "24",
    "size": [
     0.26
@@ -3397,29 +3410,97 @@
    "params": {
     "points": [
      [
-      -5.7,
-      3.6,
-      -6.0
+      -5.72,
+      3.9,
+      -7.0
      ],
      [
-      -4.0,
-      3.2,
-      -6.1
-     ],
-     [
-      -0.6,
-      5.6,
-      -5.9
+      -4.2,
+      3.4,
+      -7.0
      ],
      [
       0.0,
-      8.35,
+      3.4,
       -5.6
      ]
     ],
-    "bendRadius": 1.2,
+    "bendRadius": 0.6,
     "material": "steel",
     "flanges": false
+   },
+   "finish": "rubber",
+   "explode": [
+    -0.6,
+    0,
+    -0.4
+   ]
+  },
+  {
+   "id": "cleg1",
+   "type": "revolve",
+   "label": "Flexible cables rising to the arm (follow the electrode up and down)",
+   "ref": "",
+   "size": [],
+   "pos": [
+    0.0,
+    3.4,
+    -5.6
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.13,
+      0
+     ],
+     [
+      4.95,
+      0.13,
+      0
+     ]
+    ],
+    "parent": "cradle",
+    "motion": {
+     "type": "keys",
+     "scale": "y",
+     "keys": [
+      [
+       0,
+       1.4444
+      ],
+      [
+       2,
+       1.4444
+      ],
+      [
+       4,
+       0.9293
+      ],
+      [
+       8.5,
+       0.8081
+      ],
+      [
+       18,
+       0.8384
+      ],
+      [
+       28.5,
+       0.8788
+      ],
+      [
+       28.8,
+       0.8788
+      ],
+      [
+       30,
+       1.4444
+      ]
+     ]
+    }
    },
    "finish": "rubber",
    "explode": [
@@ -3431,7 +3512,7 @@
   {
    "id": "cable2",
    "type": "pipe",
-   "label": "Flexible secondary cables (2)",
+   "label": "Flexible water-cooled cables (U-loop, bottom run) (2)",
    "ref": "",
    "size": [
     0.26
@@ -3445,29 +3526,97 @@
    "params": {
     "points": [
      [
-      -5.7,
-      4.1,
-      -5.6
+      -5.72,
+      3.9,
+      -6.4
      ],
      [
-      -4.0,
-      3.7,
-      -5.8999999999999995
-     ],
-     [
-      -2.0,
-      5.6,
-      -5.9
+      -4.2,
+      3.4,
+      -6.4
      ],
      [
       -1.4,
-      8.35,
+      3.4,
       -5.6
      ]
     ],
-    "bendRadius": 1.2,
+    "bendRadius": 0.6,
     "material": "steel",
     "flanges": false
+   },
+   "finish": "rubber",
+   "explode": [
+    -0.6,
+    0,
+    -0.4
+   ]
+  },
+  {
+   "id": "cleg2",
+   "type": "revolve",
+   "label": "Flexible cables rising to the arm (follow the electrode up and down) (2)",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -1.4,
+    3.4,
+    -5.6
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.13,
+      0
+     ],
+     [
+      4.95,
+      0.13,
+      0
+     ]
+    ],
+    "parent": "cradle",
+    "motion": {
+     "type": "keys",
+     "scale": "y",
+     "keys": [
+      [
+       0,
+       1.4444
+      ],
+      [
+       2,
+       1.4444
+      ],
+      [
+       4,
+       0.9293
+      ],
+      [
+       8.5,
+       0.8081
+      ],
+      [
+       18,
+       0.8384
+      ],
+      [
+       28.5,
+       0.8788
+      ],
+      [
+       28.8,
+       0.8788
+      ],
+      [
+       30,
+       1.4444
+      ]
+     ]
+    }
    },
    "finish": "rubber",
    "explode": [
@@ -3479,7 +3628,7 @@
   {
    "id": "cable3",
    "type": "pipe",
-   "label": "Flexible secondary cables (3)",
+   "label": "Flexible water-cooled cables (U-loop, bottom run) (3)",
    "ref": "",
    "size": [
     0.26
@@ -3493,27 +3642,22 @@
    "params": {
     "points": [
      [
-      -5.7,
-      4.6,
-      -5.2
+      -5.72,
+      3.9,
+      -5.8
      ],
      [
-      -4.0,
-      4.2,
-      -5.699999999999999
-     ],
-     [
-      0.7999999999999999,
-      5.6,
-      -5.9
+      -4.2,
+      3.4,
+      -5.8
      ],
      [
       1.4,
-      8.35,
+      3.4,
       -5.6
      ]
     ],
-    "bendRadius": 1.2,
+    "bendRadius": 0.6,
     "material": "steel",
     "flanges": false
    },
@@ -3525,559 +3669,76 @@
    ]
   },
   {
-   "id": "basket",
+   "id": "cleg3",
    "type": "revolve",
-   "label": "Scrap charging basket (clamshell)",
-   "ref": "25",
+   "label": "Flexible cables rising to the arm (follow the electrode up and down) (3)",
+   "ref": "",
    "size": [],
    "pos": [
-    -10.0,
-    10.0,
-    0
+    1.4,
+    3.4,
+    -5.6
    ],
    "connections": [],
    "params": {
     "axis": "y",
-    "cutaway": 100,
     "stations": [
      [
       0,
-      2.55,
-      2.3
-     ],
-     [
-      0.15,
-      2.55,
-      2.3
-     ],
-     [
-      0.15,
-      2.45,
-      2.3
-     ],
-     [
-      1.35,
-      2.45,
-      2.3
-     ],
-     [
-      1.35,
-      2.55,
-      2.3
-     ],
-     [
-      1.5,
-      2.55,
-      2.3
-     ],
-     [
-      1.5,
-      2.45,
-      2.3
-     ],
-     [
-      2.8,
-      2.45,
-      2.3
-     ],
-     [
-      2.8,
-      2.62,
-      2.3
-     ],
-     [
-      3.0,
-      2.62,
-      2.3
-     ]
-    ],
-    "motion": [
-     {
-      "type": "keys",
-      "move": "+x",
-      "keys": [
-       [
-        0,
-        0
-       ],
-       [
-        6,
-        0
-       ],
-       [
-        9,
-        10
-       ],
-       [
-        15,
-        10
-       ],
-       [
-        18,
-        0
-       ]
-      ]
-     },
-     {
-      "type": "keys",
-      "move": "-y",
-      "keys": [
-       [
-        9,
-        0
-       ],
-       [
-        10.5,
-        4.6
-       ],
-       [
-        13.5,
-        4.6
-       ],
-       [
-        15,
-        0
-       ]
-      ]
-     }
-    ]
-   },
-   "finish": "carbon_steel",
-   "explode": [
-    0,
-    1.5,
-    0
-   ]
-  },
-  {
-   "id": "shellL",
-   "type": "extrude",
-   "label": "Clamshell bottom segment",
-   "ref": "26",
-   "size": [],
-   "pos": [
-    -10.0,
-    10.0,
-    0
-   ],
-   "connections": [],
-   "params": {
-    "outline": [
-     [
-      -2.45,
+      0.13,
       0
      ],
      [
-      -2.15,
-      -0.55
-     ],
-     [
-      -1.35,
-      -0.92
-     ],
-     [
-      0,
-      -1.05
-     ],
-     [
-      0,
-      -0.93
-     ],
-     [
-      -1.3,
-      -0.8
-     ],
-     [
-      -2.05,
-      -0.45
-     ],
-     [
-      -2.33,
+      4.95,
+      0.13,
       0
      ]
     ],
-    "depth": 4.4,
-    "axis": "z",
-    "parent": "basket",
-    "motion": {
-     "type": "keys",
-     "turn": "z",
-     "pivot": [
-      -2.4,
-      0,
-      0
-     ],
-     "keys": [
-      [
-       10.5,
-       0
-      ],
-      [
-       11.3,
-       -70
-      ],
-      [
-       12.6,
-       -70
-      ],
-      [
-       13.4,
-       0
-      ]
-     ]
-    }
-   },
-   "finish": "carbon_steel",
-   "explode": [
-    -1.0,
-    -0.8,
-    0
-   ]
-  },
-  {
-   "id": "shellR",
-   "type": "extrude",
-   "label": "Clamshell bottom segment (2)",
-   "ref": "",
-   "size": [],
-   "pos": [
-    -10.0,
-    10.0,
-    0
-   ],
-   "connections": [],
-   "params": {
-    "outline": [
-     [
-      2.45,
-      0
-     ],
-     [
-      2.15,
-      -0.55
-     ],
-     [
-      1.35,
-      -0.92
-     ],
-     [
-      0,
-      -1.05
-     ],
-     [
-      0,
-      -0.93
-     ],
-     [
-      1.3,
-      -0.8
-     ],
-     [
-      2.05,
-      -0.45
-     ],
-     [
-      2.33,
-      0
-     ]
-    ],
-    "depth": 4.4,
-    "axis": "z",
-    "parent": "basket",
-    "motion": {
-     "type": "keys",
-     "turn": "z",
-     "pivot": [
-      2.4,
-      0,
-      0
-     ],
-     "keys": [
-      [
-       10.5,
-       0
-      ],
-      [
-       11.3,
-       70
-      ],
-      [
-       12.6,
-       70
-      ],
-      [
-       13.4,
-       0
-      ]
-     ]
-    }
-   },
-   "finish": "carbon_steel",
-   "explode": [
-    1.0,
-    -0.8,
-    0
-   ]
-  },
-  {
-   "id": "bscrap",
-   "type": "revolve",
-   "label": "Scrap in the basket",
-   "ref": "",
-   "size": [],
-   "pos": [
-    -10.0,
-    9.1,
-    0
-   ],
-   "connections": [],
-   "params": {
-    "axis": "y",
-    "cutaway": 100,
-    "closed": true,
-    "segments": 14,
-    "profile": [
-     [
-      0,
-      0
-     ],
-     [
-      2.3,
-      0.3
-     ],
-     [
-      2.3,
-      3.2
-     ],
-     [
-      1.4,
-      3.6
-     ],
-     [
-      0,
-      3.7
-     ]
-    ],
-    "parent": "basket",
+    "parent": "cradle",
     "motion": {
      "type": "keys",
      "scale": "y",
      "keys": [
       [
        0,
-       1
+       1.4444
       ],
       [
-       11.0,
-       1
+       2,
+       1.4444
       ],
       [
-       11.6,
-       0
+       4,
+       0.9293
       ],
       [
-       40,
-       0
+       8.5,
+       0.8081
       ],
       [
-       41.5,
-       1
+       18,
+       0.8384
+      ],
+      [
+       28.5,
+       0.8788
+      ],
+      [
+       28.8,
+       0.8788
+      ],
+      [
+       30,
+       1.4444
       ]
      ]
     }
    },
-   "finish": "scrap",
+   "finish": "rubber",
    "explode": [
+    -0.6,
     0,
-    0,
-    0
-   ]
-  },
-  {
-   "id": "falling",
-   "type": "array",
-   "label": "Falling scrap pieces",
-   "ref": "",
-   "size": [],
-   "pos": [
-    0,
-    6.2,
-    0
-   ],
-   "connections": [],
-   "params": {
-    "of": {
-     "type": "box",
-     "size": [
-      0.55,
-      0.25,
-      0.35
-     ],
-     "params": {
-      "plain": true
-     }
-    },
-    "count": 12,
-    "radius": 1.4,
-    "axis": "y",
-    "motion": [
-     {
-      "type": "keys",
-      "scale": "xyz",
-      "keys": [
-       [
-        0,
-        0
-       ],
-       [
-        11.05,
-        0
-       ],
-       [
-        11.3,
-        1
-       ],
-       [
-        12.3,
-        1
-       ],
-       [
-        12.6,
-        0
-       ]
-      ]
-     },
-     {
-      "type": "keys",
-      "move": "-y",
-      "ease": "linear",
-      "keys": [
-       [
-        11.05,
-        0
-       ],
-       [
-        12.6,
-        3.4
-       ]
-      ]
-     }
-    ]
-   },
-   "finish": "scrap",
-   "explode": [
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "id": "cables_c",
-   "type": "pipe",
-   "label": "Crane ropes",
-   "ref": "",
-   "size": [
-    0.08
-   ],
-   "pos": [
-    0,
-    0,
-    0
-   ],
-   "connections": [],
-   "params": {
-    "points": [
-     [
-      -12.5,
-      13.0,
-      0
-     ],
-     [
-      -10.0,
-      16.0,
-      0
-     ],
-     [
-      -7.5,
-      13.0,
-      0
-     ]
-    ],
-    "bendRadius": 0.05,
-    "parent": "basket",
-    "flanges": false,
-    "material": "steel"
-   },
-   "finish": "carbon_steel",
-   "explode": [
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "id": "hook",
-   "type": "box",
-   "label": "Crane hook block",
-   "ref": "",
-   "size": [
-    0.9,
-    1.0,
-    0.6
-   ],
-   "pos": [
-    -10.0,
-    16.5,
-    0
-   ],
-   "connections": [],
-   "params": {
-    "plain": true,
-    "parent": "basket"
-   },
-   "finish": "safety_yellow",
-   "explode": [
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "id": "rope",
-   "type": "pipe",
-   "label": "Crane hoist rope",
-   "ref": "",
-   "size": [
-    0.1
-   ],
-   "pos": [
-    0,
-    0,
-    0
-   ],
-   "connections": [],
-   "params": {
-    "points": [
-     [
-      -10.0,
-      17.0,
-      0
-     ],
-     [
-      -10.0,
-      20.0,
-      0
-     ]
-    ],
-    "parent": "basket",
-    "flanges": false,
-    "material": "steel"
-   },
-   "finish": "carbon_steel",
-   "explode": [
-    0,
-    0,
-    0
+    -0.4
    ]
   },
   {
@@ -4161,7 +3822,33 @@
       2.05,
       1.72
      ]
-    ]
+    ],
+    "motion": {
+     "type": "keys",
+     "move": "+z",
+     "keys": [
+      [
+       0,
+       9
+      ],
+      [
+       31,
+       9
+      ],
+      [
+       34,
+       0
+      ],
+      [
+       39.5,
+       0
+      ],
+      [
+       41.8,
+       9
+      ]
+     ]
+    }
    },
    "finish": "carbon_steel",
    "explode": [
@@ -4205,7 +3892,33 @@
       0.32,
       0
      ]
-    ]
+    ],
+    "motion": {
+     "type": "keys",
+     "move": "+z",
+     "keys": [
+      [
+       0,
+       9
+      ],
+      [
+       31,
+       9
+      ],
+      [
+       34,
+       0
+      ],
+      [
+       39.5,
+       0
+      ],
+      [
+       41.8,
+       9
+      ]
+     ]
+    }
    },
    "finish": "carbon_steel",
    "explode": [
@@ -4249,7 +3962,33 @@
       0.32,
       0
      ]
-    ]
+    ],
+    "motion": {
+     "type": "keys",
+     "move": "+z",
+     "keys": [
+      [
+       0,
+       9
+      ],
+      [
+       31,
+       9
+      ],
+      [
+       34,
+       0
+      ],
+      [
+       39.5,
+       0
+      ],
+      [
+       41.8,
+       9
+      ]
+     ]
+    }
    },
    "finish": "carbon_steel",
    "explode": [
@@ -4285,36 +4024,64 @@
       0
      ]
     ],
-    "motion": {
-     "type": "keys",
-     "scale": "y",
-     "keys": [
-      [
-       0,
-       0
-      ],
-      [
-       35.2,
-       0
-      ],
-      [
-       35.4,
-       0.12
-      ],
-      [
-       38.6,
-       1.0
-      ],
-      [
-       41.5,
-       1.0
-      ],
-      [
-       42,
-       0
+    "motion": [
+     {
+      "type": "keys",
+      "scale": "y",
+      "keys": [
+       [
+        0,
+        0
+       ],
+       [
+        36.2,
+        0
+       ],
+       [
+        36.4,
+        0.12
+       ],
+       [
+        39,
+        1.0
+       ],
+       [
+        41.8,
+        1.0
+       ],
+       [
+        42,
+        0
+       ]
       ]
-     ]
-    }
+     },
+     {
+      "type": "keys",
+      "move": "+z",
+      "keys": [
+       [
+        0,
+        9
+       ],
+       [
+        31,
+        9
+       ],
+       [
+        34,
+        0
+       ],
+       [
+        39.5,
+        0
+       ],
+       [
+        41.8,
+        9
+       ]
+      ]
+     }
+    ]
    },
    "finish": "molten_steel",
    "explode": [
@@ -4326,7 +4093,7 @@
   {
    "id": "ladlecar",
    "type": "box",
-   "label": "Ladle transfer car",
+   "label": "Ladle transfer car (in for tapping, out to the ladle furnace)",
    "ref": "28",
    "size": [
     4.6,
@@ -4340,7 +4107,33 @@
    ],
    "connections": [],
    "params": {
-    "plain": true
+    "plain": true,
+    "motion": {
+     "type": "keys",
+     "move": "+z",
+     "keys": [
+      [
+       0,
+       9
+      ],
+      [
+       31,
+       9
+      ],
+      [
+       34,
+       0
+      ],
+      [
+       39.5,
+       0
+      ],
+      [
+       41.8,
+       9
+      ]
+     ]
+    }
    },
    "finish": "safety_yellow",
    "explode": [
@@ -4376,19 +4169,19 @@
        0
       ],
       [
-       35,
+       36.0,
        0
       ],
       [
-       35.3,
+       36.3,
        1
       ],
       [
-       38.4,
+       38.8,
        1
       ],
       [
-       38.7,
+       39.1,
        0
       ]
      ]
@@ -4438,7 +4231,7 @@
   {
    "id": "drisleeve",
    "type": "revolve",
-   "label": "Telescopic chute end (raised while the roof swings)",
+   "label": "Telescopic chute end (raised before the furnace tilts)",
    "ref": "31",
    "size": [],
    "pos": [
@@ -4470,19 +4263,19 @@
        1
       ],
       [
-       2.4,
+       28.5,
        1
       ],
       [
-       3.4,
+       29.5,
        0.06
       ],
       [
-       19.2,
+       41.2,
        0.06
       ],
       [
-       20.4,
+       42,
        1
       ]
      ]
@@ -4652,19 +4445,19 @@
        0
       ],
       [
-       21.3,
+       4.3,
        0
       ],
       [
-       21.8,
+       4.8,
        1
       ],
       [
-       30.5,
+       27.8,
        1
       ],
       [
-       31.0,
+       28.2,
        0
       ]
      ]
@@ -4720,31 +4513,35 @@
        0
       ],
       [
-       20.6,
+       3.6,
        0
       ],
       [
-       21.2,
+       4.2,
        1
       ],
       [
-       23.0,
+       6,
        1
       ],
       [
-       25.5,
+       8.5,
        3
       ],
       [
-       31,
+       30.8,
        3
       ],
       [
-       32.5,
-       1
+       32.6,
+       0.4
       ],
       [
-       33,
+       41.5,
+       0.4
+      ],
+      [
+       42,
        0
       ]
      ]
@@ -4830,7 +4627,7 @@
   {
    "id": "lancecar",
    "type": "box",
-   "label": "Lance carriage (pushes the lances in through the slag door)",
+   "label": "Lance carriage (pushes the lances in through the slag door; pulls back before tilting)",
    "ref": "38",
    "size": [
     1.2,
@@ -4851,20 +4648,40 @@
       "move": "+x",
       "keys": [
        [
-        22.0,
+        0,
+        0
+       ],
+       [
+        4.6,
         0.0
        ],
        [
-        23.2,
+        5.8,
         1.85
        ],
        [
-        31.0,
+        27.8,
         1.85
        ],
        [
-        31.8,
+        28.6,
         0.0
+       ],
+       [
+        29.3,
+        0
+       ],
+       [
+        30,
+        -1.6
+       ],
+       [
+        33.6,
+        -1.6
+       ],
+       [
+        34.3,
+        0
        ]
       ]
      },
@@ -4873,19 +4690,23 @@
       "move": "-y",
       "keys": [
        [
-        22.0,
+        0,
+        0
+       ],
+       [
+        4.6,
         0.0
        ],
        [
-        23.2,
+        5.8,
         1.19
        ],
        [
-        31.0,
+        27.8,
         1.19
        ],
        [
-        31.8,
+        28.6,
         0.0
        ]
       ]
@@ -5040,19 +4861,19 @@
        0
       ],
       [
-       22.9,
+       5.6,
        0
       ],
       [
-       23.3,
+       6.0,
        1
       ],
       [
-       30.8,
+       27.6,
        1
       ],
       [
-       31.0,
+       27.8,
        0
       ]
      ]
@@ -5092,24 +4913,447 @@
        0
       ],
       [
-       22.9,
+       5.6,
        0
       ],
       [
-       23.3,
+       6.0,
        1
       ],
       [
-       30.8,
+       27.6,
        1
       ],
       [
-       31.0,
+       27.8,
        0
       ]
      ]
     },
     "parent": "lancecar"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "slagpot",
+   "type": "revolve",
+   "label": "Slag pot under the slag door",
+   "ref": "55",
+   "size": [],
+   "pos": [
+    -5.0,
+    -2.6,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "cutaway": 100,
+    "stations": [
+     [
+      0,
+      0.8,
+      0
+     ],
+     [
+      0.15,
+      0.85,
+      0.7
+     ],
+     [
+      1.9,
+      1.15,
+      1.0
+     ],
+     [
+      2.0,
+      1.2,
+      1.0
+     ]
+    ]
+   },
+   "finish": "cast_iron",
+   "explode": [
+    -1.2,
+    -0.6,
+    0
+   ]
+  },
+  {
+   "id": "potslag",
+   "type": "revolve",
+   "label": "Slag collected in the pot",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -5.0,
+    -2.45,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "cutaway": 106,
+    "closed": true,
+    "profile": [
+     [
+      0,
+      0
+     ],
+     [
+      0.72,
+      0
+     ],
+     [
+      0.95,
+      1.6
+     ],
+     [
+      0,
+      1.6
+     ]
+    ],
+    "motion": {
+     "type": "keys",
+     "scale": "y",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       30.9,
+       0
+      ],
+      [
+       32.6,
+       1
+      ],
+      [
+       41.6,
+       1
+      ],
+      [
+       42,
+       0
+      ]
+     ]
+    }
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "color": "#8a4a2a"
+  },
+  {
+   "id": "slagflow",
+   "type": "box",
+   "label": "Slag pouring (marker)",
+   "ref": "",
+   "size": [
+    0.02,
+    0.02,
+    0.02
+   ],
+   "pos": [
+    -4.05,
+    1.5,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "motion": {
+     "type": "keys",
+     "scale": "xyz",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       30.7,
+       0
+      ],
+      [
+       31.0,
+       1
+      ],
+      [
+       32.6,
+       1
+      ],
+      [
+       32.9,
+       0
+      ]
+     ]
+    }
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "power",
+   "type": "box",
+   "label": "Power on (marker)",
+   "ref": "",
+   "size": [
+    0.02,
+    0.02,
+    0.02
+   ],
+   "pos": [
+    -5.72,
+    3.9,
+    -6.4
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "motion": {
+     "type": "keys",
+     "scale": "xyz",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       3.4,
+       0
+      ],
+      [
+       3.8,
+       1
+      ],
+      [
+       28.5,
+       1
+      ],
+      [
+       29.0,
+       0
+      ]
+     ]
+    }
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "cur1",
+   "type": "box",
+   "label": "Current in arm 1 (marker)",
+   "ref": "",
+   "size": [
+    0.02,
+    0.02,
+    0.02
+   ],
+   "pos": [
+    0.0,
+    8.35,
+    0.75
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "motion": {
+     "type": "keys",
+     "scale": "xyz",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       3.4,
+       0
+      ],
+      [
+       3.8,
+       1
+      ],
+      [
+       28.5,
+       1
+      ],
+      [
+       29.0,
+       0
+      ]
+     ]
+    },
+    "parent": "arm1"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "cur2",
+   "type": "box",
+   "label": "Current in arm 2 (marker)",
+   "ref": "",
+   "size": [
+    0.02,
+    0.02,
+    0.02
+   ],
+   "pos": [
+    -0.65,
+    8.35,
+    -0.375
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "motion": {
+     "type": "keys",
+     "scale": "xyz",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       3.4,
+       0
+      ],
+      [
+       3.8,
+       1
+      ],
+      [
+       28.5,
+       1
+      ],
+      [
+       29.0,
+       0
+      ]
+     ]
+    },
+    "parent": "arm2"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "cur3",
+   "type": "box",
+   "label": "Current in arm 3 (marker)",
+   "ref": "",
+   "size": [
+    0.02,
+    0.02,
+    0.02
+   ],
+   "pos": [
+    0.65,
+    8.35,
+    -0.375
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "motion": {
+     "type": "keys",
+     "scale": "xyz",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       3.4,
+       0
+      ],
+      [
+       3.8,
+       1
+      ],
+      [
+       28.5,
+       1
+      ],
+      [
+       29.0,
+       0
+      ]
+     ]
+    },
+    "parent": "arm3"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "bathcur",
+   "type": "box",
+   "label": "Current through the bath (marker)",
+   "ref": "",
+   "size": [
+    0.02,
+    0.02,
+    0.02
+   ],
+   "pos": [
+    0,
+    2.22,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "motion": {
+     "type": "keys",
+     "scale": "xyz",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       3.4,
+       0
+      ],
+      [
+       3.8,
+       1
+      ],
+      [
+       28.5,
+       1
+      ],
+      [
+       29.0,
+       0
+      ]
+     ]
+    },
+    "parent": "bath"
    },
    "explode": [
     0,
@@ -5842,19 +6086,19 @@
        0
       ],
       [
-       21,
+       4,
        0
       ],
       [
-       21.8,
+       4.8,
        1
       ],
       [
-       31,
+       28.5,
        1
       ],
       [
-       31.8,
+       29.3,
        0
       ]
      ]
@@ -6394,19 +6638,19 @@
        0
       ],
       [
-       21,
+       4,
        0
       ],
       [
-       21.8,
+       4.8,
        1
       ],
       [
-       31,
+       28.5,
        1
       ],
       [
-       31.8,
+       29.3,
        0
       ]
      ]
@@ -6445,35 +6689,35 @@
        0
       ],
       [
-       10.4,
+       30.4,
        0
       ],
       [
-       10.9,
+       30.9,
        1
       ],
       [
-       14.0,
+       33.2,
        1
       ],
       [
-       14.5,
+       33.6,
        0
       ],
       [
-       35.0,
+       36.0,
        0
       ],
       [
-       35.5,
+       36.4,
        1
       ],
       [
-       39.0,
+       39.3,
        1
       ],
       [
-       39.5,
+       39.7,
        0
       ]
      ]
@@ -9067,6 +9311,240 @@
     "color": "#5a5d63",
     "radius": 0.14,
     "spacing": 0.5
+   },
+   {
+    "name": "slag pouring into the pot",
+    "kind": "molten_steel",
+    "points": [
+     [
+      -4.05,
+      1.5,
+      0
+     ],
+     [
+      -4.5,
+      0.8,
+      0
+     ],
+     [
+      -4.95,
+      -0.1,
+      0
+     ],
+     [
+      -5.0,
+      -0.75,
+      0
+     ]
+    ],
+    "follow": "slagflow",
+    "color": "#c2461a",
+    "radius": 0.15,
+    "spacing": 0.12,
+    "speed": 2
+   },
+   {
+    "name": "current, cable 1",
+    "kind": "electric_current",
+    "points": [
+     [
+      -5.72,
+      3.9,
+      -7.0
+     ],
+     [
+      -4.2,
+      3.4,
+      -7.0
+     ],
+     [
+      0.0,
+      3.4,
+      -5.6
+     ]
+    ],
+    "follow": "power",
+    "radius": 0.08,
+    "spacing": 0.45
+   },
+   {
+    "name": "current, arm and electrode 1",
+    "kind": "electric_current",
+    "points": [
+     [
+      0.0,
+      8.35,
+      -5.6
+     ],
+     [
+      0.0,
+      8.35,
+      -4.65
+     ],
+     [
+      0.0,
+      8.35,
+      0.75
+     ],
+     [
+      0.0,
+      7.9,
+      0.75
+     ],
+     [
+      0.0,
+      3.35,
+      0.75
+     ]
+    ],
+    "follow": "cur1",
+    "radius": 0.08,
+    "spacing": 0.4
+   },
+   {
+    "name": "current, cable 2",
+    "kind": "electric_current",
+    "points": [
+     [
+      -5.72,
+      3.9,
+      -6.4
+     ],
+     [
+      -4.2,
+      3.4,
+      -6.4
+     ],
+     [
+      -1.4,
+      3.4,
+      -5.6
+     ]
+    ],
+    "follow": "power",
+    "radius": 0.08,
+    "spacing": 0.45
+   },
+   {
+    "name": "current, arm and electrode 2",
+    "kind": "electric_current",
+    "points": [
+     [
+      -1.4,
+      8.35,
+      -5.6
+     ],
+     [
+      -1.4,
+      8.35,
+      -4.65
+     ],
+     [
+      -0.65,
+      8.35,
+      -0.375
+     ],
+     [
+      -0.65,
+      7.9,
+      -0.375
+     ],
+     [
+      -0.65,
+      3.35,
+      -0.375
+     ]
+    ],
+    "follow": "cur2",
+    "radius": 0.08,
+    "spacing": 0.4
+   },
+   {
+    "name": "current, cable 3",
+    "kind": "electric_current",
+    "points": [
+     [
+      -5.72,
+      3.9,
+      -5.8
+     ],
+     [
+      -4.2,
+      3.4,
+      -5.8
+     ],
+     [
+      1.4,
+      3.4,
+      -5.6
+     ]
+    ],
+    "follow": "power",
+    "radius": 0.08,
+    "spacing": 0.45
+   },
+   {
+    "name": "current, arm and electrode 3",
+    "kind": "electric_current",
+    "points": [
+     [
+      1.4,
+      8.35,
+      -5.6
+     ],
+     [
+      1.4,
+      8.35,
+      -4.65
+     ],
+     [
+      0.65,
+      8.35,
+      -0.375
+     ],
+     [
+      0.65,
+      7.9,
+      -0.375
+     ],
+     [
+      0.65,
+      3.35,
+      -0.375
+     ]
+    ],
+    "follow": "cur3",
+    "radius": 0.08,
+    "spacing": 0.4
+   },
+   {
+    "name": "current through the bath",
+    "kind": "electric_current",
+    "points": [
+     [
+      0.0,
+      2.25,
+      0.75
+     ],
+     [
+      -0.65,
+      2.25,
+      -0.375
+     ],
+     [
+      0.65,
+      2.25,
+      -0.375
+     ],
+     [
+      0.0,
+      2.25,
+      0.75
+     ]
+    ],
+    "follow": "bathcur",
+    "radius": 0.07,
+    "spacing": 0.22
    }
   ]
  },
@@ -9074,7 +9552,7 @@
   {
    "id": "dri",
    "name": "DRI feeding through the 5th hole",
-   "note": "DRI runs from the day bin through a weigh feeder and a chute into a 5th hole in the roof, and drops into the hot spot between the electrodes while the arcs are on (21.5\u201330.5 s here). The roof stays closed, so no heat escapes; every roof opening for a scrap basket costs about 10\u201320 kWh/t. Feed rate is matched to the power: about 34 kg/min per MW for cold DRI, up to about 55 for hot DRI. Hot DRI (about 600 \u00b0C) saves about 20\u201330% of the EAF electricity.",
+   "note": "DRI runs from the day bin through a weigh feeder and a chute into a 5th hole in the roof, and drops into the hot spot between the electrodes, all the time the arcs are on (4.5\u201328 s here), onto a hot heel left from the last heat. There is no scrap basket, so the roof never opens; in scrap practice every roof opening costs about 10\u201320 kWh/t. The bath level rises smoothly as the DRI melts. The chute end lifts before the furnace tilts. Feed rate is matched to the power: about 34 kg/min per MW for cold DRI, up to about 55 for hot DRI. Hot DRI (about 600 \u00b0C) saves about 20\u201330% of the EAF electricity.",
    "parts": [
     "hole5",
     "drisleeve",
@@ -9161,8 +9639,8 @@
   },
   {
    "id": "slag",
-   "name": "Foaming slag and the door lances",
-   "note": "Without foam (21\u201322.5 s) the slag is thin and the long arcs shine onto the walls: only about 40% of the arc energy reaches the steel. From 22 s the manipulator pushes the lances in through the slag door: oxygen into the steel, carbon into the slag. The CO bubbles foam the slag from about 10 cm to about 30 cm and it buries the arcs, so 60\u201390% of the arc energy goes into the steel (Fruehan Fig. 10.64). Compare 21\u201322.5 s (arcs in the open) with 25\u201331 s (arcs hidden in the foam).",
+   "name": "Foaming slag, lances and deslagging",
+   "note": "The heat starts on a hot heel with a thin slag, and the arcs burn in the open (4\u20136 s): only about 40% of the arc energy reaches the steel. From 5 s the manipulator pushes the lances in through the slag door: oxygen into the steel, carbon into the slag. The CO bubbles foam the slag from about 10 cm to about 30 cm (6\u20138.5 s) and it buries the arcs, so 60\u201390% of the arc energy goes into the steel (Fruehan Fig. 10.64). DRI brings more slag than scrap, because its gangue goes into the slag. After power off the furnace tilts back 15\u00b0 (30\u201334 s) and the slag pours over the door sill into the slag pot (Fruehan: 15\u201320\u00b0 for deslagging).",
    "parts": [
     "bath",
     "slag",
@@ -9175,6 +9653,9 @@
     "o2jet",
     "cjet",
     "slagdoor",
+    "slagpot",
+    "potslag",
+    "slagflow",
     "elec1",
     "elec2",
     "elec3",
@@ -9185,7 +9666,8 @@
    "flows": [
     "oxygen jet 1",
     "oxygen jet 2",
-    "carbon injection"
+    "carbon injection",
+    "slag pouring into the pot"
    ],
    "explode": {
     "bath": [
@@ -9217,6 +9699,16 @@
      -0.8,
      1.2,
      0
+    ],
+    "slagpot": [
+     -1.4,
+     -0.8,
+     0
+    ],
+    "potslag": [
+     -1.4,
+     -0.8,
+     0
     ]
    },
    "key": [
@@ -9231,6 +9723,10 @@
     [
      "#1d1d1f",
      "Carbon (coal) from the carbon lance (into the slag): with the oxygen it makes CO bubbles"
+    ],
+    [
+     "#c2461a",
+     "Slag pouring out of the door into the slag pot (back tilt)"
     ],
     [
      "#ff7410",
@@ -9380,7 +9876,7 @@
   {
    "id": "offgas",
    "name": "Off-gas line (4th hole to chimney)",
-   "note": "Numbers from Karbowniczek Fig. 7.2 (a 160 t furnace). At the 4th hole the gas is up to 1700 \u00b0C with up to 30% CO (500\u20131000 Nm\u00b3/min). Air pulled in at the gap burns the CO in the post-combustion chamber (max 1000 \u00b0C, CO about 0, 2000\u20132500 Nm\u00b3/min). The long duct cools the gas below 350 \u00b0C; canopy-hood gas (max 110 \u00b0C) joins it; the bag filter takes out the dust; the fans send about 20,000 Nm\u00b3/min (max 120 \u00b0C) up the chimney. About 22% of the furnace energy (about 132 kWh/t) leaves this way.",
+   "note": "Numbers from Karbowniczek Fig. 7.2 (a 160 t furnace); here the gas flows only while the power is on (4\u201328.5 s). At the 4th hole the gas is up to 1700 \u00b0C with up to 30% CO (500\u20131000 Nm\u00b3/min). Air pulled in at the gap burns the CO in the post-combustion chamber (max 1000 \u00b0C, CO about 0, 2000\u20132500 Nm\u00b3/min). The long duct cools the gas below 350 \u00b0C; canopy-hood gas (max 110 \u00b0C) joins it; the bag filter takes out the dust; the fans send about 20,000 Nm\u00b3/min (max 120 \u00b0C) up the chimney. About 22% of the furnace energy (about 132 kWh/t) leaves this way.",
    "parts": [
     "elbow",
     "sleeve",
@@ -9506,7 +10002,150 @@
     ],
     [
      "#c9c0b2",
-     "Canopy-hood fume from charging and tapping"
+     "Canopy-hood fume from deslagging and tapping"
+    ]
+   ]
+  },
+  {
+   "id": "power",
+   "name": "Electricity and the arcs",
+   "note": "The furnace transformer takes the supply (for example 30 kV) down to a low voltage with a very high current (tens of kA). The current goes through copper bus bars, then water-cooled flexible cables hanging in a U so the electrodes can move, then the current-conducting arms, the copper electrode holders and the graphite electrodes, and jumps as three arcs into the steel; the bath carries it from one arc to the next. It is alternating current, so the dots only show the path. Arm, mast and electrode (about 20 t) move together: the automatic regulation keeps the arc length right, up to 30\u201335 cm/s. Example furnace (Fruehan Table 10.18, 115 t): 95 MVA transformer, 60 MW active power, 600 mm electrodes.",
+   "parts": [
+    "transformer",
+    "radiators",
+    "cable1",
+    "cable2",
+    "cable3",
+    "cleg1",
+    "cleg2",
+    "cleg3",
+    "mast1",
+    "mast2",
+    "mast3",
+    "arm1",
+    "arm2",
+    "arm3",
+    "holder1",
+    "holder2",
+    "holder3",
+    "gland1",
+    "gland2",
+    "gland3",
+    "bath",
+    "power",
+    "cur1",
+    "cur2",
+    "cur3",
+    "bathcur",
+    "elec1",
+    "elec2",
+    "elec3",
+    "arc1",
+    "arc2",
+    "arc3"
+   ],
+   "flows": [
+    "current, cable 1",
+    "current, arm and electrode 1",
+    "current, cable 2",
+    "current, arm and electrode 2",
+    "current, cable 3",
+    "current, arm and electrode 3",
+    "current through the bath"
+   ],
+   "explode": {
+    "transformer": [
+     -1.5,
+     0,
+     -1.2
+    ],
+    "radiators": [
+     -1.5,
+     0,
+     -1.2
+    ],
+    "cable1": [
+     -0.8,
+     0,
+     -0.7
+    ],
+    "cable2": [
+     -0.8,
+     0,
+     -0.7
+    ],
+    "cable3": [
+     -0.8,
+     0,
+     -0.7
+    ],
+    "cleg1": [
+     -0.8,
+     0,
+     -0.7
+    ],
+    "cleg2": [
+     -0.8,
+     0,
+     -0.7
+    ],
+    "cleg3": [
+     -0.8,
+     0,
+     -0.7
+    ],
+    "arm1": [
+     0,
+     1.4,
+     0
+    ],
+    "arm2": [
+     0,
+     1.4,
+     0
+    ],
+    "arm3": [
+     0,
+     1.4,
+     0
+    ],
+    "gland1": [
+     0,
+     0.6,
+     0
+    ],
+    "gland2": [
+     0,
+     0.6,
+     0
+    ],
+    "gland3": [
+     0,
+     0.6,
+     0
+    ],
+    "bath": [
+     0,
+     -0.6,
+     0
+    ]
+   },
+   "key": [
+    [
+     "#d7b4ff",
+     "Current path: transformer \u2192 cables \u2192 arms \u2192 holders \u2192 electrodes \u2192 arcs \u2192 bath (AC: the dots show the path, not one direction)"
+    ],
+    [
+     "#c9b6ff",
+     "The three arcs: the furnace heat comes from here"
+    ],
+    [
+     "#3b3b40",
+     "Graphite electrodes (worn away at the tip, a new section is added on top)"
+    ],
+    [
+     "#b87333",
+     "Copper: current-conducting arms and electrode holders"
     ]
    ]
   },
@@ -9519,11 +10158,16 @@
     "cable1",
     "cable2",
     "cable3",
+    "cleg1",
+    "cleg2",
+    "cleg3",
     "arm1",
     "arm2",
     "arm3",
     "burner",
     "burnerflame",
+    "slagpot",
+    "potslag",
     "lancecar",
     "lance1",
     "lance2",
@@ -9549,6 +10193,7 @@
    "flows": [
     "off-gas",
     "tapping stream",
+    "slag pouring into the pot",
     "cooling water, wall panel 1",
     "cooling water, wall panel 2",
     "cooling water, wall panel 3",
@@ -9561,9 +10206,13 @@
     "cable1": "#8a5cd6",
     "cable2": "#8a5cd6",
     "cable3": "#8a5cd6",
+    "cleg1": "#8a5cd6",
+    "cleg2": "#8a5cd6",
+    "cleg3": "#8a5cd6",
     "arm1": "#8a5cd6",
     "arm2": "#8a5cd6",
     "arm3": "#8a5cd6",
+    "potslag": "#a8835c",
     "burner": "#e0b000",
     "lancecar": "#e0b000",
     "lance1": "#e0b000",
