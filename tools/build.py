@@ -19,6 +19,8 @@ for k,f in (('whr','eaf-heat-recovery.json'),('lp','ladle-preheater.json'),('ca'
     if os.path.exists(fp): EXX[k]=json.load(open(fp))
 exx=json.dumps(EXX,separators=(',',':'),ensure_ascii=False).replace('<','\\u003c')
 p=p.replace('/*EXAMPLESX*/',exx)
+ARD=os.path.join(ROOT,'ar'); arp=sorted(d for d in os.listdir(ARD) if os.path.exists(os.path.join(ARD,d,'model.glb'))) if os.path.isdir(ARD) else []
+p=p.replace('/*ARPAGES*/',json.dumps(arp))
 p=p.replace('/*EXAMPLE8*/',ex9).replace('/*EXAMPLE7*/',ex8).replace('/*EXAMPLE6*/',ex7).replace('/*EXAMPLE5*/',ex6).replace('/*EXAMPLE4*/',ex5).replace('/*EXAMPLE3*/',ex4).replace('/*EXAMPLE*/',ex).replace('/*EXAMPLE2*/',ex2).replace('/*PROMPTEX*/',ex3).replace('/*MODEL*/',open(S+'model.js').read()).replace('/*LAYOUT*/',open(S+'layout.js').read()).replace('/*LAYOUTUI*/',open(S+'layout-ui.js').read())
 p=p.replace('{{SHEET}}',uri('sheet.jpg')).replace('{{PHOTO}}',uri('photo.jpg')).replace('{{FIG2}}',uri('fig2.jpg')).replace('{{HR}}',uri('hr-sheets.jpg'))
 open(os.path.join(ROOT,'index.html'),'w').write(p); print(len(p))
