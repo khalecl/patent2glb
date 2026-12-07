@@ -168,7 +168,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
   <div class="row modes">
     <button id="bLay" type="button" title="Building floor drawings (DWG) to an animated 3D floor">Layout → GLB</button>
     <button id="bAsm" type="button" title="Put several models together">Assembly editor</button>
-    <button id="bAR" type="button">AR on iPhone</button>
+    <button id="bAR" type="button" title="See the model on a table through an iPhone or Android phone">AR on phone</button>
     <button class="go" id="bGlb" type="button">Download .glb</button>
   </div>
 </header>
@@ -420,18 +420,18 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
 <dialog id="arDlg" aria-labelledby="arTitle">
   <form method="dialog" class="ar">
     <div class="row" style="justify-content:space-between"><h2 id="arTitle">Put it on your table</h2><button type="submit" aria-label="Close">Close</button></div>
-    <fieldset><legend>Animation in AR (Apple's viewer plays one)</legend>
+    <fieldset><legend>Animation in AR (iPhone plays the one you pick; Android can switch between them)</legend>
       <label class="chip"><input type="radio" name="arMode" value="explode" checked> Exploded view — drag Apple's timeline slider to take it apart</label>
       <label class="chip"><input type="radio" name="arMode" value="run"> Running — gas, air and water flowing, fans and valves turning (and the operating cycle, if the model has one)</label>
     </fieldset>
     <label class="f">Labels in AR<select id="arLabels"><option value="full">Tags with number and name</option><option value="num">Number tags + legend board beside the model</option><option value="none">No labels</option></select></label>
     <label class="f">Size on the table<select id="arSize"><option value="0.6">60 cm long</option><option value="0.3">30 cm long</option><option value="1.2">1.2 m long</option><option value="0">Real size</option></select></label>
-    <div id="arPhone" hidden><button class="go" id="arGo" type="button">Prepare AR</button></div>
+    <div id="arPhone" hidden><button class="go" id="arGo" type="button">Prepare AR</button><div id="arMV" hidden></div></div>
     <div id="arDesk"><div id="qrBox" class="qr"></div><p class="small" id="qrNote"></p>
       <div class="row"><input id="qrUrl" readonly aria-label="Link for the phone" style="flex:1;min-width:0"><button id="qrCopy" type="button">Copy link</button></div></div>
-    <div class="row"><button id="arUsdz" type="button">Download .usdz</button><span class="small">For AirDrop or Files on the iPhone.</span></div>
+    <div class="row"><button id="arUsdz" type="button">Download .usdz</button><span class="small">iPhone (AirDrop or Files).</span><button id="arGlb" type="button">Download AR .glb</button><span class="small">Android, or any 3D viewer.</span></div>
     <p class="status" id="arStatus" role="status"></p>
-    <p class="small">Apple's AR viewer shows the model with one animation and its own controls; the page's labels and buttons are not available inside it. Pinch to resize, twist to rotate.</p>
+    <p class="small">The phone's AR viewer shows the model with its own controls; this page's labels and buttons are not available inside it. Pinch to resize, twist to rotate. On Android, AR needs a phone with Google Play Services for AR (ARCore) and Chrome.</p>
   </form>
 </dialog>
 <script type="application/json" id="example-data">/*EXAMPLE*/</script>
@@ -442,6 +442,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
 <script type="application/json" id="example6-data">/*EXAMPLE6*/</script>
 <script type="application/json" id="example8-data">/*EXAMPLE8*/</script>
 <script type="application/json" id="examplesx-data">/*EXAMPLESX*/</script>
+<script type="application/json" id="arpages-data">/*ARPAGES*/</script>
 <script type="application/json" id="example7-data">/*EXAMPLE7*/</script>
 <script type="application/json" id="promptex-data">/*PROMPTEX*/</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
@@ -1040,6 +1041,7 @@ async function loadFloor() {
   try { data = await floorData(); renderTable(); build(); $('#pNote').textContent = FLOOR_NOTE; } catch (e) { setStatus('#bStatus', 'Office floor: ' + e.message, true); }
 }
 function showExample(which) {
+  src.exPending = which;   // the example id is confirmed after the next build (see build wrapper below)
   src.draws.forEach((d) => d.url && d.url.startsWith('blob:') && URL.revokeObjectURL(d.url)); pdfs = [];
   if (which === 'hr') { src.draws = [{ blob: b64Blob(IMG.hr), url: IMG.hr, label: 'US 4,040,477 sheets 1–4' }]; src.photo = null; $('#exThumbs').hidden = true; }
   else if (EXX[which] || which === 'gt' || which === 'pj' || which === 'pm' || which === 'eaf' || which === 'eafd' || which === 'dri' || which === 'floor') { src.draws = []; src.photo = null; $('#exThumbs').hidden = true; }
@@ -1872,6 +1874,9 @@ $('#bJson').addEventListener('click', () => save(slug() + '.parts.json', new Blo
 /* ---------- AR (Apple AR Quick Look) + QR ---------- */
 const PUBLIC_URL = 'https://khalecl.github.io/patent2glb/';
 const canAR = (() => { try { return document.createElement('a').relList.supports('ar'); } catch (e) { return false; } })();
+const isAndroid = /Android/i.test(navigator.userAgent);
+const AR_PAGES = JSON.parse($('#arpages-data').textContent);   // examples with a ready-made AR page at PUBLIC_URL + 'ar/<id>/'
+const MV_URL = 'https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js';
 const arState = { blob: null, key: '', link: null };
 const arMode = () => (document.querySelector('input[name=arMode]:checked') || {}).value || 'explode';
 const arSize = () => +$('#arSize').value;
@@ -1888,20 +1893,22 @@ async function unsqueeze(t) { return inflate(unb64u(t)); }
 function slim(d) { const c = clone(d); delete c.workspace; if (c.meta) { delete c.meta.legend; delete c.meta.notes; } c.parts.forEach((p) => { delete p.connections; if (p.confidence !== 'low') delete p.confidence; }); return c; }
 async function phoneLink() {   // -> { url, segs: [[text, QR mode], ...] }
   const tail = `&ar=${arMode()}&s=${arSize()}&l=${arLabels()}`, cur = JSON.stringify(data);
-  const ex = cur === JSON.stringify(EXAMPLE) ? 'eco' : cur === JSON.stringify(EXAMPLE2) ? 'hr' : cur === JSON.stringify(EXAMPLE3) ? 'gt' : cur === JSON.stringify(EXAMPLE4) ? 'pj' : cur === JSON.stringify(EXAMPLE5) ? 'pm' : cur === JSON.stringify(EXAMPLE6) ? 'eaf' : cur === JSON.stringify(EXAMPLE8) ? 'eafd' : cur === JSON.stringify(EXAMPLE7) ? 'dri' : Object.keys(EXX).find((k) => cur === JSON.stringify(EXX[k])) || '';
+  const ex = (src.exId && cur === src.exSnap) ? src.exId : cur === JSON.stringify(EXAMPLE) ? 'eco' : cur === JSON.stringify(EXAMPLE2) ? 'hr' : cur === JSON.stringify(EXAMPLE3) ? 'gt' : cur === JSON.stringify(EXAMPLE4) ? 'pj' : cur === JSON.stringify(EXAMPLE5) ? 'pm' : cur === JSON.stringify(EXAMPLE6) ? 'eaf' : cur === JSON.stringify(EXAMPLE8) ? 'eafd' : cur === JSON.stringify(EXAMPLE7) ? 'dri' : Object.keys(EXX).find((k) => cur === JSON.stringify(EXX[k])) || '';
+  if (ex && AR_PAGES.includes(ex) && !($('#topicSel') && $('#topicSel').value)) { const url = PUBLIC_URL + 'ar/' + ex; return { url, segs: [[url, 'Byte']], short: true }; }
   if (ex) { const url = PUBLIC_URL + '#ex=' + ex + tail; return { url, segs: [[url, 'Byte']] }; }
   if (data.assets && Object.keys(data.assets).length) return { url: '', segs: [], big: 'This model includes an imported .glb, which is far too big for a QR code. Download the .usdz and AirDrop it to the iPhone.' };
   const z = await deflate(slim(data)), head = PUBLIC_URL + '#n=' + z.length + '&a=', body = enc42(z);
   return { url: head + body + tail, segs: [[head, 'Byte'], [body, 'Alphanumeric'], [tail, 'Byte']] };
 }
 async function drawQR() {
-  const { url, segs, big } = await phoneLink(); $('#qrUrl').value = url; const box = $('#qrBox'); box.textContent = '';
+  const { url, segs, big, short } = await phoneLink(); $('#qrUrl').value = url; const box = $('#qrBox'); box.textContent = '';
   if (big) { $('#qrNote').textContent = big; return; }
   if (url.length > 3600 || typeof qrcode !== 'function') { $('#qrNote').textContent = typeof qrcode !== 'function' ? 'The QR library did not load — copy the link instead.' : `This model is too big for one QR code (${url.length} characters). Download the .usdz and AirDrop it, or open this page on the iPhone and use "Open parts JSON".`; return; }
   const q = qrcode(0, 'L'); segs.forEach(([t, m]) => q.addData(t, m));
   try { q.make(); } catch (e) { $('#qrNote').textContent = 'This model is too big for one QR code. Download the .usdz and AirDrop it, or AirDrop the link.'; return; }
   box.innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
-  $('#qrNote').textContent = `Scan with the iPhone camera. Hold the phone so the whole code fills the camera view. The model travels inside the link (${url.length} characters); nothing is uploaded. Opens the public GitHub copy of this tool.`;
+  box.style.maxWidth = short ? '240px' : ''; box.style.margin = short ? '0 auto' : '';
+  $('#qrNote').textContent = short ? 'Scan with an iPhone or Android phone camera. The short link opens a ready-made page: turn and zoom the model, then tap “View in your space” for AR. It always shows the whole model with labels; the size and animation are chosen on the phone.' : `Scan with the phone camera (iPhone or Android). Hold the phone so the whole code fills the camera view. The model travels inside the link (${url.length} characters); nothing is uploaded. Opens the public GitHub copy of this tool.`;
 }
 async function makeUSDZ(mode, size, labels) {
   const T = await import('three'), { USDZExporter } = await import('three/addons/exporters/USDZExporter.js');
@@ -1910,6 +1917,41 @@ async function makeUSDZ(mode, size, labels) {
   const clip = P2G.arClip(T, b, mode), scene = P2G.arWrap(T, b, size);
   const buf = await new USDZExporter().parseAsync(scene, { quickLookCompatible: true, animations: [clip] });
   return new Blob([buf], { type: 'model/vnd.usdz+zip' });
+}
+// AR .glb (Android Scene Viewer / WebXR, or any viewer): table size, baked labels, two animations
+function arGLBWrap(T, b, size) {
+  const bb = new T.Box3().setFromObject(b.root), c = bb.getCenter(new T.Vector3()), dim = bb.getSize(new T.Vector3());
+  const k = size > 0 ? size / Math.max(dim.x, dim.y, dim.z) : 1, w = new T.Group(), g = new T.Group();
+  w.name = (b.root.name || 'model') + ' (AR)'; g.position.set(-c.x, -bb.min.y, -c.z); g.add(b.root); w.add(g); w.scale.setScalar(k); return w;
+}
+async function makeARGLB(size, labels) {
+  const b = P2G.build(THREE, viewData(), { finSpacing: 2 });
+  P2G.addTags(THREE, b, { mode: labels, title: (data.meta && data.meta.title) || '' });
+  const ce = P2G.arClip(THREE, b, 'explode'), cr = P2G.arClip(THREE, b, 'run'); ce.name = 'Exploded view'; cr.name = 'Running';
+  const scene = arGLBWrap(THREE, b, size);
+  return new Promise((res, rej) => new THREE.GLTFExporter().parse(scene, (buf) => res(new Blob([buf], { type: 'model/gltf-binary' })), rej, { binary: true, animations: [ce, cr] }));
+}
+window.P2G_AR = { makeUSDZ, makeARGLB };
+async function prepareGLB() {
+  const key = 'glb|' + JSON.stringify(data) + '|' + arSize() + '|' + arLabels();
+  if (arState.glb && arState.glbKey === key) return arState.glb;
+  setStatus('#arStatus', 'Building the AR file…');
+  const t0 = performance.now(); arState.glb = await makeARGLB(arSize(), arLabels()); arState.glbKey = key;
+  setStatus('#arStatus', `AR file ready (${(arState.glb.size / 1048576).toFixed(1)} MB, ${((performance.now() - t0) / 1000).toFixed(1)} s).`);
+  return arState.glb;
+}
+async function androidAR() {   // in-page WebXR through <model-viewer>: works with a file made on the phone (no upload)
+  const blob = await prepareGLB();
+  await import(MV_URL);
+  const box = $('#arMV'); box.hidden = false; box.textContent = '';
+  const mv = document.createElement('model-viewer');
+  mv.setAttribute('ar', ''); mv.setAttribute('ar-modes', 'webxr scene-viewer'); mv.setAttribute('camera-controls', ''); mv.setAttribute('autoplay', '');
+  mv.setAttribute('animation-name', arMode() === 'run' ? 'Running' : 'Exploded view'); mv.setAttribute('ar-scale', 'auto');
+  mv.style.cssText = 'width:100%;height:260px;background:#1b1f24;border-radius:8px';
+  mv.src = URL.createObjectURL(blob); box.appendChild(mv);
+  await new Promise((res, rej) => { mv.addEventListener('load', res, { once: true }); mv.addEventListener('error', () => rej(new Error('the 3D viewer could not open the file')), { once: true }); });
+  mv.addEventListener('ar-status', (e) => { if (e.detail.status === 'failed') setStatus('#arStatus', 'This phone could not start AR (it needs ARCore and Chrome). You can still turn and zoom the model above.', true); });
+  arState.mv = mv; return mv;
 }
 async function prepareAR() {
   const key = JSON.stringify(data) + '|' + arMode() + '|' + arSize() + '|' + arLabels();
@@ -1924,22 +1966,23 @@ function arLink(blob) {
   const a = document.createElement('a'); a.rel = 'ar'; a.href = URL.createObjectURL(blob); a.appendChild(document.createElement('img')); a.style.display = 'none'; document.body.appendChild(a);
   arState.link = a; return a;
 }
-function resetAR() { arState.blob = null; arState.key = ''; if (canAR) { $('#arGo').textContent = 'Prepare AR'; $('#arGo').dataset.ready = ''; } }
+function resetAR() { arState.blob = null; arState.key = ''; arState.glb = null; arState.glbKey = ''; arState.mv = null; if ($('#arMV')) { $('#arMV').hidden = true; $('#arMV').textContent = ''; } if (canAR || isAndroid) { $('#arGo').textContent = 'Prepare AR'; $('#arGo').dataset.ready = ''; } }
 async function arPrepareButton() {
-  try { $('#arGo').disabled = true; await prepareAR(); $('#arGo').textContent = 'Open in AR ▸'; $('#arGo').dataset.ready = '1'; }
+  try { $('#arGo').disabled = true; if (isAndroid && !canAR) await androidAR(); else await prepareAR(); $('#arGo').textContent = 'Open in AR ▸'; $('#arGo').dataset.ready = '1'; }
   catch (e) { setStatus('#arStatus', 'Could not build the AR file: ' + e.message, true); }
   finally { $('#arGo').disabled = false; }
 }
 $('#arGo').addEventListener('click', () => {
+  if ($('#arGo').dataset.ready && arState.mv) { arState.mv.activateAR(); return; }   // Android: WebXR / Scene Viewer
   if ($('#arGo').dataset.ready && arState.blob) { arLink(arState.blob).click(); return; }   // a tap that opens Quick Look must not wait
   arPrepareButton();
 });
-document.querySelectorAll('input[name=arMode]').forEach((r) => r.addEventListener('change', () => { resetAR(); if (!canAR) drawQR(); }));
-$('#arSize').addEventListener('change', () => { resetAR(); if (!canAR) drawQR(); });
-$('#arLabels').addEventListener('change', () => { resetAR(); if (!canAR) drawQR(); });
+document.querySelectorAll('input[name=arMode]').forEach((r) => r.addEventListener('change', () => { if (isAndroid && arState.mv) { arState.mv.animationName = arMode() === 'run' ? 'Running' : 'Exploded view'; return; } resetAR(); if (!canAR) drawQR(); }));
+$('#arSize').addEventListener('change', () => { resetAR(); if (!canAR && !isAndroid) drawQR(); });
+$('#arLabels').addEventListener('change', () => { resetAR(); if (!canAR && !isAndroid) drawQR(); });
 $('#bAR').addEventListener('click', () => {
-  $('#arPhone').hidden = !canAR; $('#arDesk').hidden = canAR; setStatus('#arStatus', '');
-  if (!canAR) drawQR().catch((e) => { $('#qrNote').textContent = 'Could not make the link: ' + e.message; });
+  const phone = canAR || isAndroid; $('#arPhone').hidden = !phone; $('#arDesk').hidden = phone; setStatus('#arStatus', '');
+  if (!phone) drawQR().catch((e) => { $('#qrNote').textContent = 'Could not make the link: ' + e.message; });
   else if (!$('#arGo').dataset.ready) arPrepareButton();
   $('#arDlg').showModal();
 });
@@ -1951,6 +1994,11 @@ $('#arUsdz').addEventListener('click', async () => {
     else browserSave(name, blob, 'Saved ' + name + '.');
   } catch (e) { setStatus('#arStatus', 'Could not save: ' + ((e && e.message) || e.code), true); }
   finally { $('#arUsdz').disabled = false; }
+});
+$('#arGlb').addEventListener('click', async () => {
+  try { $('#arGlb').disabled = true; const blob = await prepareGLB(); browserSave(slug() + '-ar.glb', blob, 'Saved ' + slug() + '-ar.glb.'); }
+  catch (e) { setStatus('#arStatus', 'Could not save: ' + ((e && e.message) || e.code), true); }
+  finally { $('#arGlb').disabled = false; }
 });
 $('#fJson').addEventListener('change', async (e) => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
@@ -1981,7 +2029,7 @@ async function fromHash() {
   }
 }
 const _origBuild = build;
-build = function () { const ok = _origBuild(); resetAR(); return ok; };
+build = function () { const ok = _origBuild(); resetAR(); if (src.exPending) { src.exId = src.exPending; src.exSnap = JSON.stringify(data); src.exPending = null; } return ok; };
 
 /* ---------- imported models (.glb) used by "glb" parts ---------- */
 P2G.assetCache = P2G.assetCache || {};

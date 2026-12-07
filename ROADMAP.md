@@ -115,3 +115,8 @@ Researched from manufacturer and standards pages (API 610 types, KSB ring-sectio
 - Ghosted parts no longer show their builder sub-labels in a topic view.
 - Reset view clears the selection, Follow, "This part alone" and "Show only"; New empty starts an empty model.
 - Open: no Plant Q figures yet in the site overview; flows on the site model are small at full-site zoom.
+
+## Done — AR on Android and short links (7 Dec 2026)
+- `tools/make_ar.py` → `ar/<id>/index.html`, `model.glb`, `explode.usdz`, `run.usdz` (0.6 m, full labels) and `ar/index.html` (QR sheet). Uses the page's own exporters through `window.P2G_AR` (`makeARGLB`, `makeUSDZ`).
+- In the tool: Android path (model-viewer 4.4.0, WebXR with a file made on the phone), Download AR .glb, QR = short link for examples that have an AR page and no "Show only" topic. The loaded example is tracked by id (`src.exId`) instead of comparing the whole model.
+- Open: about 257 MB of AR files in the repo (eafd run.usdz alone is 44 MB); Scene Viewer cannot open a model made on the phone (only WebXR can); topic views have no short link yet.

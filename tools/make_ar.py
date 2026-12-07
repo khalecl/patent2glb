@@ -1,0 +1,121 @@
+"""Make the short-link AR pages: ar/<id>/index.html + model.glb (Android, 3D view) + explode.usdz / run.usdz (iPhone),
+and ar/index.html (all models with QR codes, for printing).
+Run after tools/build.py:  python3 tools/make_ar.py [id ...]     (no ids = all in MODELS)
+Uses Playwright + Chromium (swiftshader) to run the real page, so the files match what the tool itself exports.
+A model is rebuilt only when its example JSON or src/model.js changed (ar/<id>/.hash).
+Short link: https://khalecl.github.io/patent2glb/ar/<id>
+"""
+import asyncio, base64, hashlib, html, json, os, sys
+from playwright.async_api import async_playwright
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+PUBLIC = 'https://khalecl.github.io/patent2glb/'
+MV = 'https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js'
+SIZE, LABELS = 0.6, 'full'
+# id -> example JSON (the steel-course set, plus pumps and motors)
+MODELS = {'eafd': 'eaf-detailed.json', 'eaf': 'eaf-operating-cycle.json', 'dri': 'dri-plant.json', 'whr': 'eaf-heat-recovery.json',
+          'lp': 'ladle-preheater.json', 'ca': 'compressed-air.json', 'site': 'plant-q-site.json', 'pm': 'pumps-motors.json'}
+NM = os.path.join(ROOT, 'node_modules', 'three') + '/'
+# three r186 (USDZ exporter) is loaded by the page from jsDelivr; offline, point THREE186 at a local copy of the npm package
+N186 = os.environ.get('THREE186', '/home/claude/work/t186/node_modules/three') + '/'
+
+
+def page_html(id, meta, sizes):
+    t = html.escape(meta.get('title', id)); note = html.escape(meta.get('exNote') or meta.get('notes') or '')
+    src = html.escape(meta.get('source', ''))
+    keyrows = ''.join(f'<li><i style="background:{html.escape(c)}"></i>{html.escape(x)}</li>' for c, x in (meta.get('key') or []))
+    mb = lambda n: f'{sizes[n] / 1048576:.0f} MB' if sizes[n] >= 1048576 else '<1 MB'
+    return f'''<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{t} — AR</title>
+<script type="module" src="{MV}"></script>
+<style>
+*{{box-sizing:border-box}}body{{margin:0;font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#14181d;color:#e9edf1}}
+header{{padding:14px 16px 6px}}h1{{font-size:19px;margin:0 0 4px}}.sub{{color:#a9b4bf;font-size:14px;margin:0}}
+model-viewer{{width:100%;height:62vh;min-height:320px;background:#1d232a;--poster-color:#1d232a}}
+.bar{{display:flex;gap:8px;flex-wrap:wrap;padding:10px 16px}}button,.btn{{font:inherit;border:1px solid #3a4652;background:#222a33;color:#e9edf1;border-radius:10px;padding:9px 14px;text-decoration:none}}
+button.on{{background:#ff6a2a;border-color:#ff6a2a;color:#111}}#arBtn{{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:#ff6a2a;color:#111;border:0;font-weight:600;padding:12px 20px;border-radius:24px;box-shadow:0 2px 10px #0008}}
+main{{padding:0 16px 24px}}p{{margin:8px 0}}.small{{font-size:13px;color:#a9b4bf}}ul.key{{list-style:none;padding:0;margin:8px 0}}ul.key li{{display:flex;gap:8px;align-items:flex-start;margin:4px 0;font-size:14px}}
+ul.key i{{flex:0 0 14px;height:14px;border-radius:50%;margin-top:3px}}#msg{{color:#ffb38a}}details{{margin-top:10px}}
+</style></head><body>
+<header><h1>{t}</h1><p class="sub">Turn it with one finger, zoom with two (zoom in to look inside). Tap <b>View in your space</b> for AR.</p></header>
+<model-viewer id="mv" src="model.glb" ios-src="explode.usdz" ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" camera-controls touch-action="pan-y"
+  autoplay animation-name="Exploded view" shadow-intensity="1" exposure="1.05" min-camera-orbit="auto auto 0.02m" max-camera-orbit="auto auto 4m" interaction-prompt="auto" alt="{t}">
+  <button slot="ar-button" id="arBtn">View in your space (AR)</button>
+</model-viewer>
+<div class="bar"><button id="bExp" class="on" type="button">Exploded view</button><button id="bRun" type="button">Running</button><button id="bPause" type="button">Pause</button>
+<a class="btn" href="{PUBLIC}#ex={id}">Open in the full tool</a></div>
+<main>
+<p id="msg" role="status"></p>
+<p>{note}</p>
+<ul class="key">{keyrows}</ul>
+<p class="small">iPhone: AR opens in Apple's viewer and plays the animation chosen above (exploded view {mb('explode')}, running {mb('run')} to download). Android: AR needs Chrome and Google Play Services for AR (ARCore); file {mb('glb')}. The model is about {int(SIZE * 100)} cm long on the table; pinch to resize.</p>
+<details><summary class="small">Sources</summary><p class="small">{src}</p></details>
+<p class="small">Short link: <a href="{PUBLIC}ar/{id}" style="color:#9ccfff">{PUBLIC.replace('https://', '')}ar/{id}</a></p>
+</main>
+<script>
+const mv=document.getElementById('mv'),bE=document.getElementById('bExp'),bR=document.getElementById('bRun'),bP=document.getElementById('bPause'),msg=document.getElementById('msg');
+function pick(run){{mv.animationName=run?'Running':'Exploded view';mv.iosSrc=run?'run.usdz':'explode.usdz';bE.classList.toggle('on',!run);bR.classList.toggle('on',run);mv.play();bP.textContent='Pause';}}
+bE.onclick=()=>pick(false);bR.onclick=()=>pick(true);
+bP.onclick=()=>{{if(mv.paused){{mv.play();bP.textContent='Pause';}}else{{mv.pause();bP.textContent='Play';}}}};
+mv.addEventListener('ar-status',(e)=>{{if(e.detail.status==='failed')msg.textContent='This phone could not start AR. You can still turn and zoom the model here. On Android, AR needs Chrome and Google Play Services for AR.';}});
+mv.addEventListener('error',()=>{{msg.textContent='The model could not be loaded. Check the connection and reload the page.';}});
+if(!mv.canActivateAR)setTimeout(()=>{{if(!mv.canActivateAR)msg.textContent='AR is not available on this device (a computer, or a phone without AR). You can still turn and zoom the model.';}},2500);
+</script></body></html>'''
+
+
+def index_html(entries):
+    cards = ''.join(f'''<div class="card"><div class="qr" data-u="{PUBLIC}ar/{id}"></div><div><h2>{html.escape(t)}</h2>
+<p><a href="{id}/">{PUBLIC.replace('https://', '')}ar/{id}</a></p></div></div>''' for id, t in entries)
+    return f'''<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Patent2GLB — models in AR (iPhone and Android)</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<style>body{{margin:0;font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1d232a;background:#fff}}main{{max-width:900px;margin:auto;padding:20px}}
+h1{{font-size:22px}}.grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:14px}}.card{{display:flex;gap:14px;align-items:center;border:1px solid #d5dbe1;border-radius:12px;padding:12px;break-inside:avoid}}
+.qr{{flex:0 0 120px;width:120px;height:120px}}.qr svg{{width:100%;height:100%}}h2{{font-size:16px;margin:0 0 6px}}a{{color:#0b62c4}}@media print{{.np{{display:none}}}}</style></head><body><main>
+<h1>Models in AR — scan with an iPhone or Android camera</h1>
+<p class="np">Each code opens a page where the model can be turned and zoomed, then placed on a table with <b>View in your space</b>. Print this page to hand the codes out.</p>
+<div class="grid">{cards}</div></main>
+<script>document.querySelectorAll('.qr').forEach(function(b){{var q=qrcode(0,'M');q.addData(b.dataset.u);q.make();b.innerHTML=q.createSvgTag({{cellSize:4,margin:1,scalable:true}});}});</script>
+</body></html>'''
+
+
+async def main(ids):
+    mj = open(os.path.join(ROOT, 'src', 'model.js'), 'rb').read()
+    async with async_playwright() as p:
+        b = await p.chromium.launch(args=['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'])
+        for id in ids:
+            fn = MODELS[id]; raw = open(os.path.join(ROOT, 'examples', fn), 'rb').read(); meta = json.loads(raw)['meta']
+            d = os.path.join(ROOT, 'ar', id); os.makedirs(d, exist_ok=True)
+            h = hashlib.sha256(raw + mj + f'{SIZE}{LABELS}'.encode()).hexdigest()[:16]; hp = os.path.join(d, '.hash')
+            if not (os.path.exists(hp) and open(hp).read() == h and all(os.path.exists(os.path.join(d, f)) for f in ('model.glb', 'explode.usdz', 'run.usdz'))):
+                pg = await b.new_page(viewport={'width': 1200, 'height': 800}); errs = []
+                pg.on('pageerror', lambda e: errs.append(str(e)))
+                async def route(r):
+                    u = r.request.url
+                    for tag, base in (('three@0.147.0/', NM), ('three@0.186.1/', N186)):
+                        if tag in u:
+                            f = base + u.split(tag)[1]
+                            if os.path.exists(f): return await r.fulfill(path=f, content_type='application/javascript')
+                    if u.startswith('file:'): return await r.continue_()
+                    return await r.fulfill(status=200, body='', content_type='application/javascript')   # other CDN files are not needed to export
+                await pg.route('**/*', route)
+                await pg.goto('file://' + ROOT + '/index.html#ex=' + id); await pg.wait_for_function('window.P2G_AR && document.querySelector("#mStats").textContent.includes("parts")', timeout=120000)
+                await pg.wait_for_timeout(1500)
+                for name, js in (('model.glb', f'P2G_AR.makeARGLB({SIZE},"{LABELS}")'), ('explode.usdz', f'P2G_AR.makeUSDZ("explode",{SIZE},"{LABELS}")'), ('run.usdz', f'P2G_AR.makeUSDZ("run",{SIZE},"{LABELS}")')):
+                    b64 = await pg.evaluate(f'(async()=>{{const bl=await {js};const u=new Uint8Array(await bl.arrayBuffer());let s="";for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s);}})()')
+                    open(os.path.join(d, name), 'wb').write(base64.b64decode(b64))
+                await pg.close()
+                if errs: raise SystemExit(f'{id}: page errors {errs}')
+                open(hp, 'w').write(h)
+            sizes = {'glb': os.path.getsize(os.path.join(d, 'model.glb')), 'explode': os.path.getsize(os.path.join(d, 'explode.usdz')), 'run': os.path.getsize(os.path.join(d, 'run.usdz'))}
+            open(os.path.join(d, 'index.html'), 'w').write(page_html(id, meta, sizes))
+            print(id, {k: f'{v / 1048576:.1f} MB' for k, v in sizes.items()})
+        await b.close()
+    done = [i for i in MODELS if os.path.exists(os.path.join(ROOT, 'ar', i, 'model.glb'))]
+    open(os.path.join(ROOT, 'ar', 'index.html'), 'w').write(index_html([(i, json.load(open(os.path.join(ROOT, 'examples', MODELS[i])))['meta'].get('title', i)) for i in done]))
+
+
+if __name__ == '__main__':
+    asyncio.run(main(sys.argv[1:] or list(MODELS)))

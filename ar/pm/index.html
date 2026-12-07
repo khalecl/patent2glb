@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pumps, motors and a steam turbine (step 3) — AR</title>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#14181d;color:#e9edf1}
+header{padding:14px 16px 6px}h1{font-size:19px;margin:0 0 4px}.sub{color:#a9b4bf;font-size:14px;margin:0}
+model-viewer{width:100%;height:62vh;min-height:320px;background:#1d232a;--poster-color:#1d232a}
+.bar{display:flex;gap:8px;flex-wrap:wrap;padding:10px 16px}button,.btn{font:inherit;border:1px solid #3a4652;background:#222a33;color:#e9edf1;border-radius:10px;padding:9px 14px;text-decoration:none}
+button.on{background:#ff6a2a;border-color:#ff6a2a;color:#111}#arBtn{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:#ff6a2a;color:#111;border:0;font-weight:600;padding:12px 20px;border-radius:24px;box-shadow:0 2px 10px #0008}
+main{padding:0 16px 24px}p{margin:8px 0}.small{font-size:13px;color:#a9b4bf}ul.key{list-style:none;padding:0;margin:8px 0}ul.key li{display:flex;gap:8px;align-items:flex-start;margin:4px 0;font-size:14px}
+ul.key i{flex:0 0 14px;height:14px;border-radius:50%;margin-top:3px}#msg{color:#ffb38a}details{margin-top:10px}
+</style></head><body>
+<header><h1>Pumps, motors and a steam turbine (step 3)</h1><p class="sub">Turn it with one finger, zoom with two (zoom in to look inside). Tap <b>View in your space</b> for AR.</p></header>
+<model-viewer id="mv" src="model.glb" ios-src="explode.usdz" ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" camera-controls touch-action="pan-y"
+  autoplay animation-name="Exploded view" shadow-intensity="1" exposure="1.05" min-camera-orbit="auto auto 0.02m" max-camera-orbit="auto auto 4m" interaction-prompt="auto" alt="Pumps, motors and a steam turbine (step 3)">
+  <button slot="ar-button" id="arBtn">View in your space (AR)</button>
+</model-viewer>
+<div class="bar"><button id="bExp" class="on" type="button">Exploded view</button><button id="bRun" type="button">Running</button><button id="bPause" type="button">Pause</button>
+<a class="btn" href="https://khalecl.github.io/patent2glb/#ex=pm">Open in the full tool</a></div>
+<main>
+<p id="msg" role="status"></p>
+<p></p>
+<ul class="key"></ul>
+<p class="small">iPhone: AR opens in Apple's viewer and plays the animation chosen above (exploded view 16 MB, running 17 MB to download). Android: AR needs Chrome and Google Play Services for AR (ARCore); file 7 MB. The model is about 60 cm long on the table; pinch to resize.</p>
+<details><summary class="small">Sources</summary><p class="small">Generic illustration built from published layouts (API 610 OH1 / BB3, ring-section, vertical in-line; IEC 60072-1 motor frames). Not a specific patent.</p></details>
+<p class="small">Short link: <a href="https://khalecl.github.io/patent2glb/ar/pm" style="color:#9ccfff">khalecl.github.io/patent2glb/ar/pm</a></p>
+</main>
+<script>
+const mv=document.getElementById('mv'),bE=document.getElementById('bExp'),bR=document.getElementById('bRun'),bP=document.getElementById('bPause'),msg=document.getElementById('msg');
+function pick(run){mv.animationName=run?'Running':'Exploded view';mv.iosSrc=run?'run.usdz':'explode.usdz';bE.classList.toggle('on',!run);bR.classList.toggle('on',run);mv.play();bP.textContent='Pause';}
+bE.onclick=()=>pick(false);bR.onclick=()=>pick(true);
+bP.onclick=()=>{if(mv.paused){mv.play();bP.textContent='Pause';}else{mv.pause();bP.textContent='Play';}};
+mv.addEventListener('ar-status',(e)=>{if(e.detail.status==='failed')msg.textContent='This phone could not start AR. You can still turn and zoom the model here. On Android, AR needs Chrome and Google Play Services for AR.';});
+mv.addEventListener('error',()=>{msg.textContent='The model could not be loaded. Check the connection and reload the page.';});
+if(!mv.canActivateAR)setTimeout(()=>{if(!mv.canActivateAR)msg.textContent='AR is not available on this device (a computer, or a phone without AR). You can still turn and zoom the model.';},2500);
+</script></body></html>
