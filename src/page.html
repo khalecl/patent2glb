@@ -100,7 +100,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .strip img{width:84px;height:104px;object-fit:cover;object-position:top;border:1px solid var(--line);border-radius:5px;background:#fff;display:block}
 .strip figure.on img{outline:2px solid var(--gas)}
 .strip figcaption{font-size:12px;line-height:1.2;margin-top:2px;overflow-wrap:anywhere}
-.strip button{position:absolute;top:2px;right:2px;min-height:28px;width:28px;padding:0;border-radius:50%;font-size:14px;line-height:1}
+.strip button{position:absolute;top:2px;right:2px;min-height:28px;width:28px;padding:0;border-radius:50%;font-size:14px;line-height:1}.strip button.turn{right:auto;left:2px;font-size:15px}
 .thumbs figure{margin:0;flex:1}.thumbs img{width:100%;border-radius:6px;display:block;border:1px solid var(--line)}
 figcaption,.small{font-size:13px;color:var(--mute)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -226,13 +226,9 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
         <label class="f">API key (kept only in this browser)<input id="nvKey" type="password" spellcheck="false" autocomplete="off"></label>
         <label class="f">Vision model (must accept images)<select id="nvPick" aria-label="Choose a model"><option value="">Press “List models” to fill this list</option></select></label>
         <label class="f">Model name (filled by the list; you can also type one)<input id="nvModel" spellcheck="false" autocomplete="off"></label>
-        <label class="chip" title="The model reasons before answering. Slower, and it can use up the token limit before the answer; it did not improve drawing reading in our tests."><input type="checkbox" id="nvThink"> Let the model think first (slower)</label>
         <div class="row"><button id="bNvModels" type="button">List models</button><button id="bNvTest" type="button">Test connection</button></div>
       </div>
-      <label class="chip"><input type="checkbox" id="twoPass" checked> Two steps: list the reference numbers first, then the parts</label>
-      <div class="row"><label class="chip"><input type="checkbox" id="tileOn"> Read in tiles — close-ups for fine detail</label><select id="tileGrid" aria-label="Tiles per sheet"><option value="2">2 × 2 per sheet</option><option value="3">3 × 3 per sheet</option><option value="4">4 × 4 per sheet</option></select></div>
-      <p class="small" id="tileNote" hidden>Each sheet is cut into overlapping close-ups at high resolution and read one at a time, so every request stays inside the free-tier image limit. It takes one request per tile (blank tiles are skipped) and waits automatically if the provider says "too many requests". The close-up findings then guide the normal reading.</p>
-      <details id="tileWrap" hidden><summary>Close-up readings (tiles)</summary><p class="small">Merged by reference number. Correct anything wrong — this text is given to the reader with the full sheets. It is reused until you change the drawings or press "Read the tiles again".</p><textarea id="tileText" spellcheck="false"></textarea><div class="row" style="margin-top:8px"><button id="bTileAgain" type="button">Read the tiles again</button></div></details>
+      
       <div class="row"><button class="go" id="bRead" type="button">Read drawing with Claude</button><button id="bFix" type="button" disabled title="Sends the Checks list and the model back to the reader to correct">Fix it</button><button id="bStop" type="button" hidden>Stop</button></div>
       <label class="chip"><input type="checkbox" id="autoFix" checked> After reading, run one “Fix it” round automatically when there are checks</label>
       <div class="status" id="aiStatus" role="status"></div>
@@ -1085,13 +1081,26 @@ function renderStrip(sel) {
     const cap = document.createElement('figcaption'); cap.textContent = (i + 1) + '. ' + d.label; f.appendChild(cap);
     const x = document.createElement('button'); x.type = 'button'; x.textContent = '×'; x.setAttribute('aria-label', 'Remove ' + d.label);
     x.addEventListener('click', (e) => { e.stopPropagation(); if (d.url.startsWith('blob:')) URL.revokeObjectURL(d.url); src.draws.splice(i, 1); renderStrip(); });
-    f.appendChild(x); f.tabIndex = 0;
+    f.appendChild(x);
+    const tr = document.createElement('button'); tr.type = 'button'; tr.className = 'turn'; tr.textContent = '↻'; tr.title = 'Turn this sheet a quarter turn clockwise. Turn sheets printed on their side upright before reading: the AI reads upright sheets much better.'; tr.setAttribute('aria-label', 'Turn ' + d.label + ' clockwise');
+    tr.addEventListener('click', async (e) => { e.stopPropagation(); tr.disabled = true; try { await turnSheet(d); } catch (er) { setStatus('#aiStatus', 'Could not turn the sheet: ' + er.message, true); } renderStrip(i); });
+    f.appendChild(tr); f.tabIndex = 0;
     const show = () => renderStrip(i); f.addEventListener('click', show); f.addEventListener('keydown', (e) => { if (e.key === 'Enter') show(); });
     st.appendChild(f);
   });
   $('#srcImg').src = src.draws[shown] ? src.draws[shown].url : '';
   $('#drawCount').textContent = src.draws.length ? `${src.draws.length} sheet${src.draws.length > 1 ? 's' : ''} will be sent to the reader${src.photo ? ' + 1 photo' : ''}.` : 'No drawings yet.';
   $('#bClear').hidden = !src.draws.length || src.isExample;
+}
+async function turnBlob(blob, q) {
+  const b = await createImageBitmap(blob), c = document.createElement('canvas'), odd = q % 2 === 1; c.width = odd ? b.height : b.width; c.height = odd ? b.width : b.height;
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.translate(c.width / 2, c.height / 2); x.rotate(q * Math.PI / 2); x.drawImage(b, -b.width / 2, -b.height / 2);
+  return new Promise((res) => c.toBlob(res, 'image/png'));
+}
+async function turnSheet(d) {
+  d.blob = await turnBlob(d.blob, 1); d.turn = ((d.turn || 0) + 1) % 4;
+  if (d.file) d.file = await turnBlob(d.file, 1);
+  if (d.url.startsWith('blob:')) URL.revokeObjectURL(d.url); d.url = URL.createObjectURL(d.blob);
 }
 function leaveExample() { if (!src.isExample) return; src.draws = []; src.photo = null; src.isExample = false; $('#exThumbs').hidden = true; }
 async function addPdfPages(entry) {
@@ -1175,7 +1184,7 @@ const use = (n) => (window.claude && typeof window.claude.use === 'function' ? w
 /* reader choice + AI provider settings (stored only in this browser) */
 /* providers: OpenAI-compatible /chat/completions (or Anthropic /messages). imgKB = largest inline image we send. */
 const PROVIDERS = {
-  nvidia: { name: 'NVIDIA build (free tier)', base: 'https://nvidia-proxy.khaled-mohamed-rady.workers.dev/v1', model: 'nvidia/nemotron-3.5-super-vl-120b-a12b', imgKB: 175, kw: true, note: 'Free endpoints at build.nvidia.com. Browsers cannot call NVIDIA directly, so calls go through your Cloudflare proxy. Images are kept under ~175 KB each — use "Read in tiles" for fine detail.' },
+  nvidia: { name: 'NVIDIA build (free tier)', base: 'https://nvidia-proxy.khaled-mohamed-rady.workers.dev/v1', model: 'nvidia/nemotron-3.5-super-vl-120b-a12b', imgKB: 175, kw: true, note: 'Free endpoints at build.nvidia.com. Browsers cannot call NVIDIA directly, so calls go through your Cloudflare proxy. Images are kept under ~175 KB each.' },
   openrouter: { name: 'OpenRouter', base: 'https://openrouter.ai/api/v1', model: '', imgKB: 1500, note: 'One key for many vendors’ models, including some free ones. Pick a model whose input includes images.' },
   gemini: { name: 'Google Gemini (OpenAI-compatible)', base: 'https://generativelanguage.googleapis.com/v1beta/openai', model: '', imgKB: 1500, note: 'Key from Google AI Studio. Uses Google’s OpenAI-compatible endpoint.' },
   groq: { name: 'Groq', base: 'https://api.groq.com/openai/v1', model: '', imgKB: 900, note: 'Fast; choose a vision model from "List models".' },
@@ -1196,8 +1205,8 @@ let nv = Object.assign({}, NV_DEF);
 const PV = () => PROVIDERS[nv.prov] || PROVIDERS.custom, pvName = () => PV().name.replace(/ \(.*\)$/, '');
 Object.keys(PROVIDERS).forEach((k) => { const o = document.createElement('option'); o.value = k; o.textContent = PROVIDERS[k].name; $('#nvProv').appendChild(o); });
 function loadProv(k) {
-  const d = PROVIDERS[k] || PROVIDERS.custom; nv = Object.assign({ prov: k, base: d.base, key: '', model: d.model, think: false }, profiles[k] || {}, { prov: k });
-  $('#nvProv').value = k; $('#nvBase').value = nv.base; $('#nvKey').value = nv.key; $('#nvModel').value = nv.model; $('#nvThink').checked = !!nv.think;
+  const d = PROVIDERS[k] || PROVIDERS.custom; nv = Object.assign({ prov: k, base: d.base, key: '', model: d.model }, profiles[k] || {}, { prov: k, think: false }); // thinking: removed — in tests it only stalled the free tier
+  $('#nvProv').value = k; $('#nvBase').value = nv.base; $('#nvKey').value = nv.key; $('#nvModel').value = nv.model;
   $('#nvKey').placeholder = d.nokey ? 'not needed' : k === 'nvidia' ? 'nvapi-…' : 'paste your key'; $('#nvNote').textContent = d.note || '';
   fillPick(nv.models || [], nv.vis || []);
 }
@@ -1212,12 +1221,12 @@ function fillPick(list, vis) {
   if (cur && !list.includes(cur)) add(sel, cur, cur + ' (typed — not in the list)');
   sel.value = cur;
 }
-function saveProv() { nv = Object.assign(nv, { base: $('#nvBase').value.trim().replace(/\/+$/, ''), key: $('#nvKey').value.trim(), model: $('#nvModel').value.trim(), think: $('#nvThink').checked }); profiles[nv.prov] = Object.assign({}, nv); store.set('p2g.ai', JSON.stringify(Object.assign(profiles, { _last: nv.prov }))); }
+function saveProv() { nv = Object.assign(nv, { base: $('#nvBase').value.trim().replace(/\/+$/, ''), key: $('#nvKey').value.trim(), model: $('#nvModel').value.trim(), think: false }); profiles[nv.prov] = Object.assign({}, nv); store.set('p2g.ai', JSON.stringify(Object.assign(profiles, { _last: nv.prov }))); }
 loadProv(PROVIDERS[profiles._last] ? profiles._last : 'nvidia');
 $('#nvPick').addEventListener('change', () => { if ($('#nvPick').value) { $('#nvModel').value = $('#nvPick').value; saveProv(); $('#nvModel').dispatchEvent(new Event('change')); } });
 $('#nvModel').addEventListener('change', () => fillPick(nv.models || [], nv.vis || []));
 $('#nvProv').addEventListener('change', () => { loadProv($('#nvProv').value); profiles._last = nv.prov; store.set('p2g.ai', JSON.stringify(profiles)); readerUI(); });
-['nvBase', 'nvKey', 'nvModel', 'nvThink'].forEach((id) => $('#' + id).addEventListener('change', () => { saveProv(); readerUI(); }));
+['nvBase', 'nvKey', 'nvModel'].forEach((id) => $('#' + id).addEventListener('change', () => { saveProv(); readerUI(); }));
 const savedReader = store.get('p2g.reader');
 if (savedReader === 'nvidia' || savedReader === 'claude') $('#reader').value = savedReader;
 function readerUI() {
@@ -1242,25 +1251,55 @@ function legendPrompt(hints, hasPhoto, nDraw, tiled) {
   return `You read engineering and patent drawings. This is step 1 of 2: build the REFERENCE LEGEND only.
 ${sheetsLine(nDraw, tiled, hasPhoto)}
 ${notesBlock()}
-Find every reference numeral or letter that is actually written on these drawings or text pages. For each, give the name the document itself uses; text pages often say it directly ("a coil 11"). Copy numbers only from the images — none are given in these instructions.
+Find every reference numeral or letter that is actually written on these drawings or text pages. Copy numbers only from the images — none are given in these instructions.
+For each numeral:
+1. FOLLOW ITS LEADER LINE from the numeral to the end (an arrowhead, a dot, or the line touching an outline). The part is the object at the END of the line, not the object printed next to the numeral. A numeral with an arrow and no line touching anything names a whole assembly or an area.
+2. "what": describe in a few plain words the object drawn at that end ("round tube end at the upper-left corner of the coil", "small box with a dial", "pipe running along the bottom").
+3. "name": the name the document uses. Text pages and the user's notes often say it directly ("a coil 11"). If no text names it, give your best engineering name and end it with " (guess)".
+4. "sheet": which image it is on (1 = first image). "fig": the figure name (FIG. 2), or "" if none.
+5. "box": the object's outline on a 0–1000 grid laid over that whole image: [left, top, right, bottom], 0,0 = top-left corner, 1000,1000 = bottom-right corner. Box the object the line points at, not the numeral. For a long pipe or wall, box its whole visible run.
+Also list each figure in "views", with what kind of view it is:
+"side" (side or front elevation: vertical lines stay vertical and horizontal lines stay horizontal, even if shading or a little depth is drawn), "plan" (seen from above), "section" (a cut), "perspective" (a true 3D picture: box-shaped parts show their top AND a side, with edges sloping away at an angle), "flowsheet" (a schematic diagram), or "text". Most patent figures are "side" or "section"; choose "perspective" only when edges clearly slope away.
 If the drawing has NO reference numbers but writes the part names on it (a flowsheet or labelled diagram), make one entry per labelled item: ref "L1", "L2", … in reading order (top-left to bottom-right) and the label text exactly as written as the name.
 Return ONLY one JSON object, no prose, no code fences:
-{"title": "short name of the invention", "source": "patent number and figures if visible", "legend": [{"ref": "<number or letter as printed>", "name": "<name used in the document>", "physical": true}], "flows": "1–3 sentences: what flows where and in which direction, using the reference numbers"}
+{"title": "short name of the invention", "source": "patent number and figures if visible", "views": [{"sheet": 1, "fig": "FIG. 2", "kind": "side", "box": [0,0,1000,1000]}], "legend": [{"ref": "<number or letter as printed>", "name": "<name>", "what": "<object at the end of the leader line>", "sheet": 1, "fig": "FIG. 2", "box": [left, top, right, bottom], "physical": true}], "flows": "1–3 sentences: what flows where and in which direction, using the reference numbers"}
 Set "physical": false for numbers that are not separate parts (the whole apparatus, an area, a passage, a line of section, a direction).
-If you cannot read a name, write "?" — never invent a number or a name. List each number once, sorted.
+Never invent a number. List each number once, sorted; if it appears in several figures, give the figure where the object is clearest.
 ${hints ? '\nThe user adds: ' + hints : ''}`;
 }
-function legendLines(lg) { return (lg.items || []).map((x) => `${x.ref} — ${x.name}${x.physical === false ? ' (not a part)' : ''}`).join('\n'); }
+/* ---------- step 1 positions: boxes on a 0–1000 grid over each sheet ---------- */
+function gridBox(b) { if (!Array.isArray(b) || b.length < 4) return null; let q = b.slice(0, 4).map(Number); if (!q.every(Number.isFinite)) return null; if (q.every((v) => v >= 0 && v <= 1.001)) q = q.map((v) => v * 1000); q = [Math.min(q[0], q[2]), Math.min(q[1], q[3]), Math.max(q[0], q[2]), Math.max(q[1], q[3])].map((v) => Math.max(0, Math.min(1000, v))); return q[2] - q[0] < 1 && q[3] - q[1] < 1 ? null : q; }
+function legendItem(x) {
+  const it = { ref: String(x.ref).trim(), name: String(x.name || '?').trim(), physical: x.physical !== false };
+  if (x.what) it.what = String(x.what).trim().slice(0, 120);
+  if (x.fig) it.fig = String(x.fig).trim();
+  it.sheet = Math.max(1, Math.round(+x.sheet) || 1);
+  const b = gridBox(x.box); if (b) it.box = b;
+  return it;
+}
+async function sheetSizes() { const out = []; for (const d of src.draws) { try { const b = await createImageBitmap(d.blob); out.push([b.width, b.height]); b.close && b.close(); } catch (e) { out.push(null); } } return out; }
+let lastAskTiled = false;
+function viewKind(lg, it) {
+  const vs = (lg.views || []).filter((v) => v.sheet === it.sheet), norm = (f) => String(f || '').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/^FIGURE/, 'FIG');
+  const v = vs.find((x) => it.fig && norm(x.fig) === norm(it.fig)) || (vs.length === 1 ? vs[0] : null);
+  return v ? v.kind : '';
+}
+function legendWhere(lg, it) {
+  if (!it.box) return '';
+  const k = viewKind(lg, it), b = it.box.map(Math.round);
+  return ` {sheet ${it.sheet}${it.fig ? ', ' + it.fig : ''}${k ? ' (' + k + ' view)' : ''}, at ${b[0]}–${b[2]} across, ${b[1]}–${b[3]} down}`;
+}
+function legendLines(lg) { return (lg.items || []).map((x) => `${x.ref} — ${x.name}${x.what ? ' [' + x.what + ']' : ''}${x.physical === false ? ' (not a part)' : ''}`).join('\n'); }
 function parseLegend(text, flows) {
   const items = [];
-  String(text || '').split('\n').forEach((line) => { const m = line.match(/^\s*([^\s—–:-][^—–:]*?)\s*[—–:-]+\s*(.+?)\s*$/); if (!m) return; const notPart = /\(not a part\)\s*$/i.test(m[2]); items.push({ ref: m[1].trim(), name: m[2].replace(/\(not a part\)\s*$/i, '').trim(), physical: !notPart }); });
+  String(text || '').split('\n').forEach((line) => { const m = line.match(/^\s*([^\s—–:-][^—–:]*?)\s*[—–:-]+\s*(.+?)\s*$/); if (!m) return; const notPart = /\(not a part\)\s*$/i.test(m[2]); let nm = m[2].replace(/\(not a part\)\s*$/i, '').trim(), what = ''; const w = /\s*\[([^\]]*)\]\s*$/.exec(nm); if (w) { what = w[1].trim(); nm = nm.slice(0, w.index).trim(); } const it = { ref: m[1].trim(), name: nm, physical: !notPart }; if (what) it.what = what; items.push(it); });
   return { items, flows: String(flows || '').trim() };
 }
 function notesBlock() { const n = $('#notes').value.trim(); return n ? `\nDESCRIPTION / NOTES FROM THE USER (text from the document or the user's own notes). Trust these names, numbers and sizes over guesses from the images:\n${n.slice(0, 20000)}\n` : ''; }
 function promptFor(hints, hasPhoto, nDraw, tiled, legend, scope) {
   const lgText = legend && legend.items && legend.items.length ? `
-REFERENCE LEGEND (from step 1, checked by the user). Use exactly these reference numbers with these names. Make a part for every physical number (several parts may share a number only when they are the same thing, e.g. two duct sections D). Do not use numbers that are not in this list.
-${legendLines(legend)}${legend.flows ? '\nWhat flows where: ' + legend.flows : ''}
+REFERENCE LEGEND (from step 1, checked by the user). Use exactly these reference numbers with these names. Make a part for every physical number (several parts may share a number only when they are the same thing, e.g. two duct sections D). Do not use numbers that are not in this list. Text in [ ] says what the leader line points at; text in { } says where that object is on the sheet, on a 0–1000 grid (across from the left, down from the top). Use these places for the layout: parts that are side by side, above or below each other on the sheet must be so in your model too. After you answer, the builder moves parts to these measured places, so make sizes match what is drawn.
+${legend.items.map((x) => legendLines({ items: [x] }) + legendWhere(legend, x)).join('\n')}${legend.flows ? '\nWhat flows where: ' + legend.flows : ''}
 ` : '';
   return `You read 2D engineering and patent drawings and turn them into a parts list for a parametric 3D builder of process equipment (ducts, heat-exchanger coils, headers, piping, valves, blowers, louvers, control boxes).
 ${sheetsLine(nDraw, tiled, hasPhoto)} Combine all views into ONE consistent 3D layout: take depth from plan and section views, and part names from the text.
@@ -1268,6 +1307,10 @@ ${scope || ''}${notesBlock()}${lgText}
 Return ONLY one JSON object, no prose and no code fences, with keys "meta", "parts", "flows".
 
 Conventions: metres; +Y is up; the drawing sheet's horizontal is X and vertical is Y; +Z points out of the sheet toward the viewer. Put the main equipment near the origin. Where the drawing gives no dimension, estimate realistic sizes for this kind of equipment — measure positions from THIS drawing. "pos" is the part centre.
+MEASURE, DO NOT INVENT. First pick the largest part and give it a realistic width in metres; that sets the scale. Then place every other part where it is drawn relative to it, at the same scale: left of it on the sheet → smaller x; higher on the sheet → larger y. Keep the drawn proportions (a part drawn half as wide as the coil is half as wide).
+ONE VIEW ONLY (a single side or front view and no plan or section): the drawing shows x and y but not depth. Put every part at z = 0 (its centre in the drawing plane) unless the drawing shows it is in front or behind (hidden dashed lines = behind). Give depths (the z size) from typical proportions: ducts, casings and coils are about as deep as they are wide unless the text says otherwise; boxes, valves and controllers are small. Two things drawn overlapping are either one inside the other (a coil inside its casing) or one in front of the other; say which in meta.notes.
+PERSPECTIVE / ISOMETRIC / OBLIQUE PICTURE (a 3D-looking drawing): the sheet's horizontal is NOT the X axis. Find the three edge directions of the main box-shaped part: vertical lines are Y; the two sets of receding parallel lines are X and Z (in isometric they slope about 30° up to the right and up to the left). Measure lengths along those directions, not across the sheet. A part drawn further up-and-back along a receding line is further back (smaller z), not higher. If the sheet is printed turned on its side (text runs up the page), turn it upright first.
+Several views (side + plan + section): take x from any of them, y from side views and sections, z from the plan; the same reference numeral is the same part in every view.
 
 PIPES: do not give coordinates. Give params.from and params.to as "partId.port"; the builder routes the pipe with elbows so it always meets the parts. Ports: header → "end+", "end-"; valve3 → its port names (in1, in2, out); pipe → "start", "end", "mid" (mid makes a tee); finned_coil → "in", "out"; every part also has "top", "bottom", "left", "right", "front", "back". Writing just "partId" lets the builder pick the nearest port. Optional params.via: [[x,y,z], …] waypoints. A pipe that comes from or leaves to outside the drawing connects to an arrow part placed where it leaves. Two pipes may join each other ("p1.end").
 
@@ -1470,8 +1513,20 @@ function extractJSON(t) {
   if (a < 0) throw new Error('no JSON object');
   const b = body.lastIndexOf('}');
   if (b > a) { try { return { value: JSON.parse(body.slice(a, b + 1)), salvaged: false }; } catch (e) { /* try a bracket repair, then salvage */ } }
-  try { return { value: JSON.parse(fixClosers(body.slice(a))), salvaged: false }; } catch (e) { /* fall through to salvage */ }
-  return salvageJSON(body.slice(a));
+  if (b > a) { try { return { value: JSON.parse(repairJSON(body.slice(a, b + 1))), salvaged: false }; } catch (e) { /* next */ } }
+  try { return { value: JSON.parse(fixClosers(body.slice(a))), salvaged: false }; } catch (e) { /* next */ }
+  try { return { value: JSON.parse(fixClosers(repairJSON(body.slice(a)))), salvaged: false }; } catch (e) { /* fall through to salvage */ }
+  return salvageJSON(repairJSON(body.slice(a)));
+}
+// small slips that smaller models make: "plain:true, unquoted keys, trailing commas, single-quoted strings, NaN
+function repairJSON(t) {
+  return String(t)
+    .replace(/"([A-Za-z_][\w-]*):\s*(true|false|null|-?\d[\d.eE+-]*|"|\[|\{)/g, '"$1":$2')
+    .replace(/([{,]\s*)([A-Za-z_][\w-]*)\s*:/g, '$1"$2":')
+    .replace(/([{,\[]\s*)'([^'"\\]*)'(?=\s*[:,\]}])/g, '$1"$2"')
+    .replace(/:\s*'([^'"\\]*)'/g, ':"$1"')
+    .replace(/\b(NaN|undefined|Infinity)\b/g, 'null')
+    .replace(/,(\s*[}\]])/g, '$1');
 }
 async function smallJpeg(blob, maxLen) {
   const bmp = await createImageBitmap(blob); let side = Math.min(1600, Math.max(bmp.width, bmp.height)), q = 0.85, url = '';
@@ -1489,7 +1544,7 @@ function nvError(status, body) {
     status === 404 && /function/i.test(b) ? 'This model has no free endpoint for your key (404 "Function not found"). Pick another vision model.' :
     status === 404 ? who + ' does not know this model or address (404). Use "List models", or check the base URL.' :
     status === 410 ? who + ' has retired this model (410). Pick another vision model.' :
-    status === 413 || /too large|payload/i.test(b) ? 'The image is too large for ' + who + ' (' + status + '). Try "Read in tiles".' :
+    status === 413 || /too large|payload/i.test(b) ? 'The image is too large for ' + who + ' (' + status + '). Send fewer sheets, or crop the sheet to the figure you need.' :
     status === 429 ? who + ' rate limit (429) — wait a minute and retry.' :
     who + ' error ' + status + ': ' + b);
   e.status = status; return e;
@@ -1583,14 +1638,15 @@ async function readWithNvidia(makePrompt, signal, what) {
   const sheets = []; for (let i = 0; i < n; i++) { setStatus('#aiStatus', `Preparing sheet ${i + 1} of ${n} for ${pvName()}…`); sheets.push(await smallJpeg(blobs[i], per)); }
   const photo = src.photo ? await smallJpeg(src.photo, Math.round(lim * 0.7)) : null;
   const progress = (t, rsn) => setStatus('#aiStatus', t ? `${nv.model} is writing the ${what}… ${t.length.toLocaleString()} characters` : rsn ? `${nv.model} is thinking… ${rsn.toLocaleString()} characters of reasoning` : `${nv.model} is reading ${n} sheet(s) for the ${what}… (free tier can queue for a minute)`);
-  const ask = (imgs, tiled, withPhoto) => nvChat([{ type: 'text', text: makePrompt(withPhoto, n, tiled) }].concat(imgs.map((u) => ({ type: 'image_url', image_url: { url: u } })), withPhoto ? [{ type: 'image_url', image_url: { url: photo } }] : []), { signal, onText: progress });
+  const ask = (imgs, tiled, withPhoto) => nvChat([{ type: 'text', text: makePrompt(withPhoto, n, tiled) }].concat(imgs.map((u) => ({ type: 'image_url', image_url: { url: u } })), withPhoto ? [{ type: 'image_url', image_url: { url: photo } }] : []), { signal, onText: progress, retry429: true, onWait: (k) => setStatus('#aiStatus', `${pvName()} says "too many requests" — waiting ${k} s, then trying again…`) });
   const refused = (e) => e.status && e.status >= 400 && e.status < 500 && ![401, 403, 404, 410, 429].includes(e.status);
+  lastAskTiled = false;
   if (n + (photo ? 1 : 0) === 1) return ask(sheets, false, !!photo);
   try { return await ask(sheets, false, !!photo); }
   catch (e) {
     if (!refused(e)) throw e;
     setStatus('#aiStatus', `The model accepts fewer images — tiling the ${n} sheet(s) into one picture and retrying…`);
-    const one = n > 1 ? await smallJpeg(await tile(blobs), lim) : sheets[0];
+    const one = n > 1 ? await smallJpeg(await tile(blobs), lim) : sheets[0]; lastAskTiled = n > 1;
     return ask([one], n > 1, false);
   }
 }
@@ -1610,28 +1666,97 @@ function showAnswer(ans, by) {
   $('#ansInfo').textContent = `${by}: ${String(ans.text || '').length.toLocaleString()} characters of answer` + (ans.reasonChars ? `, ${ans.reasonChars.toLocaleString()} characters of thinking` : '') + (ans.finish ? ` · finish reason: ${ans.finish}` : '') + '.';
   $('#ansText').value = content || (ans.reasoning ? '[No answer text — the model only produced thinking. Its last thinking:]\n…' + ans.reasoning.slice(-3000) : String(ans.text || '(empty)'));
 }
+/* ---------- place parts where step 1 found them on the sheets ----------
+   side / front / section / flowsheet views give x and y; plan views give x and z.
+   Scale = the model's own sizes against the drawn sizes; the largest part keeps the model's position. */
+const PLACE_SKIP = new Set(['pipe', 'arrow', 'flame']), PLACE_SIZED = new Set(['box', 'casing', 'duct', 'finned_coil', 'louver']);
+function placeFromDrawing(obj, lg) {
+  if (!lg || !Array.isArray(lg.items) || !Array.isArray(lg.sheets)) return null;
+  const tmpl = (P2G.TEMPLATES || {}), byRef = new Map();
+  obj.parts.forEach((p) => { const r = String(p.ref || '').trim(); if (!r || PLACE_SKIP.has(p.type) || tmpl[p.type] || (p.params && p.params.parent)) return; if (!byRef.has(r)) byRef.set(r, []); byRef.get(r).push(p); });
+  const oneSheet = lg.sheets.length === 1, groups = new Map();
+  lg.items.forEach((it) => {
+    const ps = byRef.get(it.ref); if (!it.box || !ps || ps.length !== 1) return;
+    const dim = lg.sheets[(it.sheet || 1) - 1]; if (!dim) return;
+    let k = viewKind(lg, it); if (!k && oneSheet && !(lg.views || []).some((v) => v.kind === 'perspective')) k = 'side';
+    const plan = /plan|top/.test(k), elev = /side|front|elev|section|flow|schem/.test(k); if (!plan && !elev) return;
+    const key = (plan ? 'P' : 'E') + '|' + it.sheet + '|' + (it.fig || ''); if (!groups.has(key)) groups.set(key, { plan, sheet: it.sheet, fig: it.fig || '', list: [] });
+    const [W, H] = dim, b = it.box, u0 = b[0] / 1000 * W, u1 = b[2] / 1000 * W, v0 = b[1] / 1000 * H, v1 = b[3] / 1000 * H;
+    groups.get(key).list.push({ p: ps[0], cu: (u0 + u1) / 2, cv: (v0 + v1) / 2, bw: u1 - u0, bh: v1 - v0, W, H });
+  });
+  const before = new Map(obj.parts.map((p) => [p.id, p.pos.slice()])), done = new Set(), doneZ = new Set(), used = [];
+  const med = (a) => { const b = a.slice().sort((x, y) => x - y); return b.length ? b[Math.floor(b.length / 2)] : NaN; };
+  [...groups.values()].sort((a, b) => (a.plan - b.plan) || (b.list.length - a.list.length)).forEach((g) => {
+    const L = g.list; if (L.length < 2) return;
+    const dIdx = g.plan ? 2 : 1, ratios = [];
+    L.forEach((e) => { if (!PLACE_SIZED.has(e.p.type)) return; const sz = e.p.size; if (e.bw > e.W * 0.01 && sz[0] > 0) ratios.push(sz[0] / e.bw); if (e.bh > e.H * 0.01 && sz[dIdx] > 0) ratios.push(sz[dIdx] / e.bh); });
+    let sc = med(ratios);
+    if (!(sc > 0)) { // fit the model's own spacing
+      const mu = L.reduce((a, e) => a + e.cu, 0) / L.length, mv = L.reduce((a, e) => a + e.cv, 0) / L.length, mx = L.reduce((a, e) => a + e.p.pos[0], 0) / L.length, my = L.reduce((a, e) => a + e.p.pos[dIdx], 0) / L.length, sg = g.plan ? 1 : -1;
+      let num = 0, den = 0; L.forEach((e) => { num += (e.cu - mu) * (e.p.pos[0] - mx) + (e.cv - mv) * sg * (e.p.pos[dIdx] - my); den += (e.cu - mu) ** 2 + (e.cv - mv) ** 2; });
+      sc = den > 0 ? num / den : NaN;
+      if (!(sc > 0)) { const span = Math.max(...L.map((e) => e.cu)) - Math.min(...L.map((e) => e.cu)); sc = span > 0 ? 4 / span : NaN; }
+    }
+    if (!(sc > 0) || sc * Math.max(L[0].W, L[0].H) > 500) return;
+    // anchor: a part already placed by another view, else the largest drawn part
+    const placedBefore = L.filter((e) => done.has(e.p.id)), pool = placedBefore.length ? placedBefore : L, A = pool.reduce((a, e) => (e.bw * e.bh > a.bw * a.bh ? e : a));
+    const ax = A.p.pos[0], ad = A.p.pos[dIdx];
+    L.forEach((e) => {
+      const p = e.p, x = ax + (e.cu - A.cu) * sc, d = g.plan ? ad + (e.cv - A.cv) * sc : ad - (e.cv - A.cv) * sc;
+      if (g.plan) { if (!done.has(p.id)) p.pos[0] = +x.toFixed(3); if (doneZ.has(p.id)) return; p.pos[2] = +d.toFixed(3); doneZ.add(p.id); }
+      else { if (done.has(p.id)) return; p.pos[0] = +x.toFixed(3); p.pos[1] = +d.toFixed(3); done.add(p.id); }
+      if (PLACE_SIZED.has(p.type) && e.bw > e.W * 0.01 && e.bh > e.H * 0.01) { while (p.size.length < 3) p.size.push(p.size[p.size.length - 1] || 0.3); p.size[0] = +(e.bw * sc).toFixed(3); p.size[dIdx] = +(e.bh * sc).toFixed(3); }
+    });
+    used.push((g.fig || 'sheet ' + g.sheet) + (g.plan ? ' (plan)' : ''));
+  });
+  const moved = obj.parts.filter((p) => before.get(p.id).some((v, k) => Math.abs(v - p.pos[k]) > 1e-6));
+  if (!moved.length) return null;
+  // things the model placed near a moved part (arrows, unnumbered parts, route points) move with it
+  const anchors = moved.map((p) => ({ from: before.get(p.id), d: p.pos.map((v, k) => v - before.get(p.id)[k]) }));
+  const shiftOf = (pt) => { let best = null, bd = Infinity; anchors.forEach((a) => { const dd = (a.from[0] - pt[0]) ** 2 + (a.from[1] - pt[1]) ** 2 + (a.from[2] - pt[2]) ** 2; if (dd < bd) { bd = dd; best = a; } }); return best ? best.d : [0, 0, 0]; };
+  const movedIds = new Set(moved.map((p) => p.id));
+  obj.parts.forEach((p) => {
+    if (movedIds.has(p.id)) return;
+    if (p.type === 'pipe') {
+      const ends = [p.params.from, p.params.to].map((v) => String(v || '').split('.')[0]);
+      if (p.params.via && ends.some((id) => movedIds.has(id))) delete p.params.via;
+      if (Array.isArray(p.params.points)) p.params.points = p.params.points.map((q) => { const d = shiftOf(q); return q.map((v, k) => +(v + d[k]).toFixed(3)); });
+      return;
+    }
+    if (p.params && p.params.parent) return; // children follow their parent
+    const d = shiftOf(p.pos); p.pos = p.pos.map((v, k) => +(v + d[k]).toFixed(3));
+  });
+  ((obj.flows && obj.flows.water) || []).forEach((r) => { if (Array.isArray(r.points)) r.points = r.points.map((q) => { const d = shiftOf(q); return q.map((v, k) => +(+v + d[k]).toFixed(3)); }); });
+  ((obj.flows && Array.isArray(obj.flows.gas) ? obj.flows.gas : []) || []).forEach((g) => { if (Array.isArray(g.box) && g.box.length === 2) { const d = shiftOf(g.box[0].map((v, k) => (v + g.box[1][k]) / 2)); g.box = g.box.map((q) => q.map((v, k) => +(v + d[k]).toFixed(3))); } });
+  return { count: movedIds.size, views: used };
+}
 function applyAnswer(text, by, finish, lg) {
   let ex;
   try { ex = extractJSON(text); }
   catch (e) {
     $('#ansWrap').open = true;
     const err = new Error(finish === 'length'
-      ? `${by} hit its token limit before writing the parts list. ` + (nv.think ? 'Untick "Let the model think", then read again.' : 'This model kept thinking even with thinking switched off — read again, send fewer sheets, or try another vision model.') + ' The raw answer is under "Last answer".'
+      ? `${by} hit its token limit before writing the parts list. ` + 'The model kept thinking instead of answering — read again, send fewer sheets, or try another vision model.' + ' The raw answer is under "Last answer".'
       : `${by} did not return a parts list (${e.message}). See "Last answer" below — fix the JSON there and press "Use this answer", or read again with hints.`);
     err.noJson = true; throw err;
   }
   const obj = normalize(ex.value);
-  if (lg && lg.items && lg.items.length) obj.meta.legend = { items: lg.items, flows: lg.flows || '' };
+  if (lg && lg.items && lg.items.length) { obj.meta.legend = { items: lg.items, flows: lg.flows || '' }; if (lg.views) obj.meta.legend.views = lg.views; if (lg.sheets) obj.meta.legend.sheets = lg.sheets; }
   if (!obj.parts.length) { const err = new Error(`${by}'s answer had no parts. See "Last answer" below.`); err.noJson = true; throw err; }
+  obj.parts.forEach((p) => { if (p.type === 'header' && p.size.length >= 2 && p.size[1] > p.size[0]) p.size = [p.size[1], p.size[0]].concat(p.size.slice(2)); }); // [length, diameter] swapped
+  let placed = null; { try { placed = placeFromDrawing(obj, lg); } catch (e) { console.warn('placement skipped', e); } }
+  if (placed) obj.meta.notes = (obj.meta.notes ? obj.meta.notes + ' ' : '') + `Positions of ${placed.count} parts were measured from the drawing (${placed.views.join(', ')}).`;
   data = obj; renderTable(); markDirty(); build();
   const low = obj.parts.filter((p) => p.confidence === 'low').length;
   $('#pNote').textContent = 'Read by ' + by + ' from your drawing' + (obj.meta.notes ? ' — notes: ' + obj.meta.notes : '') + '. Check it, then Build 3D.';
-  setStatus('#aiStatus', (ex.salvaged ? `The answer was cut off; kept the ${obj.parts.length} complete parts (flow order may be missing). ` : `Found ${obj.parts.length} parts. `) + (low ? `${low} marked as guesses (amber edge). ` : '') + 'Look at "Checks" under the 3D view, correct the table, then press Build 3D.', ex.salvaged);
+  setStatus('#aiStatus', (ex.salvaged ? `The answer was cut off; kept the ${obj.parts.length} complete parts (flow order may be missing). ` : `Found ${obj.parts.length} parts. `) + (placed ? `${placed.count} placed where the drawing shows them. ` : '') + (low ? `${low} marked as guesses (amber edge). ` : '') + 'Look at "Checks" under the 3D view, correct the table, then press Build 3D.', ex.salvaged);
+  if (lg && lg.guessNote) setStatus('#aiStatus', $('#aiStatus').textContent + lg.guessNote, true);
   $('#bBuild').focus();
 }
 $('#bUseAns').addEventListener('click', () => { try { applyAnswer($('#ansText').value, 'Edited answer', '', legend); } catch (e) { setStatus('#aiStatus', e.message, true); } });
 async function askReader(who, makePrompt, what, signal) {
   if (who === 'nvidia') return readWithNvidia(makePrompt, signal, what);
+  lastAskTiled = false;
   const res = await sample(makePrompt(!!src.photo, src.draws.length, false), { images: src.draws.map((d) => d.blob).concat(src.photo ? [src.photo] : []), modelTier: 'complex', signal,
     onText: ({ text: t }) => setStatus('#aiStatus', t && t !== 'Thinking...' ? `Claude is writing the ${what}… ${t.length.toLocaleString()} characters` : `Claude is reading the sheets for the ${what}…`) });
   return { text: res.text, finish: '' };
@@ -1652,23 +1777,19 @@ async function runReading(who, useLegend) {
   const by = who === 'nvidia' ? nv.model : 'Claude';
   let hints = $('#hints').value.trim();
   try {
-    if ($('#tileOn').checked && !useLegend) {
-      if (tileSig !== drawSig() || !$('#tileText').value.trim()) {
-        const t = await readTiles(who, hints, abort.signal); tileSig = drawSig();
-        $('#tileText').value = t.text; $('#tileWrap').hidden = false; $('#tileWrap').open = true;
-        setStatus('#aiStatus', `Close-ups done: ${t.refs} reference numbers found. Now reading the full sheets with these close-ups…`);
-      } else setStatus('#aiStatus', 'Re-using the close-up readings (press "Read the tiles again" to redo them)…');
-      hints = (hints ? hints + '\n\n' : '') + $('#tileText').value.trim();
-    } else if ($('#tileOn').checked && $('#tileText').value.trim()) hints = (hints ? hints + '\n\n' : '') + $('#tileText').value.trim();
     let lg = useLegend;
-    if (!lg && $('#twoPass').checked && $('#rdMode').value === 'whole') {
+    if (!lg && $('#rdMode').value === 'whole') {
       setStatus('#aiStatus', `Step 1 of 2: ${by} is listing the reference numbers…`);
       const a1 = await askReader(who, (ph, n, tl) => legendPrompt(hints, ph, n, tl), 'reference legend', abort.signal);
       showAnswer(a1, by + ' (step 1)');
       let v;
       try { v = extractJSON(a1.text).value; } catch (e) { $('#ansWrap').open = true; const err = new Error(`Step 1: ${by} did not return a legend (${e.message}). See "Last answer"; you can type the legend yourself in "Reference legend" and press "Make parts list from this legend".`); err.noJson = true; showLegend({ items: [], flows: '' }); throw err; }
-      lg = { items: (Array.isArray(v.legend) ? v.legend : []).filter((x) => x && x.ref != null).map((x) => ({ ref: String(x.ref).trim(), name: String(x.name || '?').trim(), physical: x.physical !== false })), flows: String(v.flows || '').trim(), title: v.title || '', source: v.source || '' };
+      lg = { items: (Array.isArray(v.legend) ? v.legend : []).filter((x) => x && x.ref != null).map(legendItem), flows: String(v.flows || '').trim(), title: v.title || '', source: v.source || '',
+        views: (Array.isArray(v.views) ? v.views : []).filter((x) => x && typeof x === 'object').map((x) => ({ sheet: Math.max(1, Math.round(+x.sheet) || 1), fig: String(x.fig || '').trim(), kind: String(x.kind || '').toLowerCase().trim(), box: gridBox(x.box) })),
+        sheets: lastAskTiled ? null : await sheetSizes() };
       showLegend(lg);
+      const guessed = lg.items.filter((x) => /\(guess\)\s*$|^\?$/.test(x.name)).length;
+      lg.guessNote = guessed > lg.items.length / 2 && !$('#notes').value.trim() ? ` ${guessed} of ${lg.items.length} names are guesses — paste the patent text (its description) into "Description / notes" and read again: the names and the layout come out much better.` : '';
       setStatus('#aiStatus', `Step 1 done: ${lg.items.length} reference numbers. Step 2 of 2: ${by} is making the parts list…`);
     }
     const mode = $('#rdMode').value, unitId = mode === 'detail' ? $('#unitSel').value : '';
@@ -1752,75 +1873,14 @@ function refreshUnits() {
   unitInfo();
 }
 function unitInfo(fromSelect) { const id = $('#unitSel').value, sp = id && unitSpace(id); $('#unitInfo').textContent = sp ? `Space: ${sp.size.join(' × ')} m, centre at [${sp.center.join(', ')}]. The new parts are put inside this box and move with the unit.` : ''; if (!fromSelect && id && built && built.info[id] && selId !== id) select(id, false); }
-function modeUI() { const m = $('#rdMode').value; $('#unitBox').hidden = m !== 'detail'; $('#modeNote').textContent = MODE_NOTES[m]; $('#twoPass').closest('label').hidden = m !== 'whole'; if (m === 'detail') refreshUnits(); store.set('p2g.mode', m); }
+function modeUI() { const m = $('#rdMode').value; $('#unitBox').hidden = m !== 'detail'; $('#modeNote').textContent = MODE_NOTES[m]; if (m === 'detail') refreshUnits(); store.set('p2g.mode', m); }
 $('#rdMode').addEventListener('change', modeUI);
 $('#unitSel').addEventListener('change', () => unitInfo(false));
 { const m = store.get('p2g.mode'); if (m && MODE_NOTES[m]) $('#rdMode').value = m; }
 modeUI();
-/* ---------- tiled reading: close-ups of each sheet, one request each ---------- */
-let tileSig = '';
-const drawSig = () => src.draws.map((d) => d.label + ':' + (d.blob && d.blob.size)).join('|') + '#' + $('#tileGrid').value;
-$('#tileOn').addEventListener('change', () => { $('#tileNote').hidden = !$('#tileOn').checked; });
-$('#bTileAgain').addEventListener('click', () => { tileSig = ''; runReading($('#reader').value, null); });
-async function fullSheet(d) {
-  if (d.file) return downscale(d.file, 4000);
-  if (d.pdf) { const e = pdfs.find((x) => x.id === d.pdf); if (e) return renderPdfPage(e.doc, d.page, 3600); }
-  return d.blob;
-}
-function tilePrompt(i, n, r, c, N, hints) {
-  const pos = (k) => (N === 2 ? ['top', 'bottom'][k] : N === 3 ? ['top', 'middle', 'bottom'][k] : 'row ' + (k + 1)), col = (k) => (N === 2 ? ['left', 'right'][k] : N === 3 ? ['left', 'centre', 'right'][k] : 'column ' + (k + 1));
-  return `This image is a close-up tile of an engineering or patent drawing: the ${pos(r)}-${col(c)} part (row ${r + 1} of ${N}, column ${c + 1} of ${N}) of sheet ${i + 1} of ${n}. Neighbouring tiles overlap it a little, and shapes can be cut at the edges.
-Read ONLY what is visible in this tile:
-- reference numerals and the object each leader line points at (describe the object in a few words: "inlet header", "bolt on flange", "pointer of the gauge");
-- printed words and labels, view names (FIG. 2, front view, side view, section A-A), and which view this tile belongs to;
-- dimensions with their units, scale marks, and small details (bolts, ports, nozzles, instruments, dials, fins).
-Do not guess numerals you cannot read; do not describe things outside the tile.${hints ? '\nUser hints: ' + hints : ''}
-Answer with JSON only:
-{"view":"which figure or view this tile shows","items":[{"ref":"21","what":"object it points at","where":"position in this tile, e.g. upper left"}],"labels":["printed text"],"dimensions":["e.g. 1200 mm overall width"],"notes":"short notes on small details"}`;
-}
-async function askOne(who, prompt, blob, signal, onWait) {
-  if (who === 'nvidia') { const u = await smallJpeg(blob, PV().imgKB * 1000); return nvChat([{ type: 'text', text: prompt }, { type: 'image_url', image_url: { url: u } }], { signal, retry429: true, onWait, maxTokens: nv.think ? 16384 : 4096 }); }
-  const res = await sample(prompt, { images: [blob], modelTier: 'complex', signal }); return { text: res.text, finish: '' };
-}
-// share of dark pixels — skips empty margins so no request is wasted on blank paper
-async function inkShare(blob) { const b = await createImageBitmap(blob), c = document.createElement('canvas'); c.width = 64; c.height = 64; const x = c.getContext('2d'); x.drawImage(b, 0, 0, 64, 64); const d = x.getImageData(0, 0, 64, 64).data; let k = 0; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] < 560) k++; return k / 4096; }
-async function readTiles(who, hints, signal) {
-  const N = +$('#tileGrid').value, ov = 0.15, n = src.draws.length, found = [], views = [], labels = new Set(), dims = new Set(), notes = [];
-  let done = 0, skipped = 0, failed = 0; const total = n * N * N, by = who === 'nvidia' ? pvName() : 'Claude';
-  for (let i = 0; i < n; i++) {
-    setStatus('#aiStatus', `Tiles: preparing sheet ${i + 1} of ${n} at high resolution…`);
-    const big = await createImageBitmap(await fullSheet(src.draws[i])), W = big.width, H = big.height, tw = W / N, th = H / N;
-    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
-      if (signal.aborted) throw Object.assign(new Error('Stopped'), { name: 'AbortError' });
-      const x0 = Math.max(0, c * tw - tw * ov), y0 = Math.max(0, r * th - th * ov), x1 = Math.min(W, (c + 1) * tw + tw * ov), y1 = Math.min(H, (r + 1) * th + th * ov);
-      const cv = document.createElement('canvas'); cv.width = Math.round(x1 - x0); cv.height = Math.round(y1 - y0); const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(big, x0, y0, x1 - x0, y1 - y0, 0, 0, cv.width, cv.height);
-      const tb = await canvasBlob(cv); done++;
-      if ((await inkShare(tb)) < 0.004) { skipped++; continue; }
-      setStatus('#aiStatus', `Tile ${done} of ${total} (sheet ${i + 1}, row ${r + 1}, column ${c + 1}): ${by} is reading the close-up…`);
-      try {
-        const a = await askOne(who, tilePrompt(i, n, r, c, N, hints), tb, signal, (k) => setStatus('#aiStatus', `Tile ${done} of ${total}: ${by} says "too many requests" — waiting ${k} s…`));
-        const v = extractJSON(a.text).value, where = `sheet ${i + 1}, tile r${r + 1}c${c + 1}`;
-        if (v.view) views.push(`sheet ${i + 1} r${r + 1}c${c + 1}: ${String(v.view).slice(0, 80)}`);
-        (Array.isArray(v.items) ? v.items : []).forEach((it) => it && found.push({ ref: String(it.ref == null ? '' : it.ref).trim(), what: String(it.what || '').trim(), where: where + (it.where ? ' (' + it.where + ')' : '') }));
-        (v.labels || []).forEach((t) => t && labels.add(String(t).trim())); (v.dimensions || []).forEach((t) => t && dims.add(String(t).trim())); if (v.notes) notes.push(where + ': ' + String(v.notes).slice(0, 200));
-      } catch (e) { if (e.name === 'AbortError') throw e; if (e.status && ![400, 413, 422].includes(e.status)) throw e; failed++; }
-    }
-  }
-  // merge by reference numeral: one line per ref with every description seen
-  const byRef = new Map(), other = [];
-  found.forEach((f) => { if (!f.ref) { if (f.what) other.push(`${f.what} — ${f.where}`); return; } const k = f.ref.replace(/\s+/g, ''); if (!byRef.has(k)) byRef.set(k, { whats: new Map(), where: [] }); const e = byRef.get(k); const w = f.what.toLowerCase(); if (w) e.whats.set(w, (e.whats.get(w) || 0) + 1); e.where.push(f.where); });
-  const refs = [...byRef.keys()].sort((a, b) => (parseFloat(a) || 1e9) - (parseFloat(b) || 1e9) || a.localeCompare(b));
-  const lines = [`Close-up readings of the sheets (${N}×${N} overlapping tiles each, read at high resolution; ${done - skipped - failed} tiles read${skipped ? ', ' + skipped + ' blank skipped' : ''}${failed ? ', ' + failed + ' failed' : ''}). Use them for reference numerals and small details; the full sheets show the overall layout.`];
-  if (views.length) lines.push('Views seen: ' + views.join('; '));
-  refs.forEach((k) => { const e = byRef.get(k), ws = [...e.whats.entries()].sort((a, b) => b[1] - a[1]).map((x) => x[0]); lines.push(`ref ${k}: ${ws.join(' / ') || '?'} — ${[...new Set(e.where.map((w) => w.split(' (')[0]))].join(', ')}`); });
-  if (other.length) lines.push('Unnumbered details: ' + other.slice(0, 40).join('; '));
-  if (labels.size) lines.push('Printed labels: ' + [...labels].slice(0, 60).join('; '));
-  if (dims.size) lines.push('Dimensions: ' + [...dims].slice(0, 40).join('; '));
-  if (notes.length) lines.push('Notes: ' + notes.slice(0, 20).join(' | '));
-  return { text: lines.join('\n').slice(0, 9000), refs: refs.length };
-}
 $('#bLegRun').addEventListener('click', () => {
   const lg = parseLegend($('#legText').value, $('#legFlow').value);
+  if (legend && legend.items) { const old = new Map(legend.items.map((x) => [x.ref, x])); lg.items.forEach((x) => { const o = old.get(x.ref); if (o) ['sheet', 'fig', 'box'].forEach((k) => { if (o[k] !== undefined) x[k] = o[k]; }); }); lg.views = legend.views; lg.sheets = legend.sheets; }
   if (!lg.items.length) { setStatus('#aiStatus', 'The legend is empty — write one line per number, like "21 — inlet header".', true); return; }
   runReading($('#reader').value, lg);
 });

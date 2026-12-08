@@ -14,3 +14,6 @@ CDN requests are routed to `node_modules`; other hosts get an empty response.
 - `walk.py` — office-floor example + Walk inside (keys, drag-look, Esc).
 - `glb_shot.py` + `glb_view.html` — render any .glb from a camera position at a clip time.
 - `live_pages.py` — the live GitHub Pages site through the workspace proxy (CA imported into ~/.pki/nssdb).
+- `reader_mock.py` — the "Other AI provider" reader against a fake NVIDIA server (routed in Playwright): List models, Test, two-step read with placement from the drawing, legend edit, broken-JSON repair, Turn button, and the 400/429/404/401/thinking-only messages. No key needed.
+- `real_read.py` — one real read through K's Cloudflare proxy (key in a file outside the repo: `NVKEY_FILE`). Env: `NOTES=file` patent text, `OUT=name`. Saves the parts JSON, the raw answer and a screenshot.
+- `evalrun.py` — one real read of the economizer sheet (`src/img/fig2.jpg`), scored against `src/example.json`: numbered parts found and layout error (0 = same layout, about 1.4 = random). Env: `NOTES`, `FIX=1` (automatic Fix round), `OUT`.
