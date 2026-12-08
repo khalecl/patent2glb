@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Steel energy course — 3D models</title>
+<meta name="description" content="3D models for the course Energy Efficiency and Sustainability in Steel Production, by day, module and section.">
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/renderers/CSS2DRenderer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
+<script src="../src/model.js"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#14181d;color:#e9edf1;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+a{color:#9ccfff}
+button{font:inherit;color:inherit;cursor:pointer}
+header.top{padding:16px 16px 8px;padding-top:max(16px,env(safe-area-inset-top))}
+header.top h1{font-size:20px;margin:0 0 4px}
+header.top p{margin:0;color:#a9b4bf;font-size:14px}
+.days{display:flex;gap:8px;overflow-x:auto;padding:10px 16px;position:sticky;top:0;background:#14181d;z-index:5;border-bottom:1px solid #262e37;scrollbar-width:none}
+.days::-webkit-scrollbar{display:none}
+.days button{flex:0 0 auto;border:1px solid #3a4652;background:#1d232a;border-radius:20px;padding:8px 14px;white-space:nowrap}
+.days button.on{background:#ff6a2a;border-color:#ff6a2a;color:#111;font-weight:600}
+main{padding:6px 16px 40px;max-width:820px;margin:auto}
+h2.day{font-size:18px;margin:14px 0 2px}
+.module{margin:16px 0 8px;border-left:3px solid #ff6a2a;padding-left:10px}
+.module h3{font-size:16px;margin:0}
+.module .mno{color:#ff9a63;font-size:13px;font-weight:600;letter-spacing:.02em}
+.sec{background:#1d232a;border:1px solid #2b343e;border-radius:12px;margin:10px 0;padding:12px}
+.sec h4{margin:0 0 6px;font-size:15px}
+.sec h4 span{color:#ff9a63;margin-right:6px}
+.sec .none{color:#8d99a5;font-size:14px;margin:0}
+.mbtn{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:#252d36;border:1px solid #34404c;border-radius:10px;padding:10px;margin-top:8px}
+.mbtn:active{background:#2e3742}
+.mbtn .ic{flex:0 0 34px;height:34px;border-radius:8px;background:#ff6a2a22;color:#ff9a63;display:grid;place-items:center;font-weight:700;font-size:13px}
+.mbtn b{display:block;font-size:15px}
+.mbtn small{display:block;color:#a9b4bf;font-size:13px;margin-top:2px}
+footer{color:#8d99a5;font-size:13px;padding:0 16px 30px;max-width:820px;margin:auto}
+/* viewer */
+#viewer{position:fixed;inset:0;background:#14181d;z-index:20;display:flex;flex-direction:column}
+#viewer[hidden]{display:none}
+.vtop{display:flex;align-items:center;gap:10px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));border-bottom:1px solid #262e37}
+.vtop button{border:1px solid #3a4652;background:#1d232a;border-radius:10px;padding:7px 12px}
+.vtop .tt{flex:1;min-width:0}
+.vtop .tt b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vtop .tt small{display:block;color:#a9b4bf;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stage{position:relative;flex:0 0 auto;height:52vh;min-height:260px;touch-action:none;overflow:hidden}
+#stage canvas{display:block;width:100%;height:100%}
+#stage .labels{position:absolute;inset:0;pointer-events:none;z-index:1}
+.lbl{font:600 11px/1.2 system-ui,sans-serif;color:#fff;background:rgba(18,22,26,.8);border:1px solid rgba(255,255,255,.18);padding:2px 5px;border-radius:4px;white-space:nowrap;transform:translateY(-6px)}
+#busy{position:absolute;inset:0;display:grid;place-items:center;color:#a9b4bf;font-size:14px;z-index:2;background:#14181dcc}
+#busy[hidden]{display:none}
+.vbody{flex:1;overflow-y:auto;padding:8px 12px 30px;padding-bottom:max(30px,env(safe-area-inset-bottom))}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.row .lab{width:100%;font-size:12px;color:#8d99a5;text-transform:uppercase;letter-spacing:.05em;margin-top:4px}
+.chip{border:1px solid #3a4652;background:#1d232a;border-radius:18px;padding:7px 12px;font-size:14px}
+.chip.on{background:#ff6a2a;border-color:#ff6a2a;color:#111;font-weight:600}
+.chip[disabled]{opacity:.35}
+.chip.ar{background:#2a3e55;border-color:#3d5a7a;text-decoration:none;color:#e9edf1}
+.why{background:#252d36;border-radius:10px;padding:10px;margin:10px 0;font-size:14px}
+.note{font-size:14px;color:#d5dce3}
+ul.key{list-style:none;padding:0;margin:8px 0}
+ul.key li{display:flex;gap:8px;align-items:flex-start;margin:5px 0;font-size:14px}
+ul.key i{flex:0 0 14px;height:14px;border-radius:50%;margin-top:3px;border:1px solid #fff3}
+.small{font-size:12px;color:#8d99a5}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Energy Efficiency and Sustainability in Steel Production</h1>
+  <p>3D models for each day, module and section. Tap a model to turn it, take it apart, watch it run, see through it, or put it on your table in AR.</p>
+</header>
+<nav class="days" id="days" aria-label="Course days"></nav>
+<main id="list"></main>
+<footer>Models are teaching models: sizes and layouts are illustrative, and each model names its sources. Full tool: <a href="../">khalecl.github.io/patent2glb</a>.</footer>
+
+<section id="viewer" hidden aria-label="3D model">
+  <div class="vtop"><button id="vBack" type="button" aria-label="Back to the course">‹ Back</button><div class="tt"><b id="vTitle"></b><small id="vWhere"></small></div></div>
+  <div id="stage"><div id="busy">Loading the model…</div></div>
+  <div class="vbody">
+    <div class="row" id="rowAnim"><span class="lab">Animations</span>
+      <button class="chip" data-clip="Exploded" type="button">Exploded view</button>
+      <button class="chip" data-clip="FlueGas" type="button">Running</button>
+      <button class="chip" data-clip="WaterFlow" type="button">Flows</button>
+      <button class="chip" data-clip="Operation" type="button">Operating cycle</button>
+      <button class="chip" id="bPause" type="button">Pause</button>
+    </div>
+    <div class="row"><span class="lab">View</span>
+      <button class="chip" id="bXray" type="button">X-ray</button>
+      <button class="chip" id="bWire" type="button">Wireframe</button>
+      <button class="chip on" id="bLabels" type="button">Labels</button>
+      <button class="chip" id="bReset" type="button">Reset view</button>
+      <a class="chip ar" id="bAR" href="#">AR on your phone</a>
+    </div>
+    <div class="why" id="vWhy"></div>
+    <p class="note" id="vNote"></p>
+    <ul class="key" id="vKey"></ul>
+    <p class="small" id="vSource"></p>
+    <p class="small" id="vStats"></p>
+  </div>
+</section>
+
+<script>
+/* ---------- the models ---------- */
+const MODELS = {
+  eafd: { file: 'eaf-detailed.json', name: 'Electric arc furnace — detailed, DRI-fed' },
+  eaf: { file: 'eaf-operating-cycle.json', name: 'Electric arc furnace — scrap-charged cycle' },
+  dri: { file: 'dri-plant.json', name: 'DRI plant (MIDREX-type)' },
+  whr: { file: 'eaf-heat-recovery.json', name: 'EAF off-gas heat recovery and hot DRI' },
+  lp: { file: 'ladle-preheater.json', name: 'Ladle preheater with recuperator' },
+  ca: { file: 'compressed-air.json', name: 'Compressed air system with leaks' },
+  site: { file: 'plant-q-site.json', name: 'Plant Q site and energy meters' },
+  pm: { file: 'pumps-motors.json', name: 'Pumps, motors and a steam turbine' }
+};
+/* ---------- the course: day → module → section → models (model id, optional "Show only" topic, why to look) ---------- */
+const m = (ex, topic, why) => ({ ex, topic, why });
+const COURSE = [
+ { day: 1, title: 'Steel Industry Context, Energy Challenges and Performance Measurement', modules: [
+  { no: '01', title: 'Steel Industry Context and Energy Challenges', sections: [
+   { no: '1.1', title: 'Global and regional trends in steel production', models: [] },
+   { no: '1.2', title: 'Overview of steelmaking routes and energy intensity', models: [
+     m('dri', '', 'The first step of the gas DRI-EAF route: natural gas is reformed and reduces iron ore pellets to DRI in the shaft.'),
+     m('eafd', '', 'The second step: the DRI is melted to steel with electricity in the arc furnace.')] },
+   { no: '1.3', title: 'Comparison of EAF, DRI, and conventional processes', models: [
+     m('eaf', '', 'A scrap-charged EAF: the roof opens and a basket drops the scrap. Compare it with the DRI-fed furnace.'),
+     m('eafd', 'dri', 'The DRI-fed furnace: DRI runs in through the 5th roof hole and the roof stays closed.')] },
+   { no: '1.4', title: 'Energy cost drivers and operational challenges', models: [
+     m('eafd', 'energy', 'Where the energy of one heat goes: electricity, chemical energy, and the losses to water, off-gas and slag.')] },
+   { no: '1.5', title: 'Role of energy efficiency in steel plant competitiveness', models: [] },
+   { no: '1.6', title: "Qatar's sustainability roadmap and regulatory context", models: [] } ] },
+  { no: '02', title: 'Energy Flow and Performance Measurement in Steel Plants', sections: [
+   { no: '2.1', title: 'Mapping energy flows across steel production processes', models: [
+     m('site', 'elec', 'Follow the electricity from the grid to each area of the plant.'),
+     m('site', 'gas', 'Follow the natural gas, oxygen, DRI and steel through the site.'),
+     m('eafd', 'energy', 'The energy flows inside the arc furnace itself.')] },
+   { no: '2.2', title: 'Major energy-consuming equipment and systems', models: [
+     m('eafd', 'power', 'The biggest load in the plant: transformer, cables, arms, electrodes and arcs.'),
+     m('dri', '', 'The DR plant: reformer burners, gas compressors and fans.'),
+     m('pm', '', 'Pumps and motors: they run all over the plant, all the time.'),
+     m('ca', 'supply', 'The compressor house: a utility that uses electricity everywhere.')] },
+   { no: '2.3', title: 'Energy performance indicators (GJ/ton, CO2 emissions, energy intensity)', models: [
+     m('site', 'meters', 'An indicator needs two meters: energy (M, G) and tonnes (D, T).')] },
+   { no: '2.4', title: 'Monitoring and tracking energy consumption', models: [
+     m('site', 'meters', 'Main meters, sub-meters and the energy management system that collects their readings.')] },
+   { no: '2.5', title: 'Identifying energy losses and inefficiencies', models: [
+     m('ca', 'leaks', 'Leaks keep blowing when production stops: a loss you can measure.'),
+     m('eafd', 'offgas', 'Hot off-gas: the largest heat loss of the furnace.'),
+     m('eafd', 'water', 'Cooling water carries heat away from the panels and the roof.')] } ] } ] },
+ { day: 2, title: 'Energy Efficiency Technologies and Recovery Systems', modules: [
+  { no: '03', title: 'Energy Efficiency Technologies and Recovery Systems', sections: [
+   { no: '3.1', title: 'Best practices for reducing energy intensity', models: [
+     m('eafd', 'slag', 'Foaming slag covers the arcs so more of their heat goes into the steel.'),
+     m('ca', 'demand', 'Cut the demand first: open blow-off tubes and air left on.')] },
+   { no: '3.2', title: 'Waste heat recovery systems', models: [
+     m('whr', 'steam', 'The off-gas duct becomes a boiler; a steam accumulator evens out the furnace’s on–off pattern.'),
+     m('lp', 'recup', 'A recuperator: hot flue gas preheats the burner air.'),
+     m('eafd', 'offgas', 'Today’s off-gas line, for comparison: the heat is cooled away.')] },
+   { no: '3.3', title: 'Cogeneration and energy reuse opportunities', models: [
+     m('whr', 'steam', 'Recovered steam can feed a vacuum degasser, heating, or a steam turbine.'),
+     m('pm', '', 'A steam turbine driving a load: how recovered steam can become shaft power.')] },
+   { no: '3.4', title: 'Furnace and process optimisation techniques', models: [
+     m('whr', 'hotdri', 'Lever 1, charge temperature: hot DRI goes straight into the furnace.'),
+     m('eafd', 'slag', 'Levers 2 and 3: oxygen and carbon lances and slag foaming.'),
+     m('eafd', '', 'Lever 4, cycle time: watch one heat from start to tapping.'),
+     m('lp', 'ladle', 'Lever 5, combustion control on fired units: the ladle preheater.')] } ] } ] },
+ { day: 3, title: 'Sustainable Steelmaking Practices', modules: [
+  { no: '04', title: 'Sustainable Steelmaking Practices', sections: [
+   { no: '4.1', title: 'Electric Arc Furnace (EAF) efficiency improvement strategies', models: [
+     m('eafd', '', 'The whole furnace and its operating cycle.'),
+     m('eafd', 'power', 'Electrical side: transformer, arms, electrodes and arcs.'),
+     m('eafd', 'slag', 'Foaming slag, lances and deslagging.'),
+     m('eafd', 'energy', 'The energy balance: where to look for savings.')] },
+   { no: '4.2', title: 'Direct Reduced Iron (DRI) processes and sustainability aspects', models: [
+     m('dri', '', 'The MIDREX-type gas loop and shaft furnace.'),
+     m('whr', 'hotdri', 'Hot DRI charging: less electricity in the EAF.')] },
+   { no: '4.3', title: 'Renewable energy integration (solar, hydrogen applications)', models: [
+     m('dri', '', 'The shaft furnace that hydrogen would feed instead of reformed natural gas.')] },
+   { no: '4.4', title: 'Circular economy principles in steel production', models: [
+     m('eafd', 'slag', 'Slag is a by-product: here it is poured into the slag pot.')] },
+   { no: '4.5', title: 'Scrap management and recycling optimization', models: [
+     m('eaf', '', 'Scrap charging with a basket: how scrap enters the furnace.')] },
+   { no: '4.6', title: 'Environmental benefits of sustainable steelmaking', models: [
+     m('eafd', 'offgas', 'Dust and fume capture: post-combustion chamber, bag filter and chimney.')] } ] } ] },
+ { day: 4, title: 'Digitalization, Energy Audits and Benchmarking', modules: [
+  { no: '05', title: 'Digitalization and Smart Energy Monitoring', sections: [
+   { no: '5.1', title: 'Role of Digitalization in Energy Management', models: [
+     m('site', 'meters', 'Meter readings flowing to the energy management system.')] },
+   { no: '5.2', title: 'Smart Metering and Real-Time Monitoring Systems', models: [
+     m('site', 'meters', 'Where each meter sits: main meters, sub-meters and production scales.')] },
+   { no: '5.3', title: 'Data Analytics for Energy Optimization', models: [
+     m('ca', 'leaks', 'Air used when production is stopped = the leak rate. A simple analysis from meter data.')] },
+   { no: '5.4', title: 'Digital Dashboards and KPI-Based Decision-Making', models: [
+     m('site', 'meters', 'The data behind each kWh/t on a dashboard.')] },
+   { no: '5.5', title: 'Cyber Security and Data Integrity in Monitoring Systems', models: [] } ] },
+  { no: '06', title: 'Energy Audits, Benchmarking and Continuous Improvement', sections: [
+   { no: '6.1', title: 'Energy Audit Methodologies for Steel Plants', models: [
+     m('site', '', 'An audit walk through the site: every energy stream and its meter.'),
+     m('ca', '', 'A utility audit: supply side, distribution and users.')] },
+   { no: '6.2', title: 'Benchmarking Energy Performance Against Best-in-Class Plants', models: [
+     m('eafd', 'energy', 'The furnace energy balance you compare with other plants.')] },
+   { no: '6.3', title: 'Identifying Quick Wins and Long-Term Optimization Opportunities', models: [
+     m('ca', 'leaks', 'Quick win: find and fix leaks.'),
+     m('whr', 'steam', 'Long-term project: off-gas heat recovery.')] },
+   { no: '6.4', title: 'Operational Adjustments for Energy Efficiency', models: [
+     m('eafd', 'slag', 'An operating practice: foaming the slag at the right time.'),
+     m('ca', 'supply', 'Pressure set-point and compressor control.'),
+     m('lp', 'ladle', 'Keep the lid on: covered ladles lose less heat.')] },
+   { no: '6.5', title: 'Case Studies from Global Steel Producers', models: [] } ] } ] },
+ { day: 5, title: 'Strategy, Sustainability Reporting and Implementation', modules: [
+  { no: '07', title: 'Strategy, Sustainability Reporting, and Implementation', sections: [
+   { no: '7.1', title: 'Developing an Energy Efficiency Action Plan', models: [] },
+   { no: '7.2', title: 'Prioritizing Initiatives (Short, Medium, Long Term)', models: [
+     m('ca', 'leaks', 'Short term: leak repair.'),
+     m('lp', 'recup', 'Medium term: recuperators on fired units.'),
+     m('whr', '', 'Long term: off-gas heat recovery and hot DRI.')] },
+   { no: '7.3', title: 'Sustainability Reporting Frameworks (ISO 14064, ESG, TCFD)', models: [] },
+   { no: '7.4', title: 'Compliance, Documentation, and Performance Reporting', models: [
+     m('site', 'meters', 'The meter data behind every report, from ISO 50001 to CBAM.')] },
+   { no: '7.5', title: 'Integrating Energy Efficiency into Operational Strategy', models: [] },
+   { no: '7.6', title: 'Capstone Workshop: Build a Plant Energy Efficiency and Sustainability Roadmap', models: [
+     m('site', '', 'Your roadmap starts from the whole site.')] } ] } ] }
+];
+
+/* ---------- course list ---------- */
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const TOPIC_NAMES = {};   // filled when a model loads
+let curDay = 1, fromList = false;
+function drawDays() {
+  $('#days').innerHTML = COURSE.map((d) => `<button type="button" data-day="${d.day}" class="${d.day === curDay ? 'on' : ''}">Day ${d.day}</button>`).join('');
+  $('#days').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { location.hash = 'd=' + b.dataset.day; }));
+}
+function drawList() {
+  const d = COURSE.find((x) => x.day === curDay);
+  let h = `<h2 class="day">Day ${d.day} — ${esc(d.title)}</h2><p class="small">This day covers ${d.modules.map((mo) => 'Module ' + mo.no).join(' and ')}.</p>`;
+  d.modules.forEach((mo) => {
+    h += `<div class="module"><div class="mno">MODULE ${mo.no}</div><h3>${esc(mo.title)}</h3></div>`;
+    mo.sections.forEach((s) => {
+      h += `<div class="sec"><h4><span>${s.no}</span>${esc(s.title)}</h4>`;
+      if (!s.models.length) h += `<p class="none">No 3D model for this section.</p>`;
+      s.models.forEach((x, i) => {
+        h += `<button class="mbtn" type="button" data-v="${x.ex}.${x.topic || ''}.${s.no}.${i}"><span class="ic">3D</span><span><b>${esc(MODELS[x.ex].name)}${x.topic ? ' — <span data-tn="' + x.ex + '.' + x.topic + '">' + esc(x.topic) + '</span>' : ''}</b><small>${esc(x.why)}</small></span></button>`;
+      });
+      h += `</div>`;
+    });
+  });
+  $('#list').innerHTML = h;
+  $('#list').querySelectorAll('.mbtn').forEach((b) => b.addEventListener('click', () => { fromList = true; location.hash = 'v=' + b.dataset.v; }));
+  fillTopicNames();
+}
+// topic names come from the model files; fetch the small set once so the list shows real names
+const dataCache = {};
+async function loadModel(ex) {
+  if (!dataCache[ex]) dataCache[ex] = fetch('../examples/' + MODELS[ex].file).then((r) => { if (!r.ok) throw new Error('could not load ' + MODELS[ex].file); return r.json(); });
+  return dataCache[ex];
+}
+function fillTopicNames() {
+  document.querySelectorAll('[data-tn]').forEach(async (el) => {
+    const [ex, t] = el.dataset.tn.split('.');
+    try { const d = await loadModel(ex); const tp = (d.topics || []).find((x) => x.id === t); if (tp) el.textContent = tp.name; } catch (e) {}
+  });
+}
+
+/* ---------- viewer (same engine as the full tool: src/model.js) ---------- */
+const host = $('#stage');
+let renderer, scene, cam, ctl, lr, grid, clock, mixer = null, actions = {}, built = null, lblList = [], lblTick = 0, paused = false;
+let cur = null;           // { ex, topic, where, why }
+const st = { xray: false, wire: false, labels: true, clips: { Exploded: false, FlueGas: true, WaterFlow: true, Operation: true } };
+function initViewer() {
+  if (renderer) return;
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  host.prepend(renderer.domElement);
+  lr = new THREE.CSS2DRenderer(); lr.domElement.className = 'labels'; host.insertBefore(lr.domElement, host.children[1]);
+  scene = new THREE.Scene(); scene.background = new THREE.Color(0x161b20);
+  const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new THREE.RoomEnvironment(), 0.04).texture;
+  cam = new THREE.PerspectiveCamera(38, 1, 0.05, 600);
+  ctl = new THREE.OrbitControls(cam, renderer.domElement); ctl.enableDamping = true;
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x2a3440, 0.55));
+  const sun = new THREE.DirectionalLight(0xffffff, 1.0); sun.position.set(5, 9, 7); scene.add(sun);
+  grid = new THREE.GridHelper(60, 60, 0x3c4752, 0x252c33); scene.add(grid);
+  clock = new THREE.Clock();
+  new ResizeObserver(() => { const w = host.clientWidth, h = host.clientHeight; renderer.setSize(w, h, false); lr.setSize(w, h); cam.aspect = w / Math.max(h, 1); cam.updateProjectionMatrix(); }).observe(host);
+  renderer.setAnimationLoop(() => {
+    const dt = clock.getDelta(); if (mixer && !paused) mixer.update(dt);
+    ctl.update(); renderer.render(scene, cam); lr.render(scene, cam);
+    if (st.labels && lblList.length && ++lblTick % 4 === 0) declutter();
+  });
+}
+// keep labels readable: bigger parts first; a label that would overlap one already shown moves or waits until you zoom in
+function declutter() {
+  const ws = new THREE.Vector3(), placed = [], pad = 3;
+  lblList.forEach((L) => {
+    L.obj.getWorldScale(ws); if (Math.min(ws.x, ws.y, ws.z) < 0.05) { L.el.style.visibility = 'hidden'; return; }
+    const r = L.el.getBoundingClientRect(), y0 = r.top - L.dy, h = r.height + 2; if (!r.width) return;
+    let ok = null;
+    for (const dy of [0, -h, h]) { const a = { l: r.left - pad, r: r.right + pad, t: y0 + dy - pad, b: y0 + dy + r.height + pad }; if (!placed.some((p) => a.l < p.r && a.r > p.l && a.t < p.b && a.b > p.t)) { ok = { dy, a }; break; } }
+    if (ok) { placed.push(ok.a); L.dy = ok.dy; L.el.style.translate = '0 ' + ok.dy + 'px'; L.el.style.visibility = ''; } else L.el.style.visibility = 'hidden';
+  });
+}
+// phone labels: keep the number and the name, drop the explanation in brackets or after a colon
+function shortLabel(t) { let s = String(t).split(' (')[0].split(': ')[0]; if (s.length > 34) s = s.slice(0, 32).trim() + '…'; return s; }
+function dispose() {
+  if (!built) return;
+  scene.remove(built.root); if (mixer) mixer.stopAllAction();
+  built.root.traverse((o) => { if (o.isCSS2DObject && o.element) o.element.remove(); if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach((mt) => mt.dispose()); });
+  built = null; lblList = [];
+}
+function fit(bb) {
+  if (!built) return;
+  bb = bb || new THREE.Box3().setFromObject(built.root); if (bb.isEmpty()) return;
+  const c = bb.getCenter(new THREE.Vector3()), rad = bb.getSize(new THREE.Vector3()).length() / 2;
+  const fov = (cam.fov * Math.PI) / 180, hf = Math.min(fov, 2 * Math.atan(Math.tan(fov / 2) * cam.aspect));
+  cam.position.copy(c).add(new THREE.Vector3(0.5, 0.35, 1).normalize().multiplyScalar((rad / Math.sin(hf / 2)) * 0.95));
+  cam.near = Math.max(0.02, rad / 500); cam.far = rad * 40; cam.updateProjectionMatrix();
+  ctl.target.copy(c); ctl.update();
+}
+function fitView() {   // the whole model, or the topic's parts
+  if (!built) return;
+  const tp = cur && cur.topic && (cur.data.topics || []).find((t) => t.id === cur.topic);
+  const all = new THREE.Box3().setFromObject(built.root); grid.position.y = all.min.y - 0.01;
+  if (tp) { const bb = new THREE.Box3(); tp.parts.forEach((id) => { const it = built.info[id]; if (it) bb.expandByObject(it.g); }); if (!bb.isEmpty()) return fit(bb); }
+  fit(all);
+}
+function build(keepCam) {
+  const d = JSON.parse(JSON.stringify(cur.data));
+  d.style = Object.assign({}, d.style, { xray: st.xray }); if (!st.xray) delete d.style.xray;
+  const vd = cur.topic ? P2G.topic(d, cur.topic) : d;
+  const r = P2G.build(THREE, vd);
+  const camP = cam.position.clone(), tgt = ctl.target.clone();
+  dispose(); built = r; scene.add(r.root);
+  r.labels.forEach((l) => {
+    const pp = r.info[l.id] && r.info[l.id].p; if (l.sub) return; if (pp && !pp.ref && pp.type !== 'arrow') return;
+    const el = document.createElement('div'); el.className = 'lbl'; el.title = l.text; el.textContent = shortLabel(l.text);
+    const o = new THREE.CSS2DObject(el); l.obj.add(o);
+    const it = r.info[l.id], sz = it ? new THREE.Box3().setFromObject(it.g).getSize(new THREE.Vector3()).length() : 0;
+    lblList.push({ el, obj: o, pri: sz, dy: 0 });
+  });
+  lblList.sort((a, b) => b.pri - a.pri);
+  lr.domElement.style.display = st.labels ? '' : 'none';
+  mixer = new THREE.AnimationMixer(r.root); actions = {};
+  r.clips.forEach((c) => (actions[c.name] = mixer.clipAction(c)));
+  if (actions.ValveTurn) actions.ValveTurn.play();
+  document.querySelectorAll('#rowAnim [data-clip]').forEach((b) => { const has = !!actions[b.dataset.clip]; b.hidden = !has; });
+  syncClips();
+  if (st.wire) applyWire();
+  if (keepCam) { cam.position.copy(camP); ctl.target.copy(tgt); ctl.update(); } else fitView();
+  let tris = 0; r.root.traverse((o) => { if (o.isMesh) tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; });
+  $('#vStats').textContent = `${vd.parts.filter((p) => !p.ghost).length} parts shown · ${Math.round(tris / 1000)}k triangles`;
+  $('#vNote').textContent = (vd.meta && (vd.meta.topicNote || vd.meta.exNote || vd.meta.notes)) || '';
+  $('#vKey').innerHTML = ((vd.meta && vd.meta.key) || []).map(([c, t]) => `<li><i style="background:${esc(c)}"></i>${esc(t)}</li>`).join('');
+  $('#vSource').textContent = (cur.data.meta && cur.data.meta.source) ? 'Sources: ' + cur.data.meta.source : '';
+}
+// the exploded view plays on its own (as in the full tool): the other animations wait while it is on
+function syncClips() {
+  const ex = st.clips.Exploded && !!actions.Exploded;
+  Object.keys(st.clips).forEach((n) => {
+    const a = actions[n], on = st.clips[n] && (!ex || n === 'Exploded');
+    const b = document.querySelector(`#rowAnim [data-clip="${n}"]`); if (b) b.classList.toggle('on', st.clips[n]);
+    if (!a) return; if (on && !a.isRunning()) { a.reset(); a.play(); } else if (!on && a.isRunning()) a.stop();
+  });
+  if (actions.ValveTurn) { if (ex) actions.ValveTurn.stop(); else if (!actions.ValveTurn.isRunning()) actions.ValveTurn.play(); }
+}
+function applyWire() { if (built) built.root.traverse((o) => { if (o.material) [].concat(o.material).forEach((mt) => (mt.wireframe = st.wire)); }); }
+
+document.querySelectorAll('#rowAnim [data-clip]').forEach((b) => b.addEventListener('click', () => { const n = b.dataset.clip; st.clips[n] = !st.clips[n]; syncClips(); }));
+$('#bPause').addEventListener('click', () => { paused = !paused; $('#bPause').textContent = paused ? 'Play' : 'Pause'; $('#bPause').classList.toggle('on', paused); });
+$('#bXray').addEventListener('click', () => { st.xray = !st.xray; $('#bXray').classList.toggle('on', st.xray); build(true); });
+$('#bWire').addEventListener('click', () => { st.wire = !st.wire; $('#bWire').classList.toggle('on', st.wire); applyWire(); });
+$('#bLabels').addEventListener('click', () => { st.labels = !st.labels; $('#bLabels').classList.toggle('on', st.labels); lr.domElement.style.display = st.labels ? '' : 'none'; });
+$('#bReset').addEventListener('click', () => fitView());
+$('#vBack').addEventListener('click', () => { if (fromList) { fromList = false; history.back(); } else location.hash = 'd=' + curDay; });
+
+async function openViewer(ex, topic, secNo, idx) {
+  const sec = COURSE.flatMap((d) => d.modules.flatMap((mo) => mo.sections.map((s) => ({ d, mo, s })))).find((x) => x.s.no === secNo);
+  const item = sec && sec.s.models[+idx];
+  if (sec) curDay = sec.d.day;
+  $('#viewer').hidden = false; document.body.style.overflow = 'hidden'; $('#busy').hidden = false; $('#busy').textContent = 'Loading the model…';
+  $('#vTitle').textContent = MODELS[ex] ? MODELS[ex].name : ex;
+  $('#vWhere').textContent = sec ? `Day ${sec.d.day} / Module ${sec.mo.no} / Section ${sec.s.no}` : '';
+  $('#vWhy').hidden = !item; $('#vWhy').innerHTML = item ? `<b>Why look at this:</b> ${esc(item.why)}` : '';
+  $('#bAR').href = '../ar/' + ex + '/'; $('#bAR').textContent = topic ? 'AR on your phone (whole model)' : 'AR on your phone';
+  try {
+    initViewer();
+    const data = await loadModel(ex);
+    const tp = topic && (data.topics || []).find((t) => t.id === topic);
+    if (tp) $('#vTitle').textContent = MODELS[ex].name + ' — ' + tp.name;
+    cur = { ex, topic: tp ? topic : '', data };
+    await new Promise((r) => setTimeout(r, 30));   // let "Loading" paint before the build
+    build(false); $('#busy').hidden = true;
+  } catch (e) { $('#busy').textContent = 'Could not open this model: ' + (e.message || e); }
+}
+function closeViewer() { $('#viewer').hidden = true; document.body.style.overflow = ''; if (built) { dispose(); mixer = null; } }
+
+/* ---------- routing: #d=2  (a day)   #v=eafd.slag.3.1.0  (model, topic, section, item) ---------- */
+function route() {
+  const h = location.hash.slice(1), p = new URLSearchParams(h);
+  if (p.get('v')) { const v = p.get('v').split('.'); const ex = v[0], topic = v[1] || '', sec = v.slice(2, -1).join('.'), idx = v[v.length - 1]; if (MODELS[ex]) return openViewer(ex, topic, sec, idx); }
+  closeViewer();
+  if (p.get('d')) curDay = Math.min(5, Math.max(1, +p.get('d') || 1));
+  drawDays(); drawList(); window.scrollTo(0, 0);
+}
+addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>

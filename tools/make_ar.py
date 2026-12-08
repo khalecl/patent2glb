@@ -75,6 +75,7 @@ def index_html(entries):
 h1{{font-size:22px}}.grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:14px}}.card{{display:flex;gap:14px;align-items:center;border:1px solid #d5dbe1;border-radius:12px;padding:12px;break-inside:avoid}}
 .qr{{flex:0 0 120px;width:120px;height:120px}}.qr svg{{width:100%;height:100%}}h2{{font-size:16px;margin:0 0 6px}}a{{color:#0b62c4}}@media print{{.np{{display:none}}}}</style></head><body><main>
 <h1>Models in AR — scan with an iPhone or Android camera</h1>
+<p class="np">All models by day and module: <a href="../course/">khalecl.github.io/patent2glb/course</a></p>
 <p class="np">Each code opens a page where the model can be turned and zoomed, then placed on a table with <b>View in your space</b>. Print this page to hand the codes out.</p>
 <div class="grid">{cards}</div></main>
 <script>document.querySelectorAll('.qr').forEach(function(b){{var q=qrcode(0,'M');q.addData(b.dataset.u);q.make();b.innerHTML=q.createSvgTag({{cellSize:4,margin:1,scalable:true}});}});</script>
