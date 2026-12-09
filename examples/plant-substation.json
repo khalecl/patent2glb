@@ -1,0 +1,5480 @@
+{
+ "meta": {
+  "title": "Plant electrical system: grid, 33 kV switchboard, SVC and variable-speed drives",
+  "source": "Typical configuration for an EAF steel plant, drawn as a single line (three phases as one). Ranges and examples from public industry sources collected for the course (Nucor Steel Indiana; InfraBuild Sydney; Merus Power and GE Vernova STATCOM projects; Standard Steel SVC; Tata Steel fume-fan drives; EPRI study on baghouse fan drives): verify before delivery. Power factor, capacitors, harmonics and affinity laws: Energy Management Handbook (2018) ch. 11 and App. IV. Not Plant Q; ratings are illustrative.",
+  "units": "m",
+  "notes": "Three-phase equipment is drawn as one conductor (a single-line view). The cycle is 40 s, like the EAF models: arcs on 3–31 s. The EAF feeder and the SVC carry current only while the arcs burn; the filters supply reactive power all the time.",
+  "exNote": "Plant electrical system: grid connection, 33 kV switchboard, EAF and ladle furnace feeders, SVC with harmonic filters, and variable-speed drives. Use “Show only” for each topic.",
+  "key": [
+   [
+    "#ffd23f",
+    "Electric power (three phases drawn as one line)"
+   ],
+   [
+    "#c08cff",
+    "Reactive power supplied by the SVC and the filters"
+   ],
+   [
+    "#9fb3c8",
+    "Fume gas pulled by the ID fan"
+   ]
+  ],
+  "cycle": [
+   [
+    "0–3 s",
+    "arcs off: the EAF feeder and the SVC are idle"
+   ],
+   [
+    "3–31 s",
+    "arcs on: EAF feeder loaded; the SVC follows the arc"
+   ],
+   [
+    "31–40 s",
+    "arcs off (tapping)"
+   ]
+  ]
+ },
+ "parts": [
+  {
+   "id": "gcola",
+   "type": "box",
+   "label": "Line entry gantry",
+   "ref": "",
+   "size": [
+    0.5,
+    12.0,
+    0.5
+   ],
+   "pos": [
+    -40.0,
+    6.0,
+    -4.0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "galvanized",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "gcolb",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.5,
+    12.0,
+    0.5
+   ],
+   "pos": [
+    -40.0,
+    6.0,
+    4.0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "galvanized",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "gbeam",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.6,
+    0.6,
+    8.6
+   ],
+   "pos": [
+    -40.0,
+    12.0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "galvanized",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "line",
+   "type": "pipe",
+   "label": "HV grid line (three phases drawn as one). Industry examples: 115–345 kV; Plant Q: DATA NEEDED",
+   "ref": "1",
+   "size": [
+    0.12
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -54.0,
+      11.3,
+      0
+     ],
+     [
+      -40.0,
+      11.3,
+      0
+     ],
+     [
+      -36.0,
+      8.0,
+      0
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.3,
+    "flanges": false,
+    "open": "start"
+   },
+   "finish": "aluminium",
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "color": "#c9ced3"
+  },
+  {
+   "id": "ctvt",
+   "type": "revolve",
+   "label": "Instrument transformers (CT and VT) for the revenue meter",
+   "ref": "2",
+   "size": [],
+   "pos": [
+    -36.0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.18,
+      0
+     ],
+     [
+      5.6,
+      0.18,
+      0
+     ]
+    ]
+   },
+   "finish": "galvanized",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "ctvtp",
+   "type": "revolve",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -36.0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      5.6,
+      0.14,
+      0
+     ],
+     [
+      5.63,
+      0.14,
+      0
+     ],
+     [
+      5.6499999999999995,
+      0.28,
+      0
+     ],
+     [
+      5.72,
+      0.28,
+      0
+     ],
+     [
+      5.739999999999999,
+      0.14,
+      0
+     ],
+     [
+      5.83,
+      0.14,
+      0
+     ],
+     [
+      5.85,
+      0.28,
+      0
+     ],
+     [
+      5.92,
+      0.28,
+      0
+     ],
+     [
+      5.9399999999999995,
+      0.14,
+      0
+     ],
+     [
+      6.03,
+      0.14,
+      0
+     ],
+     [
+      6.05,
+      0.28,
+      0
+     ],
+     [
+      6.12,
+      0.28,
+      0
+     ],
+     [
+      6.14,
+      0.14,
+      0
+     ],
+     [
+      6.2299999999999995,
+      0.14,
+      0
+     ],
+     [
+      6.249999999999999,
+      0.28,
+      0
+     ],
+     [
+      6.319999999999999,
+      0.28,
+      0
+     ],
+     [
+      6.339999999999999,
+      0.14,
+      0
+     ],
+     [
+      6.43,
+      0.14,
+      0
+     ],
+     [
+      6.449999999999999,
+      0.28,
+      0
+     ],
+     [
+      6.52,
+      0.28,
+      0
+     ],
+     [
+      6.539999999999999,
+      0.14,
+      0
+     ],
+     [
+      6.63,
+      0.14,
+      0
+     ],
+     [
+      6.6499999999999995,
+      0.28,
+      0
+     ],
+     [
+      6.72,
+      0.28,
+      0
+     ],
+     [
+      6.739999999999999,
+      0.14,
+      0
+     ],
+     [
+      6.83,
+      0.14,
+      0
+     ],
+     [
+      6.85,
+      0.28,
+      0
+     ],
+     [
+      6.92,
+      0.28,
+      0
+     ],
+     [
+      6.9399999999999995,
+      0.14,
+      0
+     ],
+     [
+      7.2,
+      0.14,
+      0
+     ]
+    ]
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "color": "#7a4a2f"
+  },
+  {
+   "id": "ctvtt",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.9,
+    0.8,
+    0.9
+   ],
+   "pos": [
+    -36.0,
+    7.6,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "galvanized",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "meter",
+   "type": "box",
+   "label": "Revenue meter and power-quality analyser at the point of common coupling (PCC)",
+   "ref": "3",
+   "size": [
+    1.2,
+    1.8,
+    0.8
+   ],
+   "pos": [
+    -36.0,
+    0.9,
+    3.6
+   ],
+   "connections": [],
+   "params": {
+    "dial": true
+   },
+   "explode": [
+    0,
+    0,
+    1.0
+   ]
+  },
+  {
+   "id": "hvbus",
+   "type": "pipe",
+   "label": "HV busbar",
+   "ref": "",
+   "size": [
+    0.16
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -36.0,
+      8.0,
+      0
+     ],
+     [
+      -32.0,
+      8.0,
+      0
+     ],
+     [
+      -32.0,
+      8.0,
+      -6.0
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.3,
+    "flanges": false
+   },
+   "finish": "aluminium",
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "color": "#c9ced3"
+  },
+  {
+   "id": "hvbus2",
+   "type": "pipe",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.16
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -32.0,
+      8.0,
+      0
+     ],
+     [
+      -32.0,
+      8.0,
+      6.0
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.3,
+    "flanges": false
+   },
+   "finish": "aluminium",
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "color": "#c9ced3"
+  },
+  {
+   "id": "ds1",
+   "type": "revolve",
+   "label": "Disconnector (isolates the bay for work)",
+   "ref": "4",
+   "size": [],
+   "pos": [
+    -30.0,
+    0,
+    -6.0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.18,
+      0
+     ],
+     [
+      5.800000000000001,
+      0.18,
+      0
+     ]
+    ]
+   },
+   "finish": "galvanized",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "ds1p",
+   "type": "revolve",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -30.0,
+    0,
+    -6.0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      5.800000000000001,
+      0.14,
+      0
+     ],
+     [
+      5.830000000000001,
+      0.14,
+      0
+     ],
+     [
+      5.8500000000000005,
+      0.28,
+      0
+     ],
+     [
+      5.920000000000001,
+      0.28,
+      0
+     ],
+     [
+      5.94,
+      0.14,
+      0
+     ],
+     [
+      6.030000000000001,
+      0.14,
+      0
+     ],
+     [
+      6.050000000000001,
+      0.28,
+      0
+     ],
+     [
+      6.120000000000001,
+      0.28,
+      0
+     ],
+     [
+      6.140000000000001,
+      0.14,
+      0
+     ],
+     [
+      6.230000000000001,
+      0.14,
+      0
+     ],
+     [
+      6.250000000000001,
+      0.28,
+      0
+     ],
+     [
+      6.320000000000001,
+      0.28,
+      0
+     ],
+     [
+      6.340000000000001,
+      0.14,
+      0
+     ],
+     [
+      6.430000000000001,
+      0.14,
+      0
+     ],
+     [
+      6.45,
+      0.28,
+      0
+     ],
+     [
+      6.5200000000000005,
+      0.28,
+      0
+     ],
+     [
+      6.54,
+      0.14,
+      0
+     ],
+     [
+      6.630000000000001,
+      0.14,
+      0
+     ],
+     [
+      6.65,
+      0.28,
+      0
+     ],
+     [
+      6.720000000000001,
+      0.28,
+      0
+     ],
+     [
+      6.74,
+      0.14,
+      0
+     ],
+     [
+      6.830000000000001,
+      0.14,
+      0
+     ],
+     [
+      6.8500000000000005,
+      0.28,
+      0
+     ],
+     [
+      6.920000000000001,
+      0.28,
+      0
+     ],
+     [
+      6.94,
+      0.14,
+      0
+     ],
+     [
+      7.030000000000001,
+      0.14,
+      0
+     ],
+     [
+      7.050000000000001,
+      0.28,
+      0
+     ],
+     [
+      7.120000000000001,
+      0.28,
+      0
+     ],
+     [
+      7.140000000000001,
+      0.14,
+      0
+     ],
+     [
+      7.4,
+      0.14,
+      0
+     ]
+    ]
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "color": "#7a4a2f"
+  },
+  {
+   "id": "ds1t",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    1.6,
+    0.25,
+    0.3
+   ],
+   "pos": [
+    -30.0,
+    7.525,
+    -6.0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "galvanized",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "cb1",
+   "type": "revolve",
+   "label": "HV circuit breaker (SF6)",
+   "ref": "5",
+   "size": [],
+   "pos": [
+    -26.5,
+    0,
+    -6.0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.18,
+      0
+     ],
+     [
+      5.800000000000001,
+      0.18,
+      0
+     ]
+    ]
+   },
+   "finish": "galvanized",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "cb1p",
+   "type": "revolve",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -26.5,
+    0,
+    -6.0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      5.800000000000001,
+      0.14,
+      0
+     ],
+     [
+      5.830000000000001,
+      0.14,
+      0
+     ],
+     [
+      5.8500000000000005,
+      0.28,
+      0
+     ],
+     [
+      5.920000000000001,
+      0.28,
+      0
+     ],
+     [
+      5.94,
+      0.14,
+      0
+     ],
+     [
+      6.030000000000001,
+      0.14,
+      0
+     ],
+     [
+      6.050000000000001,
+      0.28,
+      0
+     ],
+     [
+      6.120000000000001,
+      0.28,
+      0
+     ],
+     [
+      6.140000000000001,
+      0.14,
+      0
+     ],
+     [
+      6.230000000000001,
+      0.14,
+      0
+     ],
+     [
+      6.250000000000001,
+      0.28,
+      0
+     ],
+     [
+      6.320000000000001,
+      0.28,
+      0
+     ],
+     [
+      6.340000000000001,
+      0.14,
+      0
+     ],
+     [
+      6.430000000000001,
+      0.14,
+      0
+     ],
+     [
+      6.45,
+      0.28,
+      0
+     ],
+     [
+      6.5200000000000005,
+      0.28,
+      0
+     ],
+     [
+      6.54,
+      0.14,
+      0
+     ],
+     [
+      6.630000000000001,
+      0.14,
+      0
+     ],
+     [
+      6.65,
+      0.28,
+      0
+     ],
+     [
+      6.720000000000001,
+      0.28,
+      0
+     ],
+     [
+      6.74,
+      0.14,
+      0
+     ],
+     [
+      6.830000000000001,
+      0.14,
+      0
+     ],
+     [
+      6.8500000000000005,
+      0.28,
+      0
+     ],
+     [
+      6.920000000000001,
+      0.28,
+      0
+     ],
+     [
+      6.94,
+      0.14,
+      0
+     ],
+     [
+      7.030000000000001,
+      0.14,
+      0
+     ],
+     [
+      7.050000000000001,
+      0.28,
+      0
+     ],
+     [
+      7.120000000000001,
+      0.28,
+      0
+     ],
+     [
+      7.140000000000001,
+      0.14,
+      0
+     ],
+     [
+      7.4,
+      0.14,
+      0
+     ]
+    ]
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "color": "#7a4a2f"
+  },
+  {
+   "id": "cb1t",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.6,
+    1.0,
+    0.6
+   ],
+   "pos": [
+    -26.5,
+    7.9,
+    -6.0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "galvanized",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "cbbox1",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.9,
+    1.2,
+    0.7
+   ],
+   "pos": [
+    -26.5,
+    1.4,
+    -5.2
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "galvanized",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mtx1",
+   "type": "transformer",
+   "label": "Main transformers, HV to 33 kV (industry examples: 80–150 MVA each)",
+   "ref": "6",
+   "size": [
+    5.0,
+    4.5,
+    4.0
+   ],
+   "pos": [
+    -19.0,
+    2.25,
+    -6.0
+   ],
+   "connections": [],
+   "params": {
+    "kva": 120000
+   },
+   "rot": [
+    0,
+    -90,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    -1.2000000000000002
+   ]
+  },
+  {
+   "id": "hvdrop1",
+   "type": "pipe",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.12
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [],
+    "material": "steel",
+    "bendRadius": 0.3,
+    "flanges": false,
+    "from": [
+     -26.5,
+     8.0,
+     -6.0
+    ],
+    "to": "mtx1"
+   },
+   "finish": "aluminium",
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "color": "#c9ced3"
+  },
+  {
+   "id": "hvspan1",
+   "type": "pipe",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.12
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -32.0,
+      8.0,
+      -6.0
+     ],
+     [
+      -26.5,
+      8.0,
+      -6.0
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.3,
+    "flanges": false
+   },
+   "finish": "aluminium",
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "color": "#c9ced3"
+  },
+  {
+   "id": "ds2",
+   "type": "revolve",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -30.0,
+    0,
+    6.0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.18,
+      0
+     ],
+     [
+      5.800000000000001,
+      0.18,
+      0
+     ]
+    ]
+   },
+   "finish": "galvanized",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "ds2p",
+   "type": "revolve",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -30.0,
+    0,
+    6.0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      5.800000000000001,
+      0.14,
+      0
+     ],
+     [
+      5.830000000000001,
+      0.14,
+      0
+     ],
+     [
+      5.8500000000000005,
+      0.28,
+      0
+     ],
+     [
+      5.920000000000001,
+      0.28,
+      0
+     ],
+     [
+      5.94,
+      0.14,
+      0
+     ],
+     [
+      6.030000000000001,
+      0.14,
+      0
+     ],
+     [
+      6.050000000000001,
+      0.28,
+      0
+     ],
+     [
+      6.120000000000001,
+      0.28,
+      0
+     ],
+     [
+      6.140000000000001,
+      0.14,
+      0
+     ],
+     [
+      6.230000000000001,
+      0.14,
+      0
+     ],
+     [
+      6.250000000000001,
+      0.28,
+      0
+     ],
+     [
+      6.320000000000001,
+      0.28,
+      0
+     ],
+     [
+      6.340000000000001,
+      0.14,
+      0
+     ],
+     [
+      6.430000000000001,
+      0.14,
+      0
+     ],
+     [
+      6.45,
+      0.28,
+      0
+     ],
+     [
+      6.5200000000000005,
+      0.28,
+      0
+     ],
+     [
+      6.54,
+      0.14,
+      0
+     ],
+     [
+      6.630000000000001,
+      0.14,
+      0
+     ],
+     [
+      6.65,
+      0.28,
+      0
+     ],
+     [
+      6.720000000000001,
+      0.28,
+      0
+     ],
+     [
+      6.74,
+      0.14,
+      0
+     ],
+     [
+      6.830000000000001,
+      0.14,
+      0
+     ],
+     [
+      6.8500000000000005,
+      0.28,
+      0
+     ],
+     [
+      6.920000000000001,
+      0.28,
+      0
+     ],
+     [
+      6.94,
+      0.14,
+      0
+     ],
+     [
+      7.030000000000001,
+      0.14,
+      0
+     ],
+     [
+      7.050000000000001,
+      0.28,
+      0
+     ],
+     [
+      7.120000000000001,
+      0.28,
+      0
+     ],
+     [
+      7.140000000000001,
+      0.14,
+      0
+     ],
+     [
+      7.4,
+      0.14,
+      0
+     ]
+    ]
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "color": "#7a4a2f"
+  },
+  {
+   "id": "ds2t",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    1.6,
+    0.25,
+    0.3
+   ],
+   "pos": [
+    -30.0,
+    7.525,
+    6.0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "galvanized",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "cb2",
+   "type": "revolve",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -26.5,
+    0,
+    6.0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.18,
+      0
+     ],
+     [
+      5.800000000000001,
+      0.18,
+      0
+     ]
+    ]
+   },
+   "finish": "galvanized",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "cb2p",
+   "type": "revolve",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -26.5,
+    0,
+    6.0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      5.800000000000001,
+      0.14,
+      0
+     ],
+     [
+      5.830000000000001,
+      0.14,
+      0
+     ],
+     [
+      5.8500000000000005,
+      0.28,
+      0
+     ],
+     [
+      5.920000000000001,
+      0.28,
+      0
+     ],
+     [
+      5.94,
+      0.14,
+      0
+     ],
+     [
+      6.030000000000001,
+      0.14,
+      0
+     ],
+     [
+      6.050000000000001,
+      0.28,
+      0
+     ],
+     [
+      6.120000000000001,
+      0.28,
+      0
+     ],
+     [
+      6.140000000000001,
+      0.14,
+      0
+     ],
+     [
+      6.230000000000001,
+      0.14,
+      0
+     ],
+     [
+      6.250000000000001,
+      0.28,
+      0
+     ],
+     [
+      6.320000000000001,
+      0.28,
+      0
+     ],
+     [
+      6.340000000000001,
+      0.14,
+      0
+     ],
+     [
+      6.430000000000001,
+      0.14,
+      0
+     ],
+     [
+      6.45,
+      0.28,
+      0
+     ],
+     [
+      6.5200000000000005,
+      0.28,
+      0
+     ],
+     [
+      6.54,
+      0.14,
+      0
+     ],
+     [
+      6.630000000000001,
+      0.14,
+      0
+     ],
+     [
+      6.65,
+      0.28,
+      0
+     ],
+     [
+      6.720000000000001,
+      0.28,
+      0
+     ],
+     [
+      6.74,
+      0.14,
+      0
+     ],
+     [
+      6.830000000000001,
+      0.14,
+      0
+     ],
+     [
+      6.8500000000000005,
+      0.28,
+      0
+     ],
+     [
+      6.920000000000001,
+      0.28,
+      0
+     ],
+     [
+      6.94,
+      0.14,
+      0
+     ],
+     [
+      7.030000000000001,
+      0.14,
+      0
+     ],
+     [
+      7.050000000000001,
+      0.28,
+      0
+     ],
+     [
+      7.120000000000001,
+      0.28,
+      0
+     ],
+     [
+      7.140000000000001,
+      0.14,
+      0
+     ],
+     [
+      7.4,
+      0.14,
+      0
+     ]
+    ]
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "color": "#7a4a2f"
+  },
+  {
+   "id": "cb2t",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.6,
+    1.0,
+    0.6
+   ],
+   "pos": [
+    -26.5,
+    7.9,
+    6.0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "galvanized",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "cbbox2",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.9,
+    1.2,
+    0.7
+   ],
+   "pos": [
+    -26.5,
+    1.4,
+    6.8
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "galvanized",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mtx2",
+   "type": "transformer",
+   "label": "",
+   "ref": "",
+   "size": [
+    5.0,
+    4.5,
+    4.0
+   ],
+   "pos": [
+    -19.0,
+    2.25,
+    6.0
+   ],
+   "connections": [],
+   "params": {
+    "kva": 120000
+   },
+   "rot": [
+    0,
+    -90,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    1.2000000000000002
+   ]
+  },
+  {
+   "id": "hvdrop2",
+   "type": "pipe",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.12
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [],
+    "material": "steel",
+    "bendRadius": 0.3,
+    "flanges": false,
+    "from": [
+     -26.5,
+     8.0,
+     6.0
+    ],
+    "to": "mtx2"
+   },
+   "finish": "aluminium",
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "color": "#c9ced3"
+  },
+  {
+   "id": "hvspan2",
+   "type": "pipe",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.12
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -32.0,
+      8.0,
+      6.0
+     ],
+     [
+      -26.5,
+      8.0,
+      6.0
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.3,
+    "flanges": false
+   },
+   "finish": "aluminium",
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "color": "#c9ced3"
+  },
+  {
+   "id": "inc1",
+   "type": "pipe",
+   "label": "Incoming cables, 33 kV, in a cable trench",
+   "ref": "",
+   "size": [
+    0.2
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -15.6,
+      3.8,
+      -6.0
+     ],
+     [
+      -14.6,
+      3.8,
+      -6.0
+     ],
+     [
+      -14.6,
+      0.15,
+      -6.0
+     ],
+     [
+      -11.0,
+      0.15,
+      -6.0
+     ],
+     [
+      -11.0,
+      0.15,
+      -0.5
+     ],
+     [
+      -7.5,
+      0.15,
+      -0.5
+     ],
+     [
+      -7.5,
+      0.5,
+      -0.5
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.30000000000000004,
+    "flanges": false,
+    "open": "start"
+   },
+   "finish": "copper",
+   "explode": [
+    0,
+    -0.4,
+    0
+   ],
+   "color": "#2b2b2b"
+  },
+  {
+   "id": "inc2",
+   "type": "pipe",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.2
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -15.6,
+      3.8,
+      6.0
+     ],
+     [
+      -14.6,
+      3.8,
+      6.0
+     ],
+     [
+      -14.6,
+      0.15,
+      6.0
+     ],
+     [
+      -11.0,
+      0.15,
+      6.0
+     ],
+     [
+      -11.0,
+      0.15,
+      -0.5
+     ],
+     [
+      3.5,
+      0.15,
+      -0.5
+     ],
+     [
+      3.5,
+      0.5,
+      -0.5
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.30000000000000004,
+    "flanges": false,
+    "open": "start"
+   },
+   "finish": "copper",
+   "explode": [
+    0,
+    -0.4,
+    0
+   ],
+   "color": "#2b2b2b"
+  },
+  {
+   "id": "room",
+   "type": "box",
+   "label": "Switch room (air-conditioned: switchgear and drives)",
+   "ref": "7",
+   "size": [
+    16.0,
+    5.0,
+    12.0
+   ],
+   "pos": [
+    -2.0,
+    2.5,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "color": "#9aa7b4",
+   "opacity": 0.12
+  },
+  {
+   "id": "mvsg",
+   "type": "switchgear",
+   "label": "33 kV switchboard, two bus sections with a bus coupler",
+   "ref": "8",
+   "size": [
+    12.0,
+    2.3,
+    1.6
+   ],
+   "pos": [
+    -2.0,
+    1.15,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "panels": 12,
+    "kind": "mv",
+    "names": [
+     "Incomer 1",
+     "EAF",
+     "Ladle furnace",
+     "SVC (TCR)",
+     "Harmonic filters",
+     "Bus coupler",
+     "Fume fan drive",
+     "Pump drive",
+     "Compressors",
+     "LV transformer",
+     "DRI plant / mill",
+     "Incomer 2"
+    ],
+    "open": 1
+   },
+   "explode": [
+    0,
+    0,
+    1.4
+   ]
+  },
+  {
+   "id": "vfd1",
+   "type": "box",
+   "label": "Variable-speed drive: fume fan",
+   "ref": "9",
+   "size": [
+    1.6,
+    2.2,
+    0.8
+   ],
+   "pos": [
+    -6.5,
+    1.1,
+    -4.6
+   ],
+   "connections": [],
+   "params": {
+    "dial": true
+   },
+   "explode": [
+    0,
+    0,
+    -1.2
+   ]
+  },
+  {
+   "id": "vfd2",
+   "type": "box",
+   "label": "Variable-speed drive: cooling-water pump",
+   "ref": "",
+   "size": [
+    1.6,
+    2.2,
+    0.8
+   ],
+   "pos": [
+    -4.5,
+    1.1,
+    -4.6
+   ],
+   "connections": [],
+   "params": {
+    "dial": true
+   },
+   "explode": [
+    0,
+    0,
+    -1.2
+   ]
+  },
+  {
+   "id": "vfd3",
+   "type": "box",
+   "label": "Variable-speed drive: compressor",
+   "ref": "",
+   "size": [
+    1.6,
+    2.2,
+    0.8
+   ],
+   "pos": [
+    -2.5,
+    1.1,
+    -4.6
+   ],
+   "connections": [],
+   "params": {
+    "dial": true
+   },
+   "explode": [
+    0,
+    0,
+    -1.2
+   ]
+  },
+  {
+   "id": "lvtx",
+   "type": "transformer",
+   "label": "LV transformer 33 kV / 400 V (dry type)",
+   "ref": "10",
+   "size": [
+    2.0,
+    2.2,
+    1.4
+   ],
+   "pos": [
+    1.5,
+    1.1,
+    -4.4
+   ],
+   "connections": [],
+   "params": {
+    "kva": 2500,
+    "kind": "dry"
+   },
+   "explode": [
+    0,
+    0,
+    -1.2
+   ]
+  },
+  {
+   "id": "lvsg",
+   "type": "switchgear",
+   "label": "LV switchboard (400 V): lighting, small motors, offices",
+   "ref": "11",
+   "size": [
+    3.0,
+    2.2,
+    0.8
+   ],
+   "pos": [
+    -2.5,
+    1.1,
+    4.2
+   ],
+   "connections": [],
+   "params": {
+    "panels": 3,
+    "kind": "lv",
+    "names": [
+     "Incomer (ACB)",
+     "Feeders 1",
+     "Feeders 2"
+    ]
+   },
+   "explode": [
+    0,
+    0,
+    1.2
+   ]
+  },
+  {
+   "id": "apfc",
+   "type": "capacitor_bank",
+   "label": "Power-factor correction bank on the 400 V network (background correction)",
+   "ref": "12",
+   "size": [
+    0.8,
+    2.0,
+    0.6
+   ],
+   "pos": [
+    0.4,
+    1.0,
+    4.2
+   ],
+   "connections": [],
+   "params": {
+    "steps": 6,
+    "kvar": 100
+   },
+   "explode": [
+    0,
+    0,
+    1.2
+   ]
+  },
+  {
+   "id": "lvcab",
+   "type": "pipe",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.12
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      1.5,
+      0.5,
+      -0.5
+     ],
+     [
+      1.5,
+      0.15,
+      -0.5
+     ],
+     [
+      1.5,
+      0.15,
+      -3.4
+     ],
+     [
+      1.5,
+      0.15,
+      -3.4
+     ],
+     [
+      1.5,
+      0.4,
+      -3.6
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.3,
+    "flanges": false
+   },
+   "finish": "copper",
+   "explode": [
+    0,
+    -0.4,
+    0
+   ],
+   "color": "#2b2b2b"
+  },
+  {
+   "id": "lvcab2",
+   "type": "pipe",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.12
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      2.3,
+      0.4,
+      -4.4
+     ],
+     [
+      3.6,
+      0.4,
+      -4.4
+     ],
+     [
+      3.6,
+      0.15,
+      -4.4
+     ],
+     [
+      3.6,
+      0.15,
+      4.2
+     ],
+     [
+      -1.0,
+      0.15,
+      4.2
+     ],
+     [
+      -1.0,
+      0.4,
+      4.2
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.3,
+    "flanges": false
+   },
+   "finish": "copper",
+   "explode": [
+    0,
+    -0.4,
+    0
+   ],
+   "color": "#2b2b2b"
+  },
+  {
+   "id": "srx",
+   "type": "revolve",
+   "label": "Series reactor (steadies the arc current)",
+   "ref": "13",
+   "size": [],
+   "pos": [
+    13.0,
+    2.2,
+    -12.0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      1.0,
+      0.55
+     ],
+     [
+      1.8,
+      1.0,
+      0.55
+     ]
+    ]
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "color": "#3d6b8f"
+  },
+  {
+   "id": "srxi0",
+   "type": "revolve",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    13.5,
+    0,
+    -12.0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.1,
+      0
+     ],
+     [
+      2.2,
+      0.1,
+      0
+     ]
+    ]
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "color": "#7a4a2f"
+  },
+  {
+   "id": "srxi1",
+   "type": "revolve",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    12.75,
+    0,
+    -11.57
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.1,
+      0
+     ],
+     [
+      2.2,
+      0.1,
+      0
+     ]
+    ]
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "color": "#7a4a2f"
+  },
+  {
+   "id": "srxi2",
+   "type": "revolve",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    12.75,
+    0,
+    -12.43
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.1,
+      0
+     ],
+     [
+      2.2,
+      0.1,
+      0
+     ]
+    ]
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "color": "#7a4a2f"
+  },
+  {
+   "id": "ftx",
+   "type": "transformer",
+   "label": "EAF furnace transformer (industry examples: 60–200+ MVA; see the detailed EAF model)",
+   "ref": "14",
+   "size": [
+    4.5,
+    4.5,
+    4.0
+   ],
+   "pos": [
+    20.0,
+    2.25,
+    -12.0
+   ],
+   "connections": [],
+   "params": {
+    "kva": 150000
+   },
+   "rot": [
+    0,
+    -90,
+    0
+   ],
+   "explode": [
+    1.4,
+    0,
+    -1.0
+   ]
+  },
+  {
+   "id": "tofurn",
+   "type": "pipe",
+   "label": "Secondary bus to the EAF electrodes (very high current, low voltage)",
+   "ref": "",
+   "size": [
+    0.4
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      22.6,
+      3.6,
+      -12.0
+     ],
+     [
+      27.0,
+      3.6,
+      -12.0
+     ],
+     [
+      29.0,
+      6.0,
+      -12.0
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.6000000000000001,
+    "flanges": false,
+    "open": "end"
+   },
+   "finish": "copper",
+   "explode": [
+    1.4,
+    0,
+    -1.0
+   ]
+  },
+  {
+   "id": "lftx",
+   "type": "transformer",
+   "label": "Ladle furnace transformer (industry examples: 10–40 MVA)",
+   "ref": "15",
+   "size": [
+    3.2,
+    3.5,
+    3.0
+   ],
+   "pos": [
+    20.0,
+    1.75,
+    -5.5
+   ],
+   "connections": [],
+   "params": {
+    "kva": 25000
+   },
+   "rot": [
+    0,
+    -90,
+    0
+   ],
+   "explode": [
+    1.4,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "tolf",
+   "type": "pipe",
+   "label": "To the ladle furnace electrodes",
+   "ref": "",
+   "size": [
+    0.3
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      21.9,
+      2.8,
+      -5.5
+     ],
+     [
+      26.0,
+      2.8,
+      -5.5
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.44999999999999996,
+    "flanges": false,
+    "open": "end"
+   },
+   "finish": "copper",
+   "explode": [
+    1.4,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "feaf",
+   "type": "pipe",
+   "label": "EAF feeder cable",
+   "ref": "",
+   "size": [
+    0.24
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -6.5,
+      0.5,
+      -0.5
+     ],
+     [
+      -6.5,
+      0.15,
+      -0.5
+     ],
+     [
+      -6.5,
+      0.15,
+      -7.0
+     ],
+     [
+      8.0,
+      0.15,
+      -12.0
+     ],
+     [
+      12.0,
+      0.15,
+      -12.0
+     ],
+     [
+      12.0,
+      2.0,
+      -12.0
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.36,
+    "flanges": false
+   },
+   "finish": "copper",
+   "explode": [
+    0,
+    -0.4,
+    0
+   ],
+   "color": "#2b2b2b"
+  },
+  {
+   "id": "feaf2",
+   "type": "pipe",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.24
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      14.0,
+      3.6,
+      -12.0
+     ],
+     [
+      17.4,
+      3.6,
+      -12.0
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.36,
+    "flanges": false
+   },
+   "finish": "copper",
+   "explode": [
+    1.4,
+    0,
+    -1.0
+   ],
+   "color": "#b87333"
+  },
+  {
+   "id": "flf",
+   "type": "pipe",
+   "label": "Ladle furnace feeder cable",
+   "ref": "",
+   "size": [
+    0.2
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -5.5,
+      0.5,
+      -0.5
+     ],
+     [
+      -5.5,
+      0.15,
+      -0.5
+     ],
+     [
+      -5.5,
+      0.15,
+      -6.5
+     ],
+     [
+      8.0,
+      0.15,
+      -5.5
+     ],
+     [
+      17.0,
+      0.15,
+      -5.5
+     ],
+     [
+      17.0,
+      2.6,
+      -5.5
+     ],
+     [
+      18.4,
+      2.6,
+      -5.5
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.30000000000000004,
+    "flanges": false
+   },
+   "finish": "copper",
+   "explode": [
+    0,
+    -0.4,
+    0
+   ],
+   "color": "#2b2b2b"
+  },
+  {
+   "id": "svcfence",
+   "type": "box",
+   "label": "SVC compound (fenced: live parts in the open)",
+   "ref": "16",
+   "size": [
+    20.0,
+    0.05,
+    11.0
+   ],
+   "pos": [
+    19.0,
+    0.025,
+    9.0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "color": "#7d8a96",
+   "opacity": 0.5
+  },
+  {
+   "id": "tcr1",
+   "type": "revolve",
+   "label": "Thyristor-controlled reactors (TCR): absorb reactive power, fast",
+   "ref": "17",
+   "size": [],
+   "pos": [
+    11.0,
+    2.4,
+    6.0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.9,
+      0.49500000000000005
+     ],
+     [
+      1.7,
+      0.9,
+      0.49500000000000005
+     ]
+    ]
+   },
+   "explode": [
+    0,
+    0.8,
+    0
+   ],
+   "color": "#3d6b8f"
+  },
+  {
+   "id": "tcr1i0",
+   "type": "revolve",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    11.45,
+    0,
+    6.0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.1,
+      0
+     ],
+     [
+      2.4,
+      0.1,
+      0
+     ]
+    ]
+   },
+   "explode": [
+    0,
+    0.8,
+    0
+   ],
+   "color": "#7a4a2f"
+  },
+  {
+   "id": "tcr1i1",
+   "type": "revolve",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    10.775,
+    0,
+    6.387
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.1,
+      0
+     ],
+     [
+      2.4,
+      0.1,
+      0
+     ]
+    ]
+   },
+   "explode": [
+    0,
+    0.8,
+    0
+   ],
+   "color": "#7a4a2f"
+  },
+  {
+   "id": "tcr1i2",
+   "type": "revolve",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    10.775,
+    0,
+    5.613
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.1,
+      0
+     ],
+     [
+      2.4,
+      0.1,
+      0
+     ]
+    ]
+   },
+   "explode": [
+    0,
+    0.8,
+    0
+   ],
+   "color": "#7a4a2f"
+  },
+  {
+   "id": "tcr2",
+   "type": "revolve",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    14.0,
+    2.4,
+    6.0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.9,
+      0.49500000000000005
+     ],
+     [
+      1.7,
+      0.9,
+      0.49500000000000005
+     ]
+    ]
+   },
+   "explode": [
+    0,
+    0.8,
+    0
+   ],
+   "color": "#3d6b8f"
+  },
+  {
+   "id": "tcr2i0",
+   "type": "revolve",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    14.45,
+    0,
+    6.0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.1,
+      0
+     ],
+     [
+      2.4,
+      0.1,
+      0
+     ]
+    ]
+   },
+   "explode": [
+    0,
+    0.8,
+    0
+   ],
+   "color": "#7a4a2f"
+  },
+  {
+   "id": "tcr2i1",
+   "type": "revolve",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    13.775,
+    0,
+    6.387
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.1,
+      0
+     ],
+     [
+      2.4,
+      0.1,
+      0
+     ]
+    ]
+   },
+   "explode": [
+    0,
+    0.8,
+    0
+   ],
+   "color": "#7a4a2f"
+  },
+  {
+   "id": "tcr2i2",
+   "type": "revolve",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    13.775,
+    0,
+    5.613
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.1,
+      0
+     ],
+     [
+      2.4,
+      0.1,
+      0
+     ]
+    ]
+   },
+   "explode": [
+    0,
+    0.8,
+    0
+   ],
+   "color": "#7a4a2f"
+  },
+  {
+   "id": "tcr3",
+   "type": "revolve",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    17.0,
+    2.4,
+    6.0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.9,
+      0.49500000000000005
+     ],
+     [
+      1.7,
+      0.9,
+      0.49500000000000005
+     ]
+    ]
+   },
+   "explode": [
+    0,
+    0.8,
+    0
+   ],
+   "color": "#3d6b8f"
+  },
+  {
+   "id": "tcr3i0",
+   "type": "revolve",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    17.45,
+    0,
+    6.0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.1,
+      0
+     ],
+     [
+      2.4,
+      0.1,
+      0
+     ]
+    ]
+   },
+   "explode": [
+    0,
+    0.8,
+    0
+   ],
+   "color": "#7a4a2f"
+  },
+  {
+   "id": "tcr3i1",
+   "type": "revolve",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    16.775,
+    0,
+    6.387
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.1,
+      0
+     ],
+     [
+      2.4,
+      0.1,
+      0
+     ]
+    ]
+   },
+   "explode": [
+    0,
+    0.8,
+    0
+   ],
+   "color": "#7a4a2f"
+  },
+  {
+   "id": "tcr3i2",
+   "type": "revolve",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    16.775,
+    0,
+    5.613
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.1,
+      0
+     ],
+     [
+      2.4,
+      0.1,
+      0
+     ]
+    ]
+   },
+   "explode": [
+    0,
+    0.8,
+    0
+   ],
+   "color": "#7a4a2f"
+  },
+  {
+   "id": "valve",
+   "type": "box",
+   "label": "Thyristor valve house: switches the reactor current every half cycle to follow the arc",
+   "ref": "18",
+   "size": [
+    4.0,
+    3.2,
+    3.0
+   ],
+   "pos": [
+    14.0,
+    1.6,
+    12.0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    0,
+    1.2
+   ]
+  },
+  {
+   "id": "cap10",
+   "type": "array",
+   "label": "Harmonic filter capacitor racks (tuned with a reactor; also give the reactive power)",
+   "ref": "19",
+   "size": [],
+   "pos": [
+    20.0,
+    1.3,
+    5.0
+   ],
+   "connections": [],
+   "params": {
+    "of": {
+     "type": "box",
+     "size": [
+      0.36,
+      0.6,
+      0.22
+     ],
+     "params": {
+      "plain": true
+     }
+    },
+    "count": 6,
+    "step": [
+     0.42,
+     0,
+     0
+    ]
+   },
+   "explode": [
+    0,
+    0.6,
+    0
+   ],
+   "color": "#d6dbe0"
+  },
+  {
+   "id": "cap11",
+   "type": "array",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    20.0,
+    2.1,
+    5.0
+   ],
+   "connections": [],
+   "params": {
+    "of": {
+     "type": "box",
+     "size": [
+      0.36,
+      0.6,
+      0.22
+     ],
+     "params": {
+      "plain": true
+     }
+    },
+    "count": 6,
+    "step": [
+     0.42,
+     0,
+     0
+    ]
+   },
+   "explode": [
+    0,
+    0.6,
+    0
+   ],
+   "color": "#d6dbe0"
+  },
+  {
+   "id": "rack1",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    2.8,
+    0.12,
+    0.8
+   ],
+   "pos": [
+    21.0,
+    0.95,
+    5.0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "galvanized",
+   "explode": [
+    0,
+    0.6,
+    0
+   ]
+  },
+  {
+   "id": "frx1",
+   "type": "revolve",
+   "label": "Filter reactors (one per branch: 2nd harmonic, …)",
+   "ref": "20",
+   "size": [],
+   "pos": [
+    21.0,
+    1.6,
+    10.0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.6,
+      0.33
+     ],
+     [
+      1.0,
+      0.6,
+      0.33
+     ]
+    ]
+   },
+   "explode": [
+    0,
+    0.6,
+    0
+   ],
+   "color": "#5b7f9e"
+  },
+  {
+   "id": "frx1i0",
+   "type": "revolve",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    21.3,
+    0,
+    10.0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.1,
+      0
+     ],
+     [
+      1.6,
+      0.1,
+      0
+     ]
+    ]
+   },
+   "explode": [
+    0,
+    0.6,
+    0
+   ],
+   "color": "#7a4a2f"
+  },
+  {
+   "id": "frx1i1",
+   "type": "revolve",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    20.85,
+    0,
+    10.258
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.1,
+      0
+     ],
+     [
+      1.6,
+      0.1,
+      0
+     ]
+    ]
+   },
+   "explode": [
+    0,
+    0.6,
+    0
+   ],
+   "color": "#7a4a2f"
+  },
+  {
+   "id": "frx1i2",
+   "type": "revolve",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    20.85,
+    0,
+    9.742
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.1,
+      0
+     ],
+     [
+      1.6,
+      0.1,
+      0
+     ]
+    ]
+   },
+   "explode": [
+    0,
+    0.6,
+    0
+   ],
+   "color": "#7a4a2f"
+  },
+  {
+   "id": "cap20",
+   "type": "array",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    23.5,
+    1.3,
+    5.0
+   ],
+   "connections": [],
+   "params": {
+    "of": {
+     "type": "box",
+     "size": [
+      0.36,
+      0.6,
+      0.22
+     ],
+     "params": {
+      "plain": true
+     }
+    },
+    "count": 6,
+    "step": [
+     0.42,
+     0,
+     0
+    ]
+   },
+   "explode": [
+    0,
+    0.6,
+    0
+   ],
+   "color": "#d6dbe0"
+  },
+  {
+   "id": "cap21",
+   "type": "array",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    23.5,
+    2.1,
+    5.0
+   ],
+   "connections": [],
+   "params": {
+    "of": {
+     "type": "box",
+     "size": [
+      0.36,
+      0.6,
+      0.22
+     ],
+     "params": {
+      "plain": true
+     }
+    },
+    "count": 6,
+    "step": [
+     0.42,
+     0,
+     0
+    ]
+   },
+   "explode": [
+    0,
+    0.6,
+    0
+   ],
+   "color": "#d6dbe0"
+  },
+  {
+   "id": "rack2",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    2.8,
+    0.12,
+    0.8
+   ],
+   "pos": [
+    24.5,
+    0.95,
+    5.0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "galvanized",
+   "explode": [
+    0,
+    0.6,
+    0
+   ]
+  },
+  {
+   "id": "frx2",
+   "type": "revolve",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    24.5,
+    1.6,
+    10.0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.6,
+      0.33
+     ],
+     [
+      1.0,
+      0.6,
+      0.33
+     ]
+    ]
+   },
+   "explode": [
+    0,
+    0.6,
+    0
+   ],
+   "color": "#5b7f9e"
+  },
+  {
+   "id": "frx2i0",
+   "type": "revolve",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    24.8,
+    0,
+    10.0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.1,
+      0
+     ],
+     [
+      1.6,
+      0.1,
+      0
+     ]
+    ]
+   },
+   "explode": [
+    0,
+    0.6,
+    0
+   ],
+   "color": "#7a4a2f"
+  },
+  {
+   "id": "frx2i1",
+   "type": "revolve",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    24.35,
+    0,
+    10.258
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.1,
+      0
+     ],
+     [
+      1.6,
+      0.1,
+      0
+     ]
+    ]
+   },
+   "explode": [
+    0,
+    0.6,
+    0
+   ],
+   "color": "#7a4a2f"
+  },
+  {
+   "id": "frx2i2",
+   "type": "revolve",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    24.35,
+    0,
+    9.742
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.1,
+      0
+     ],
+     [
+      1.6,
+      0.1,
+      0
+     ]
+    ]
+   },
+   "explode": [
+    0,
+    0.6,
+    0
+   ],
+   "color": "#7a4a2f"
+  },
+  {
+   "id": "cap30",
+   "type": "array",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    27.0,
+    1.3,
+    5.0
+   ],
+   "connections": [],
+   "params": {
+    "of": {
+     "type": "box",
+     "size": [
+      0.36,
+      0.6,
+      0.22
+     ],
+     "params": {
+      "plain": true
+     }
+    },
+    "count": 6,
+    "step": [
+     0.42,
+     0,
+     0
+    ]
+   },
+   "explode": [
+    0,
+    0.6,
+    0
+   ],
+   "color": "#d6dbe0"
+  },
+  {
+   "id": "cap31",
+   "type": "array",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    27.0,
+    2.1,
+    5.0
+   ],
+   "connections": [],
+   "params": {
+    "of": {
+     "type": "box",
+     "size": [
+      0.36,
+      0.6,
+      0.22
+     ],
+     "params": {
+      "plain": true
+     }
+    },
+    "count": 6,
+    "step": [
+     0.42,
+     0,
+     0
+    ]
+   },
+   "explode": [
+    0,
+    0.6,
+    0
+   ],
+   "color": "#d6dbe0"
+  },
+  {
+   "id": "rack3",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    2.8,
+    0.12,
+    0.8
+   ],
+   "pos": [
+    28.0,
+    0.95,
+    5.0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "galvanized",
+   "explode": [
+    0,
+    0.6,
+    0
+   ]
+  },
+  {
+   "id": "frx3",
+   "type": "revolve",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    28.0,
+    1.6,
+    10.0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.6,
+      0.33
+     ],
+     [
+      1.0,
+      0.6,
+      0.33
+     ]
+    ]
+   },
+   "explode": [
+    0,
+    0.6,
+    0
+   ],
+   "color": "#5b7f9e"
+  },
+  {
+   "id": "frx3i0",
+   "type": "revolve",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    28.3,
+    0,
+    10.0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.1,
+      0
+     ],
+     [
+      1.6,
+      0.1,
+      0
+     ]
+    ]
+   },
+   "explode": [
+    0,
+    0.6,
+    0
+   ],
+   "color": "#7a4a2f"
+  },
+  {
+   "id": "frx3i1",
+   "type": "revolve",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    27.85,
+    0,
+    10.258
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.1,
+      0
+     ],
+     [
+      1.6,
+      0.1,
+      0
+     ]
+    ]
+   },
+   "explode": [
+    0,
+    0.6,
+    0
+   ],
+   "color": "#7a4a2f"
+  },
+  {
+   "id": "frx3i2",
+   "type": "revolve",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    27.85,
+    0,
+    9.742
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.1,
+      0
+     ],
+     [
+      1.6,
+      0.1,
+      0
+     ]
+    ]
+   },
+   "explode": [
+    0,
+    0.6,
+    0
+   ],
+   "color": "#7a4a2f"
+  },
+  {
+   "id": "fsvc",
+   "type": "pipe",
+   "label": "SVC feeder (reactors)",
+   "ref": "",
+   "size": [
+    0.2
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -4.5,
+      0.5,
+      -0.5
+     ],
+     [
+      -4.5,
+      0.15,
+      -0.5
+     ],
+     [
+      -4.5,
+      0.15,
+      -1.6
+     ],
+     [
+      8.0,
+      0.15,
+      3.0
+     ],
+     [
+      8.0,
+      0.15,
+      6.0
+     ],
+     [
+      11.0,
+      0.15,
+      6.0
+     ],
+     [
+      11.0,
+      2.4,
+      6.0
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.30000000000000004,
+    "flanges": false
+   },
+   "finish": "copper",
+   "explode": [
+    0,
+    -0.4,
+    0
+   ],
+   "color": "#2b2b2b"
+  },
+  {
+   "id": "ffilt",
+   "type": "pipe",
+   "label": "Filter feeder",
+   "ref": "",
+   "size": [
+    0.2
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -3.5,
+      0.5,
+      -0.5
+     ],
+     [
+      -3.5,
+      0.15,
+      -0.5
+     ],
+     [
+      -3.5,
+      0.15,
+      -1.2
+     ],
+     [
+      9.0,
+      0.15,
+      3.0
+     ],
+     [
+      20.0,
+      0.15,
+      3.0
+     ],
+     [
+      20.0,
+      0.15,
+      5.0
+     ],
+     [
+      20.0,
+      0.9,
+      5.0
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.30000000000000004,
+    "flanges": false
+   },
+   "finish": "copper",
+   "explode": [
+    0,
+    -0.4,
+    0
+   ],
+   "color": "#2b2b2b"
+  },
+  {
+   "id": "idfan",
+   "type": "blower",
+   "label": "Fume extraction ID fan (the biggest motor in a melt shop; several MW)",
+   "ref": "21",
+   "size": [
+    3.0,
+    1.4
+   ],
+   "pos": [
+    32.0,
+    3.0,
+    1.0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "z"
+   },
+   "finish": "painted_grey",
+   "explode": [
+    1.0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "fanmotor",
+   "type": "motor",
+   "label": "Fan motor (on a variable-speed drive)",
+   "ref": "22",
+   "size": [],
+   "pos": [
+    32.0,
+    3.0,
+    4.2
+   ],
+   "connections": [],
+   "params": {
+    "kw": 2500
+   },
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "explode": [
+    1.0,
+    0,
+    1.0
+   ]
+  },
+  {
+   "id": "fanduct",
+   "type": "pipe",
+   "label": "Duct from the bag filter (the gas the fan pulls)",
+   "ref": "",
+   "size": [
+    1.6
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      32.0,
+      3.0,
+      -9.0
+     ],
+     [
+      32.0,
+      3.0,
+      0.28
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 2.4000000000000004,
+    "open": "start"
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    1.0,
+    0,
+    -1.0
+   ]
+  },
+  {
+   "id": "damper",
+   "type": "valve",
+   "label": "Inlet damper: the old way to turn the flow down (throttles, wastes energy); left fully open with a drive",
+   "ref": "23",
+   "size": [
+    1.5
+   ],
+   "pos": [
+    32.0,
+    3.0,
+    -5.0
+   ],
+   "connections": [],
+   "params": {
+    "kind": "butterfly",
+    "operator": "actuator"
+   },
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "explode": [
+    1.4,
+    0,
+    -1.0
+   ]
+  },
+  {
+   "id": "stack",
+   "type": "pipe",
+   "label": "To the stack",
+   "ref": "",
+   "size": [
+    1.2
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      33.26,
+      4.5,
+      1.0
+     ],
+     [
+      33.26,
+      14.0,
+      1.0
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 1.7999999999999998,
+    "open": "end"
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    1.0,
+    1.0,
+    0
+   ]
+  },
+  {
+   "id": "cwpump",
+   "type": "pump",
+   "label": "Cooling-water pump (on a variable-speed drive)",
+   "ref": "24",
+   "size": [],
+   "pos": [
+    32.0,
+    1.0,
+    -13.0
+   ],
+   "connections": [],
+   "params": {
+    "kind": "split_case",
+    "impeller": 0.6
+   },
+   "explode": [
+    1.0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "cwmotor",
+   "type": "motor",
+   "label": "Pump motor",
+   "ref": "",
+   "size": [],
+   "pos": [
+    34.6,
+    1.0,
+    -13.0
+   ],
+   "connections": [],
+   "params": {
+    "kw": 400
+   },
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "explode": [
+    1.6,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "comp",
+   "type": "screw_compressor",
+   "label": "Plant air compressor (on a variable-speed drive)",
+   "ref": "25",
+   "size": [
+    2.6,
+    2.0,
+    1.8
+   ],
+   "pos": [
+    26.0,
+    1.0,
+    1.5
+   ],
+   "connections": [],
+   "params": {
+    "kw": 250
+   },
+   "explode": [
+    0,
+    0,
+    1.4
+   ]
+  },
+  {
+   "id": "mfan",
+   "type": "pipe",
+   "label": "Drive cables (in the cable trench, then on a cable tray)",
+   "ref": "",
+   "size": [
+    0.1
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -1.5,
+      0.5,
+      -0.5
+     ],
+     [
+      -1.5,
+      0.15,
+      -0.5
+     ],
+     [
+      -1.5,
+      0.15,
+      -5.4
+     ],
+     [
+      -6.5,
+      0.15,
+      -5.4
+     ],
+     [
+      -6.5,
+      0.5,
+      -5.0
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.3,
+    "flanges": false
+   },
+   "finish": "copper",
+   "explode": [
+    0,
+    -0.4,
+    0
+   ],
+   "color": "#2b2b2b"
+  },
+  {
+   "id": "mfan2",
+   "type": "pipe",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.1
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -6.5,
+      2.0,
+      -5.0
+     ],
+     [
+      -6.5,
+      4.6,
+      -5.0
+     ],
+     [
+      7.0,
+      4.6,
+      -1.5
+     ],
+     [
+      30.0,
+      4.6,
+      4.2
+     ],
+     [
+      31.0,
+      3.6,
+      4.2
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.3,
+    "flanges": false,
+    "open": "end"
+   },
+   "finish": "copper",
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "color": "#2b2b2b"
+  },
+  {
+   "id": "mpump",
+   "type": "pipe",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.1
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -0.5,
+      0.5,
+      -0.5
+     ],
+     [
+      -0.5,
+      0.15,
+      -0.5
+     ],
+     [
+      -0.5,
+      0.15,
+      -5.6
+     ],
+     [
+      -4.5,
+      0.15,
+      -5.6
+     ],
+     [
+      -4.5,
+      0.5,
+      -5.0
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.3,
+    "flanges": false
+   },
+   "finish": "copper",
+   "explode": [
+    0,
+    -0.4,
+    0
+   ],
+   "color": "#2b2b2b"
+  },
+  {
+   "id": "mpump2",
+   "type": "pipe",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.1
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -4.5,
+      2.0,
+      -5.0
+     ],
+     [
+      -4.5,
+      4.4,
+      -5.0
+     ],
+     [
+      7.0,
+      4.4,
+      -2.5
+     ],
+     [
+      30.0,
+      4.4,
+      -15.0
+     ],
+     [
+      35.6,
+      4.4,
+      -15.0
+     ],
+     [
+      35.6,
+      1.6,
+      -13.0
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.3,
+    "flanges": false,
+    "open": "end"
+   },
+   "finish": "copper",
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "color": "#2b2b2b"
+  },
+  {
+   "id": "mcomp",
+   "type": "pipe",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.1
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      0.5,
+      0.5,
+      -0.5
+     ],
+     [
+      0.5,
+      0.15,
+      -0.5
+     ],
+     [
+      0.5,
+      0.15,
+      -5.8
+     ],
+     [
+      -2.5,
+      0.15,
+      -5.8
+     ],
+     [
+      -2.5,
+      0.5,
+      -5.0
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.3,
+    "flanges": false
+   },
+   "finish": "copper",
+   "explode": [
+    0,
+    -0.4,
+    0
+   ],
+   "color": "#2b2b2b"
+  },
+  {
+   "id": "mcomp2",
+   "type": "pipe",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.1
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -2.5,
+      2.0,
+      -5.0
+     ],
+     [
+      -2.5,
+      4.2,
+      -5.0
+     ],
+     [
+      7.0,
+      4.2,
+      -0.5
+     ],
+     [
+      24.0,
+      4.2,
+      1.5
+     ],
+     [
+      24.6,
+      1.8,
+      1.5
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.3,
+    "flanges": false,
+    "open": "end"
+   },
+   "finish": "copper",
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "color": "#2b2b2b"
+  },
+  {
+   "id": "eafon",
+   "type": "box",
+   "label": "Arcs burning (marker)",
+   "ref": "",
+   "size": [
+    0.02,
+    0.02,
+    0.02
+   ],
+   "pos": [
+    20,
+    8,
+    -12
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "explode": null,
+    "motion": {
+     "type": "keys",
+     "scale": "xyz",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       3,
+       0
+      ],
+      [
+       3.4,
+       1
+      ],
+      [
+       30.6,
+       1
+      ],
+      [
+       31,
+       0
+      ]
+     ]
+    }
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "flows": {
+  "gas": [],
+  "water": [
+   {
+    "name": "grid power, bay 1",
+    "kind": "electric_current",
+    "points": [
+     [
+      -54.0,
+      11.3,
+      0
+     ],
+     [
+      -40.0,
+      11.3,
+      0
+     ],
+     [
+      -36.0,
+      8.0,
+      0
+     ],
+     [
+      -32.0,
+      8.0,
+      0
+     ],
+     [
+      -32.0,
+      8.0,
+      -6.0
+     ],
+     [
+      -30.0,
+      8.0,
+      -6.0
+     ],
+     [
+      -26.5,
+      8.0,
+      -6.0
+     ],
+     [
+      -22.6,
+      6.2,
+      -6.0
+     ],
+     [
+      -19.0,
+      4.6,
+      -6.0
+     ],
+     [
+      -15.6,
+      3.8,
+      -6.0
+     ],
+     [
+      -14.6,
+      3.8,
+      -6.0
+     ],
+     [
+      -14.6,
+      0.15,
+      -6.0
+     ],
+     [
+      -11.0,
+      0.15,
+      -6.0
+     ],
+     [
+      -11.0,
+      0.15,
+      -0.5
+     ],
+     [
+      -7.5,
+      0.15,
+      -0.5
+     ],
+     [
+      -7.5,
+      0.5,
+      -0.5
+     ]
+    ],
+    "color": "#ffd23f",
+    "radius": 0.14,
+    "spacing": 1.0
+   },
+   {
+    "name": "grid power, bay 2",
+    "kind": "electric_current",
+    "points": [
+     [
+      -54.0,
+      11.3,
+      0
+     ],
+     [
+      -40.0,
+      11.3,
+      0
+     ],
+     [
+      -36.0,
+      8.0,
+      0
+     ],
+     [
+      -32.0,
+      8.0,
+      0
+     ],
+     [
+      -32.0,
+      8.0,
+      6.0
+     ],
+     [
+      -30.0,
+      8.0,
+      6.0
+     ],
+     [
+      -26.5,
+      8.0,
+      6.0
+     ],
+     [
+      -22.6,
+      6.2,
+      6.0
+     ],
+     [
+      -19.0,
+      4.6,
+      6.0
+     ],
+     [
+      -15.6,
+      3.8,
+      6.0
+     ],
+     [
+      -14.6,
+      3.8,
+      6.0
+     ],
+     [
+      -14.6,
+      0.15,
+      6.0
+     ],
+     [
+      -11.0,
+      0.15,
+      6.0
+     ],
+     [
+      -11.0,
+      0.15,
+      -0.5
+     ],
+     [
+      3.5,
+      0.15,
+      -0.5
+     ],
+     [
+      3.5,
+      0.5,
+      -0.5
+     ]
+    ],
+    "color": "#ffd23f",
+    "radius": 0.14,
+    "spacing": 1.0
+   },
+   {
+    "name": "EAF feeder (only while the arcs burn)",
+    "kind": "electric_current",
+    "points": [
+     [
+      -6.5,
+      0.5,
+      -0.5
+     ],
+     [
+      -6.5,
+      0.15,
+      -0.5
+     ],
+     [
+      -6.5,
+      0.15,
+      -7.0
+     ],
+     [
+      8.0,
+      0.15,
+      -12.0
+     ],
+     [
+      12.0,
+      0.15,
+      -12.0
+     ],
+     [
+      12.0,
+      2.0,
+      -12.0
+     ],
+     [
+      14.0,
+      3.6,
+      -12.0
+     ],
+     [
+      17.4,
+      3.6,
+      -12.0
+     ],
+     [
+      20.0,
+      4.6,
+      -12.0
+     ],
+     [
+      22.6,
+      3.6,
+      -12.0
+     ],
+     [
+      27.0,
+      3.6,
+      -12.0
+     ],
+     [
+      29.0,
+      6.0,
+      -12.0
+     ]
+    ],
+    "color": "#ffd23f",
+    "follow": "eafon",
+    "radius": 0.16,
+    "spacing": 0.8
+   },
+   {
+    "name": "ladle furnace feeder",
+    "kind": "electric_current",
+    "points": [
+     [
+      -5.5,
+      0.5,
+      -0.5
+     ],
+     [
+      -5.5,
+      0.15,
+      -0.5
+     ],
+     [
+      -5.5,
+      0.15,
+      -6.5
+     ],
+     [
+      8.0,
+      0.15,
+      -5.5
+     ],
+     [
+      17.0,
+      0.15,
+      -5.5
+     ],
+     [
+      17.0,
+      2.6,
+      -5.5
+     ],
+     [
+      18.4,
+      2.6,
+      -5.5
+     ],
+     [
+      21.9,
+      2.8,
+      -5.5
+     ],
+     [
+      26.0,
+      2.8,
+      -5.5
+     ]
+    ],
+    "color": "#ffd23f",
+    "radius": 0.12,
+    "spacing": 1.0
+   },
+   {
+    "name": "reactive power from the SVC (follows the arc)",
+    "kind": "electric_current",
+    "points": [
+     [
+      11.0,
+      2.4,
+      6.0
+     ],
+     [
+      11.0,
+      0.15,
+      6.0
+     ],
+     [
+      8.0,
+      0.15,
+      6.0
+     ],
+     [
+      8.0,
+      0.15,
+      3.0
+     ],
+     [
+      -4.5,
+      0.15,
+      -1.6
+     ],
+     [
+      -4.5,
+      0.15,
+      -0.5
+     ],
+     [
+      -4.5,
+      0.5,
+      -0.5
+     ]
+    ],
+    "color": "#c08cff",
+    "follow": "eafon",
+    "radius": 0.14,
+    "spacing": 0.8
+   },
+   {
+    "name": "reactive power from the filters (always)",
+    "kind": "electric_current",
+    "points": [
+     [
+      20.0,
+      0.9,
+      5.0
+     ],
+     [
+      20.0,
+      0.15,
+      5.0
+     ],
+     [
+      20.0,
+      0.15,
+      3.0
+     ],
+     [
+      9.0,
+      0.15,
+      3.0
+     ],
+     [
+      -3.5,
+      0.15,
+      -1.2
+     ],
+     [
+      -3.5,
+      0.15,
+      -0.5
+     ],
+     [
+      -3.5,
+      0.5,
+      -0.5
+     ]
+    ],
+    "color": "#c08cff",
+    "radius": 0.12,
+    "spacing": 1.0
+   },
+   {
+    "name": "drive power: fan",
+    "kind": "electric_current",
+    "points": [
+     [
+      -1.5,
+      0.5,
+      -0.5
+     ],
+     [
+      -1.5,
+      0.15,
+      -0.5
+     ],
+     [
+      -1.5,
+      0.15,
+      -5.4
+     ],
+     [
+      -6.5,
+      0.15,
+      -5.4
+     ],
+     [
+      -6.5,
+      0.5,
+      -5.0
+     ],
+     [
+      -6.5,
+      2.0,
+      -5.0
+     ],
+     [
+      -6.5,
+      4.6,
+      -5.0
+     ],
+     [
+      7.0,
+      4.6,
+      -1.5
+     ],
+     [
+      30.0,
+      4.6,
+      4.2
+     ],
+     [
+      31.0,
+      3.6,
+      4.2
+     ]
+    ],
+    "color": "#ffd23f",
+    "radius": 0.08,
+    "spacing": 0.9
+   },
+   {
+    "name": "drive power: pump",
+    "kind": "electric_current",
+    "points": [
+     [
+      -0.5,
+      0.5,
+      -0.5
+     ],
+     [
+      -0.5,
+      0.15,
+      -0.5
+     ],
+     [
+      -0.5,
+      0.15,
+      -5.6
+     ],
+     [
+      -4.5,
+      0.15,
+      -5.6
+     ],
+     [
+      -4.5,
+      0.5,
+      -5.0
+     ],
+     [
+      -4.5,
+      2.0,
+      -5.0
+     ],
+     [
+      -4.5,
+      4.4,
+      -5.0
+     ],
+     [
+      7.0,
+      4.4,
+      -2.5
+     ],
+     [
+      30.0,
+      4.4,
+      -15.0
+     ],
+     [
+      35.6,
+      4.4,
+      -15.0
+     ],
+     [
+      35.6,
+      1.6,
+      -13.0
+     ]
+    ],
+    "color": "#ffd23f",
+    "radius": 0.08,
+    "spacing": 0.9
+   },
+   {
+    "name": "drive power: comp",
+    "kind": "electric_current",
+    "points": [
+     [
+      0.5,
+      0.5,
+      -0.5
+     ],
+     [
+      0.5,
+      0.15,
+      -0.5
+     ],
+     [
+      0.5,
+      0.15,
+      -5.8
+     ],
+     [
+      -2.5,
+      0.15,
+      -5.8
+     ],
+     [
+      -2.5,
+      0.5,
+      -5.0
+     ],
+     [
+      -2.5,
+      2.0,
+      -5.0
+     ],
+     [
+      -2.5,
+      4.2,
+      -5.0
+     ],
+     [
+      7.0,
+      4.2,
+      -0.5
+     ],
+     [
+      24.0,
+      4.2,
+      1.5
+     ],
+     [
+      24.6,
+      1.8,
+      1.5
+     ]
+    ],
+    "color": "#ffd23f",
+    "radius": 0.08,
+    "spacing": 0.9
+   },
+   {
+    "name": "LV network",
+    "kind": "electric_current",
+    "points": [
+     [
+      1.5,
+      0.5,
+      -0.5
+     ],
+     [
+      1.5,
+      0.15,
+      -0.5
+     ],
+     [
+      1.5,
+      0.15,
+      -3.4
+     ],
+     [
+      1.5,
+      0.15,
+      -3.4
+     ],
+     [
+      1.5,
+      0.4,
+      -3.6
+     ],
+     [
+      2.3,
+      0.4,
+      -4.4
+     ],
+     [
+      3.6,
+      0.4,
+      -4.4
+     ],
+     [
+      3.6,
+      0.15,
+      -4.4
+     ],
+     [
+      3.6,
+      0.15,
+      4.2
+     ],
+     [
+      -1.0,
+      0.15,
+      4.2
+     ],
+     [
+      -1.0,
+      0.4,
+      4.2
+     ]
+    ],
+    "color": "#ffd23f",
+    "radius": 0.07,
+    "spacing": 0.8
+   },
+   {
+    "name": "fume gas through the fan",
+    "kind": "off_gas",
+    "points": [
+     [
+      32.0,
+      3.0,
+      -9.0
+     ],
+     [
+      32.0,
+      3.0,
+      0.3
+     ],
+     [
+      32.0,
+      3.0,
+      1.0
+     ],
+     [
+      33.26,
+      3.9,
+      1.0
+     ],
+     [
+      33.26,
+      14.0,
+      1.0
+     ]
+    ],
+    "color": "#9fb3c8",
+    "radius": 0.3,
+    "spacing": 1.2
+   }
+  ]
+ },
+ "style": {
+  "cycle": 40
+ },
+ "topics": [
+  {
+   "id": "grid",
+   "name": "Grid connection and main transformers",
+   "note": "Power comes from the grid at high voltage. The utility meters it at the point of common coupling (PCC), where its power-quality limits apply. Breakers and disconnectors protect and isolate each bay, and two main transformers step the voltage down to the plant’s 33 kV bus. Industry examples collected for this course: incoming lines of 115–345 kV in North America (132 kV at InfraBuild Sydney); main transformers of 80–150 MVA each; Nucor Steel Indiana has two 345 kV feeds and six transformers to 34.5 kV, with one bus kept for the EAF and ladle furnace [VERIFY BEFORE DELIVERY]. Plant Q: [DATA NEEDED: grid voltage, number and rating of main transformers. Source suggestion: the plant’s single-line diagram or the utility connection agreement]. The bill is read here. Besides energy (kWh), many tariffs charge for peak demand (kW) and some for reactive demand (kVAR) (Energy Management Handbook (2018), utility rates chapter, p. 622).",
+   "parts": [
+    "gcola",
+    "gcolb",
+    "gbeam",
+    "line",
+    "ctvt",
+    "ctvtp",
+    "ctvtt",
+    "meter",
+    "hvbus",
+    "hvbus2",
+    "ds1",
+    "ds1p",
+    "ds1t",
+    "cb1",
+    "cb1p",
+    "cb1t",
+    "cbbox1",
+    "mtx1",
+    "hvdrop1",
+    "inc1",
+    "ds2",
+    "ds2p",
+    "ds2t",
+    "cb2",
+    "cb2p",
+    "cb2t",
+    "cbbox2",
+    "mtx2",
+    "hvdrop2",
+    "inc2",
+    "hvspan1",
+    "hvspan2"
+   ],
+   "see": [
+    "room",
+    "mvsg"
+   ],
+   "flows": [
+    "grid power, bay 1",
+    "grid power, bay 2"
+   ],
+   "explode": {
+    "mtx1": [
+     0,
+     0,
+     -1.4
+    ],
+    "mtx2": [
+     0,
+     0,
+     1.4
+    ],
+    "meter": [
+     0,
+     0,
+     1.2
+    ]
+   },
+   "key": [
+    [
+     "#ffd23f",
+     "Electric power (three phases drawn as one line)"
+    ]
+   ]
+  },
+  {
+   "id": "bus",
+   "name": "33 kV switchboard and feeders",
+   "note": "The switchboard has two bus sections, each fed by one main transformer, with a bus coupler between them. Each panel is a breaker for one feeder: the EAF, the ladle furnace, the SVC and filters, the big drives, the LV transformers and the rest of the plant. In industry examples the medium voltage is usually 33–34.5 kV, sometimes 26.4, 20 or 13.8 kV, and the EAF and ladle furnace often have their own bus section so their flicker stays off the other loads [VERIFY BEFORE DELIVERY]. Each feeder is a natural place for a sub-meter: this is how a plant splits its electricity bill by area (see the site model, meters M1–M4).",
+   "parts": [
+    "room",
+    "mvsg",
+    "inc1",
+    "inc2",
+    "feaf",
+    "flf",
+    "fsvc",
+    "ffilt",
+    "mfan",
+    "mpump",
+    "mcomp",
+    "lvcab",
+    "vfd1",
+    "vfd2",
+    "vfd3",
+    "lvtx",
+    "lvsg",
+    "apfc",
+    "lvcab2"
+   ],
+   "see": [
+    "mtx1",
+    "mtx2",
+    "ftx",
+    "lftx"
+   ],
+   "flows": [
+    "EAF feeder (only while the arcs burn)",
+    "ladle furnace feeder",
+    "LV network",
+    "drive power: fan",
+    "drive power: pump",
+    "drive power: comp"
+   ],
+   "explode": {
+    "mvsg": [
+     0,
+     0,
+     1.6
+    ],
+    "lvsg": [
+     0,
+     0,
+     1.2
+    ],
+    "apfc": [
+     0,
+     0,
+     1.2
+    ]
+   },
+   "key": [
+    [
+     "#ffd23f",
+     "Electric power (three phases drawn as one line)"
+    ]
+   ]
+  },
+  {
+   "id": "pq",
+   "name": "EAF power quality: SVC and harmonic filters",
+   "note": "The arc is an unsteady load. It makes the voltage flicker, it draws large and changing reactive power, and it creates harmonics. A static var compensator (SVC) answers within each half cycle: thyristors switch the reactors (TCR) so that, together with the fixed filter capacitors, the reactive power the grid sees stays steady. The filter branches are tuned to the main harmonics (here 2nd, 3rd and 4th/5th) and also supply reactive power. A STATCOM does the same job faster, with power electronics instead of switched reactors. Industry examples: SVC ratings of 50–150+ MVAr; Standard Steel: 80 MVAr TCR with 80 MVAr of filters; Metalfer (Serbia): a −49 to +121 MVAr STATCOM replaced an SVC [VERIFY BEFORE DELIVERY]. Why it matters for energy: a better power factor means less current for the same work. Handbook example: a 1.5 kW load at power factor 0.625 draws 2.4 kVA; cancelling 90% of its kVAR raises the power factor to 0.99 and the load falls to 1.52 kVA, so 1.52 / 2.4 = 0.63, which is 37% less current. Lower current means lower losses in cables and transformers, more spare capacity, a steadier voltage and fewer penalty charges (Energy Management Handbook (2018) §11.6, pp. 307–308, and App. IV, p. 870). Plain capacitors are only for steady loads: harmonics can make them fail within a few years, so arc furnaces and drives need tuned filters (same handbook, p. 309, IEEE 519).",
+   "parts": [
+    "svcfence",
+    "tcr1",
+    "tcr2",
+    "tcr3",
+    "valve",
+    "fsvc",
+    "ffilt",
+    "srx",
+    "ftx",
+    "tofurn",
+    "feaf",
+    "feaf2",
+    "apfc",
+    "eafon",
+    "tcr1i0",
+    "tcr1i1",
+    "tcr1i2",
+    "tcr2i0",
+    "tcr2i1",
+    "tcr2i2",
+    "tcr3i0",
+    "tcr3i1",
+    "tcr3i2",
+    "srxi0",
+    "srxi1",
+    "srxi2",
+    "cap10",
+    "cap11",
+    "cap20",
+    "cap21",
+    "cap30",
+    "cap31",
+    "rack1",
+    "rack2",
+    "rack3",
+    "frx1",
+    "frx2",
+    "frx3",
+    "frx1i0",
+    "frx1i1",
+    "frx1i2",
+    "frx2i0",
+    "frx2i1",
+    "frx2i2",
+    "frx3i0",
+    "frx3i1",
+    "frx3i2"
+   ],
+   "see": [
+    "mvsg",
+    "room",
+    "lftx"
+   ],
+   "flows": [
+    "EAF feeder (only while the arcs burn)",
+    "reactive power from the SVC (follows the arc)",
+    "reactive power from the filters (always)"
+   ],
+   "explode": {
+    "valve": [
+     0,
+     0,
+     1.4
+    ]
+   },
+   "key": [
+    [
+     "#ffd23f",
+     "Electric power (three phases drawn as one line)"
+    ],
+    [
+     "#c08cff",
+     "Reactive power supplied by the SVC and the filters"
+    ]
+   ]
+  },
+  {
+   "id": "vfd",
+   "name": "Variable-speed drives on big motors",
+   "note": "The biggest motors in a melt shop drive the fume extraction fans, then the cooling-water pumps and the compressors. Old practice runs the fan at full speed and closes a damper to cut the flow; the motor still works against the damper. A variable-speed drive (VFD) slows the motor instead. Fans and pumps follow the affinity laws: flow ∝ speed, pressure ∝ speed², power ∝ speed³ (Energy Management Handbook (2018) §11.16, p. 315). Worked example (teaching scenario: a 2,000 kW fan run at 80% flow): by the cube law the power is 2,000 × 0.8³ = 2,000 × 0.512 = 1,024 kW. The handbook advises a safer square law for estimates, 2,000 × 0.8² = 1,280 kW, then a risk margin of at least 10%, and no savings below 40% speed (same handbook, pp. 319–320). Even the safe estimate is 2,000 − 1,280 = 720 kW less than full speed. A drive adds harmonics of its own, so check them against IEEE 519 (p. 309). Industry reports for fume fans converted from damper to drive control: 20–40% savings [VERIFY BEFORE DELIVERY].",
+   "parts": [
+    "idfan",
+    "fanmotor",
+    "fanduct",
+    "damper",
+    "stack",
+    "cwpump",
+    "cwmotor",
+    "comp",
+    "vfd1",
+    "vfd2",
+    "vfd3",
+    "mfan",
+    "mfan2",
+    "mpump",
+    "mpump2",
+    "mcomp",
+    "mcomp2"
+   ],
+   "see": [
+    "room",
+    "mvsg"
+   ],
+   "flows": [
+    "fume gas through the fan",
+    "drive power: fan",
+    "drive power: pump",
+    "drive power: comp"
+   ],
+   "explode": {
+    "fanmotor": [
+     0,
+     0,
+     1.4
+    ],
+    "damper": [
+     0,
+     1.2,
+     0
+    ],
+    "cwmotor": [
+     1.6,
+     0,
+     0
+    ]
+   },
+   "key": [
+    [
+     "#ffd23f",
+     "Electric power (three phases drawn as one line)"
+    ],
+    [
+     "#9fb3c8",
+     "Fume gas pulled by the ID fan"
+    ]
+   ]
+  }
+ ]
+}

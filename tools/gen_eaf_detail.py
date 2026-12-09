@@ -124,7 +124,7 @@ LX=3.85+roll-0.0
 a=math.radians(-TILT); dx,dy=3.85,0.95-(RK+0.1)
 tx=dx*math.cos(a)-dy*math.sin(a)+roll; ty=dx*math.sin(a)+dy*math.cos(a)+RK+0.1
 LX=round(tx,2)
-part('ladle','revolve','Teeming ladle','27',[],(LX,-4.8,0),{'axis':'y','cutaway':CUT,'stations':[[0,1.6,0],[0.35,1.65,0],[0.36,1.65,1.4],[1.1,1.72,1.48],[1.12,1.8,1.48],[1.3,1.8,1.48],[1.32,1.74,1.5],[2.6,1.86,1.62],[2.62,1.94,1.62],[2.8,1.94,1.62],[2.82,1.88,1.64],[3.8,1.95,1.72],[4.0,2.05,1.72]],'motion':keys(move='+z',keys=[[0,9],[31,9],[34,0],[39.5,0],[41.8,9]])},'carbon_steel',explode=[1.5,0,0])
+part('ladle','revolve','Tap ladle (steel ladle): receives the tapped steel, then goes to the ladle furnace','27',[],(LX,-4.8,0),{'axis':'y','cutaway':CUT,'stations':[[0,1.6,0],[0.35,1.65,0],[0.36,1.65,1.4],[1.1,1.72,1.48],[1.12,1.8,1.48],[1.3,1.8,1.48],[1.32,1.74,1.5],[2.6,1.86,1.62],[2.62,1.94,1.62],[2.8,1.94,1.62],[2.82,1.88,1.64],[3.8,1.95,1.72],[4.0,2.05,1.72]],'motion':keys(move='+z',keys=[[0,9],[31,9],[34,0],[39.5,0],[41.8,9]])},'carbon_steel',explode=[1.5,0,0])
 for k,z in ((1,1.92),(2,-2.37)):
     part(f'trunnion{k}','revolve','Ladle trunnion' if k==1 else 'Ladle trunnion (2)','',[],(LX,-1.9,z),{'axis':'z','stations':[[0,0.2,0],[0.3,0.2,0],[0.3,0.32,0],[0.45,0.32,0]],'motion':keys(move='+z',keys=[[0,9],[31,9],[34,0],[39.5,0],[41.8,9]])},'carbon_steel',explode=[1.5,0,0])
 part('ladlesteel','revolve','Tapped steel in the ladle','',[],(LX,-4.8,0),{'axis':'y','cutaway':CUT,'stations':[[0.36,1.4,0],[3.4,1.68,0]],

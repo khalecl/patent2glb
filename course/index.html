@@ -112,7 +112,9 @@ const MODELS = {
   ca: { file: 'compressed-air.json', name: 'Compressed air system with leaks' },
   site: { file: 'plant-q-site.json', name: 'Plant Q site and energy meters' },
   pm: { file: 'pumps-motors.json', name: 'Pumps, motors and a steam turbine' },
-  eco: { file: '../src/example.json', name: 'Boiler economizer (US 3,910,236)' }
+  eco: { file: '../src/example.json', name: 'Boiler economizer (US 3,910,236)' },
+  lfc: { file: 'ladle-caster.json', name: 'After the EAF: ladle furnace, degasser and caster' },
+  sub: { file: 'plant-substation.json', name: 'Plant electrical system: grid, 33 kV, SVC, drives' }
 };
 /* ---------- the course: day → module → section → models (model id, optional "Show only" topic, why to look) ---------- */
 const m = (ex, topic, why) => ({ ex, topic, why });
@@ -122,37 +124,44 @@ const COURSE = [
    { no: '1.1', title: 'Global and regional trends in steel production', models: [] },
    { no: '1.2', title: 'Overview of steelmaking routes and energy intensity', models: [
      m('dri', '', 'The first step of the gas DRI-EAF route: natural gas is reformed and reduces iron ore pellets to DRI in the shaft.'),
-     m('eafd', '', 'The second step: the DRI is melted to steel with electricity in the arc furnace.')] },
+     m('eafd', '', 'The second step: the DRI is melted to steel with electricity in the arc furnace.'),
+     m('lfc', '', 'The third step: after tapping, the ladle furnace, the vacuum degasser and the caster turn liquid steel into billets.')] },
    { no: '1.3', title: 'Comparison of EAF, DRI, and conventional processes', models: [
      m('eaf', '', 'A scrap-charged EAF: the roof opens and a basket drops the scrap. Compare it with the DRI-fed furnace.'),
      m('eafd', 'dri', 'The DRI-fed furnace: DRI runs in through the 5th roof hole and the roof stays closed.')] },
    { no: '1.4', title: 'Energy cost drivers and operational challenges', models: [
-     m('eafd', 'energy', 'Where the energy of one heat goes: electricity, chemical energy, and the losses to water, off-gas and slag.')] },
+     m('eafd', 'energy', 'Where the energy of one heat goes: electricity, chemical energy, and the losses to water, off-gas and slag.'),
+     m('sub', 'grid', 'Where the electricity bill is read: energy, peak demand and reactive power charges.')] },
    { no: '1.5', title: 'Role of energy efficiency in steel plant competitiveness', models: [] },
    { no: '1.6', title: "Qatar's sustainability roadmap and regulatory context", models: [] } ] },
   { no: '02', title: 'Energy Flow and Performance Measurement in Steel Plants', sections: [
    { no: '2.1', title: 'Mapping energy flows across steel production processes', models: [
      m('site', 'elec', 'Follow the electricity from the grid to each area of the plant.'),
      m('site', 'gas', 'Follow the natural gas, oxygen, DRI and steel through the site.'),
-     m('eafd', 'energy', 'The energy flows inside the arc furnace itself.')] },
+     m('eafd', 'energy', 'The energy flows inside the arc furnace itself.'),
+     m('lfc', 'lf', 'The ladle furnace: a second electricity user after the EAF.')] },
    { no: '2.2', title: 'Major energy-consuming equipment and systems', models: [
      m('eafd', 'power', 'The biggest load in the plant: transformer, cables, arms, electrodes and arcs.'),
      m('dri', '', 'The DR plant: reformer burners, gas compressors and fans.'),
      m('pm', '', 'Pumps and motors: they run all over the plant, all the time.'),
-     m('ca', 'supply', 'The compressor house: a utility that uses electricity everywhere.')] },
+     m('ca', 'supply', 'The compressor house: a utility that uses electricity everywhere.'),
+     m('sub', 'bus', 'The 33 kV switchboard: one feeder for each big consumer.')] },
    { no: '2.3', title: 'Energy performance indicators (GJ/ton, CO2 emissions, energy intensity)', models: [
      m('site', 'meters', 'An indicator needs two meters: energy (M, G) and tonnes (D, T).')] },
    { no: '2.4', title: 'Monitoring and tracking energy consumption', models: [
-     m('site', 'meters', 'Main meters, sub-meters and the energy management system that collects their readings.')] },
+     m('site', 'meters', 'Main meters, sub-meters and the energy management system that collects their readings.'),
+     m('sub', 'bus', 'Each switchboard feeder is a natural place for a sub-meter.')] },
    { no: '2.5', title: 'Identifying energy losses and inefficiencies', models: [
      m('ca', 'leaks', 'Leaks keep blowing when production stops: a loss you can measure.'),
      m('eafd', 'offgas', 'Hot off-gas: the largest heat loss of the furnace.'),
-     m('eafd', 'water', 'Cooling water carries heat away from the panels and the roof.')] } ] } ] },
+     m('eafd', 'water', 'Cooling water carries heat away from the panels and the roof.'),
+     m('lfc', 'billets', 'Billets cooling on the bed: heat the reheat furnace must put back.')] } ] } ] },
  { day: 2, title: 'Energy Efficiency Technologies and Recovery Systems', modules: [
   { no: '03', title: 'Energy Efficiency Technologies and Recovery Systems', sections: [
    { no: '3.1', title: 'Best practices for reducing energy intensity', models: [
      m('eafd', 'slag', 'Foaming slag covers the arcs so more of their heat goes into the steel.'),
-     m('ca', 'demand', 'Cut the demand first: open blow-off tubes and air left on.')] },
+     m('ca', 'demand', 'Cut the demand first: open blow-off tubes and air left on.'),
+     m('sub', 'vfd', 'Variable-speed drives on fans and pumps: the affinity laws, with a worked example.')] },
    { no: '3.2', title: 'Waste heat recovery systems', models: [
      m('whr', 'steam', 'The off-gas duct becomes a boiler; a steam accumulator evens out the furnace’s on–off pattern.'),
      m('lp', 'recup', 'A recuperator: hot flue gas preheats the burner air.'),
@@ -161,19 +170,23 @@ const COURSE = [
    { no: '3.3', title: 'Cogeneration and energy reuse opportunities', models: [
      m('whr', 'steam', 'Recovered steam can feed a vacuum degasser, heating, or a steam turbine.'),
      m('whr', 'users', 'Using the steam well: a steam heater, two kinds of steam trap, and the condensate pumped back to the boiler.'),
-     m('pm', '', 'A steam turbine driving a load: how recovered steam can become shaft power.')] },
+     m('pm', '', 'A steam turbine driving a load: how recovered steam can become shaft power.'),
+     m('lfc', 'vtd', 'A big steam user in the melt shop: the vacuum degasser’s steam ejectors.')] },
    { no: '3.4', title: 'Furnace and process optimisation techniques', models: [
      m('whr', 'hotdri', 'Lever 1, charge temperature: hot DRI goes straight into the furnace.'),
      m('eafd', 'slag', 'Levers 2 and 3: oxygen and carbon lances and slag foaming.'),
      m('eafd', '', 'Lever 4, cycle time: watch one heat from start to tapping.'),
-     m('lp', 'ladle', 'Lever 5, combustion control on fired units: the ladle preheater.')] } ] } ] },
+     m('lp', 'ladle', 'Lever 5, combustion control on fired units: the ladle preheater.'),
+     m('lfc', 'lf', 'Lever 6: every °C lost between the EAF and the ladle furnace costs electricity (worked example).'),
+     m('lfc', 'billets', 'Lever 7: hot charging billets from the caster to the reheat furnace.')] } ] } ] },
  { day: 3, title: 'Sustainable Steelmaking Practices', modules: [
   { no: '04', title: 'Sustainable Steelmaking Practices', sections: [
    { no: '4.1', title: 'Electric Arc Furnace (EAF) efficiency improvement strategies', models: [
      m('eafd', '', 'The whole furnace and its operating cycle.'),
      m('eafd', 'power', 'Electrical side: transformer, arms, electrodes and arcs.'),
      m('eafd', 'slag', 'Foaming slag, lances and deslagging.'),
-     m('eafd', 'energy', 'The energy balance: where to look for savings.')] },
+     m('eafd', 'energy', 'The energy balance: where to look for savings.'),
+     m('sub', 'pq', 'The EAF on the grid: flicker, reactive power, and the SVC that steadies them.')] },
    { no: '4.2', title: 'Direct Reduced Iron (DRI) processes and sustainability aspects', models: [
      m('dri', '', 'The MIDREX-type gas loop and shaft furnace.'),
      m('whr', 'hotdri', 'Hot DRI charging: less electricity in the EAF.')] },
@@ -190,7 +203,8 @@ const COURSE = [
    { no: '5.1', title: 'Role of Digitalization in Energy Management', models: [
      m('site', 'meters', 'Meter readings flowing to the energy management system.')] },
    { no: '5.2', title: 'Smart Metering and Real-Time Monitoring Systems', models: [
-     m('site', 'meters', 'Where each meter sits: main meters, sub-meters and production scales.')] },
+     m('site', 'meters', 'Where each meter sits: main meters, sub-meters and production scales.'),
+     m('sub', 'grid', 'The revenue meter and power-quality analyser at the point of common coupling.')] },
    { no: '5.3', title: 'Data Analytics for Energy Optimization', models: [
      m('ca', 'leaks', 'Air used when production is stopped = the leak rate. A simple analysis from meter data.')] },
    { no: '5.4', title: 'Digital Dashboards and KPI-Based Decision-Making', models: [
@@ -204,12 +218,15 @@ const COURSE = [
      m('eafd', 'energy', 'The furnace energy balance you compare with other plants.')] },
    { no: '6.3', title: 'Identifying Quick Wins and Long-Term Optimization Opportunities', models: [
      m('ca', 'leaks', 'Quick win: find and fix leaks.'),
-     m('whr', 'steam', 'Long-term project: off-gas heat recovery.')] },
+     m('whr', 'steam', 'Long-term project: off-gas heat recovery.'),
+     m('sub', 'pq', 'Power factor: less current for the same work (worked example).')] },
    { no: '6.4', title: 'Operational Adjustments for Energy Efficiency', models: [
      m('eafd', 'slag', 'An operating practice: foaming the slag at the right time.'),
      m('ca', 'supply', 'Pressure set-point and compressor control.'),
-     m('lp', 'ladle', 'Keep the lid on: covered ladles lose less heat.')] },
-   { no: '6.5', title: 'Case Studies from Global Steel Producers', models: [] } ] } ] },
+     m('lp', 'ladle', 'Keep the lid on: covered ladles lose less heat.'),
+     m('sub', 'vfd', 'Run the fume fan to what the shop needs, not at full speed behind a damper.')] },
+   { no: '6.5', title: 'Case Studies from Global Steel Producers', models: [
+     m('lfc', '', 'Reference plant from public data: a US special-bar mini-mill with a twin ladle furnace, a twin-tank degasser and a four-strand caster.')] } ] } ] },
  { day: 5, title: 'Strategy, Sustainability Reporting and Implementation', modules: [
   { no: '07', title: 'Strategy, Sustainability Reporting, and Implementation', sections: [
    { no: '7.1', title: 'Developing an Energy Efficiency Action Plan', models: [] },

@@ -1,0 +1,6951 @@
+{
+ "meta": {
+  "title": "After the EAF: twin ladle furnace, vacuum degasser and billet caster",
+  "source": "Reference configuration from public data for Gerdau Special Steel North America, Monroe, Michigan, USA: 110 t twin ladle furnace (Primetals Technologies press releases 2018 and 2022; AIST 2022); twin-tank vacuum degasser with steam ejectors and a four-strand billet caster, both by Danieli (New Equipment Digest 2013 and 2014; Gerdau capital-expenditure sheet: 10 m radius, four cooling zones, full shrouding); 152 mm then 210 mm billets (New Equipment Digest). Twin ladle furnace arrangement: Primetals secondary metallurgy portfolio. Ladle furnace and degassing physics: Fruehan, The Making, Shaping and Treating of Steel (1998), ch. 11. Billet cooling and reheating at the reference plant: plant permit documents found by the course author (verify before delivery). Not Plant Q; layout and sizes are illustrative.",
+  "units": "m",
+  "notes": "One heat in 60 s: the car brings the ladle from the EAF (off the model at +z), the arcs reheat it at station 1, the crane lifts it into the vacuum tank, then onto the caster turret, which turns it over the tundish. The caster casts the previous heat all the time. Station 2 of the ladle furnace and the second vacuum tank stand for the other heats in the shop. Ladle furnace transformer rating: typical range only, the reference plant’s value is not published.",
+  "exNote": "After the EAF: the ladle goes through a twin ladle furnace and a twin-tank vacuum degasser to a four-strand billet caster; billets cool on the bed. Use “Show only” for each step.",
+  "key": [
+   [
+    "#ff7410",
+    "Liquid steel"
+   ],
+   [
+    "#7ad1a6",
+    "Argon bubbles from the porous plug (stirring)"
+   ],
+   [
+    "#8f8f8f",
+    "Alloys and lime"
+   ],
+   [
+    "#ffd23f",
+    "Electric current to the arcs (only while the arcs burn)"
+   ],
+   [
+    "#9fb3c8",
+    "Gas pulled out under vacuum"
+   ],
+   [
+    "#e9eef2",
+    "Motive steam for the ejectors"
+   ],
+   [
+    "#ffcf80",
+    "Strand moving out of the caster (cools from orange to dark red)"
+   ],
+   [
+    "#6e5146",
+    "Cold billet path: bed, yard, reheat furnace"
+   ],
+   [
+    "#ff9a3d",
+    "Hot charging option: billets go to the furnace still hot"
+   ]
+  ],
+  "cycle": [
+   [
+    "0–4 s",
+    "ladle car brings the ladle from the EAF"
+   ],
+   [
+    "5–20 s",
+    "arcs reheat the steel at station 1; alloys added 10–13 s"
+   ],
+   [
+    "22–25 s",
+    "electrodes swing to station 2; car moves out"
+   ],
+   [
+    "25–34.5 s",
+    "crane lifts the ladle into vacuum tank 1"
+   ],
+   [
+    "36.5–45 s",
+    "vacuum: lid closed, argon stirring, steam ejectors running"
+   ],
+   [
+    "47–55.5 s",
+    "crane lifts the ladle onto the caster turret"
+   ],
+   [
+    "57–60 s",
+    "turret turns: the new ladle goes over the tundish"
+   ],
+   [
+    "all the time",
+    "caster casts the previous heat; billets are cut and pushed onto the cooling bed"
+   ]
+  ]
+ },
+ "parts": [
+  {
+   "id": "rail1a",
+   "type": "box",
+   "label": "Ladle car rails (from the EAF tapping position)",
+   "ref": "",
+   "size": [
+    0.2,
+    0.15,
+    24
+   ],
+   "pos": [
+    -17.3,
+    0.075,
+    7.0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    -0.4,
+    0
+   ]
+  },
+  {
+   "id": "rail1b",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.2,
+    0.15,
+    24
+   ],
+   "pos": [
+    -14.7,
+    0.075,
+    7.0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    -0.4,
+    0
+   ]
+  },
+  {
+   "id": "rail2a",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.2,
+    0.15,
+    24
+   ],
+   "pos": [
+    -9.3,
+    0.075,
+    7.0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    -0.4,
+    0
+   ]
+  },
+  {
+   "id": "rail2b",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.2,
+    0.15,
+    24
+   ],
+   "pos": [
+    -6.7,
+    0.075,
+    7.0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    -0.4,
+    0
+   ]
+  },
+  {
+   "id": "car1",
+   "type": "box",
+   "label": "Ladle transfer car: brings the ladle from the EAF",
+   "ref": "1",
+   "size": [
+    4.0,
+    0.9,
+    3.4
+   ],
+   "pos": [
+    -16.0,
+    0.45,
+    14.0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "motion": {
+     "type": "keys",
+     "move": "+z",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       4,
+       -14
+      ],
+      [
+       22,
+       -14
+      ],
+      [
+       25,
+       -6
+      ],
+      [
+       30,
+       -6
+      ],
+      [
+       36,
+       0
+      ],
+      [
+       60,
+       0
+      ]
+     ]
+    }
+   },
+   "finish": "safety_yellow",
+   "explode": [
+    0,
+    -0.6,
+    0
+   ]
+  },
+  {
+   "id": "car2",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    4.0,
+    0.9,
+    3.4
+   ],
+   "pos": [
+    -8.0,
+    0.45,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "safety_yellow",
+   "explode": [
+    0,
+    -0.6,
+    0
+   ]
+  },
+  {
+   "id": "ladle",
+   "type": "revolve",
+   "label": "Steel ladle (tap ladle) with this heat, about 110 t",
+   "ref": "2",
+   "size": [],
+   "pos": [
+    -16.0,
+    0.9,
+    14
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "cutaway": 100,
+    "stations": [
+     [
+      0,
+      1.6,
+      0
+     ],
+     [
+      0.35,
+      1.65,
+      0
+     ],
+     [
+      0.36,
+      1.65,
+      1.4
+     ],
+     [
+      1.1,
+      1.72,
+      1.48
+     ],
+     [
+      1.12,
+      1.8,
+      1.48
+     ],
+     [
+      1.3,
+      1.8,
+      1.48
+     ],
+     [
+      1.32,
+      1.74,
+      1.5
+     ],
+     [
+      2.6,
+      1.86,
+      1.62
+     ],
+     [
+      2.62,
+      1.94,
+      1.62
+     ],
+     [
+      2.8,
+      1.94,
+      1.62
+     ],
+     [
+      2.82,
+      1.88,
+      1.64
+     ],
+     [
+      3.8,
+      1.95,
+      1.72
+     ],
+     [
+      4.0,
+      2.05,
+      1.72
+     ]
+    ],
+    "motion": [
+     {
+      "type": "keys",
+      "move": "+x",
+      "keys": [
+       [
+        0,
+        0.0
+       ],
+       [
+        4,
+        0.0
+       ],
+       [
+        22,
+        0.0
+       ],
+       [
+        25,
+        0.0
+       ],
+       [
+        26.5,
+        0.0
+       ],
+       [
+        28.5,
+        0.0
+       ],
+       [
+        32.5,
+        20.0
+       ],
+       [
+        34.5,
+        20.0
+       ],
+       [
+        47,
+        20.0
+       ],
+       [
+        50,
+        20.0
+       ],
+       [
+        54,
+        38.0
+       ],
+       [
+        55.5,
+        38.0
+       ],
+       [
+        60,
+        38.0
+       ]
+      ]
+     },
+     {
+      "type": "keys",
+      "move": "+y",
+      "keys": [
+       [
+        0,
+        0.0
+       ],
+       [
+        4,
+        0.0
+       ],
+       [
+        22,
+        0.0
+       ],
+       [
+        25,
+        0.0
+       ],
+       [
+        26.5,
+        0.0
+       ],
+       [
+        28.5,
+        7.6
+       ],
+       [
+        32.5,
+        7.6
+       ],
+       [
+        34.5,
+        -0.5
+       ],
+       [
+        47,
+        -0.5
+       ],
+       [
+        50,
+        14.6
+       ],
+       [
+        54,
+        14.6
+       ],
+       [
+        55.5,
+        13.7
+       ],
+       [
+        60,
+        13.7
+       ]
+      ]
+     },
+     {
+      "type": "keys",
+      "move": "+z",
+      "keys": [
+       [
+        0,
+        0
+       ],
+       [
+        4,
+        -14
+       ],
+       [
+        22,
+        -14
+       ],
+       [
+        25,
+        -6
+       ],
+       [
+        26.5,
+        -6
+       ],
+       [
+        28.5,
+        -6
+       ],
+       [
+        32.5,
+        -14
+       ],
+       [
+        34.5,
+        -14
+       ],
+       [
+        47,
+        -14
+       ],
+       [
+        50,
+        -14
+       ],
+       [
+        54,
+        -4
+       ],
+       [
+        55.5,
+        -4
+       ],
+       [
+        60,
+        -4
+       ]
+      ]
+     },
+     {
+      "type": "keys",
+      "scale": "xyz",
+      "keys": [
+       [
+        0,
+        1
+       ],
+       [
+        56.8,
+        1
+       ],
+       [
+        56.9,
+        0.0001
+       ],
+       [
+        60,
+        0.0001
+       ]
+      ]
+     }
+    ]
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    0,
+    2.0
+   ]
+  },
+  {
+   "id": "ladlest",
+   "type": "revolve",
+   "label": "Liquid steel",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -16.0,
+    0.9,
+    14
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "cutaway": 106,
+    "stations": [
+     [
+      0.36,
+      1.4,
+      0
+     ],
+     [
+      3.36,
+      1.67,
+      0
+     ]
+    ],
+    "parent": "ladle",
+    "explode": null
+   },
+   "finish": "molten_steel",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "ladletr1",
+   "type": "revolve",
+   "label": "Trunnions (the crane lifts the ladle by them)",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -16.0,
+    3.9,
+    15.9
+   ],
+   "connections": [],
+   "params": {
+    "axis": "z",
+    "stations": [
+     [
+      0,
+      0.22,
+      0
+     ],
+     [
+      0.35,
+      0.22,
+      0
+     ],
+     [
+      0.35,
+      0.34,
+      0
+     ],
+     [
+      0.5,
+      0.34,
+      0
+     ]
+    ],
+    "parent": "ladle",
+    "explode": null
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "ladletr2",
+   "type": "revolve",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -16.0,
+    3.9,
+    12.1
+   ],
+   "connections": [],
+   "params": {
+    "axis": "z",
+    "stations": [
+     [
+      0,
+      0.22,
+      0
+     ],
+     [
+      -0.35,
+      0.22,
+      0
+     ],
+     [
+      -0.35,
+      0.34,
+      0
+     ],
+     [
+      -0.5,
+      0.34,
+      0
+     ]
+    ],
+    "parent": "ladle",
+    "explode": null
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "ladlesg",
+   "type": "box",
+   "label": "Slide gate (opens to let steel out at the caster)",
+   "ref": "",
+   "size": [
+    0.7,
+    0.25,
+    0.5
+   ],
+   "pos": [
+    -15.3,
+    0.8,
+    14
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "parent": "ladle",
+    "explode": null
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "ladle2",
+   "type": "revolve",
+   "label": "Second ladle (being treated at station 2)",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -8.0,
+    0.9,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "cutaway": 100,
+    "stations": [
+     [
+      0,
+      1.6,
+      0
+     ],
+     [
+      0.35,
+      1.65,
+      0
+     ],
+     [
+      0.36,
+      1.65,
+      1.4
+     ],
+     [
+      1.1,
+      1.72,
+      1.48
+     ],
+     [
+      1.12,
+      1.8,
+      1.48
+     ],
+     [
+      1.3,
+      1.8,
+      1.48
+     ],
+     [
+      1.32,
+      1.74,
+      1.5
+     ],
+     [
+      2.6,
+      1.86,
+      1.62
+     ],
+     [
+      2.62,
+      1.94,
+      1.62
+     ],
+     [
+      2.8,
+      1.94,
+      1.62
+     ],
+     [
+      2.82,
+      1.88,
+      1.64
+     ],
+     [
+      3.8,
+      1.95,
+      1.72
+     ],
+     [
+      4.0,
+      2.05,
+      1.72
+     ]
+    ]
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    0,
+    2.0
+   ]
+  },
+  {
+   "id": "ladle2st",
+   "type": "revolve",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -8.0,
+    0.9,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "cutaway": 106,
+    "stations": [
+     [
+      0.36,
+      1.4,
+      0
+     ],
+     [
+      3.36,
+      1.67,
+      0
+     ]
+    ],
+    "parent": "ladle2",
+    "explode": null
+   },
+   "finish": "molten_steel",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "ladle2tr1",
+   "type": "revolve",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -8.0,
+    3.9,
+    1.9
+   ],
+   "connections": [],
+   "params": {
+    "axis": "z",
+    "stations": [
+     [
+      0,
+      0.22,
+      0
+     ],
+     [
+      0.35,
+      0.22,
+      0
+     ],
+     [
+      0.35,
+      0.34,
+      0
+     ],
+     [
+      0.5,
+      0.34,
+      0
+     ]
+    ],
+    "parent": "ladle2",
+    "explode": null
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "ladle2tr2",
+   "type": "revolve",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -8.0,
+    3.9,
+    -1.9
+   ],
+   "connections": [],
+   "params": {
+    "axis": "z",
+    "stations": [
+     [
+      0,
+      0.22,
+      0
+     ],
+     [
+      -0.35,
+      0.22,
+      0
+     ],
+     [
+      -0.35,
+      0.34,
+      0
+     ],
+     [
+      -0.5,
+      0.34,
+      0
+     ]
+    ],
+    "parent": "ladle2",
+    "explode": null
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "ladle2sg",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.7,
+    0.25,
+    0.5
+   ],
+   "pos": [
+    -7.3,
+    0.8,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "parent": "ladle2",
+    "explode": null
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "roof1",
+   "type": "revolve",
+   "label": "Water-cooled roof (lifts for the car to move)",
+   "ref": "3",
+   "size": [],
+   "pos": [
+    -16.0,
+    5.1,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "cutaway": 100,
+    "stations": [
+     [
+      0,
+      2.25,
+      2.05
+     ],
+     [
+      0.35,
+      2.15,
+      0.6
+     ],
+     [
+      0.7,
+      0.7,
+      0.6
+     ]
+    ],
+    "motion": {
+     "type": "keys",
+     "move": "+y",
+     "keys": [
+      [
+       0,
+       1.2
+      ],
+      [
+       4,
+       1.2
+      ],
+      [
+       5,
+       0
+      ],
+      [
+       21,
+       0
+      ],
+      [
+       22,
+       1.2
+      ],
+      [
+       60,
+       1.2
+      ]
+     ]
+    }
+   },
+   "finish": "water_cooled",
+   "explode": [
+    0,
+    1.4,
+    0
+   ]
+  },
+  {
+   "id": "roof2",
+   "type": "revolve",
+   "label": "Roof, station 2",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -8.0,
+    5.1,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "cutaway": 100,
+    "stations": [
+     [
+      0,
+      2.25,
+      2.05
+     ],
+     [
+      0.35,
+      2.15,
+      0.6
+     ],
+     [
+      0.7,
+      0.7,
+      0.6
+     ]
+    ]
+   },
+   "finish": "water_cooled",
+   "explode": [
+    0,
+    1.4,
+    0
+   ]
+  },
+  {
+   "id": "fume1",
+   "type": "pipe",
+   "label": "Fume extraction (to the bag filter)",
+   "ref": "",
+   "size": [
+    0.6
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -14.7,
+      5.6,
+      -0.9
+     ],
+     [
+      -14.7,
+      7.2,
+      -0.9
+     ],
+     [
+      -14.7,
+      7.2,
+      -3.4
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.8999999999999999,
+    "parent": "roof1"
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    1.4,
+    0
+   ]
+  },
+  {
+   "id": "fume2",
+   "type": "pipe",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.6
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -6.7,
+      5.6,
+      -0.9
+     ],
+     [
+      -6.7,
+      7.2,
+      -0.9
+     ],
+     [
+      -6.7,
+      7.2,
+      -3.4
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.8999999999999999,
+    "parent": "roof2"
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    1.4,
+    0
+   ]
+  },
+  {
+   "id": "post",
+   "type": "revolve",
+   "label": "Gantry swivel post",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -12.0,
+    0,
+    -4.5
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.55,
+      0
+     ],
+     [
+      11.6,
+      0.45,
+      0
+     ]
+    ]
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    0,
+    -1.0
+   ]
+  },
+  {
+   "id": "gantry",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.02,
+    0.02,
+    0.02
+   ],
+   "pos": [
+    -12.0,
+    11.0,
+    -4.5
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "motion": {
+     "type": "keys",
+     "turn": "y",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       22,
+       0
+      ],
+      [
+       24,
+       83.27
+      ],
+      [
+       57,
+       83.27
+      ],
+      [
+       59,
+       0
+      ],
+      [
+       60,
+       0
+      ]
+     ]
+    }
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "arm",
+   "type": "box",
+   "label": "Electrode gantry arm: swings one set of electrodes between the two roofs",
+   "ref": "4",
+   "size": [
+    7.420797289396148,
+    0.8,
+    0.9
+   ],
+   "pos": [
+    -14.0,
+    11.0,
+    -2.25
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "parent": "gantry"
+   },
+   "rot": [
+    0,
+    -131.63,
+    0
+   ],
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    1.0,
+    0
+   ]
+  },
+  {
+   "id": "el1",
+   "type": "revolve",
+   "label": "Graphite electrodes (three-phase AC)",
+   "ref": "5",
+   "size": [],
+   "pos": [
+    -16.0,
+    4.5,
+    0.55
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.2,
+      0
+     ],
+     [
+      6.0,
+      0.2,
+      0
+     ]
+    ],
+    "parent": "gantry",
+    "motion": {
+     "type": "keys",
+     "move": "+y",
+     "keys": [
+      [
+       0,
+       2.4
+      ],
+      [
+       5,
+       2.4
+      ],
+      [
+       6,
+       0
+      ],
+      [
+       20,
+       0
+      ],
+      [
+       21,
+       2.4
+      ],
+      [
+       24.5,
+       2.4
+      ],
+      [
+       25.5,
+       0
+      ],
+      [
+       55,
+       0
+      ],
+      [
+       56,
+       2.4
+      ],
+      [
+       60,
+       2.4
+      ]
+     ]
+    }
+   },
+   "finish": "graphite",
+   "explode": [
+    0,
+    1.0,
+    0
+   ]
+  },
+  {
+   "id": "holder1",
+   "type": "box",
+   "label": "Copper electrode holders",
+   "ref": "",
+   "size": [
+    0.55,
+    0.4,
+    0.55
+   ],
+   "pos": [
+    -16.0,
+    9.9,
+    0.55
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "parent": "el1"
+   },
+   "finish": "copper",
+   "explode": [
+    0,
+    1.0,
+    0
+   ]
+  },
+  {
+   "id": "arc1",
+   "type": "flame",
+   "label": "Arc (heats the steel through the slag)",
+   "ref": "",
+   "size": [
+    0.35,
+    0.4
+   ],
+   "pos": [
+    -16.0,
+    4.5,
+    0.55
+   ],
+   "connections": [],
+   "params": {
+    "dir": "-y",
+    "fuel": "arc",
+    "sparks": 3,
+    "explode": null,
+    "parent": "el1",
+    "motion": {
+     "type": "keys",
+     "scale": "xyz",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       5.9,
+       0
+      ],
+      [
+       6.2,
+       1
+      ],
+      [
+       20,
+       1
+      ],
+      [
+       20.2,
+       0
+      ],
+      [
+       25.4,
+       0
+      ],
+      [
+       25.7,
+       1
+      ],
+      [
+       54.8,
+       1
+      ],
+      [
+       55,
+       0
+      ],
+      [
+       60,
+       0
+      ]
+     ]
+    }
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "el2",
+   "type": "revolve",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -16.476,
+    4.5,
+    -0.275
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.2,
+      0
+     ],
+     [
+      6.0,
+      0.2,
+      0
+     ]
+    ],
+    "parent": "gantry",
+    "motion": {
+     "type": "keys",
+     "move": "+y",
+     "keys": [
+      [
+       0,
+       2.4
+      ],
+      [
+       5,
+       2.4
+      ],
+      [
+       6,
+       0
+      ],
+      [
+       20,
+       0
+      ],
+      [
+       21,
+       2.4
+      ],
+      [
+       24.5,
+       2.4
+      ],
+      [
+       25.5,
+       0
+      ],
+      [
+       55,
+       0
+      ],
+      [
+       56,
+       2.4
+      ],
+      [
+       60,
+       2.4
+      ]
+     ]
+    }
+   },
+   "finish": "graphite",
+   "explode": [
+    0,
+    1.0,
+    0
+   ]
+  },
+  {
+   "id": "holder2",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.55,
+    0.4,
+    0.55
+   ],
+   "pos": [
+    -16.476,
+    9.9,
+    -0.275
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "parent": "el2"
+   },
+   "finish": "copper",
+   "explode": [
+    0,
+    1.0,
+    0
+   ]
+  },
+  {
+   "id": "arc2",
+   "type": "flame",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.35,
+    0.4
+   ],
+   "pos": [
+    -16.476,
+    4.5,
+    -0.275
+   ],
+   "connections": [],
+   "params": {
+    "dir": "-y",
+    "fuel": "arc",
+    "sparks": 3,
+    "explode": null,
+    "parent": "el2",
+    "motion": {
+     "type": "keys",
+     "scale": "xyz",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       5.9,
+       0
+      ],
+      [
+       6.2,
+       1
+      ],
+      [
+       20,
+       1
+      ],
+      [
+       20.2,
+       0
+      ],
+      [
+       25.4,
+       0
+      ],
+      [
+       25.7,
+       1
+      ],
+      [
+       54.8,
+       1
+      ],
+      [
+       55,
+       0
+      ],
+      [
+       60,
+       0
+      ]
+     ]
+    }
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "el3",
+   "type": "revolve",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -15.524,
+    4.5,
+    -0.275
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.2,
+      0
+     ],
+     [
+      6.0,
+      0.2,
+      0
+     ]
+    ],
+    "parent": "gantry",
+    "motion": {
+     "type": "keys",
+     "move": "+y",
+     "keys": [
+      [
+       0,
+       2.4
+      ],
+      [
+       5,
+       2.4
+      ],
+      [
+       6,
+       0
+      ],
+      [
+       20,
+       0
+      ],
+      [
+       21,
+       2.4
+      ],
+      [
+       24.5,
+       2.4
+      ],
+      [
+       25.5,
+       0
+      ],
+      [
+       55,
+       0
+      ],
+      [
+       56,
+       2.4
+      ],
+      [
+       60,
+       2.4
+      ]
+     ]
+    }
+   },
+   "finish": "graphite",
+   "explode": [
+    0,
+    1.0,
+    0
+   ]
+  },
+  {
+   "id": "holder3",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.55,
+    0.4,
+    0.55
+   ],
+   "pos": [
+    -15.524,
+    9.9,
+    -0.275
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "parent": "el3"
+   },
+   "finish": "copper",
+   "explode": [
+    0,
+    1.0,
+    0
+   ]
+  },
+  {
+   "id": "arc3",
+   "type": "flame",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.35,
+    0.4
+   ],
+   "pos": [
+    -15.524,
+    4.5,
+    -0.275
+   ],
+   "connections": [],
+   "params": {
+    "dir": "-y",
+    "fuel": "arc",
+    "sparks": 3,
+    "explode": null,
+    "parent": "el3",
+    "motion": {
+     "type": "keys",
+     "scale": "xyz",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       5.9,
+       0
+      ],
+      [
+       6.2,
+       1
+      ],
+      [
+       20,
+       1
+      ],
+      [
+       20.2,
+       0
+      ],
+      [
+       25.4,
+       0
+      ],
+      [
+       25.7,
+       1
+      ],
+      [
+       54.8,
+       1
+      ],
+      [
+       55,
+       0
+      ],
+      [
+       60,
+       0
+      ]
+     ]
+    }
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "lftx",
+   "type": "transformer",
+   "label": "Ladle furnace transformer (typically 10–40 MVA; the reference plant’s rating is not published)",
+   "ref": "6",
+   "size": [
+    2.8,
+    3.2,
+    2.6
+   ],
+   "pos": [
+    -12.5,
+    1.6,
+    -10.5
+   ],
+   "connections": [],
+   "params": {
+    "kva": 25000
+   },
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    -1.4
+   ]
+  },
+  {
+   "id": "lfbus",
+   "type": "pipe",
+   "label": "Flexible cables and bus to the electrode arms",
+   "ref": "",
+   "size": [
+    0.25
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -12.5,
+      3.3,
+      -9.0
+     ],
+     [
+      -12.5,
+      10.6,
+      -9.0
+     ],
+     [
+      -12.0,
+      10.6,
+      -5.2
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.375,
+    "flanges": false
+   },
+   "finish": "copper",
+   "explode": [
+    0,
+    0,
+    -1.0
+   ]
+  },
+  {
+   "id": "alloybin",
+   "type": "box",
+   "label": "Alloy and lime bunkers with weigh hopper",
+   "ref": "7",
+   "size": [
+    2.4,
+    2.6,
+    2.4
+   ],
+   "pos": [
+    -19.2,
+    9.6,
+    -3.4
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "painted_grey",
+   "explode": [
+    -1.0,
+    1.0,
+    0
+   ]
+  },
+  {
+   "id": "alloychute",
+   "type": "pipe",
+   "label": "Alloy chute through the roof",
+   "ref": "",
+   "size": [
+    0.3
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -19.2,
+      8.3,
+      -3.4
+     ],
+     [
+      -19.2,
+      7.4,
+      -3.4
+     ],
+     [
+      -16.9,
+      6.0,
+      -0.9
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.44999999999999996,
+    "flanges": false
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    -0.6,
+    1.0,
+    0
+   ]
+  },
+  {
+   "id": "argon1",
+   "type": "pipe",
+   "label": "Argon to the porous plug in the ladle bottom",
+   "ref": "",
+   "size": [
+    0.05
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -12.8,
+      0.2,
+      -2.6
+     ],
+     [
+      -15.1,
+      0.2,
+      -2.6
+     ],
+     [
+      -15.1,
+      0.8,
+      -1.2
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.3,
+    "flanges": false,
+    "open": [
+     "start",
+     "end"
+    ]
+   },
+   "finish": "painted_green",
+   "explode": [
+    0,
+    -0.6,
+    0
+   ],
+   "color": "#7ad1a6"
+  },
+  {
+   "id": "lfon1",
+   "type": "box",
+   "label": "Station 1 treating (marker)",
+   "ref": "",
+   "size": [
+    0.02,
+    0.02,
+    0.02
+   ],
+   "pos": [
+    -16.0,
+    4,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "explode": null,
+    "motion": {
+     "type": "keys",
+     "scale": "xyz",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       4.5,
+       0
+      ],
+      [
+       5,
+       1
+      ],
+      [
+       21,
+       1
+      ],
+      [
+       21.5,
+       0
+      ]
+     ]
+    }
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "lfon2",
+   "type": "box",
+   "label": "Station 2 treating (marker)",
+   "ref": "",
+   "size": [
+    0.02,
+    0.02,
+    0.02
+   ],
+   "pos": [
+    -8.0,
+    4,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "explode": null,
+    "motion": {
+     "type": "keys",
+     "scale": "xyz",
+     "keys": [
+      [
+       0,
+       1
+      ],
+      [
+       22,
+       1
+      ],
+      [
+       22.5,
+       0
+      ],
+      [
+       24.5,
+       0
+      ],
+      [
+       25,
+       1
+      ],
+      [
+       60,
+       1
+      ]
+     ]
+    }
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "alloy",
+   "type": "box",
+   "label": "Alloy addition (marker)",
+   "ref": "",
+   "size": [
+    0.02,
+    0.02,
+    0.02
+   ],
+   "pos": [
+    -16.0,
+    7,
+    -1
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "explode": null,
+    "motion": {
+     "type": "keys",
+     "scale": "xyz",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       10,
+       0
+      ],
+      [
+       10.3,
+       1
+      ],
+      [
+       13,
+       1
+      ],
+      [
+       13.3,
+       0
+      ]
+     ]
+    }
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "power",
+   "type": "box",
+   "label": "Power on (marker)",
+   "ref": "",
+   "size": [
+    0.02,
+    0.02,
+    0.02
+   ],
+   "pos": [
+    -12.0,
+    12,
+    -4.5
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "explode": null,
+    "motion": {
+     "type": "keys",
+     "scale": "xyz",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       5.9,
+       0
+      ],
+      [
+       6.2,
+       1
+      ],
+      [
+       20,
+       1
+      ],
+      [
+       20.2,
+       0
+      ],
+      [
+       25.4,
+       0
+      ],
+      [
+       25.7,
+       1
+      ],
+      [
+       54.8,
+       1
+      ],
+      [
+       55,
+       0
+      ]
+     ]
+    }
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "tank1",
+   "type": "revolve",
+   "label": "Vacuum tank 1: the ladle sits inside, the lid closes, the pressure drops to about 1 mbar",
+   "ref": "8",
+   "size": [],
+   "pos": [
+    4.0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "cutaway": 100,
+    "stations": [
+     [
+      0,
+      2.8,
+      0
+     ],
+     [
+      0.3,
+      2.8,
+      0
+     ],
+     [
+      0.3,
+      2.8,
+      2.55
+     ],
+     [
+      5.3,
+      2.8,
+      2.55
+     ],
+     [
+      5.3,
+      3.1,
+      2.55
+     ],
+     [
+      5.6,
+      3.1,
+      2.55
+     ]
+    ]
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    0,
+    -1.6
+   ]
+  },
+  {
+   "id": "tank2",
+   "type": "revolve",
+   "label": "Vacuum tank 2 (twin tank: one is under vacuum while the other is loaded)",
+   "ref": "",
+   "size": [],
+   "pos": [
+    11.0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "cutaway": 100,
+    "stations": [
+     [
+      0,
+      2.8,
+      0
+     ],
+     [
+      0.3,
+      2.8,
+      0
+     ],
+     [
+      0.3,
+      2.8,
+      2.55
+     ],
+     [
+      5.3,
+      2.8,
+      2.55
+     ],
+     [
+      5.3,
+      3.1,
+      2.55
+     ],
+     [
+      5.6,
+      3.1,
+      2.55
+     ]
+    ]
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    0,
+    -1.6
+   ]
+  },
+  {
+   "id": "lid",
+   "type": "revolve",
+   "label": "Vacuum lid on a lid car (one lid serves both tanks)",
+   "ref": "9",
+   "size": [],
+   "pos": [
+    11.0,
+    5.6,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      3.2,
+      2.9
+     ],
+     [
+      0.4,
+      3.1,
+      1.0
+     ],
+     [
+      1.3,
+      1.0,
+      0
+     ]
+    ],
+    "motion": {
+     "type": "keys",
+     "move": "+x",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       35.5,
+       0
+      ],
+      [
+       36.5,
+       -7.0
+      ],
+      [
+       45,
+       -7.0
+      ],
+      [
+       46,
+       0
+      ],
+      [
+       60,
+       0
+      ]
+     ]
+    }
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    1.6,
+    0
+   ]
+  },
+  {
+   "id": "lidcar",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    3.6,
+    0.5,
+    7.6
+   ],
+   "pos": [
+    11.0,
+    7.3,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "parent": "lid"
+   },
+   "finish": "safety_yellow",
+   "explode": [
+    0,
+    1.6,
+    0
+   ]
+  },
+  {
+   "id": "lidraila",
+   "type": "box",
+   "label": "Lid car runway",
+   "ref": "",
+   "size": [
+    12.0,
+    0.4,
+    0.4
+   ],
+   "pos": [
+    7.5,
+    6.85,
+    -3.6
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    1.2,
+    0
+   ]
+  },
+  {
+   "id": "lidcola0",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.4,
+    6.65,
+    0.4
+   ],
+   "pos": [
+    0.8,
+    3.325,
+    -3.6
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "lidcola14",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.4,
+    6.65,
+    0.4
+   ],
+   "pos": [
+    14.2,
+    3.325,
+    -3.6
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "lidrailb",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    12.0,
+    0.4,
+    0.4
+   ],
+   "pos": [
+    7.5,
+    6.85,
+    3.6
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    1.2,
+    0
+   ]
+  },
+  {
+   "id": "lidcolb0",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.4,
+    6.65,
+    0.4
+   ],
+   "pos": [
+    0.8,
+    3.325,
+    3.6
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "lidcolb14",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.4,
+    6.65,
+    0.4
+   ],
+   "pos": [
+    14.2,
+    3.325,
+    3.6
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "vacline",
+   "type": "pipe",
+   "label": "Vacuum line (gas pulled out of the tank)",
+   "ref": "",
+   "size": [
+    0.9
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      4.0,
+      4.5,
+      -2.8
+     ],
+     [
+      4.0,
+      4.5,
+      -7.0
+     ],
+     [
+      6.0,
+      4.5,
+      -8.0
+     ],
+     [
+      6.0,
+      8.3,
+      -8.0
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 1.35
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    0,
+    -1.2
+   ]
+  },
+  {
+   "id": "vacline2",
+   "type": "pipe",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.9
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      11.0,
+      4.5,
+      -2.8
+     ],
+     [
+      11.0,
+      4.5,
+      -7.0
+     ],
+     [
+      6.4,
+      4.5,
+      -8.0
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 1.35
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    0,
+    -1.2
+   ]
+  },
+  {
+   "id": "ej1",
+   "type": "revolve",
+   "label": "Steam ejector pumps: high-speed steam drags the gas out (a steam user)",
+   "ref": "10",
+   "size": [],
+   "pos": [
+    6.0,
+    8.6,
+    -8.0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "x",
+    "stations": [
+     [
+      0,
+      0.35,
+      0.25
+     ],
+     [
+      0.6,
+      0.2,
+      0.12
+     ],
+     [
+      1.8,
+      0.45,
+      0.35
+     ]
+    ]
+   },
+   "finish": "stainless",
+   "explode": [
+    0,
+    0.6,
+    -1.2
+   ]
+  },
+  {
+   "id": "ej2",
+   "type": "revolve",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    8.2,
+    9.1,
+    -8.0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "x",
+    "stations": [
+     [
+      0,
+      0.35,
+      0.25
+     ],
+     [
+      0.6,
+      0.2,
+      0.12
+     ],
+     [
+      1.8,
+      0.45,
+      0.35
+     ]
+    ]
+   },
+   "finish": "stainless",
+   "explode": [
+    0,
+    0.6,
+    -1.2
+   ]
+  },
+  {
+   "id": "ej3",
+   "type": "revolve",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    10.4,
+    9.6,
+    -8.0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "x",
+    "stations": [
+     [
+      0,
+      0.35,
+      0.25
+     ],
+     [
+      0.6,
+      0.2,
+      0.12
+     ],
+     [
+      1.8,
+      0.45,
+      0.35
+     ]
+    ]
+   },
+   "finish": "stainless",
+   "explode": [
+    0,
+    0.6,
+    -1.2
+   ]
+  },
+  {
+   "id": "cond",
+   "type": "box",
+   "label": "Water-ring pump / condenser: cools the steam and gas, the water goes to treatment",
+   "ref": "11",
+   "size": [
+    2.2,
+    2.6,
+    2.2
+   ],
+   "pos": [
+    13.8,
+    8.4,
+    -8.0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "painted_blue",
+   "explode": [
+    0,
+    0,
+    -1.2
+   ]
+  },
+  {
+   "id": "ejsteam",
+   "type": "pipe",
+   "label": "Motive steam to the ejectors (from the plant steam main: can be recovered steam)",
+   "ref": "12",
+   "size": [
+    0.25
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      17.5,
+      11.0,
+      -8.0
+     ],
+     [
+      5.2,
+      11.0,
+      -8.0
+     ],
+     [
+      5.2,
+      8.6,
+      -8.0
+     ],
+     [
+      6.0,
+      8.6,
+      -8.0
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.375,
+    "open": "start"
+   },
+   "finish": "insulation",
+   "explode": [
+    0,
+    0.8,
+    -1.2
+   ],
+   "color": "#e9eef2"
+  },
+  {
+   "id": "argon2",
+   "type": "pipe",
+   "label": "Argon through the tank wall to the ladle plug",
+   "ref": "",
+   "size": [
+    0.05
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      7.6,
+      0.2,
+      1.6
+     ],
+     [
+      6.0,
+      0.2,
+      1.6
+     ],
+     [
+      4.9,
+      0.35,
+      0.6
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.3,
+    "flanges": false,
+    "open": [
+     "start",
+     "end"
+    ]
+   },
+   "finish": "painted_green",
+   "explode": [
+    0,
+    -0.6,
+    0
+   ],
+   "color": "#7ad1a6"
+  },
+  {
+   "id": "vac",
+   "type": "box",
+   "label": "Under vacuum (marker)",
+   "ref": "",
+   "size": [
+    0.02,
+    0.02,
+    0.02
+   ],
+   "pos": [
+    4.0,
+    6,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "explode": null,
+    "motion": {
+     "type": "keys",
+     "scale": "xyz",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       36.5,
+       0
+      ],
+      [
+       37,
+       1
+      ],
+      [
+       44.6,
+       1
+      ],
+      [
+       45,
+       0
+      ]
+     ]
+    }
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "runwaya",
+   "type": "box",
+   "label": "Crane runway beams (the building columns are not drawn)",
+   "ref": "",
+   "size": [
+    62.0,
+    1.0,
+    0.6
+   ],
+   "pos": [
+    4.0,
+    26.4,
+    -9.0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    1.0,
+    0
+   ]
+  },
+  {
+   "id": "runwayb",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    62.0,
+    1.0,
+    0.6
+   ],
+   "pos": [
+    4.0,
+    26.4,
+    13.0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    1.0,
+    0
+   ]
+  },
+  {
+   "id": "bridge",
+   "type": "box",
+   "label": "Ladle crane: bridge (travels along the bay)",
+   "ref": "13",
+   "size": [
+    1.6,
+    1.6,
+    23.0
+   ],
+   "pos": [
+    -16.0,
+    27.2,
+    2.0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "motion": {
+     "type": "keys",
+     "move": "+x",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       28.5,
+       0
+      ],
+      [
+       32.5,
+       20.0
+      ],
+      [
+       50,
+       20.0
+      ],
+      [
+       54,
+       38.0
+      ],
+      [
+       56.5,
+       38.0
+      ],
+      [
+       60,
+       0
+      ]
+     ]
+    }
+   },
+   "finish": "safety_yellow",
+   "explode": [
+    0,
+    1.6,
+    0
+   ]
+  },
+  {
+   "id": "trolley",
+   "type": "box",
+   "label": "Crab (trolley) with the hoist",
+   "ref": "",
+   "size": [
+    3.0,
+    1.2,
+    3.0
+   ],
+   "pos": [
+    -16.0,
+    28.6,
+    8.0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "parent": "bridge",
+    "motion": {
+     "type": "keys",
+     "move": "+z",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       28.5,
+       0
+      ],
+      [
+       32.5,
+       -8
+      ],
+      [
+       50,
+       -8
+      ],
+      [
+       54,
+       2
+      ],
+      [
+       56.5,
+       2
+      ],
+      [
+       60,
+       0
+      ]
+     ]
+    }
+   },
+   "finish": "safety_yellow",
+   "explode": [
+    0,
+    2.0,
+    0
+   ]
+  },
+  {
+   "id": "ropes",
+   "type": "box",
+   "label": "Hoist ropes",
+   "ref": "",
+   "size": [
+    0.12,
+    5.6,
+    0.6
+   ],
+   "pos": [
+    -16.0,
+    25.2,
+    8.0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "parent": "trolley",
+    "motion": [
+     {
+      "type": "keys",
+      "move": "+y",
+      "keys": [
+       [
+        0,
+        0.0
+       ],
+       [
+        25,
+        0.0
+       ],
+       [
+        26.5,
+        -7.95
+       ],
+       [
+        28.5,
+        -4.15
+       ],
+       [
+        32.5,
+        -4.15
+       ],
+       [
+        34.5,
+        -8.2
+       ],
+       [
+        35.5,
+        0.0
+       ],
+       [
+        46,
+        0.0
+       ],
+       [
+        47,
+        -8.2
+       ],
+       [
+        50,
+        -0.65
+       ],
+       [
+        54,
+        -0.65
+       ],
+       [
+        55.5,
+        -1.1
+       ],
+       [
+        56.5,
+        0.0
+       ],
+       [
+        60,
+        0.0
+       ]
+      ]
+     },
+     {
+      "type": "keys",
+      "scale": "y",
+      "keys": [
+       [
+        0,
+        1.0
+       ],
+       [
+        25,
+        1.0
+       ],
+       [
+        26.5,
+        3.8393
+       ],
+       [
+        28.5,
+        2.4821
+       ],
+       [
+        32.5,
+        2.4821
+       ],
+       [
+        34.5,
+        3.9286
+       ],
+       [
+        35.5,
+        1.0
+       ],
+       [
+        46,
+        1.0
+       ],
+       [
+        47,
+        3.9286
+       ],
+       [
+        50,
+        1.2321
+       ],
+       [
+        54,
+        1.2321
+       ],
+       [
+        55.5,
+        1.3929
+       ],
+       [
+        56.5,
+        1.0
+       ],
+       [
+        60,
+        1.0
+       ]
+      ]
+     }
+    ]
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    2.0,
+    0
+   ]
+  },
+  {
+   "id": "hook",
+   "type": "box",
+   "label": "Hook block and lifting beam with two ladle hooks",
+   "ref": "",
+   "size": [
+    1.0,
+    0.8,
+    0.6
+   ],
+   "pos": [
+    -16.0,
+    22.0,
+    8.0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "parent": "trolley",
+    "motion": {
+     "type": "keys",
+     "move": "+y",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       25,
+       0
+      ],
+      [
+       26.5,
+       -15.9
+      ],
+      [
+       28.5,
+       -8.3
+      ],
+      [
+       32.5,
+       -8.3
+      ],
+      [
+       34.5,
+       -16.4
+      ],
+      [
+       35.5,
+       0
+      ],
+      [
+       46,
+       0
+      ],
+      [
+       47,
+       -16.4
+      ],
+      [
+       50,
+       -1.3
+      ],
+      [
+       54,
+       -1.3
+      ],
+      [
+       55.5,
+       -2.2
+      ],
+      [
+       56.5,
+       0
+      ],
+      [
+       60,
+       0
+      ]
+     ]
+    }
+   },
+   "finish": "safety_yellow",
+   "explode": [
+    0,
+    2.0,
+    0
+   ]
+  },
+  {
+   "id": "beam",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.6,
+    0.5,
+    4.6
+   ],
+   "pos": [
+    -16.0,
+    21.2,
+    8.0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "parent": "hook"
+   },
+   "finish": "safety_yellow",
+   "explode": [
+    0,
+    2.0,
+    0
+   ]
+  },
+  {
+   "id": "lhooka",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.25,
+    1.6,
+    0.25
+   ],
+   "pos": [
+    -16.0,
+    20.2,
+    5.8
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "parent": "hook"
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    2.0,
+    0
+   ]
+  },
+  {
+   "id": "lhookb",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.25,
+    1.6,
+    0.25
+   ],
+   "pos": [
+    -16.0,
+    20.2,
+    10.2
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "parent": "hook"
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    2.0,
+    0
+   ]
+  },
+  {
+   "id": "column",
+   "type": "revolve",
+   "label": "Ladle turret column",
+   "ref": "14",
+   "size": [],
+   "pos": [
+    22.0,
+    0,
+    5.0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      1.4,
+      0
+     ],
+     [
+      13.4,
+      1.0,
+      0
+     ],
+     [
+      13.9,
+      1.7,
+      0
+     ]
+    ]
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    0,
+    1.5
+   ]
+  },
+  {
+   "id": "turret",
+   "type": "box",
+   "label": "Ladle turret arms: one ladle casts, the next waits; the turret turns 180° to change ladles without stopping",
+   "ref": "15",
+   "size": [
+    1.4,
+    0.7,
+    12.6
+   ],
+   "pos": [
+    22.0,
+    14.25,
+    5.0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "motion": {
+     "type": "keys",
+     "turn": "y",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       57,
+       0
+      ],
+      [
+       60,
+       180
+      ]
+     ]
+    }
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    1.6,
+    1.5
+   ]
+  },
+  {
+   "id": "castladle",
+   "type": "revolve",
+   "label": "Casting ladle (the previous heat, emptying)",
+   "ref": "",
+   "size": [],
+   "pos": [
+    22.0,
+    14.6,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "cutaway": 100,
+    "stations": [
+     [
+      0,
+      1.6,
+      0
+     ],
+     [
+      0.35,
+      1.65,
+      0
+     ],
+     [
+      0.36,
+      1.65,
+      1.4
+     ],
+     [
+      1.1,
+      1.72,
+      1.48
+     ],
+     [
+      1.12,
+      1.8,
+      1.48
+     ],
+     [
+      1.3,
+      1.8,
+      1.48
+     ],
+     [
+      1.32,
+      1.74,
+      1.5
+     ],
+     [
+      2.6,
+      1.86,
+      1.62
+     ],
+     [
+      2.62,
+      1.94,
+      1.62
+     ],
+     [
+      2.8,
+      1.94,
+      1.62
+     ],
+     [
+      2.82,
+      1.88,
+      1.64
+     ],
+     [
+      3.8,
+      1.95,
+      1.72
+     ],
+     [
+      4.0,
+      2.05,
+      1.72
+     ]
+    ],
+    "parent": "turret"
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    1.6,
+    1.5
+   ]
+  },
+  {
+   "id": "castladlest",
+   "type": "revolve",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    22.0,
+    14.6,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "cutaway": 106,
+    "stations": [
+     [
+      0.36,
+      1.4,
+      0
+     ],
+     [
+      3.36,
+      1.67,
+      0
+     ]
+    ],
+    "parent": "castladle",
+    "explode": null,
+    "motion": {
+     "type": "keys",
+     "scale": "y",
+     "keys": [
+      [
+       0,
+       1
+      ],
+      [
+       56.5,
+       0.12
+      ],
+      [
+       60,
+       0.12
+      ]
+     ]
+    }
+   },
+   "finish": "molten_steel",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "castladletr1",
+   "type": "revolve",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    22.0,
+    17.6,
+    1.9
+   ],
+   "connections": [],
+   "params": {
+    "axis": "z",
+    "stations": [
+     [
+      0,
+      0.22,
+      0
+     ],
+     [
+      0.35,
+      0.22,
+      0
+     ],
+     [
+      0.35,
+      0.34,
+      0
+     ],
+     [
+      0.5,
+      0.34,
+      0
+     ]
+    ],
+    "parent": "castladle",
+    "explode": null
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "castladletr2",
+   "type": "revolve",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    22.0,
+    17.6,
+    -1.9
+   ],
+   "connections": [],
+   "params": {
+    "axis": "z",
+    "stations": [
+     [
+      0,
+      0.22,
+      0
+     ],
+     [
+      -0.35,
+      0.22,
+      0
+     ],
+     [
+      -0.35,
+      0.34,
+      0
+     ],
+     [
+      -0.5,
+      0.34,
+      0
+     ]
+    ],
+    "parent": "castladle",
+    "explode": null
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "castladlesg",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.7,
+    0.25,
+    0.5
+   ],
+   "pos": [
+    22.7,
+    14.5,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "parent": "castladle",
+    "explode": null
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "newladle",
+   "type": "revolve",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    22.0,
+    14.6,
+    10.0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "cutaway": 100,
+    "stations": [
+     [
+      0,
+      1.6,
+      0
+     ],
+     [
+      0.35,
+      1.65,
+      0
+     ],
+     [
+      0.36,
+      1.65,
+      1.4
+     ],
+     [
+      1.1,
+      1.72,
+      1.48
+     ],
+     [
+      1.12,
+      1.8,
+      1.48
+     ],
+     [
+      1.3,
+      1.8,
+      1.48
+     ],
+     [
+      1.32,
+      1.74,
+      1.5
+     ],
+     [
+      2.6,
+      1.86,
+      1.62
+     ],
+     [
+      2.62,
+      1.94,
+      1.62
+     ],
+     [
+      2.8,
+      1.94,
+      1.62
+     ],
+     [
+      2.82,
+      1.88,
+      1.64
+     ],
+     [
+      3.8,
+      1.95,
+      1.72
+     ],
+     [
+      4.0,
+      2.05,
+      1.72
+     ]
+    ],
+    "motion": {
+     "type": "keys",
+     "scale": "xyz",
+     "keys": [
+      [
+       0,
+       0.0001
+      ],
+      [
+       56.85,
+       0.0001
+      ],
+      [
+       56.9,
+       1
+      ],
+      [
+       60,
+       1
+      ]
+     ]
+    },
+    "parent": "turret"
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    1.6,
+    1.5
+   ]
+  },
+  {
+   "id": "newladlest",
+   "type": "revolve",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    22.0,
+    14.6,
+    10.0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "cutaway": 106,
+    "stations": [
+     [
+      0.36,
+      1.4,
+      0
+     ],
+     [
+      3.36,
+      1.67,
+      0
+     ]
+    ],
+    "parent": "newladle",
+    "explode": null
+   },
+   "finish": "molten_steel",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "newladletr1",
+   "type": "revolve",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    22.0,
+    17.6,
+    11.9
+   ],
+   "connections": [],
+   "params": {
+    "axis": "z",
+    "stations": [
+     [
+      0,
+      0.22,
+      0
+     ],
+     [
+      0.35,
+      0.22,
+      0
+     ],
+     [
+      0.35,
+      0.34,
+      0
+     ],
+     [
+      0.5,
+      0.34,
+      0
+     ]
+    ],
+    "parent": "newladle",
+    "explode": null
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "newladletr2",
+   "type": "revolve",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    22.0,
+    17.6,
+    8.1
+   ],
+   "connections": [],
+   "params": {
+    "axis": "z",
+    "stations": [
+     [
+      0,
+      0.22,
+      0
+     ],
+     [
+      -0.35,
+      0.22,
+      0
+     ],
+     [
+      -0.35,
+      0.34,
+      0
+     ],
+     [
+      -0.5,
+      0.34,
+      0
+     ]
+    ],
+    "parent": "newladle",
+    "explode": null
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "newladlesg",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.7,
+    0.25,
+    0.5
+   ],
+   "pos": [
+    22.7,
+    14.5,
+    10.0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "parent": "newladle",
+    "explode": null
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "shroud",
+   "type": "pipe",
+   "label": "Ladle shroud (steel flows protected from air: ladle to tundish)",
+   "ref": "16",
+   "size": [
+    0.16
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      22.0,
+      14.5,
+      0
+     ],
+     [
+      22.0,
+      13.45,
+      0
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.3,
+    "flanges": false,
+    "parent": "castladle"
+   },
+   "finish": "refractory",
+   "explode": [
+    0,
+    0.8,
+    0
+   ]
+  },
+  {
+   "id": "tundish",
+   "type": "box",
+   "label": "Tundish: a small buffer that shares the steel among the four strands",
+   "ref": "17",
+   "size": [
+    1.6,
+    1.1,
+    7.4
+   ],
+   "pos": [
+    22.0,
+    12.95,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "refractory",
+   "explode": [
+    0,
+    0.9,
+    0
+   ]
+  },
+  {
+   "id": "tundlid",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    1.8,
+    0.15,
+    7.6
+   ],
+   "pos": [
+    22.0,
+    13.58,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    0.9,
+    0
+   ]
+  },
+  {
+   "id": "sen1",
+   "type": "revolve",
+   "label": "Submerged entry nozzles",
+   "ref": "",
+   "size": [],
+   "pos": [
+    22.0,
+    11.55,
+    -2.25
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.07,
+      0
+     ],
+     [
+      0.85,
+      0.07,
+      0
+     ]
+    ]
+   },
+   "finish": "refractory",
+   "explode": [
+    0,
+    0.6,
+    0
+   ]
+  },
+  {
+   "id": "mould1",
+   "type": "box",
+   "label": "Water-cooled copper moulds (the shell freezes here)",
+   "ref": "18",
+   "size": [
+    0.8,
+    0.95,
+    0.8
+   ],
+   "pos": [
+    22.0,
+    11.48,
+    -2.25
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "copper",
+   "explode": [
+    0,
+    0.3,
+    0
+   ]
+  },
+  {
+   "id": "strand1",
+   "type": "pipe",
+   "label": "Strands (4): 10 m radius, 210 mm square billets (drawn round)",
+   "ref": "19",
+   "size": [
+    0.21
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      22.0,
+      11.0,
+      -2.25
+     ],
+     [
+      22.055,
+      9.955,
+      -2.25
+     ],
+     [
+      22.219,
+      8.921,
+      -2.25
+     ],
+     [
+      22.489,
+      7.91,
+      -2.25
+     ],
+     [
+      22.865,
+      6.933,
+      -2.25
+     ],
+     [
+      23.34,
+      6.0,
+      -2.25
+     ],
+     [
+      23.91,
+      5.122,
+      -2.25
+     ],
+     [
+      24.569,
+      4.309,
+      -2.25
+     ],
+     [
+      25.309,
+      3.569,
+      -2.25
+     ],
+     [
+      26.122,
+      2.91,
+      -2.25
+     ],
+     [
+      27.0,
+      2.34,
+      -2.25
+     ],
+     [
+      27.933,
+      1.865,
+      -2.25
+     ],
+     [
+      28.91,
+      1.489,
+      -2.25
+     ],
+     [
+      29.921,
+      1.219,
+      -2.25
+     ],
+     [
+      30.955,
+      1.055,
+      -2.25
+     ],
+     [
+      32.0,
+      1.0,
+      -2.25
+     ],
+     [
+      40.6,
+      1.0,
+      -2.25
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.4,
+    "flanges": false
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "color": "#c8521f"
+  },
+  {
+   "id": "sen2",
+   "type": "revolve",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    22.0,
+    11.55,
+    -0.75
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.07,
+      0
+     ],
+     [
+      0.85,
+      0.07,
+      0
+     ]
+    ]
+   },
+   "finish": "refractory",
+   "explode": [
+    0,
+    0.6,
+    0
+   ]
+  },
+  {
+   "id": "mould2",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.8,
+    0.95,
+    0.8
+   ],
+   "pos": [
+    22.0,
+    11.48,
+    -0.75
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "copper",
+   "explode": [
+    0,
+    0.3,
+    0
+   ]
+  },
+  {
+   "id": "strand2",
+   "type": "pipe",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.21
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      22.0,
+      11.0,
+      -0.75
+     ],
+     [
+      22.055,
+      9.955,
+      -0.75
+     ],
+     [
+      22.219,
+      8.921,
+      -0.75
+     ],
+     [
+      22.489,
+      7.91,
+      -0.75
+     ],
+     [
+      22.865,
+      6.933,
+      -0.75
+     ],
+     [
+      23.34,
+      6.0,
+      -0.75
+     ],
+     [
+      23.91,
+      5.122,
+      -0.75
+     ],
+     [
+      24.569,
+      4.309,
+      -0.75
+     ],
+     [
+      25.309,
+      3.569,
+      -0.75
+     ],
+     [
+      26.122,
+      2.91,
+      -0.75
+     ],
+     [
+      27.0,
+      2.34,
+      -0.75
+     ],
+     [
+      27.933,
+      1.865,
+      -0.75
+     ],
+     [
+      28.91,
+      1.489,
+      -0.75
+     ],
+     [
+      29.921,
+      1.219,
+      -0.75
+     ],
+     [
+      30.955,
+      1.055,
+      -0.75
+     ],
+     [
+      32.0,
+      1.0,
+      -0.75
+     ],
+     [
+      40.6,
+      1.0,
+      -0.75
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.4,
+    "flanges": false
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "color": "#c8521f"
+  },
+  {
+   "id": "sen3",
+   "type": "revolve",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    22.0,
+    11.55,
+    0.75
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.07,
+      0
+     ],
+     [
+      0.85,
+      0.07,
+      0
+     ]
+    ]
+   },
+   "finish": "refractory",
+   "explode": [
+    0,
+    0.6,
+    0
+   ]
+  },
+  {
+   "id": "mould3",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.8,
+    0.95,
+    0.8
+   ],
+   "pos": [
+    22.0,
+    11.48,
+    0.75
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "copper",
+   "explode": [
+    0,
+    0.3,
+    0
+   ]
+  },
+  {
+   "id": "strand3",
+   "type": "pipe",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.21
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      22.0,
+      11.0,
+      0.75
+     ],
+     [
+      22.055,
+      9.955,
+      0.75
+     ],
+     [
+      22.219,
+      8.921,
+      0.75
+     ],
+     [
+      22.489,
+      7.91,
+      0.75
+     ],
+     [
+      22.865,
+      6.933,
+      0.75
+     ],
+     [
+      23.34,
+      6.0,
+      0.75
+     ],
+     [
+      23.91,
+      5.122,
+      0.75
+     ],
+     [
+      24.569,
+      4.309,
+      0.75
+     ],
+     [
+      25.309,
+      3.569,
+      0.75
+     ],
+     [
+      26.122,
+      2.91,
+      0.75
+     ],
+     [
+      27.0,
+      2.34,
+      0.75
+     ],
+     [
+      27.933,
+      1.865,
+      0.75
+     ],
+     [
+      28.91,
+      1.489,
+      0.75
+     ],
+     [
+      29.921,
+      1.219,
+      0.75
+     ],
+     [
+      30.955,
+      1.055,
+      0.75
+     ],
+     [
+      32.0,
+      1.0,
+      0.75
+     ],
+     [
+      40.6,
+      1.0,
+      0.75
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.4,
+    "flanges": false
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "color": "#c8521f"
+  },
+  {
+   "id": "sen4",
+   "type": "revolve",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    22.0,
+    11.55,
+    2.25
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.07,
+      0
+     ],
+     [
+      0.85,
+      0.07,
+      0
+     ]
+    ]
+   },
+   "finish": "refractory",
+   "explode": [
+    0,
+    0.6,
+    0
+   ]
+  },
+  {
+   "id": "mould4",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.8,
+    0.95,
+    0.8
+   ],
+   "pos": [
+    22.0,
+    11.48,
+    2.25
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "copper",
+   "explode": [
+    0,
+    0.3,
+    0
+   ]
+  },
+  {
+   "id": "strand4",
+   "type": "pipe",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.21
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      22.0,
+      11.0,
+      2.25
+     ],
+     [
+      22.055,
+      9.955,
+      2.25
+     ],
+     [
+      22.219,
+      8.921,
+      2.25
+     ],
+     [
+      22.489,
+      7.91,
+      2.25
+     ],
+     [
+      22.865,
+      6.933,
+      2.25
+     ],
+     [
+      23.34,
+      6.0,
+      2.25
+     ],
+     [
+      23.91,
+      5.122,
+      2.25
+     ],
+     [
+      24.569,
+      4.309,
+      2.25
+     ],
+     [
+      25.309,
+      3.569,
+      2.25
+     ],
+     [
+      26.122,
+      2.91,
+      2.25
+     ],
+     [
+      27.0,
+      2.34,
+      2.25
+     ],
+     [
+      27.933,
+      1.865,
+      2.25
+     ],
+     [
+      28.91,
+      1.489,
+      2.25
+     ],
+     [
+      29.921,
+      1.219,
+      2.25
+     ],
+     [
+      30.955,
+      1.055,
+      2.25
+     ],
+     [
+      32.0,
+      1.0,
+      2.25
+     ],
+     [
+      40.6,
+      1.0,
+      2.25
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.4,
+    "flanges": false
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "color": "#c8521f"
+  },
+  {
+   "id": "spray",
+   "type": "box",
+   "label": "Secondary cooling chamber: water sprays in cooling zones finish the freezing",
+   "ref": "20",
+   "size": [
+    7.5,
+    8.4,
+    6.8
+   ],
+   "pos": [
+    25.3,
+    6.8,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "explode": [
+    0,
+    0,
+    -1.8
+   ],
+   "color": "#9fc6e8",
+   "opacity": 0.16
+  },
+  {
+   "id": "wsu1",
+   "type": "box",
+   "label": "Withdrawal and straightening units (pull the strands at casting speed)",
+   "ref": "21",
+   "size": [
+    1.1,
+    1.5,
+    6.4
+   ],
+   "pos": [
+    33.4,
+    1.3,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "painted_blue",
+   "explode": [
+    0,
+    1.2,
+    0
+   ]
+  },
+  {
+   "id": "wsu2",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    1.1,
+    1.5,
+    6.4
+   ],
+   "pos": [
+    35.2,
+    1.3,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "painted_blue",
+   "explode": [
+    0,
+    1.2,
+    0
+   ]
+  },
+  {
+   "id": "torch",
+   "type": "box",
+   "label": "Torch cutting machine: oxy-gas torches cut the moving strands to length",
+   "ref": "22",
+   "size": [
+    1.6,
+    0.5,
+    6.6
+   ],
+   "pos": [
+    40.0,
+    2.2,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    1.2,
+    0
+   ]
+  },
+  {
+   "id": "cutflame1",
+   "type": "flame",
+   "label": "Cutting flame",
+   "ref": "",
+   "size": [
+    0.45,
+    0.14
+   ],
+   "pos": [
+    40.0,
+    1.85,
+    -2.25
+   ],
+   "connections": [],
+   "params": {
+    "dir": "-y",
+    "fuel": "gas",
+    "sparks": 6,
+    "explode": null
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "cutflame2",
+   "type": "flame",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.45,
+    0.14
+   ],
+   "pos": [
+    40.0,
+    1.85,
+    -0.75
+   ],
+   "connections": [],
+   "params": {
+    "dir": "-y",
+    "fuel": "gas",
+    "sparks": 6,
+    "explode": null
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "cutflame3",
+   "type": "flame",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.45,
+    0.14
+   ],
+   "pos": [
+    40.0,
+    1.85,
+    0.75
+   ],
+   "connections": [],
+   "params": {
+    "dir": "-y",
+    "fuel": "gas",
+    "sparks": 6,
+    "explode": null
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "cutflame4",
+   "type": "flame",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.45,
+    0.14
+   ],
+   "pos": [
+    40.0,
+    1.85,
+    2.25
+   ],
+   "connections": [],
+   "params": {
+    "dir": "-y",
+    "fuel": "gas",
+    "sparks": 6,
+    "explode": null
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "runout",
+   "type": "box",
+   "label": "Runout roller table",
+   "ref": "23",
+   "size": [
+    12.0,
+    0.5,
+    6.4
+   ],
+   "pos": [
+    46.5,
+    0.55,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    -0.4,
+    0
+   ]
+  },
+  {
+   "id": "rollers",
+   "type": "array",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    41.0,
+    0.86,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "of": {
+     "type": "revolve",
+     "params": {
+      "axis": "z",
+      "stations": [
+       [
+        -3.1,
+        0.12,
+        0
+       ],
+       [
+        3.1,
+        0.12,
+        0
+       ]
+      ]
+     }
+    },
+    "count": 12,
+    "step": [
+     1.0,
+     0,
+     0
+    ]
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    -0.4,
+    0
+   ]
+  },
+  {
+   "id": "billet1",
+   "type": "box",
+   "label": "Billets, cut to length (still red hot)",
+   "ref": "24",
+   "size": [
+    6.0,
+    0.21,
+    0.21
+   ],
+   "pos": [
+    43.6,
+    0.99,
+    -2.25
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "motion": [
+     {
+      "type": "keys",
+      "move": "+x",
+      "keys": [
+       [
+        0,
+        0
+       ],
+       [
+        1,
+        0
+       ],
+       [
+        6,
+        5.5
+       ],
+       [
+        14,
+        5.5
+       ],
+       [
+        60,
+        5.5
+       ]
+      ]
+     },
+     {
+      "type": "keys",
+      "move": "+z",
+      "keys": [
+       [
+        0,
+        0
+       ],
+       [
+        6,
+        0
+       ],
+       [
+        8,
+        6.85
+       ],
+       [
+        14,
+        15.25
+       ],
+       [
+        60,
+        15.25
+       ]
+      ]
+     },
+     {
+      "type": "keys",
+      "scale": "xyz",
+      "keys": [
+       [
+        0,
+        0.0001
+       ],
+       [
+        0.95,
+        0.0001
+       ],
+       [
+        1,
+        1
+       ],
+       [
+        14,
+        1
+       ],
+       [
+        14.05,
+        0.0001
+       ],
+       [
+        60,
+        0.0001
+       ]
+      ]
+     }
+    ]
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "color": "#e0662a"
+  },
+  {
+   "id": "billet2",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    6.0,
+    0.21,
+    0.21
+   ],
+   "pos": [
+    43.6,
+    0.99,
+    -0.75
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "motion": [
+     {
+      "type": "keys",
+      "move": "+x",
+      "keys": [
+       [
+        0,
+        0
+       ],
+       [
+        16,
+        0
+       ],
+       [
+        21,
+        5.5
+       ],
+       [
+        29,
+        5.5
+       ],
+       [
+        60,
+        5.5
+       ]
+      ]
+     },
+     {
+      "type": "keys",
+      "move": "+z",
+      "keys": [
+       [
+        0,
+        0
+       ],
+       [
+        21,
+        0
+       ],
+       [
+        23,
+        5.35
+       ],
+       [
+        29,
+        13.75
+       ],
+       [
+        60,
+        13.75
+       ]
+      ]
+     },
+     {
+      "type": "keys",
+      "scale": "xyz",
+      "keys": [
+       [
+        0,
+        0.0001
+       ],
+       [
+        15.95,
+        0.0001
+       ],
+       [
+        16,
+        1
+       ],
+       [
+        29,
+        1
+       ],
+       [
+        29.05,
+        0.0001
+       ],
+       [
+        60,
+        0.0001
+       ]
+      ]
+     }
+    ]
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "color": "#e0662a"
+  },
+  {
+   "id": "billet3",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    6.0,
+    0.21,
+    0.21
+   ],
+   "pos": [
+    43.6,
+    0.99,
+    0.75
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "motion": [
+     {
+      "type": "keys",
+      "move": "+x",
+      "keys": [
+       [
+        0,
+        0
+       ],
+       [
+        31,
+        0
+       ],
+       [
+        36,
+        5.5
+       ],
+       [
+        44,
+        5.5
+       ],
+       [
+        60,
+        5.5
+       ]
+      ]
+     },
+     {
+      "type": "keys",
+      "move": "+z",
+      "keys": [
+       [
+        0,
+        0
+       ],
+       [
+        36,
+        0
+       ],
+       [
+        38,
+        3.8499999999999996
+       ],
+       [
+        44,
+        12.25
+       ],
+       [
+        60,
+        12.25
+       ]
+      ]
+     },
+     {
+      "type": "keys",
+      "scale": "xyz",
+      "keys": [
+       [
+        0,
+        0.0001
+       ],
+       [
+        30.95,
+        0.0001
+       ],
+       [
+        31,
+        1
+       ],
+       [
+        44,
+        1
+       ],
+       [
+        44.05,
+        0.0001
+       ],
+       [
+        60,
+        0.0001
+       ]
+      ]
+     }
+    ]
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "color": "#e0662a"
+  },
+  {
+   "id": "billet4",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    6.0,
+    0.21,
+    0.21
+   ],
+   "pos": [
+    43.6,
+    0.99,
+    2.25
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "motion": [
+     {
+      "type": "keys",
+      "move": "+x",
+      "keys": [
+       [
+        0,
+        0
+       ],
+       [
+        46,
+        0
+       ],
+       [
+        51,
+        5.5
+       ],
+       [
+        59,
+        5.5
+       ],
+       [
+        60,
+        5.5
+       ]
+      ]
+     },
+     {
+      "type": "keys",
+      "move": "+z",
+      "keys": [
+       [
+        0,
+        0
+       ],
+       [
+        51,
+        0
+       ],
+       [
+        53,
+        2.3499999999999996
+       ],
+       [
+        59,
+        10.75
+       ],
+       [
+        60,
+        10.75
+       ]
+      ]
+     },
+     {
+      "type": "keys",
+      "scale": "xyz",
+      "keys": [
+       [
+        0,
+        0.0001
+       ],
+       [
+        45.95,
+        0.0001
+       ],
+       [
+        46,
+        1
+       ],
+       [
+        59,
+        1
+       ],
+       [
+        59.05,
+        0.0001
+       ],
+       [
+        60,
+        0.0001
+       ]
+      ]
+     }
+    ]
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "color": "#e0662a"
+  },
+  {
+   "id": "bed",
+   "type": "box",
+   "label": "Cooling bed: billets cool in air before storage (the reference plant does this)",
+   "ref": "25",
+   "size": [
+    7.0,
+    0.6,
+    9.8
+   ],
+   "pos": [
+    49.1,
+    0.6,
+    9.1
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    -0.4,
+    1.4
+   ]
+  },
+  {
+   "id": "bedbillets",
+   "type": "array",
+   "label": "Billets cooling on the bed (their heat goes to the air)",
+   "ref": "",
+   "size": [],
+   "pos": [
+    49.1,
+    1.0,
+    5.6
+   ],
+   "connections": [],
+   "params": {
+    "of": {
+     "type": "box",
+     "size": [
+      6.0,
+      0.21,
+      0.21
+     ],
+     "params": {
+      "plain": true
+     }
+    },
+    "count": 9,
+    "step": [
+     0,
+     0,
+     0.95
+    ]
+   },
+   "explode": [
+    0,
+    -0.4,
+    1.4
+   ],
+   "color": "#6e5146"
+  },
+  {
+   "id": "yard",
+   "type": "box",
+   "label": "Billet yard (cold storage)",
+   "ref": "26",
+   "size": [
+    7.0,
+    2.0,
+    6.0
+   ],
+   "pos": [
+    60.0,
+    1.0,
+    9.1
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "explode": [
+    1.4,
+    0,
+    0
+   ],
+   "color": "#9aa7b4",
+   "opacity": 0.22
+  },
+  {
+   "id": "reheat",
+   "type": "box",
+   "label": "Walking-beam reheat furnace at the rolling mill (gas-fired): billets back up to about 1,200 °C",
+   "ref": "27",
+   "size": [
+    9.0,
+    4.0,
+    6.0
+   ],
+   "pos": [
+    60.0,
+    2.0,
+    -2.0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "explode": [
+    1.4,
+    0,
+    0
+   ],
+   "color": "#c77b4a",
+   "opacity": 0.22
+  },
+  {
+   "id": "casting",
+   "type": "box",
+   "label": "Casting from the ladle (marker)",
+   "ref": "",
+   "size": [
+    0.02,
+    0.02,
+    0.02
+   ],
+   "pos": [
+    22.0,
+    14,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true,
+    "explode": null,
+    "motion": {
+     "type": "keys",
+     "scale": "xyz",
+     "keys": [
+      [
+       0,
+       1
+      ],
+      [
+       56.5,
+       1
+      ],
+      [
+       56.7,
+       0
+      ],
+      [
+       59.8,
+       0
+      ],
+      [
+       60,
+       1
+      ]
+     ]
+    }
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "flows": {
+  "gas": [],
+  "water": [
+   {
+    "name": "current to the electrodes",
+    "kind": "electric_current",
+    "points": [
+     [
+      -12.5,
+      3.3,
+      -9.0
+     ],
+     [
+      -12.5,
+      10.6,
+      -9.0
+     ],
+     [
+      -12.0,
+      10.6,
+      -5.2
+     ],
+     [
+      -12.0,
+      11.0,
+      -4.5
+     ]
+    ],
+    "color": "#ffd23f",
+    "follow": "power",
+    "radius": 0.1,
+    "spacing": 0.6
+   },
+   {
+    "name": "argon stirring, station 1",
+    "kind": "process_gas",
+    "points": [
+     [
+      -15.1,
+      0.8,
+      -1.2
+     ],
+     [
+      -15.4,
+      1.4,
+      -0.4
+     ],
+     [
+      -15.5,
+      4.2,
+      -0.2
+     ]
+    ],
+    "color": "#7ad1a6",
+    "follow": "lfon1",
+    "radius": 0.07,
+    "spacing": 0.25
+   },
+   {
+    "name": "argon stirring, station 2",
+    "kind": "process_gas",
+    "points": [
+     [
+      -7.4,
+      1.4,
+      -0.4
+     ],
+     [
+      -7.5,
+      4.2,
+      -0.2
+     ]
+    ],
+    "color": "#7ad1a6",
+    "follow": "lfon2",
+    "radius": 0.07,
+    "spacing": 0.25
+   },
+   {
+    "name": "alloys and lime into the ladle",
+    "kind": "burden",
+    "points": [
+     [
+      -19.2,
+      8.3,
+      -3.4
+     ],
+     [
+      -19.2,
+      7.4,
+      -3.4
+     ],
+     [
+      -16.9,
+      6.0,
+      -0.9
+     ],
+     [
+      -16.4,
+      4.6,
+      -0.4
+     ]
+    ],
+    "color": "#8f8f8f",
+    "follow": "alloy",
+    "radius": 0.1,
+    "spacing": 0.3
+   },
+   {
+    "name": "argon stirring under vacuum",
+    "kind": "process_gas",
+    "points": [
+     [
+      4.9,
+      0.35,
+      0.6
+     ],
+     [
+      4.6,
+      0.9,
+      0.4
+     ],
+     [
+      4.5,
+      3.7,
+      0.2
+     ]
+    ],
+    "color": "#7ad1a6",
+    "follow": "vac",
+    "radius": 0.07,
+    "spacing": 0.25
+   },
+   {
+    "name": "gas pulled out of the tank",
+    "kind": "process_gas",
+    "points": [
+     [
+      4.0,
+      4.5,
+      -1.6
+     ],
+     [
+      4.0,
+      4.5,
+      -7.0
+     ],
+     [
+      6.0,
+      4.5,
+      -8.0
+     ],
+     [
+      6.0,
+      8.6,
+      -8.0
+     ],
+     [
+      12.7,
+      9.6,
+      -8.0
+     ]
+    ],
+    "color": "#9fb3c8",
+    "follow": "vac",
+    "radius": 0.14,
+    "spacing": 0.6
+   },
+   {
+    "name": "motive steam",
+    "kind": "steam",
+    "points": [
+     [
+      17.5,
+      11.0,
+      -8.0
+     ],
+     [
+      5.2,
+      11.0,
+      -8.0
+     ],
+     [
+      5.2,
+      8.6,
+      -8.0
+     ],
+     [
+      6.0,
+      8.6,
+      -8.0
+     ],
+     [
+      12.7,
+      9.6,
+      -8.0
+     ]
+    ],
+    "color": "#e9eef2",
+    "follow": "vac",
+    "radius": 0.12,
+    "spacing": 0.5
+   },
+   {
+    "name": "steel from the ladle into the tundish",
+    "kind": "molten_steel",
+    "points": [
+     [
+      22.0,
+      14.5,
+      0
+     ],
+     [
+      22.0,
+      13.0,
+      0
+     ]
+    ],
+    "color": "#ff7410",
+    "follow": "casting",
+    "radius": 0.08,
+    "spacing": 0.15
+   },
+   {
+    "name": "steel into mould 1",
+    "kind": "molten_steel",
+    "points": [
+     [
+      22.0,
+      12.6,
+      -0.9
+     ],
+     [
+      22.0,
+      12.4,
+      -2.25
+     ],
+     [
+      22.0,
+      11.6,
+      -2.25
+     ],
+     [
+      22.0,
+      11.1,
+      -2.25
+     ]
+    ],
+    "color": "#ff7410",
+    "follow": "casting",
+    "radius": 0.06,
+    "spacing": 0.15
+   },
+   {
+    "name": "strand 1 moving out",
+    "kind": "burden",
+    "points": [
+     [
+      22.0,
+      11.12,
+      -2.25
+     ],
+     [
+      22.055,
+      10.075,
+      -2.25
+     ],
+     [
+      22.219,
+      9.041,
+      -2.25
+     ],
+     [
+      22.489,
+      8.03,
+      -2.25
+     ],
+     [
+      22.865,
+      7.053,
+      -2.25
+     ],
+     [
+      23.34,
+      6.12,
+      -2.25
+     ],
+     [
+      23.91,
+      5.242,
+      -2.25
+     ],
+     [
+      24.569,
+      4.429,
+      -2.25
+     ],
+     [
+      25.309,
+      3.689,
+      -2.25
+     ],
+     [
+      26.122,
+      3.03,
+      -2.25
+     ],
+     [
+      27.0,
+      2.46,
+      -2.25
+     ],
+     [
+      27.933,
+      1.985,
+      -2.25
+     ],
+     [
+      28.91,
+      1.609,
+      -2.25
+     ],
+     [
+      29.921,
+      1.339,
+      -2.25
+     ],
+     [
+      30.955,
+      1.175,
+      -2.25
+     ],
+     [
+      32.0,
+      1.12,
+      -2.25
+     ],
+     [
+      40.0,
+      1.12,
+      -2.25
+     ]
+    ],
+    "color": "#ffcf80",
+    "colorOut": "#b2401a",
+    "bands": 3,
+    "radius": 0.06,
+    "spacing": 1.0
+   },
+   {
+    "name": "steel into mould 2",
+    "kind": "molten_steel",
+    "points": [
+     [
+      22.0,
+      12.6,
+      -0.3
+     ],
+     [
+      22.0,
+      12.4,
+      -0.75
+     ],
+     [
+      22.0,
+      11.6,
+      -0.75
+     ],
+     [
+      22.0,
+      11.1,
+      -0.75
+     ]
+    ],
+    "color": "#ff7410",
+    "follow": "casting",
+    "radius": 0.06,
+    "spacing": 0.15
+   },
+   {
+    "name": "strand 2 moving out",
+    "kind": "burden",
+    "points": [
+     [
+      22.0,
+      11.12,
+      -0.75
+     ],
+     [
+      22.055,
+      10.075,
+      -0.75
+     ],
+     [
+      22.219,
+      9.041,
+      -0.75
+     ],
+     [
+      22.489,
+      8.03,
+      -0.75
+     ],
+     [
+      22.865,
+      7.053,
+      -0.75
+     ],
+     [
+      23.34,
+      6.12,
+      -0.75
+     ],
+     [
+      23.91,
+      5.242,
+      -0.75
+     ],
+     [
+      24.569,
+      4.429,
+      -0.75
+     ],
+     [
+      25.309,
+      3.689,
+      -0.75
+     ],
+     [
+      26.122,
+      3.03,
+      -0.75
+     ],
+     [
+      27.0,
+      2.46,
+      -0.75
+     ],
+     [
+      27.933,
+      1.985,
+      -0.75
+     ],
+     [
+      28.91,
+      1.609,
+      -0.75
+     ],
+     [
+      29.921,
+      1.339,
+      -0.75
+     ],
+     [
+      30.955,
+      1.175,
+      -0.75
+     ],
+     [
+      32.0,
+      1.12,
+      -0.75
+     ],
+     [
+      40.0,
+      1.12,
+      -0.75
+     ]
+    ],
+    "color": "#ffcf80",
+    "colorOut": "#b2401a",
+    "bands": 3,
+    "radius": 0.06,
+    "spacing": 1.0
+   },
+   {
+    "name": "steel into mould 3",
+    "kind": "molten_steel",
+    "points": [
+     [
+      22.0,
+      12.6,
+      0.3
+     ],
+     [
+      22.0,
+      12.4,
+      0.75
+     ],
+     [
+      22.0,
+      11.6,
+      0.75
+     ],
+     [
+      22.0,
+      11.1,
+      0.75
+     ]
+    ],
+    "color": "#ff7410",
+    "follow": "casting",
+    "radius": 0.06,
+    "spacing": 0.15
+   },
+   {
+    "name": "strand 3 moving out",
+    "kind": "burden",
+    "points": [
+     [
+      22.0,
+      11.12,
+      0.75
+     ],
+     [
+      22.055,
+      10.075,
+      0.75
+     ],
+     [
+      22.219,
+      9.041,
+      0.75
+     ],
+     [
+      22.489,
+      8.03,
+      0.75
+     ],
+     [
+      22.865,
+      7.053,
+      0.75
+     ],
+     [
+      23.34,
+      6.12,
+      0.75
+     ],
+     [
+      23.91,
+      5.242,
+      0.75
+     ],
+     [
+      24.569,
+      4.429,
+      0.75
+     ],
+     [
+      25.309,
+      3.689,
+      0.75
+     ],
+     [
+      26.122,
+      3.03,
+      0.75
+     ],
+     [
+      27.0,
+      2.46,
+      0.75
+     ],
+     [
+      27.933,
+      1.985,
+      0.75
+     ],
+     [
+      28.91,
+      1.609,
+      0.75
+     ],
+     [
+      29.921,
+      1.339,
+      0.75
+     ],
+     [
+      30.955,
+      1.175,
+      0.75
+     ],
+     [
+      32.0,
+      1.12,
+      0.75
+     ],
+     [
+      40.0,
+      1.12,
+      0.75
+     ]
+    ],
+    "color": "#ffcf80",
+    "colorOut": "#b2401a",
+    "bands": 3,
+    "radius": 0.06,
+    "spacing": 1.0
+   },
+   {
+    "name": "steel into mould 4",
+    "kind": "molten_steel",
+    "points": [
+     [
+      22.0,
+      12.6,
+      0.9
+     ],
+     [
+      22.0,
+      12.4,
+      2.25
+     ],
+     [
+      22.0,
+      11.6,
+      2.25
+     ],
+     [
+      22.0,
+      11.1,
+      2.25
+     ]
+    ],
+    "color": "#ff7410",
+    "follow": "casting",
+    "radius": 0.06,
+    "spacing": 0.15
+   },
+   {
+    "name": "strand 4 moving out",
+    "kind": "burden",
+    "points": [
+     [
+      22.0,
+      11.12,
+      2.25
+     ],
+     [
+      22.055,
+      10.075,
+      2.25
+     ],
+     [
+      22.219,
+      9.041,
+      2.25
+     ],
+     [
+      22.489,
+      8.03,
+      2.25
+     ],
+     [
+      22.865,
+      7.053,
+      2.25
+     ],
+     [
+      23.34,
+      6.12,
+      2.25
+     ],
+     [
+      23.91,
+      5.242,
+      2.25
+     ],
+     [
+      24.569,
+      4.429,
+      2.25
+     ],
+     [
+      25.309,
+      3.689,
+      2.25
+     ],
+     [
+      26.122,
+      3.03,
+      2.25
+     ],
+     [
+      27.0,
+      2.46,
+      2.25
+     ],
+     [
+      27.933,
+      1.985,
+      2.25
+     ],
+     [
+      28.91,
+      1.609,
+      2.25
+     ],
+     [
+      29.921,
+      1.339,
+      2.25
+     ],
+     [
+      30.955,
+      1.175,
+      2.25
+     ],
+     [
+      32.0,
+      1.12,
+      2.25
+     ],
+     [
+      40.0,
+      1.12,
+      2.25
+     ]
+    ],
+    "color": "#ffcf80",
+    "colorOut": "#b2401a",
+    "bands": 3,
+    "radius": 0.06,
+    "spacing": 1.0
+   },
+   {
+    "name": "billets: cooling bed → yard → reheat furnace (the reference plant)",
+    "kind": "burden",
+    "points": [
+     [
+      49.1,
+      1.4,
+      13.5
+     ],
+     [
+      56.5,
+      1.4,
+      13.5
+     ],
+     [
+      60.0,
+      1.4,
+      9.1
+     ],
+     [
+      60.0,
+      1.4,
+      1.0
+     ]
+    ],
+    "color": "#6e5146",
+    "radius": 0.12,
+    "spacing": 1.2
+   },
+   {
+    "name": "hot charging (an option): billets straight from the caster to the furnace",
+    "kind": "burden",
+    "points": [
+     [
+      52.6,
+      1.3,
+      0
+     ],
+     [
+      55.5,
+      1.3,
+      -2.0
+     ]
+    ],
+    "color": "#ff9a3d",
+    "radius": 0.12,
+    "spacing": 0.8
+   }
+  ]
+ },
+ "style": {
+  "cycle": 60
+ },
+ "topics": [
+  {
+   "id": "lf",
+   "name": "Twin ladle furnace",
+   "note": "After tapping, the ladle goes to the ladle furnace. Here the steel is reheated by three arcs under a slag cover, stirred with argon from a porous plug in the ladle bottom, and given its alloys. One set of electrodes on a swivelling gantry serves two roofs: while one ladle is heated, the other is stirred, sampled or exchanged (Primetals, secondary metallurgy portfolio). Electric power is the largest operating cost of a ladle furnace, ahead of electrodes and refractory (Fruehan §11.3.1). Liquid steel needs 0.22 kWh per tonne for each °C. In a 45 t ladle furnace only 20–30% of the electricity ends up as steel temperature; larger heats do better (Fruehan Fig. 11.43, p. 704). Worked example with 25%: every 10 °C lost on the way from the EAF costs 0.22 × 10 / 0.25 = 8.8 kWh per tonne at the ladle furnace. This is why a hot, well-preheated ladle (see the ladle preheater model) and a short wait save electricity here. Reference plant: 110 t twin ladle furnace (Primetals). Station 2 is drawn treating another heat.",
+   "parts": [
+    "car1",
+    "car2",
+    "rail1a",
+    "rail1b",
+    "rail2a",
+    "rail2b",
+    "ladle",
+    "ladlest",
+    "ladletr1",
+    "ladletr2",
+    "ladlesg",
+    "ladle2",
+    "ladle2st",
+    "ladle2tr1",
+    "ladle2tr2",
+    "ladle2sg",
+    "roof1",
+    "roof2",
+    "fume1",
+    "fume2",
+    "post",
+    "gantry",
+    "arm",
+    "el1",
+    "el2",
+    "el3",
+    "holder1",
+    "holder2",
+    "holder3",
+    "arc1",
+    "arc2",
+    "arc3",
+    "lftx",
+    "lfbus",
+    "alloybin",
+    "alloychute",
+    "argon1",
+    "lfon1",
+    "lfon2",
+    "alloy",
+    "power"
+   ],
+   "see": [
+    "tank1",
+    "tank2",
+    "column"
+   ],
+   "flows": [
+    "current to the electrodes",
+    "argon stirring, station 1",
+    "argon stirring, station 2",
+    "alloys and lime into the ladle"
+   ],
+   "explode": {
+    "roof1": [
+     0,
+     1.6,
+     0
+    ],
+    "roof2": [
+     0,
+     1.6,
+     0
+    ],
+    "arm": [
+     0,
+     1.2,
+     0
+    ],
+    "lftx": [
+     0,
+     0,
+     -1.6
+    ],
+    "alloybin": [
+     -1.2,
+     1.2,
+     0
+    ]
+   },
+   "key": [
+    [
+     "#ff7410",
+     "Liquid steel"
+    ],
+    [
+     "#7ad1a6",
+     "Argon bubbles from the porous plug (stirring)"
+    ],
+    [
+     "#8f8f8f",
+     "Alloys and lime"
+    ],
+    [
+     "#ffd23f",
+     "Electric current to the arcs (only while the arcs burn)"
+    ]
+   ]
+  },
+  {
+   "id": "vtd",
+   "name": "Twin-tank vacuum degasser",
+   "note": "The crane lifts the ladle into a vacuum tank and the lid car closes it. The pressure falls to about 1 mbar and argon stirs the steel, so hydrogen and nitrogen leave it (Fruehan §11.5, tank degassing). With two tanks and one lid, one heat is under vacuum while the next ladle is placed in the other tank. The reference plant’s twin-tank degasser uses steam ejectors with a water-ring pump, or full steam ejectors (Danieli, as reported by New Equipment Digest, 2014). That makes the degasser a large steam user: steam recovered from the EAF off-gas (see the heat recovery model) can drive it. The alternative is a dry mechanical vacuum pump that runs on electricity, as in a 230 t degasser that Primetals is installing at JSW Steel USA. Choosing between steam and electricity here is an energy decision.",
+   "parts": [
+    "tank1",
+    "tank2",
+    "lid",
+    "lidcar",
+    "lidraila",
+    "lidrailb",
+    "vacline",
+    "vacline2",
+    "ej1",
+    "ej2",
+    "ej3",
+    "cond",
+    "ejsteam",
+    "argon2",
+    "vac",
+    "ladle",
+    "ladlest",
+    "ladletr1",
+    "ladletr2",
+    "ladlesg",
+    "bridge",
+    "trolley",
+    "ropes",
+    "hook",
+    "beam",
+    "lhooka",
+    "lhookb"
+   ],
+   "see": [
+    "roof1",
+    "column"
+   ],
+   "flows": [
+    "argon stirring under vacuum",
+    "gas pulled out of the tank",
+    "motive steam"
+   ],
+   "explode": {
+    "lid": [
+     0,
+     2.0,
+     0
+    ],
+    "lidcar": [
+     0,
+     2.0,
+     0
+    ],
+    "ej1": [
+     0,
+     0.8,
+     -1.4
+    ],
+    "ej2": [
+     0,
+     0.8,
+     -1.4
+    ],
+    "ej3": [
+     0,
+     0.8,
+     -1.4
+    ],
+    "cond": [
+     0,
+     0,
+     -1.6
+    ]
+   },
+   "key": [
+    [
+     "#ff7410",
+     "Liquid steel"
+    ],
+    [
+     "#7ad1a6",
+     "Argon bubbles from the porous plug (stirring)"
+    ],
+    [
+     "#9fb3c8",
+     "Gas pulled out under vacuum"
+    ],
+    [
+     "#e9eef2",
+     "Motive steam for the ejectors"
+    ]
+   ]
+  },
+  {
+   "id": "cast",
+   "name": "Continuous billet caster",
+   "note": "The ladle turret holds two ladles: one casts while the next waits, and a 180° turn changes them without stopping the caster. Steel runs through a shroud into the tundish, which shares it among four strands. In each water-cooled copper mould a solid shell forms; water sprays in the cooling zones below finish the freezing while the strand bends round a 10 m radius. Withdrawal and straightening units pull the strand out, and torches cut it into billets. Reference plant: a Danieli four-strand billet caster with a 10 m radius, four cooling zones and full shrouding from ladle to mould; it cast 152 mm billets from 2013 and was revamped for 210 mm (Gerdau capital-expenditure sheet; New Equipment Digest).",
+   "parts": [
+    "column",
+    "turret",
+    "castladle",
+    "castladlest",
+    "castladletr1",
+    "castladletr2",
+    "castladlesg",
+    "newladle",
+    "newladlest",
+    "newladletr1",
+    "newladletr2",
+    "newladlesg",
+    "shroud",
+    "tundish",
+    "tundlid",
+    "spray",
+    "wsu1",
+    "wsu2",
+    "torch",
+    "runout",
+    "rollers",
+    "casting",
+    "sen1",
+    "sen2",
+    "sen3",
+    "sen4",
+    "mould1",
+    "mould2",
+    "mould3",
+    "mould4",
+    "strand1",
+    "strand2",
+    "strand3",
+    "strand4",
+    "cutflame1",
+    "cutflame2",
+    "cutflame3",
+    "cutflame4",
+    "billet1",
+    "billet2",
+    "billet3",
+    "billet4"
+   ],
+   "see": [
+    "tank1",
+    "tank2",
+    "bed"
+   ],
+   "flows": [
+    "steel from the ladle into the tundish",
+    "steel into mould 1",
+    "steel into mould 2",
+    "steel into mould 3",
+    "steel into mould 4",
+    "strand 1 moving out",
+    "strand 2 moving out",
+    "strand 3 moving out",
+    "strand 4 moving out"
+   ],
+   "explode": {
+    "turret": [
+     0,
+     1.6,
+     1.5
+    ],
+    "tundish": [
+     0,
+     1.0,
+     0
+    ],
+    "tundlid": [
+     0,
+     1.4,
+     0
+    ],
+    "spray": [
+     0,
+     0,
+     -2.0
+    ],
+    "torch": [
+     0,
+     1.2,
+     0
+    ]
+   },
+   "key": [
+    [
+     "#ff7410",
+     "Liquid steel"
+    ],
+    [
+     "#ffcf80",
+     "Strand moving out of the caster (cools from orange to dark red)"
+    ]
+   ]
+  },
+  {
+   "id": "billets",
+   "name": "Billets: cool down or charge hot?",
+   "note": "At the reference plant the billets cool on the cooling bed, are stored, and are later reheated in a walking-beam furnace at the rolling mill (permit documents for the Monroe plant, as found by the course author; verify before delivery). All the heat the billets lose on the bed must be put back with gas in the reheat furnace. Hot charging, sending billets to the furnace while still hot, or direct rolling without reheating, uses less energy (Fruehan §6.6.3.2.10, p. 378: direct rolling without reheating is more energy efficient). It needs the caster and the rolling mill to run in step, and it limits surface inspection of the billets. How much hot charging would save depends on the charge temperature: [DATA NEEDED: reheat-furnace gas use per tonne against charge temperature. Source suggestion: the reheat furnace supplier or the plant’s energy meters].",
+   "parts": [
+    "billet1",
+    "billet2",
+    "billet3",
+    "billet4",
+    "runout",
+    "rollers",
+    "bed",
+    "bedbillets",
+    "yard",
+    "reheat",
+    "torch",
+    "cutflame1",
+    "cutflame2",
+    "cutflame3",
+    "cutflame4",
+    "strand1",
+    "strand2",
+    "strand3",
+    "strand4"
+   ],
+   "see": [
+    "wsu1",
+    "wsu2",
+    "spray"
+   ],
+   "flows": [
+    "billets: cooling bed → yard → reheat furnace (the reference plant)",
+    "hot charging (an option): billets straight from the caster to the furnace",
+    "strand 1 moving out",
+    "strand 2 moving out",
+    "strand 3 moving out",
+    "strand 4 moving out"
+   ],
+   "explode": {
+    "bed": [
+     0,
+     -0.4,
+     1.4
+    ],
+    "bedbillets": [
+     0,
+     0.4,
+     1.4
+    ],
+    "yard": [
+     1.4,
+     0,
+     0
+    ],
+    "reheat": [
+     1.4,
+     0,
+     0
+    ]
+   },
+   "key": [
+    [
+     "#ffcf80",
+     "Strand moving out of the caster (cools from orange to dark red)"
+    ],
+    [
+     "#6e5146",
+     "Cold billet path: bed, yard, reheat furnace"
+    ],
+    [
+     "#ff9a3d",
+     "Hot charging option: billets go to the furnace still hot"
+    ]
+   ]
+  }
+ ]
+}

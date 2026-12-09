@@ -4070,7 +4070,7 @@
   {
    "id": "ladle",
    "type": "revolve",
-   "label": "Teeming ladle",
+   "label": "Tap ladle (steel ladle): receives the tapped steel, then goes to the ladle furnace",
    "ref": "27",
    "size": [],
    "pos": [

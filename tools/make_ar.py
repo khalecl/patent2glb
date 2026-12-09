@@ -15,7 +15,7 @@ SIZE, LABELS = 0.6, 'full'
 # id -> example JSON (the steel-course set, plus pumps and motors)
 MODELS = {'eafd': 'eaf-detailed.json', 'eaf': 'eaf-operating-cycle.json', 'dri': 'dri-plant.json', 'whr': 'eaf-heat-recovery.json',
           'lp': 'ladle-preheater.json', 'ca': 'compressed-air.json', 'site': 'plant-q-site.json', 'pm': 'pumps-motors.json',
-          'eco': '../src/example.json'}
+          'eco': '../src/example.json', 'lfc': 'ladle-caster.json', 'sub': 'plant-substation.json'}
 NM = os.path.join(ROOT, 'node_modules', 'three') + '/'
 # three r186 (USDZ exporter) is loaded by the page from jsDelivr; offline, point THREE186 at a local copy of the npm package
 N186 = os.environ.get('THREE186', '/home/claude/work/t186/node_modules/three') + '/'
