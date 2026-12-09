@@ -33,6 +33,14 @@
    [
     "#7ad1a6",
     "Nitrogen blanket on the hot DRI bin"
+   ],
+   [
+    "#2f6fd6",
+    "Condensate (steam turned back to hot water) returning to the feedwater tank"
+   ],
+   [
+    "#38b6ff",
+    "Process water heated by steam"
    ]
   ],
   "cycle": [
@@ -1298,7 +1306,7 @@
   {
    "id": "steam2",
    "type": "pipe",
-   "label": "Steady steam to the users",
+   "label": "Steady steam to the users (steam main)",
    "ref": "16",
    "size": [
     0.3
@@ -1327,7 +1335,7 @@
       -4.0
      ],
      [
-      38.0,
+      47.5,
       3.2,
       -4.0
      ]
@@ -1346,7 +1354,7 @@
   {
    "id": "users",
    "type": "box",
-   "label": "Steam users: vacuum degasser, heating, or a steam turbine-generator",
+   "label": "Other steam users: vacuum degasser, building heating, or a steam turbine-generator",
    "ref": "17",
    "size": [
     5,
@@ -1354,7 +1362,7 @@
     5
    ],
    "pos": [
-    41.0,
+    50.0,
     2.5,
     -4.0
    ],
@@ -1369,6 +1377,476 @@
    ],
    "color": "#9aa7b4",
    "opacity": 0.22
+  },
+  {
+   "id": "stmcv",
+   "type": "valve",
+   "label": "Steam control valve (sets the heater output)",
+   "ref": "25",
+   "size": [
+    0.1
+   ],
+   "pos": [
+    39.8,
+    2.75,
+    -3.1
+   ],
+   "connections": [],
+   "params": {
+    "kind": "control"
+   },
+   "explode": [
+    0,
+    0.6,
+    0.8
+   ]
+  },
+  {
+   "id": "hxsteam1",
+   "type": "pipe",
+   "label": "Steam branch to the heater",
+   "ref": "",
+   "size": [
+    0.1
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [],
+    "material": "steel",
+    "bendRadius": 0.3,
+    "from": [
+     39.0,
+     3.2,
+     -4.0
+    ],
+    "to": "stmcv.in",
+    "open": "start"
+   },
+   "finish": "insulation",
+   "explode": [
+    0,
+    0.6,
+    0.8
+   ],
+   "color": "#e9eef2"
+  },
+  {
+   "id": "hxsteam2",
+   "type": "pipe",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.1
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [],
+    "material": "steel",
+    "bendRadius": 0.3,
+    "from": "stmcv.out",
+    "to": "stmhx.shell_in"
+   },
+   "finish": "insulation",
+   "explode": [
+    0,
+    0.6,
+    0.8
+   ],
+   "color": "#e9eef2"
+  },
+  {
+   "id": "stmhx",
+   "type": "heat_exchanger",
+   "label": "Steam heater (shell-and-tube): steam condenses on the shell side and heats water in the tubes",
+   "ref": "26",
+   "size": [
+    4.0,
+    0.9
+   ],
+   "pos": [
+    42.0,
+    1.7,
+    -4.0
+   ],
+   "connections": [],
+   "params": {
+    "passes": 2,
+    "baffles": 6,
+    "shellColor": "#e9eef2",
+    "shellColorOut": "#2f6fd6",
+    "tubeColor": "#38b6ff",
+    "tubeColorOut": "#ff9a3d"
+   },
+   "explode": [
+    0,
+    0.8,
+    0
+   ]
+  },
+  {
+   "id": "hxped1",
+   "type": "box",
+   "label": "Concrete pedestals",
+   "ref": "",
+   "size": [
+    0.5,
+    0.93,
+    1.0
+   ],
+   "pos": [
+    41.2,
+    0.465,
+    -4.0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "concrete",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hxped2",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.5,
+    0.93,
+    1.0
+   ],
+   "pos": [
+    43.3,
+    0.465,
+    -4.0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "concrete",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "pwin",
+   "type": "pipe",
+   "label": "Process water in (cold)",
+   "ref": "",
+   "size": [
+    0.08
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [],
+    "material": "steel",
+    "bendRadius": 0.3,
+    "from": [
+     38.5,
+     0.6,
+     -2.5
+    ],
+    "to": "stmhx.tube_in",
+    "open": "start"
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    0.8,
+    0
+   ],
+   "color": "#38b6ff"
+  },
+  {
+   "id": "pwout",
+   "type": "pipe",
+   "label": "Process water out (hot) to the user",
+   "ref": "",
+   "size": [
+    0.08
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [],
+    "material": "steel",
+    "bendRadius": 0.3,
+    "from": "stmhx.tube_out",
+    "to": [
+     38.5,
+     2.6,
+     -2.5
+    ],
+    "open": "end"
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    0.8,
+    0
+   ],
+   "color": "#ff9a3d"
+  },
+  {
+   "id": "trap1",
+   "type": "steam_trap",
+   "label": "Float and thermostatic steam trap: lets condensate out, keeps steam in (air vent on top)",
+   "ref": "27",
+   "size": [
+    0.05
+   ],
+   "pos": [
+    44.2,
+    0.45,
+    -4.0
+   ],
+   "connections": [],
+   "params": {
+    "kind": "float"
+   },
+   "explode": [
+    0,
+    0,
+    0.8
+   ]
+  },
+  {
+   "id": "cond1",
+   "type": "pipe",
+   "label": "Condensate from the heater",
+   "ref": "",
+   "size": [
+    0.05
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [],
+    "material": "steel",
+    "bendRadius": 0.3,
+    "from": "stmhx.shell_out",
+    "to": "trap1.in"
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    0,
+    0.8
+   ],
+   "color": "#2f6fd6"
+  },
+  {
+   "id": "driptrap",
+   "type": "steam_trap",
+   "label": "Thermodynamic (disc) trap on the drip leg: drains water that collects in the steam main",
+   "ref": "28",
+   "size": [
+    0.025
+   ],
+   "pos": [
+    46.9,
+    0.6,
+    -4.6
+   ],
+   "connections": [],
+   "params": {
+    "kind": "thermodynamic"
+   },
+   "explode": [
+    0,
+    0,
+    -0.8
+   ]
+  },
+  {
+   "id": "drip",
+   "type": "pipe",
+   "label": "Drip leg: a pocket at the end of the steam main where condensate collects",
+   "ref": "",
+   "size": [
+    0.08
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [],
+    "material": "steel",
+    "bendRadius": 0.3,
+    "from": [
+     46.8,
+     3.2,
+     -4.0
+    ],
+    "to": "driptrap.in",
+    "open": "start"
+   },
+   "finish": "insulation",
+   "explode": [
+    0,
+    0,
+    -0.8
+   ],
+   "color": "#e9eef2"
+  },
+  {
+   "id": "condp",
+   "type": "pump",
+   "label": "Condensate pump (from a small collecting tank, not drawn)",
+   "ref": "29",
+   "size": [],
+   "pos": [
+    46.5,
+    0.55,
+    -1.5
+   ],
+   "connections": [],
+   "params": {
+    "kind": "end_suction",
+    "impeller": 0.18
+   },
+   "explode": [
+    0,
+    0,
+    0.8
+   ]
+  },
+  {
+   "id": "cond2",
+   "type": "pipe",
+   "label": "Condensate to the pump",
+   "ref": "",
+   "size": [
+    0.05
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [],
+    "material": "steel",
+    "bendRadius": 0.3,
+    "from": "trap1.out",
+    "to": "condp.suction"
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    0,
+    0.8
+   ],
+   "color": "#2f6fd6"
+  },
+  {
+   "id": "dripout",
+   "type": "pipe",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.04
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [],
+    "material": "steel",
+    "bendRadius": 0.3,
+    "from": "driptrap.out",
+    "to": "condp.suction"
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    0,
+    -0.8
+   ],
+   "color": "#2f6fd6"
+  },
+  {
+   "id": "condret",
+   "type": "pipe",
+   "label": "Condensate return to the feedwater tank (hot, clean water: saves fuel, water and treatment chemicals)",
+   "ref": "30",
+   "size": [
+    0.08
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [],
+    "material": "steel",
+    "bendRadius": 0.3,
+    "from": "condp.discharge",
+    "to": [
+     21.0,
+     3.1,
+     5.0
+    ],
+    "via": [
+     [
+      47.4,
+      4.0,
+      5.0
+     ],
+     [
+      21.0,
+      4.0,
+      5.0
+     ]
+    ],
+    "open": "end"
+   },
+   "finish": "insulation",
+   "explode": [
+    0,
+    0.6,
+    0
+   ],
+   "color": "#5aa0ff"
   },
   {
    "id": "drishaft",
@@ -2067,12 +2545,12 @@
       -4.0
      ],
      [
-      38.0,
+      47.5,
       3.2,
       -4.0
      ],
      [
-      40.0,
+      48.5,
       3.2,
       -4.0
      ]
@@ -2080,6 +2558,63 @@
     "color": "#e9eef2",
     "radius": 0.12,
     "spacing": 0.7
+   },
+   {
+    "name": "steam to the heater, condensing in the shell",
+    "kind": "steam",
+    "color": "#e9eef2",
+    "colorOut": "#2f6fd6",
+    "bands": 3,
+    "side": "shell",
+    "radius": 0.06,
+    "spacing": 0.4,
+    "parts": [
+     "hxsteam1",
+     "stmcv",
+     "hxsteam2",
+     "stmhx"
+    ]
+   },
+   {
+    "name": "process water heated in the tubes",
+    "kind": "water",
+    "color": "#38b6ff",
+    "colorOut": "#ff9a3d",
+    "bands": 3,
+    "side": "tube",
+    "radius": 0.05,
+    "spacing": 0.4,
+    "parts": [
+     "pwin",
+     "stmhx",
+     "pwout"
+    ]
+   },
+   {
+    "name": "condensate through the float trap to the pump",
+    "kind": "water",
+    "color": "#2f6fd6",
+    "radius": 0.045,
+    "spacing": 0.5,
+    "parts": [
+     "cond1",
+     "trap1",
+     "cond2",
+     "condp",
+     "condret"
+    ]
+   },
+   {
+    "name": "condensate from the drip leg",
+    "kind": "water",
+    "color": "#2f6fd6",
+    "radius": 0.035,
+    "spacing": 0.4,
+    "parts": [
+     "drip",
+     "driptrap",
+     "dripout"
+    ]
    },
    {
     "name": "hot DRI (about 700 °C) to the furnace",
@@ -2289,6 +2824,83 @@
     [
      "#e9eef2",
      "Saturated steam: into the accumulator while the arcs burn, out to the users all the time"
+    ]
+   ]
+  },
+  {
+   "id": "users",
+   "name": "Steam users, steam traps and condensate return",
+   "note": "Recovered steam only saves energy if it is used well. This topic shows one steam user in detail. A control valve sets how much steam goes to a shell-and-tube steam heater; the steam condenses on the shell side and heats process water in the tubes. A steam trap lets the condensate out but keeps the steam in. Traps work in three ways: mechanical (float or bucket, by the density difference), thermostatic (by temperature) and thermodynamic (a disc, by the flow difference). The float-and-thermostatic trap on the heater drains condensate continuously as the load changes, and its thermostatic vent lets air out: air in steam lowers the steam temperature and blankets the heating surface. The disc trap on the drip leg is simple, compact and resists water hammer; here it drains the water that collects in the steam main (Energy Management Handbook (2018) §6.4, pp. 155–156). A disc trap that works opens and snaps shut several times a minute; rapid chattering means steam is blowing through (same handbook, Table 6-14). The condensate is still hot, clean water. A collecting tank and one pump return it to the feedwater tank. That saves fuel, make-up water and water treatment. “Repair failed steam traps” and “Return condensate to boiler” are both on the handbook’s list of boiler-system savings (Table 5-1, p. 100). Sizes are illustrative.",
+   "parts": [
+    "steam2",
+    "hxsteam1",
+    "stmcv",
+    "hxsteam2",
+    "stmhx",
+    "hxped1",
+    "hxped2",
+    "pwin",
+    "pwout",
+    "cond1",
+    "trap1",
+    "cond2",
+    "drip",
+    "driptrap",
+    "dripout",
+    "condp",
+    "condret",
+    "users",
+    "fwtank",
+    "accu",
+    "saddle1",
+    "saddle2"
+   ],
+   "see": [
+    "accu",
+    "fwtank",
+    "users"
+   ],
+   "flows": [
+    "steady steam to the users",
+    "steam to the heater, condensing in the shell",
+    "process water heated in the tubes",
+    "condensate through the float trap to the pump",
+    "condensate from the drip leg"
+   ],
+   "explode": {
+    "stmcv": [
+     0,
+     0.6,
+     0.8
+    ],
+    "trap1": [
+     0,
+     -0.2,
+     0.9
+    ],
+    "driptrap": [
+     0,
+     0,
+     -0.9
+    ],
+    "condp": [
+     0,
+     0,
+     1.0
+    ]
+   },
+   "key": [
+    [
+     "#e9eef2",
+     "Saturated steam: into the accumulator while the arcs burn, out to the users all the time"
+    ],
+    [
+     "#2f6fd6",
+     "Condensate (steam turned back to hot water) returning to the feedwater tank"
+    ],
+    [
+     "#38b6ff",
+     "Process water heated by steam"
     ]
    ]
   },

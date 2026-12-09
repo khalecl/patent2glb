@@ -54,8 +54,29 @@ pipe('steam1', 'Saturated steam to the accumulator', '14', 0.35, [(17.5, DY + 0.
 part('accu', 'boiler', 'Steam accumulator (Ruths type): stores steam as hot water under pressure, evens out the peaks', '15', [3.2, 12.0], (27.5, 3.2, AZ), {'axis': 'x'}, 'painted_grey', [0, 0, -2.2])
 for k, x in enumerate((24.0, 31.0)):
     box(f'saddle{k+1}', 'Saddles' if k == 0 else '', '', [0.8, 1.6, 2.6], (x, 0.8, AZ), 'concrete', [0, 0, -2.2])
-pipe('steam2', 'Steady steam to the users', '16', 0.3, [(33.5, 3.2, AZ), (36.0, 3.2, AZ), (36.0, 3.2, AZ + 3.0), (38.0, 3.2, AZ + 3.0)], 'insulation', [0, 0, -1.4], color='#e9eef2')
-box('users', 'Steam users: vacuum degasser, heating, or a steam turbine-generator', '17', [5, 5, 5], (41.0, 2.5, AZ + 3.0), None, [1.4, 0, -1.4], color='#9aa7b4', opacity=0.22)
+pipe('steam2', 'Steady steam to the users (steam main)', '16', 0.3, [(33.5, 3.2, AZ), (36.0, 3.2, AZ), (36.0, 3.2, AZ + 3.0), (47.5, 3.2, AZ + 3.0)], 'insulation', [0, 0, -1.4], color='#e9eef2')
+box('users', 'Other steam users: vacuum degasser, building heating, or a steam turbine-generator', '17', [5, 5, 5], (50.0, 2.5, AZ + 3.0), None, [1.4, 0, -1.4], color='#9aa7b4', opacity=0.22)
+
+# ---------- 4b. one steam user in detail: steam heater, steam traps, condensate return ----------
+UZ = AZ + 3.0
+part('stmcv', 'valve', 'Steam control valve (sets the heater output)', '25', [0.1], (39.8, 2.75, UZ + 0.9), {'kind': 'control'}, None, [0, 0.6, 0.8])
+pipe('hxsteam1', 'Steam branch to the heater', '', 0.1, [], 'insulation', [0, 0.6, 0.8], color='#e9eef2', **{'from': [39.0, 3.2, UZ], 'to': 'stmcv.in'}, open='start')
+pipe('hxsteam2', '', '', 0.1, [], 'insulation', [0, 0.6, 0.8], color='#e9eef2', **{'from': 'stmcv.out', 'to': 'stmhx.shell_in'})
+part('stmhx', 'heat_exchanger', 'Steam heater (shell-and-tube): steam condenses on the shell side and heats water in the tubes', '26', [4.0, 0.9], (42.0, 1.7, UZ),
+     {'passes': 2, 'baffles': 6, 'shellColor': '#e9eef2', 'shellColorOut': '#2f6fd6', 'tubeColor': '#38b6ff', 'tubeColorOut': '#ff9a3d'}, None, [0, 0.8, 0])
+for k, x in enumerate((41.2, 43.3)):
+    box(f'hxped{k+1}', 'Concrete pedestals' if k == 0 else '', '', [0.5, 0.93, 1.0], (x, 0.465, UZ), 'concrete', [0, 0, 0])
+pipe('pwin', 'Process water in (cold)', '', 0.08, [], 'carbon_steel', [0, 0.8, 0], color='#38b6ff', **{'from': [38.5, 0.6, UZ + 1.5], 'to': 'stmhx.tube_in'}, open='start')
+pipe('pwout', 'Process water out (hot) to the user', '', 0.08, [], 'carbon_steel', [0, 0.8, 0], color='#ff9a3d', **{'from': 'stmhx.tube_out', 'to': [38.5, 2.6, UZ + 1.5]}, open='end')
+part('trap1', 'steam_trap', 'Float and thermostatic steam trap: lets condensate out, keeps steam in (air vent on top)', '27', [0.05], (44.2, 0.45, UZ), {'kind': 'float'}, None, [0, 0, 0.8])
+pipe('cond1', 'Condensate from the heater', '', 0.05, [], 'carbon_steel', [0, 0, 0.8], color='#2f6fd6', **{'from': 'stmhx.shell_out', 'to': 'trap1.in'})
+part('driptrap', 'steam_trap', 'Thermodynamic (disc) trap on the drip leg: drains water that collects in the steam main', '28', [0.025], (46.9, 0.6, UZ - 0.6), {'kind': 'thermodynamic'}, None, [0, 0, -0.8])
+pipe('drip', 'Drip leg: a pocket at the end of the steam main where condensate collects', '', 0.08, [], 'insulation', [0, 0, -0.8], color='#e9eef2', **{'from': [46.8, 3.2, UZ], 'to': 'driptrap.in'}, open='start')
+part('condp', 'pump', 'Condensate pump (from a small collecting tank, not drawn)', '29', [], (46.5, 0.55, UZ + 2.5), {'kind': 'end_suction', 'impeller': 0.18}, None, [0, 0, 0.8])
+pipe('cond2', 'Condensate to the pump', '', 0.05, [], 'carbon_steel', [0, 0, 0.8], color='#2f6fd6', **{'from': 'trap1.out', 'to': 'condp.suction'})
+pipe('dripout', '', '', 0.04, [], 'carbon_steel', [0, 0, -0.8], color='#2f6fd6', **{'from': 'driptrap.out', 'to': 'condp.suction'})
+pipe('condret', 'Condensate return to the feedwater tank (hot, clean water: saves fuel, water and treatment chemicals)', '30', 0.08, [], 'insulation', [0, 0.6, 0], color='#5aa0ff',
+     **{'from': 'condp.discharge', 'to': [21.0, 3.1, 5.0], 'via': [[47.4, 4.0, 5.0], [21.0, 4.0, 5.0]]}, open='end')
 
 # ---------- 5. hot DRI charging ----------
 DX = -30.0
@@ -82,13 +103,25 @@ for k, (x0, y0) in enumerate(((10.0, 7.9), (13.0, 10.0), (WX - 0.8, 15.0), (WX +
 route('boiler water circulating', 'water', [(12.9, DY, OZ - 0.6), (11.0, DY, OZ - 0.6), (11.0, 0.9, OZ - 0.6), (11.0, 0.9, 3.0), (11.0, 0.9, 3.6), (11.6, 1.2, 3.6), (12.4, 1.2, 3.6), (12.4, 1.2, OZ + 1.0), (12.4, 6.2, OZ + 1.0)], WATER, radius=0.11, spacing=0.6)
 route('feedwater', 'water', [(18.5, 2.2, 5.0), (16.0, 2.2, 5.0), (16.0, 2.2, OZ + 1.6), (16.0, DY + 0.9, OZ + 1.6), (16.0, DY + 0.9, OZ)], WATER, radius=0.07, spacing=0.6)
 route('steam into the accumulator (only while the furnace runs)', 'steam', [(17.5, DY + 0.8, OZ), (19.5, DY + 0.8, OZ), (19.5, DY + 0.8, AZ), (19.5, 5.4, AZ), (21.0, 4.6, AZ), (23.0, 3.4, AZ)], STEAM, follow='on', radius=0.14, spacing=0.7)
-route('steady steam to the users', 'steam', [(33.5, 3.2, AZ), (36.0, 3.2, AZ), (36.0, 3.2, AZ + 3.0), (38.0, 3.2, AZ + 3.0), (40.0, 3.2, AZ + 3.0)], STEAM, radius=0.12, spacing=0.7)
+route('steady steam to the users', 'steam', [(33.5, 3.2, AZ), (36.0, 3.2, AZ), (36.0, 3.2, AZ + 3.0), (47.5, 3.2, AZ + 3.0), (48.5, 3.2, AZ + 3.0)], STEAM, radius=0.12, spacing=0.7)
+
+
+def proute(name, kind, ids, color, colorOut=None, **kw):
+    r = route(name, kind, [], color, colorOut, **kw); r.pop('points'); r['parts'] = ids; return r
+
+
+COND, PW = '#2f6fd6', '#38b6ff'
+proute('steam to the heater, condensing in the shell', 'steam', ['hxsteam1', 'stmcv', 'hxsteam2', 'stmhx'], STEAM, COND, side='shell', radius=0.06, spacing=0.4)
+proute('process water heated in the tubes', 'water', ['pwin', 'stmhx', 'pwout'], PW, '#ff9a3d', side='tube', radius=0.05, spacing=0.4)
+proute('condensate through the float trap to the pump', 'water', ['cond1', 'trap1', 'cond2', 'condp', 'condret'], COND, radius=0.045, spacing=0.5)
+proute('condensate from the drip leg', 'water', ['drip', 'driptrap', 'dripout'], COND, radius=0.035, spacing=0.4)
 route('hot DRI (about 700 °C) to the furnace', 'burden', [(DX, 4.0, 0), (DX, 2.0, 0), (DX + 2.0, 2.4, 0), (-6.5, 20.3, 0), (HX - 2.0, 20.3, HZ), (HX - 2.0, 15.6, HZ), (HX - 2.0, 14.3, HZ), (HX - 2.0, 12.0, HZ), (HX, 7.0, HZ), (HX, 5.3, HZ), (HX * 0.4, 2.4, HZ * 0.4)], HOT, follow='on', radius=0.16, spacing=0.8)
 route('nitrogen blanket', 'process_gas', [(-14.0, 0.5, 4.0), (-14.0, 19.0, 4.0), (HX - 2.0, 19.0, 4.0), (HX - 2.0, 19.0, HZ + 0.6), (HX - 2.0, 19.65, HZ + 0.6)], N2, radius=0.06, spacing=0.8)
 
 KEY = [[OFF, 'Off-gas from the furnace (about 1,700 °C) …'], [OFFC, '… cooled to about 200 °C by making steam'], [WATER, 'Boiler water and feedwater'],
        [WARM, 'Steam-water mixture rising to the drum'], [STEAM, 'Saturated steam: into the accumulator while the arcs burn, out to the users all the time'],
-       [HOT, 'Hot DRI (about 700 °C) from the DR plant straight into the furnace'], [N2, 'Nitrogen blanket on the hot DRI bin']]
+       [HOT, 'Hot DRI (about 700 °C) from the DR plant straight into the furnace'], [N2, 'Nitrogen blanket on the hot DRI bin'],
+       [COND, 'Condensate (steam turned back to hot water) returning to the feedwater tank'], [PW, 'Process water heated by steam']]
 
 TOPICS = [
     {'id': 'steam', 'name': 'Off-gas heat recovery (steam)',
@@ -98,13 +131,20 @@ TOPICS = [
      'flows': ['off-gas through the ECS and the boiler', 'steam-water mixture rising 1', 'steam-water mixture rising 2', 'steam-water mixture rising 3', 'steam-water mixture rising 4', 'boiler water circulating', 'feedwater', 'steam into the accumulator (only while the furnace runs)', 'steady steam to the users'],
      'explode': {'drum': [0, 2.4, 0], 'bank1': [0, 0, 3.0], 'bank2': [0, 0, 3.0], 'bank3': [0, 0, 3.0], 'accu': [0, 0, -2.4], 'circp': [0, 0, 1.6], 'fwtank': [0, 0, 1.6]},
      'key': KEY[:5]},
+    {'id': 'users', 'name': 'Steam users, steam traps and condensate return',
+     'note': 'Recovered steam only saves energy if it is used well. This topic shows one steam user in detail. A control valve sets how much steam goes to a shell-and-tube steam heater; the steam condenses on the shell side and heats process water in the tubes. A steam trap lets the condensate out but keeps the steam in. Traps work in three ways: mechanical (float or bucket, by the density difference), thermostatic (by temperature) and thermodynamic (a disc, by the flow difference). The float-and-thermostatic trap on the heater drains condensate continuously as the load changes, and its thermostatic vent lets air out: air in steam lowers the steam temperature and blankets the heating surface. The disc trap on the drip leg is simple, compact and resists water hammer; here it drains the water that collects in the steam main (Energy Management Handbook (2018) §6.4, pp. 155–156). A disc trap that works opens and snaps shut several times a minute; rapid chattering means steam is blowing through (same handbook, Table 6-14). The condensate is still hot, clean water. A collecting tank and one pump return it to the feedwater tank. That saves fuel, make-up water and water treatment. “Repair failed steam traps” and “Return condensate to boiler” are both on the handbook’s list of boiler-system savings (Table 5-1, p. 100). Sizes are illustrative.',
+     'parts': ['steam2', 'hxsteam1', 'stmcv', 'hxsteam2', 'stmhx', 'hxped1', 'hxped2', 'pwin', 'pwout', 'cond1', 'trap1', 'cond2', 'drip', 'driptrap', 'dripout', 'condp', 'condret', 'users', 'fwtank', 'accu', 'saddle1', 'saddle2'],
+     'see': ['accu', 'fwtank', 'users'],
+     'flows': ['steady steam to the users', 'steam to the heater, condensing in the shell', 'process water heated in the tubes', 'condensate through the float trap to the pump', 'condensate from the drip leg'],
+     'explode': {'stmcv': [0, 0.6, 0.8], 'trap1': [0, -0.2, 0.9], 'driptrap': [0, 0, -0.9], 'condp': [0, 0, 1.0]},
+     'key': [KEY[4], KEY[7], KEY[8]]},
     {'id': 'hotdri', 'name': 'Hot DRI charging',
      'note': 'DRI can leave the DR shaft hot, at about 700 °C, and go straight to the EAF by hot transport vessels, pneumatic transport, hot conveyors or gravity. This can cut EAF electricity by about 20–30% compared with cold charging, and the DRI melts faster, so tap-to-tap time falls (Kieush et al., Metals 2024, 14, 873). Hot DRI can be fed faster: about 55 kg/(min·MW) hot against 34 cold (same review). Hot DRI must be kept from air: ordinary DRI must not be stored in bins or silos above 65 °C, so a hot-charging system uses insulated, inerted equipment and only a short surge bin. The DR plant and the melt shop must then run in step.',
      'parts': ['drishaft', 'hotdis', 'hotconv', 'hotbin', 'n2', 'feeder', 'chute', 'roof', 'shell', 'bath', 'elec1', 'elec2', 'elec3', 'arc1', 'arc2', 'arc3', 'on'],
      'see': ['shell', 'roof', 'drishaft'],
      'flows': ['hot DRI (about 700 °C) to the furnace', 'nitrogen blanket'],
      'explode': {'hotbin': [-1.0, 1.8, 0], 'feeder': [-1.0, 1.2, 0], 'chute': [-0.6, 0.8, 0], 'hotconv': [0, 1.2, 0], 'n2': [0, 1.8, 1.0]},
-     'key': KEY[5:]},
+     'key': KEY[5:7]},
 ]
 
 save('eaf-heat-recovery.json', {

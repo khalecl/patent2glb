@@ -111,7 +111,8 @@ const MODELS = {
   lp: { file: 'ladle-preheater.json', name: 'Ladle preheater with recuperator' },
   ca: { file: 'compressed-air.json', name: 'Compressed air system with leaks' },
   site: { file: 'plant-q-site.json', name: 'Plant Q site and energy meters' },
-  pm: { file: 'pumps-motors.json', name: 'Pumps, motors and a steam turbine' }
+  pm: { file: 'pumps-motors.json', name: 'Pumps, motors and a steam turbine' },
+  eco: { file: '../src/example.json', name: 'Boiler economizer (US 3,910,236)' }
 };
 /* ---------- the course: day → module → section → models (model id, optional "Show only" topic, why to look) ---------- */
 const m = (ex, topic, why) => ({ ex, topic, why });
@@ -155,9 +156,11 @@ const COURSE = [
    { no: '3.2', title: 'Waste heat recovery systems', models: [
      m('whr', 'steam', 'The off-gas duct becomes a boiler; a steam accumulator evens out the furnace’s on–off pattern.'),
      m('lp', 'recup', 'A recuperator: hot flue gas preheats the burner air.'),
-     m('eafd', 'offgas', 'Today’s off-gas line, for comparison: the heat is cooled away.')] },
+     m('eafd', 'offgas', 'Today’s off-gas line, for comparison: the heat is cooled away.'),
+     m('eco', '', 'Optional extra: a feedwater economizer close up. Flue gas heats the boiler feedwater before it enters the boiler — the same idea as the economizer stage inside a waste heat boiler.')] },
    { no: '3.3', title: 'Cogeneration and energy reuse opportunities', models: [
      m('whr', 'steam', 'Recovered steam can feed a vacuum degasser, heating, or a steam turbine.'),
+     m('whr', 'users', 'Using the steam well: a steam heater, two kinds of steam trap, and the condensate pumped back to the boiler.'),
      m('pm', '', 'A steam turbine driving a load: how recovered steam can become shaft power.')] },
    { no: '3.4', title: 'Furnace and process optimisation techniques', models: [
      m('whr', 'hotdri', 'Lever 1, charge temperature: hot DRI goes straight into the furnace.'),
