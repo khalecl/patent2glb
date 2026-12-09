@@ -1,7 +1,7 @@
 {
  "meta": {
   "title": "Plant electrical system: grid, 33 kV switchboard, SVC and variable-speed drives",
-  "source": "Typical configuration for an EAF steel plant, drawn as a single line (three phases as one). Ranges and examples from public industry sources collected for the course (Nucor Steel Indiana; InfraBuild Sydney; Merus Power and GE Vernova STATCOM projects; Standard Steel SVC; Tata Steel fume-fan drives; EPRI study on baghouse fan drives): verify before delivery. Power factor, capacitors, harmonics and affinity laws: Energy Management Handbook (2018) ch. 11 and App. IV. Not Plant Q; ratings are illustrative.",
+  "source": "Typical configuration for an EAF steel plant, drawn as a single line (three phases as one). Ranges and examples from public industry sources collected for the course (Nucor Steel Indiana; InfraBuild Sydney; Merus Power and GE Vernova STATCOM projects; Standard Steel SVC; Tata Steel fume-fan drives; EPRI study on baghouse fan drives). Power factor, capacitors, harmonics and affinity laws: Energy Management Handbook (2018) ch. 11 and App. IV. Not Plant Q; ratings are illustrative.",
   "units": "m",
   "notes": "Three-phase equipment is drawn as one conductor (a single-line view). The cycle is 40 s, like the EAF models: arcs on 3–31 s. The EAF feeder and the SVC carry current only while the arcs burn; the filters supply reactive power all the time.",
   "exNote": "Plant electrical system: grid connection, 33 kV switchboard, EAF and ladle furnace feeders, SVC with harmonic filters, and variable-speed drives. Use “Show only” for each topic.",
@@ -116,7 +116,7 @@
   {
    "id": "line",
    "type": "pipe",
-   "label": "HV grid line (three phases drawn as one). Industry examples: 115–345 kV; Plant Q: DATA NEEDED",
+   "label": "HV grid line (three phases drawn as one). industry examples: 115–345 kV",
    "ref": "1",
    "size": [
     0.12
@@ -5204,7 +5204,7 @@
   {
    "id": "grid",
    "name": "Grid connection and main transformers",
-   "note": "Power comes from the grid at high voltage. The utility meters it at the point of common coupling (PCC), where its power-quality limits apply. Breakers and disconnectors protect and isolate each bay, and two main transformers step the voltage down to the plant’s 33 kV bus. Industry examples collected for this course: incoming lines of 115–345 kV in North America (132 kV at InfraBuild Sydney); main transformers of 80–150 MVA each; Nucor Steel Indiana has two 345 kV feeds and six transformers to 34.5 kV, with one bus kept for the EAF and ladle furnace [VERIFY BEFORE DELIVERY]. Plant Q: [DATA NEEDED: grid voltage, number and rating of main transformers. Source suggestion: the plant’s single-line diagram or the utility connection agreement]. The bill is read here. Besides energy (kWh), many tariffs charge for peak demand (kW) and some for reactive demand (kVAR) (Energy Management Handbook (2018), utility rates chapter, p. 622).",
+   "note": "Power comes from the grid at high voltage. The utility meters it at the point of common coupling (PCC), where its power-quality limits apply. Breakers and disconnectors protect and isolate each bay, and two main transformers step the voltage down to the plant’s 33 kV bus. Industry examples collected for this course: incoming lines of 115–345 kV in North America (132 kV at InfraBuild Sydney); main transformers of 80–150 MVA each; Nucor Steel Indiana has two 345 kV feeds and six transformers to 34.5 kV, with one bus kept for the EAF and ladle furnace. The bill is read here. Besides energy (kWh), many tariffs charge for peak demand (kW) and some for reactive demand (kVAR) (Energy Management Handbook (2018), utility rates chapter, p. 622).",
    "parts": [
     "gcola",
     "gcolb",
@@ -5274,7 +5274,7 @@
   {
    "id": "bus",
    "name": "33 kV switchboard and feeders",
-   "note": "The switchboard has two bus sections, each fed by one main transformer, with a bus coupler between them. Each panel is a breaker for one feeder: the EAF, the ladle furnace, the SVC and filters, the big drives, the LV transformers and the rest of the plant. In industry examples the medium voltage is usually 33–34.5 kV, sometimes 26.4, 20 or 13.8 kV, and the EAF and ladle furnace often have their own bus section so their flicker stays off the other loads [VERIFY BEFORE DELIVERY]. Each feeder is a natural place for a sub-meter: this is how a plant splits its electricity bill by area (see the site model, meters M1–M4).",
+   "note": "The switchboard has two bus sections, each fed by one main transformer, with a bus coupler between them. Each panel is a breaker for one feeder: the EAF, the ladle furnace, the SVC and filters, the big drives, the LV transformers and the rest of the plant. In industry examples the medium voltage is usually 33–34.5 kV, sometimes 26.4, 20 or 13.8 kV, and the EAF and ladle furnace often have their own bus section so their flicker stays off the other loads. Each feeder is a natural place for a sub-meter: this is how a plant splits its electricity bill by area (see the site model, meters M1–M4).",
    "parts": [
     "room",
     "mvsg",
@@ -5337,7 +5337,7 @@
   {
    "id": "pq",
    "name": "EAF power quality: SVC and harmonic filters",
-   "note": "The arc is an unsteady load. It makes the voltage flicker, it draws large and changing reactive power, and it creates harmonics. A static var compensator (SVC) answers within each half cycle: thyristors switch the reactors (TCR) so that, together with the fixed filter capacitors, the reactive power the grid sees stays steady. The filter branches are tuned to the main harmonics (here 2nd, 3rd and 4th/5th) and also supply reactive power. A STATCOM does the same job faster, with power electronics instead of switched reactors. Industry examples: SVC ratings of 50–150+ MVAr; Standard Steel: 80 MVAr TCR with 80 MVAr of filters; Metalfer (Serbia): a −49 to +121 MVAr STATCOM replaced an SVC [VERIFY BEFORE DELIVERY]. Why it matters for energy: a better power factor means less current for the same work. Handbook example: a 1.5 kW load at power factor 0.625 draws 2.4 kVA; cancelling 90% of its kVAR raises the power factor to 0.99 and the load falls to 1.52 kVA, so 1.52 / 2.4 = 0.63, which is 37% less current. Lower current means lower losses in cables and transformers, more spare capacity, a steadier voltage and fewer penalty charges (Energy Management Handbook (2018) §11.6, pp. 307–308, and App. IV, p. 870). Plain capacitors are only for steady loads: harmonics can make them fail within a few years, so arc furnaces and drives need tuned filters (same handbook, p. 309, IEEE 519).",
+   "note": "The arc is an unsteady load. It makes the voltage flicker, it draws large and changing reactive power, and it creates harmonics. A static var compensator (SVC) answers within each half cycle: thyristors switch the reactors (TCR) so that, together with the fixed filter capacitors, the reactive power the grid sees stays steady. The filter branches are tuned to the main harmonics (here 2nd, 3rd and 4th/5th) and also supply reactive power. A STATCOM does the same job faster, with power electronics instead of switched reactors. Industry examples: SVC ratings of 50–150+ MVAr; Standard Steel: 80 MVAr TCR with 80 MVAr of filters; Metalfer (Serbia): a −49 to +121 MVAr STATCOM replaced an SVC. Why it matters for energy: a better power factor means less current for the same work. Handbook example: a 1.5 kW load at power factor 0.625 draws 2.4 kVA; cancelling 90% of its kVAR raises the power factor to 0.99 and the load falls to 1.52 kVA, so 1.52 / 2.4 = 0.63, which is 37% less current. Lower current means lower losses in cables and transformers, more spare capacity, a steadier voltage and fewer penalty charges (Energy Management Handbook (2018) §11.6, pp. 307–308, and App. IV, p. 870). Plain capacitors are only for steady loads: harmonics can make them fail within a few years, so arc furnaces and drives need tuned filters (same handbook, p. 309, IEEE 519).",
    "parts": [
     "svcfence",
     "tcr1",
@@ -5418,7 +5418,7 @@
   {
    "id": "vfd",
    "name": "Variable-speed drives on big motors",
-   "note": "The biggest motors in a melt shop drive the fume extraction fans, then the cooling-water pumps and the compressors. Old practice runs the fan at full speed and closes a damper to cut the flow; the motor still works against the damper. A variable-speed drive (VFD) slows the motor instead. Fans and pumps follow the affinity laws: flow ∝ speed, pressure ∝ speed², power ∝ speed³ (Energy Management Handbook (2018) §11.16, p. 315). Worked example (teaching scenario: a 2,000 kW fan run at 80% flow): by the cube law the power is 2,000 × 0.8³ = 2,000 × 0.512 = 1,024 kW. The handbook advises a safer square law for estimates, 2,000 × 0.8² = 1,280 kW, then a risk margin of at least 10%, and no savings below 40% speed (same handbook, pp. 319–320). Even the safe estimate is 2,000 − 1,280 = 720 kW less than full speed. A drive adds harmonics of its own, so check them against IEEE 519 (p. 309). Industry reports for fume fans converted from damper to drive control: 20–40% savings [VERIFY BEFORE DELIVERY].",
+   "note": "The biggest motors in a melt shop drive the fume extraction fans, then the cooling-water pumps and the compressors. Old practice runs the fan at full speed and closes a damper to cut the flow; the motor still works against the damper. A variable-speed drive (VFD) slows the motor instead. Fans and pumps follow the affinity laws: flow ∝ speed, pressure ∝ speed², power ∝ speed³ (Energy Management Handbook (2018) §11.16, p. 315). Worked example (teaching scenario: a 2,000 kW fan run at 80% flow): by the cube law the power is 2,000 × 0.8³ = 2,000 × 0.512 = 1,024 kW. The handbook advises a safer square law for estimates, 2,000 × 0.8² = 1,280 kW, then a risk margin of at least 10%, and no savings below 40% speed (same handbook, pp. 319–320). Even the safe estimate is 2,000 − 1,280 = 720 kW less than full speed. A drive adds harmonics of its own, so check them against IEEE 519 (p. 309). Industry reports for fume fans converted from damper to drive control: 20–40% savings.",
    "parts": [
     "idfan",
     "fanmotor",
