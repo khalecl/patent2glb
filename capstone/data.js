@@ -29,6 +29,21 @@ window.CAP = (function () {
     return { sec, co2: BASE.co2 - dC, pct, cap, budget, late,
       cbam: dDir * ETS * EXP / 1e6, met: sec <= 17.1 + 1e-9 && pct >= 8 && cap <= budget + 1e-9 };
   }
+  // Competition score out of 100: energy 35, CO2 25, budget 20 (all or nothing), trainer's mark for the answer 20.
+  function score(r, ans) {
+    const e = Math.max(0, Math.min(1, (BASE.sec - r.sec) / 1.9)) * 35;
+    const c = Math.max(0, Math.min(1, r.pct / 8)) * 25;
+    const b = r.cap <= r.budget + 1e-9 ? 20 : 0;
+    const a = Math.max(0, Math.min(20, +ans || 0));
+    return { e, c, b, a, total: e + c + b + a };
+  }
+  // Ranks teams: highest score first; ties go to the team that met all targets first, then lower capital.
+  function rank(teams, judge, budget) {
+    return Object.entries(teams || {}).map(([id, t]) => {
+      const r = calc(t.pick || {}, budget), s = score(r, judge && judge[id]);
+      return { id, t, r, s };
+    }).sort((x, y) => y.s.total - x.s.total || (x.t.metAt || 9e15) - (y.t.metAt || 9e15) || x.r.cap - y.r.cap);
+  }
   const esc = (t) => String(t == null ? "" : t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   function session() {
     const q = new URLSearchParams(location.search).get("s");
@@ -40,5 +55,5 @@ window.CAP = (function () {
     if (!firebase.apps.length) firebase.initializeApp(C.firebase);
     return firebase.database();
   }
-  return { M, usd, co2, calc, esc, session, db };
+  return { M, BASE, usd, co2, calc, score, rank, esc, session, db };
 })();

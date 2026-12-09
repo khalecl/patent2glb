@@ -4,95 +4,181 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Plant Q Trainer Screen</title>
-<meta name="claude:search" content="Trainer screen for the Plant Q roadmap capstone. Shows every team's live plan side by side with energy intensity, CO2 cut, capital used and their sentence to the customer, with a button to trigger the budget cut and a QR code for joining.">
+<meta name="claude:search" content="Trainer screen for the Plant Q roadmap capstone. A live leaderboard ranks teams by score, and a present view steps through each team one at a time with its timeline, spending, gaps to target and an answer mark, plus a budget-cut button and a QR code for joining.">
 <script src="https://www.gstatic.com/firebasejs/10.0.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.0.0/firebase-database-compat.js"></script>
 <script src="config.js"></script>
 <script src="data.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
-/* Projector view: ink ground, ice text, one pink accent, large readable figures */
+/* VOICE: projector scoreboard, then calm analysis
+   IDEA: a capital committee's results wall
+   PICTURE: ranked bars on the board; timeline and gauges in present view
+   COLOUR and TYPE: ink ground, ice text, pink accent, green for targets met; Space Grotesk + Inter
+   LAYOUT: control bar, then board or one-team view */
 :root{--bg:#06222e;--ink:#dff1f7;--card:#0c3242;--line:#1d4a5c;--hot:#ff2e7e;--ok:#4fd69a;--mut:#9cb8c3;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,.num{font-family:"Space Grotesk",Inter,sans-serif}
+h1,h2,.num{font-family:"Space Grotesk",Inter,sans-serif}
 button{font:inherit;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.on{background:var(--ink);color:var(--bg)}
 :focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-.top{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding:20px max(3vw,14px);border-bottom:1px solid var(--line)}
-.top h1{margin:0;font-size:clamp(24px,3vw,36px)}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px max(3vw,14px);border-bottom:1px solid var(--line)}
+.top h1{margin:0;font-size:clamp(22px,2.6vw,32px)}
 .ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-#cutB.on{background:var(--hot);border-color:var(--hot);color:#fff}
+#cutB.cut{background:var(--hot);border-color:var(--hot);color:#fff}
 .pill{font-size:14px;color:var(--mut)}
-.join{display:flex;gap:14px;align-items:center;padding:12px max(3vw,14px)}
-.join canvas{background:#fff;border-radius:8px;padding:6px}
-.join a{color:var(--ink);font-size:15px;word-break:break-all}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;padding:16px max(3vw,14px) 32px}
-.t{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:14px}
-.t.met{border-color:var(--ok)}
-.t h2{margin:0 0 8px;font-size:20px;display:flex;justify-content:space-between;gap:8px}
-.t h2 span{font-size:14px;color:var(--ok);white-space:nowrap}
-.k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px}
-.k div{background:rgba(255,255,255,.05);border-radius:8px;padding:6px 8px}
-.k b{display:block;font-size:12px;color:var(--mut);font-weight:600}
-.k .num{font-size:22px;font-weight:700;white-space:nowrap}
-.bad{color:var(--hot)}.ok{color:var(--ok)}
-.t ul{margin:4px 0;padding-left:18px;font-size:14px}
-.t q{display:block;font-style:italic;margin-top:6px;color:var(--ink)}
-.empty{color:var(--mut);padding:24px max(3vw,14px)}
+.ok{color:var(--ok)}.bad{color:var(--hot)}
 </style>
 </head>
 <body>
 <header class="top">
-  <h1>Plant Q roadmap: all teams</h1>
+  <h1>Plant Q roadmap challenge</h1>
   <div class="ctl">
+    <button id="vBoard" class="on">Leaderboard</button>
+    <button id="vPres">Present teams</button>
+    <button id="cutB">Budget cut −20%</button>
+    <button id="clearB">Clear teams</button>
     <span class="pill" id="sync">Connecting…</span>
     <span class="pill" id="cls"></span>
-    <button id="cutB">Budget cut −20%</button>
-    <button id="sortB">Sort: best energy</button>
-    <button id="clearB">Clear teams</button>
   </div>
 </header>
-<div class="join"><canvas id="qr" width="132" height="132" aria-label="QR code to join"></canvas><div><div class="pill">Teams join here</div><a id="link"></a></div></div>
-<div id="grid" class="grid"></div>
-<p class="empty" id="empty">No teams yet. Teams appear here as soon as they type a name or add a card.</p>
+
+<style>
+.join{display:flex;gap:14px;align-items:center;padding:12px max(3vw,14px)}
+.join canvas{background:#fff;border-radius:8px;padding:6px}
+.join a{color:var(--ink);font-size:15px;word-break:break-all}
+.board{padding:8px max(3vw,14px) 32px;display:grid;gap:10px}
+.lr{display:grid;grid-template-columns:56px minmax(0,1.3fr) minmax(0,3fr) 90px;gap:14px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px 16px;cursor:pointer}
+.lr.met{border-color:var(--ok)}
+.lr .pos{font-family:"Space Grotesk";font-size:34px;font-weight:700;text-align:center}
+.lr:nth-child(1) .pos{color:#ffd34d}.lr:nth-child(2) .pos{color:#d9e2e8}.lr:nth-child(3) .pos{color:#e0a46a}
+.lr h2{margin:0;font-size:20px}
+.lr small{color:var(--mut);font-size:14px}
+.sb{display:flex;height:26px;border-radius:6px;overflow:hidden;background:rgba(255,255,255,.06)}
+.sb i{display:block;height:100%;transition:width .4s}
+.lr .tot{font-family:"Space Grotesk";font-size:30px;font-weight:700;text-align:right}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mut);padding:0 max(3vw,14px)}
+.key span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.empty{color:var(--mut);padding:24px max(3vw,14px)}
+@media(max-width:700px){.lr{grid-template-columns:40px minmax(0,1fr) 64px}.lr .sbw{grid-column:1/-1}}
+</style>
+<section id="board">
+  <div class="join"><canvas id="qr" width="132" height="132" aria-label="QR code to join"></canvas><div><div class="pill">Teams join here</div><a id="link"></a></div></div>
+  <div class="key"><span style="--c:#4fd69a">Energy /35</span><span style="--c:#5cc8ff">CO₂ /25</span><span style="--c:#ffd34d">Budget /20</span><span style="--c:#ff2e7e">Answer /20</span></div>
+  <div class="board" id="list"></div>
+  <p class="empty" id="empty">No teams yet. Teams appear as soon as they type a name or add a card.</p>
+</section>
+
+<style>
+#pres{display:none;padding:16px max(3vw,14px) 32px}
+.ph{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.ph h2{margin:0;font-size:clamp(26px,3.4vw,44px);line-height:1.05}
+.ph .nav{display:flex;gap:8px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.box h3{margin:0 0 10px;font-size:15px;color:var(--mut);font-weight:600}
+.gz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.gz .num{font-size:clamp(26px,3vw,38px);font-weight:700;white-space:nowrap}
+.gz small{display:block;color:var(--mut);font-size:13px}
+.tl{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(5,minmax(0,1fr));gap:4px;font-size:14px;align-items:center}
+.tl .hd{color:var(--mut);text-align:center}
+.tl .cell{height:22px;border-radius:4px;background:rgba(255,255,255,.05)}
+.tl .b{background:#5cc8ff}.tl .s{background:var(--ok)}.tl .x{background:var(--hot)}
+.mb{display:grid;gap:6px;font-size:14px}
+.mb div{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,2fr) 70px;gap:8px;align-items:center}
+.mb i{display:block;height:14px;border-radius:3px;background:#ffd34d}
+.mb b{text-align:right;white-space:nowrap}
+.notes{margin:0;padding-left:20px}
+.notes li{margin:4px 0}
+.quote{font-size:clamp(18px,2vw,24px);font-style:italic;margin:0 0 12px}
+.marks{display:flex;gap:6px;flex-wrap:wrap}
+.lg{display:flex;gap:12px;font-size:13px;color:var(--mut);margin-top:8px}
+.lg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;background:var(--c)}
+@media(max-width:900px){.cols{grid-template-columns:1fr}}
+</style>
+<section id="pres"></section>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
 <script>
 {
-const C=window.CAP_CONFIG||{},M=CAP.M,esc=CAP.esc,SES=CAP.session();
+const C=window.CAP_CONFIG||{},M=CAP.M,esc=CAP.esc,SES=CAP.session(),ROOT=C.rootPath+'/sessions/'+SES;
 const $=id=>document.getElementById(id);
-const ROOT=C.rootPath+'/sessions/'+SES;
-let teams={},cut=false,sortE=true,armed=false;
+let teams={},judge={},cut=false,view='board',cur=0,armed=false,db=null;
 $('cls').textContent='Class code: '+SES;
 const url=new URL('index.html?s='+encodeURIComponent(SES),location.href).href;
 $('link').href=url;$('link').textContent=url;
 try{new QRious({element:$('qr'),value:url,size:132})}catch(e){$('qr').style.display='none'}
+const bud=()=>cut?(C.budgetAfterCut||32):(C.budget||40);
+const ranked=()=>CAP.rank(teams,judge,bud());
+const drawBoard=()=>{
+ const L=ranked();$('empty').style.display=L.length?'none':'block';
+ $('list').innerHTML=L.map((x,i)=>{const s=x.s,r=x.r;
+  return `<div class="lr${r.met?' met':''}" data-i="${i}" role="button" tabindex="0"><div class="pos">${i+1}</div>
+  <div><h2>${esc(x.t.name||'Unnamed team')}</h2><small>${r.sec.toFixed(2)} GJ/t · −${r.pct.toFixed(1)}% CO₂ · USD ${r.cap.toFixed(1)} M${r.met?' · targets met ✓':''}</small></div>
+  <div class="sbw"><div class="sb"><i style="width:${s.e}%;background:#4fd69a"></i><i style="width:${s.c}%;background:#5cc8ff"></i><i style="width:${s.b}%;background:#ffd34d"></i><i style="width:${s.a}%;background:#ff2e7e"></i></div></div>
+  <div class="tot">${s.total.toFixed(0)}</div></div>`}).join('');
+ document.querySelectorAll('.lr').forEach(el=>{const go=()=>{cur=+el.dataset.i;setView('pres')};el.addEventListener('click',go);el.addEventListener('keydown',e=>{if(e.key==='Enter')go()})})};
+const notes=(x,best)=>{
+ const r=x.r,p=x.t.pick||{},n=[],ch=M.filter(m=>p[m.id]);
+ if(r.sec<=17.1)n.push('<span class="ok">Energy target reached.</span>');else n.push(`<span class="bad">Energy gap: ${(r.sec-17.1).toFixed(2)} GJ/t still to close.</span>`);
+ if(r.pct<8)n.push(`<span class="bad">CO₂ cut is ${r.pct.toFixed(1)}%, short of 8%.</span>`);
+ if(r.cap>bud())n.push(`<span class="bad">Over budget by USD ${(r.cap-bud()).toFixed(1)} M.</span>`);else n.push(`USD ${(bud()-r.cap).toFixed(1)} M of budget left unused.`);
+ r.late.forEach(id=>{const m=M.find(q=>q.id===id);n.push(`<span class="bad">${esc(m.n)} starts ${esc(p[id])} but needs ${m.d} years, so it finishes after 2031.</span>`)});
+ const big=ch.filter(m=>m.c>=10);if(ch.length&&!big.length)n.push('Quick wins only: small projects cannot close a 1.9 GJ/t gap.');
+ if(p.hot&&p.whr&&p.htr)n.push('Chose all three large projects: they cost USD 45 M, more than the budget.');
+ const gasOnly=ch.length&&ch.every(m=>m.k==='g'),elOnly=ch.length&&ch.every(m=>m.k==='e');
+ if(gasOnly)n.push('Saves gas only: no electricity measures, so Scope 2 is unchanged.');if(elOnly)n.push('Saves electricity only: direct emissions, which CBAM prices, are unchanged.');
+ if(best&&best.id!==x.id){const miss=M.filter(m=>best.t.pick&&best.t.pick[m.id]&&!p[m.id]).map(m=>esc(m.n));if(miss.length)n.push('The leading team also chose: '+miss.join(', ')+'.')}
+ return n};
+const drawPres=()=>{
+ const L=ranked(),el=$('pres');
+ if(!L.length){el.innerHTML='<p class="empty">No teams yet.</p>';return}
+ cur=Math.max(0,Math.min(cur,L.length-1));const x=L[cur],r=x.r,s=x.s,p=x.t.pick||{},B=bud();
+ const yrs=[2027,2028,2029,2030,2031],ch=M.filter(m=>p[m.id]);
+ const tl=ch.map(m=>{const y0=+p[m.id],fin=y0+m.d-1,late=fin>2031;
+  return `<div>${esc(m.n)}</div>`+yrs.map(y=>`<div class="cell ${y>=y0&&y<=fin?(late?'x':'b'):y>fin?'s':''}" title="${y}"></div>`).join('')}).join('');
+ const mx=Math.max(B,r.cap);
+ const mb=ch.map(m=>`<div><span>${esc(m.n)}</span><span><i style="width:${m.c/mx*100}%"></i></span><b>${m.c.toFixed(1)} M</b></div>`).join('')+
+  `<div><span><strong>Total</strong></span><span><i style="width:${r.cap/mx*100}%;background:${r.cap>B?'#ff2e7e':'#4fd69a'}"></i></span><b class="${r.cap>B?'bad':''}">${r.cap.toFixed(1)} / ${B}</b></div>`;
+ const mk=x.t.msg?`<p class="quote">“${esc(x.t.msg)}”</p>`:'<p class="pill">No sentence written yet.</p>';
+ el.innerHTML=`<div class="ph"><h2>${cur+1}. ${esc(x.t.name||'Unnamed team')} <span class="pill">score ${s.total.toFixed(0)}/100</span></h2>
+ <div class="nav"><button id="prev">← Previous</button><button id="next">Next →</button></div></div>
+ <div class="cols">
+  <div class="box"><h3>Results against target</h3><div class="gz">
+   <div><span class="num ${r.sec<=17.1?'ok':'bad'}">${r.sec.toFixed(2)}</span><small>GJ/t · target 17.10 · ${s.e.toFixed(0)}/35 pts</small></div>
+   <div><span class="num ${r.pct>=8?'ok':'bad'}">−${r.pct.toFixed(1)}%</span><small>CO₂ · target −8% · ${s.c.toFixed(0)}/25 pts</small></div>
+   <div><span class="num ${r.cap<=B?'ok':'bad'}">${r.cap.toFixed(1)}</span><small>USD M of ${B} · ${s.b}/20 pts</small></div></div>
+   <p class="pill" style="margin:10px 0 0">Customer's CBAM saving: EUR ${r.cbam.toFixed(2)} M/yr</p></div>
+  <div class="box"><h3>Analysis</h3><ul class="notes"><li>${notes(x,L[0]).join('</li><li>')}</li></ul></div>
+  <div class="box"><h3>Timeline 2027–2031</h3>${ch.length?`<div class="tl"><div></div>${yrs.map(y=>`<div class="hd">${y}</div>`).join('')}${tl}</div>
+   <div class="lg"><span style="--c:#5cc8ff">Building</span><span style="--c:#4fd69a">Saving</span><span style="--c:#ff2e7e">Finishes too late</span></div>`:'<p class="pill">No measures chosen.</p>'}</div>
+  <div class="box"><h3>Capital spent (USD M)</h3><div class="mb">${mb}</div></div>
+  <div class="box" style="grid-column:1/-1"><h3>Answer to the customer: your mark out of 20</h3>${mk}
+   <div class="marks">${[0,5,10,15,20].map(v=>`<button class="mkb${(+judge[x.id]||0)===v&&judge[x.id]!=null?' on':''}" data-v="${v}">${v}</button>`).join('')}</div></div>
+ </div>`;
+ $('prev').onclick=()=>{cur=(cur-1+L.length)%L.length;drawPres()};
+ $('next').onclick=()=>{cur=(cur+1)%L.length;drawPres()};
+ el.querySelectorAll('.mkb').forEach(b=>b.onclick=()=>{const id=x.id;if(db)db.ref(ROOT+'/judge/'+id).set(+b.dataset.v);else{judge[id]=+b.dataset.v;draw()}})};
 const draw=()=>{
- const bud=cut?(C.budgetAfterCut||32):(C.budget||40);
- $('cutB').classList.toggle('on',cut);$('cutB').textContent=cut?'Budget cut ON (undo)':'Budget cut −20%';
- let list=Object.entries(teams).map(([id,t])=>({id,t,r:CAP.calc(t.pick||{},bud)}));
- list.sort((a,b)=>sortE?a.r.sec-b.r.sec:(b.t.t||0)-(a.t.t||0));
- $('empty').style.display=list.length?'none':'block';
- $('grid').innerHTML=list.map(({t,r})=>{
-  const names=M.filter(m=>t.pick&&t.pick[m.id]).map(m=>`${esc(m.n)} (${esc(t.pick[m.id])}${r.late.includes(m.id)?', too late':''})`);
-  return `<article class="t${r.met?' met':''}"><h2>${esc(t.name||'Unnamed team')}${r.met?'<span>Targets met ✓</span>':''}</h2>
-  <div class="k"><div><b>GJ/t</b><span class="num ${r.sec<=17.1?'ok':''}">${r.sec.toFixed(2)}</span></div>
-  <div><b>CO₂ cut</b><span class="num ${r.pct>=8?'ok':''}">−${r.pct.toFixed(1)}%</span></div>
-  <div><b>USD M of ${bud}</b><span class="num ${r.cap>bud?'bad':''}">${r.cap.toFixed(1)}</span></div></div>
-  <div class="pill">Customer CBAM saving EUR ${r.cbam.toFixed(2)} M/yr</div>
-  ${names.length?'<ul><li>'+names.join('</li><li>')+'</li></ul>':''}
-  ${t.msg?'<q>'+esc(t.msg)+'</q>':''}</article>`}).join('')};
-const db=(()=>{try{return CAP.db()}catch(e){return null}})();
+ $('cutB').classList.toggle('cut',cut);$('cutB').textContent=cut?'Budget cut ON (undo)':'Budget cut −20%';
+ if(view==='board')drawBoard();else drawPres()};
+const setView=v=>{view=v;$('board').style.display=v==='board'?'block':'none';$('pres').style.display=v==='pres'?'block':'none';
+ $('vBoard').classList.toggle('on',v==='board');$('vPres').classList.toggle('on',v==='pres');draw()};
+$('vBoard').onclick=()=>setView('board');$('vPres').onclick=()=>{setView('pres')};
+document.addEventListener('keydown',e=>{if(view!=='pres'||e.target.tagName==='INPUT')return;const n=Object.keys(teams).length;if(!n)return;
+ if(e.key==='ArrowRight'){cur=(cur+1)%n;drawPres()}if(e.key==='ArrowLeft'){cur=(cur-1+n)%n;drawPres()}});
+try{db=CAP.db()}catch(e){db=null}
 if(!db){$('sync').textContent='Offline (Firebase not loaded)'}else{
  db.ref('.info/connected').on('value',s=>{$('sync').textContent=s.val()?'Live':'Connecting…'});
  db.ref(ROOT+'/teams').on('value',s=>{teams=s.val()||{};draw()},()=>{$('sync').textContent='Offline (check database rules)'});
+ db.ref(ROOT+'/judge').on('value',s=>{judge=s.val()||{};draw()});
  db.ref(ROOT+'/cut').on('value',s=>{cut=!!s.val();draw()});
- $('cutB').addEventListener('click',()=>db.ref(ROOT+'/cut').set(!cut));
- $('clearB').addEventListener('click',()=>{
+ $('cutB').onclick=()=>db.ref(ROOT+'/cut').set(!cut);
+ $('clearB').onclick=()=>{
   if(!armed){armed=true;$('clearB').textContent='Click again to clear';setTimeout(()=>{armed=false;$('clearB').textContent='Clear teams'},4000);return}
-  armed=false;$('clearB').textContent='Clear teams';db.ref(ROOT).remove()});}
-$('sortB').addEventListener('click',()=>{sortE=!sortE;$('sortB').textContent=sortE?'Sort: best energy':'Sort: latest change';draw()});
+  armed=false;$('clearB').textContent='Clear teams';db.ref(ROOT).remove()};}
 draw();
 }
 </script>

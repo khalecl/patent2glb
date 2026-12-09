@@ -45,6 +45,8 @@ button{min-height:44px;cursor:pointer}
 .g.good .num::after{content:" ✓";color:#4fd69a}
 .g.bad .num{color:var(--hot)}
 .g.bad .bar i{background:var(--hot)}
+.rank{margin-top:14px;padding:10px 14px;border-radius:8px;background:rgba(255,255,255,.1);font-family:"Space Grotesk",Inter,sans-serif;font-size:20px;font-weight:700}
+.rank small{font-family:Inter,sans-serif;font-size:13px;font-weight:400;opacity:.85;display:block}
 .alert{display:none;margin-top:14px;padding:12px 14px;border-radius:8px;background:var(--hot);color:#fff;font-weight:600}
 .alert.on{display:block}
 @media(max-width:700px){.gauges{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -59,6 +61,7 @@ button{min-height:44px;cursor:pointer}
     <div class="g" id="gB"><b>Capital used</b><span class="num" id="vB">0.0</span><small id="sB">of USD 40.0 M</small><div class="bar"><i id="bB"></i></div></div>
     <div class="g"><b>Customer's CBAM saving</b><span class="num" id="vX">0.00</span><small>EUR M/yr at EUR 82.5/t</small><div class="bar"><i id="bX"></i></div></div>
   </div>
+  <div class="rank" id="rank">Score — · Rank —</div>
   <div class="alert" id="alert">Budget cut by 20%: the board has reduced capital to USD 32.0 M. Remove or delay a measure.</div>
 </header>
 
@@ -104,7 +107,7 @@ button{min-height:44px;cursor:pointer}
 {
 const C=window.CAP_CONFIG||{},M=CAP.M,esc=CAP.esc,SES=CAP.session(),KEY='pq-cap-'+SES;
 const $=id=>document.getElementById(id);
-let st={tid:'',team:'',pick:{},msg:''},cut=false,db=null,sync='offline';
+let st={tid:'',team:'',pick:{},msg:'',metAt:0},cut=false,db=null,sync='offline',all={},judge={};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)st=Object.assign(st,s)}catch(e){}
 if(!st.tid)st.tid='t'+Math.random().toString(36).slice(2,10);
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
@@ -116,7 +119,7 @@ $('cards').innerHTML=M.map(m=>{
  <div class="late" id="l-${m.id}">Finishes after 2031: savings not counted</div>
  <div class="row"><select id="y-${m.id}" aria-label="Start year">${ys.join('')}</select><button id="b-${m.id}">Add</button></div></article>`}).join('');
 let tmr=null;
-const push=r=>{if(!db)return;clearTimeout(tmr);tmr=setTimeout(()=>{db.ref(C.rootPath+'/sessions/'+SES+'/teams/'+st.tid).set({name:(st.team||'').slice(0,40),pick:st.pick,msg:(st.msg||'').slice(0,400),sec:+r.sec.toFixed(3),pct:+r.pct.toFixed(2),cap:+r.cap.toFixed(3),cbam:+r.cbam.toFixed(3),met:r.met,t:Date.now()}).catch(()=>{sync='denied';showSync()})},400)};
+const push=r=>{if(!db)return;clearTimeout(tmr);tmr=setTimeout(()=>{db.ref(C.rootPath+'/sessions/'+SES+'/teams/'+st.tid).set({name:(st.team||'').slice(0,40),pick:st.pick,msg:(st.msg||'').slice(0,400),sec:+r.sec.toFixed(3),pct:+r.pct.toFixed(2),cap:+r.cap.toFixed(3),cbam:+r.cbam.toFixed(3),met:r.met,metAt:st.metAt||0,t:Date.now()}).catch(()=>{sync='denied';showSync()})},400)};
 const showSync=()=>{$('sync').textContent={live:'Live',connecting:'Connecting…',offline:'Offline',denied:'Offline (check database rules)'}[sync]};
 const draw=(send)=>{
  const bud=cut?(C.budgetAfterCut||32):(C.budget||40),r=CAP.calc(st.pick,bud),list=[];
@@ -129,7 +132,12 @@ const draw=(send)=>{
  $('vX').textContent=r.cbam.toFixed(2);$('bX').style.width=Math.min(100,r.cbam/2*100)+'%';
  $('alert').classList.toggle('on',cut);
  $('sum').innerHTML=`<strong>${esc(st.team||'Your team')}</strong>: ${r.met?'all targets met within budget.':'targets not yet met.'}<br>Energy ${r.sec.toFixed(2)} GJ/t · CO₂ −${r.pct.toFixed(1)}% · capital USD ${r.cap.toFixed(1)} M of ${bud.toFixed(1)} M · customer CBAM saving EUR ${r.cbam.toFixed(2)} M/yr${list.length?'<ul><li>'+list.join('</li><li>')+'</li></ul>':''}${st.msg?'<p style="margin:8px 0 0"><em>“'+esc(st.msg)+'”</em></p>':''}`;
- keep();if(send!==false)push(r)};
+ if(r.met&&!st.metAt)st.metAt=Date.now();if(!r.met)st.metAt=0;
+ showRank(r,bud);keep();if(send!==false)push(r)};
+const showRank=(r,bud)=>{
+ const mine=CAP.score(r,judge[st.tid]);const t=Object.assign({},all);t[st.tid]=Object.assign({},t[st.tid]||{},{pick:st.pick,metAt:st.metAt});
+ const list=CAP.rank(t,judge,bud),pos=list.findIndex(x=>x.id===st.tid)+1;
+ $('rank').innerHTML=`Score ${mine.total.toFixed(0)}/100 · Rank ${pos} of ${list.length}<small>Energy ${mine.e.toFixed(0)}/35 · CO₂ ${mine.c.toFixed(0)}/25 · Budget ${mine.b}/20 · Answer ${mine.a}/20 (marked by the trainer)</small>`};
 M.forEach(m=>{
  $('b-'+m.id).addEventListener('click',()=>{if(st.pick[m.id])delete st.pick[m.id];else st.pick[m.id]=$('y-'+m.id).value;draw()});
  $('y-'+m.id).addEventListener('change',e=>{if(st.pick[m.id]){st.pick[m.id]=e.target.value;draw()}})});
@@ -140,6 +148,8 @@ $('reset').addEventListener('click',()=>{st.pick={};draw()});
 try{db=CAP.db()}catch(e){db=null}
 if(db){sync='connecting';
  db.ref('.info/connected').on('value',s=>{if(sync!=='denied'){sync=s.val()?'live':'connecting';showSync()}});
+ db.ref(C.rootPath+'/sessions/'+SES+'/teams').on('value',x=>{all=x.val()||{};draw(false)});
+ db.ref(C.rootPath+'/sessions/'+SES+'/judge').on('value',x=>{judge=x.val()||{};draw(false)});
  db.ref(C.rootPath+'/sessions/'+SES+'/cut').on('value',s=>{cut=!!s.val();draw(false)},()=>{sync='denied';showSync()});}
 showSync();draw(false);
 }
