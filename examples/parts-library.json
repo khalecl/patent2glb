@@ -1,0 +1,713 @@
+{
+ "meta": {
+  "title": "Parts library \u2014 mechanical and electrical components",
+  "source": "Generic parts drawn to typical published proportions: ISO 4017 / 4762 / 4032 / 7089 and ISO 261 coarse pitch (fasteners); ASME B16.10 and B16.5 class 150 (valve lengths and flanges, approximate); IEC 60947-4-1 contactors; IEC 62271-200 metal-clad switchgear (layout only); spark plug M14 \u00d7 1.25. Not a specific product.",
+  "units": "m",
+  "notes": "Every part is at its real size, so zoom in on the small ones or use \"This part alone\". Running: belts, conveyors, engines and spark. Moving parts: valves open and close, switches and the contactor switch, a switchgear door opens and the breaker racks out, the nut unscrews. Exploded: engine head and pan, conveyor drive, breakers.",
+  "exNote": "One of each new part type at its real size. Running plays the conveyors, belt and chain drives, the engines (4-stroke: intake, compression, spark, power, exhaust) and the spark plug. Moving parts opens and closes the valves, switches the contactor and switches, opens a switchgear door and racks the breaker out, and unscrews the nut. Zoom in on the small parts, or click one and use \u201cThis part alone\u201d. The AI reader can now use all of these types."
+ },
+ "parts": [
+  {
+   "id": "conv_bulk",
+   "type": "conveyor",
+   "label": "Belt conveyor (bulk, troughed)",
+   "ref": "",
+   "size": [
+    6,
+    0.8,
+    0.9
+   ],
+   "pos": [
+    -5,
+    0.9,
+    -3.6
+   ],
+   "connections": [],
+   "params": {
+    "load": "bulk",
+    "trough": 30
+   }
+  },
+  {
+   "id": "conv_box",
+   "type": "conveyor",
+   "label": "Belt conveyor (cartons, inclined)",
+   "ref": "",
+   "size": [
+    4,
+    0.5,
+    0.8
+   ],
+   "pos": [
+    -5,
+    0.8,
+    -1.4
+   ],
+   "connections": [],
+   "params": {
+    "load": "boxes",
+    "incline": 8
+   }
+  },
+  {
+   "id": "sg_mv",
+   "type": "switchgear",
+   "label": "MV switchgear (4 panels)",
+   "ref": "",
+   "size": [
+    3,
+    2.3,
+    1.4
+   ],
+   "pos": [
+    2.2,
+    1.15,
+    -3.6
+   ],
+   "connections": [],
+   "params": {
+    "panels": 4,
+    "kind": "mv",
+    "names": [
+     "Incomer",
+     "Transformer feeder",
+     "Motor feeder",
+     "Bus metering"
+    ]
+   }
+  },
+  {
+   "id": "sg_lv",
+   "type": "switchgear",
+   "label": "LV switchboard (3 panels)",
+   "ref": "",
+   "size": [
+    1.8,
+    2.2,
+    0.8
+   ],
+   "pos": [
+    5.2,
+    1.1,
+    -3.6
+   ],
+   "connections": [],
+   "params": {
+    "panels": 3,
+    "kind": "lv",
+    "names": [
+     "Incomer (ACB)",
+     "Feeders 1",
+     "Feeders 2"
+    ]
+   }
+  },
+  {
+   "id": "stand1",
+   "type": "box",
+   "label": "Engine stand",
+   "ref": "",
+   "size": [
+    2.2,
+    0.5,
+    0.7
+   ],
+   "pos": [
+    -1.4,
+    0.25,
+    0.6
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "painted_grey"
+  },
+  {
+   "id": "eng4",
+   "type": "piston",
+   "label": "Four-cylinder petrol engine (4-stroke)",
+   "ref": "",
+   "size": [
+    0.086,
+    0.086
+   ],
+   "pos": [
+    -1.9,
+    0.68,
+    0.6
+   ],
+   "connections": [],
+   "params": {
+    "cylinders": 4
+   }
+  },
+  {
+   "id": "eng1",
+   "type": "piston",
+   "label": "Single-cylinder diesel (4-stroke)",
+   "ref": "",
+   "size": [
+    0.12,
+    0.14
+   ],
+   "pos": [
+    -0.75,
+    0.73,
+    0.6
+   ],
+   "connections": [],
+   "params": {
+    "cylinders": 1,
+    "ignition": "diesel"
+   }
+  },
+  {
+   "id": "stand2",
+   "type": "box",
+   "label": "Drive stand",
+   "ref": "",
+   "size": [
+    2.0,
+    0.45,
+    0.5
+   ],
+   "pos": [
+    1.2,
+    0.225,
+    0.6
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "painted_grey"
+  },
+  {
+   "id": "vbelt",
+   "type": "belt",
+   "label": "V-belt drive (2 belts)",
+   "ref": "",
+   "size": [
+    0.6,
+    0.15,
+    0.3
+   ],
+   "pos": [
+    0.7,
+    0.75,
+    0.6
+   ],
+   "connections": [],
+   "params": {
+    "kind": "v_belt",
+    "grooves": 2
+   }
+  },
+  {
+   "id": "chain",
+   "type": "belt",
+   "label": "Roller chain drive",
+   "ref": "",
+   "size": [
+    0.5,
+    0.12,
+    0.24
+   ],
+   "pos": [
+    1.75,
+    0.7,
+    0.6
+   ],
+   "connections": [],
+   "params": {
+    "kind": "chain"
+   }
+  },
+  {
+   "id": "vsup0",
+   "type": "box",
+   "label": "Pipe support",
+   "ref": "",
+   "size": [
+    0.12,
+    0.3,
+    0.3
+   ],
+   "pos": [
+    -3.2,
+    0.15,
+    2.3
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "carbon_steel"
+  },
+  {
+   "id": "valve_gate",
+   "type": "valve",
+   "label": "Gate valve DN100",
+   "ref": "",
+   "size": [
+    0.1
+   ],
+   "pos": [
+    -3.2,
+    0.49,
+    2.3
+   ],
+   "connections": [],
+   "params": {
+    "kind": "gate"
+   }
+  },
+  {
+   "id": "vsup1",
+   "type": "box",
+   "label": "Pipe support",
+   "ref": "",
+   "size": [
+    0.12,
+    0.3,
+    0.3
+   ],
+   "pos": [
+    -2.25,
+    0.15,
+    2.3
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "carbon_steel"
+  },
+  {
+   "id": "valve_globe",
+   "type": "valve",
+   "label": "Globe valve DN80",
+   "ref": "",
+   "size": [
+    0.08
+   ],
+   "pos": [
+    -2.25,
+    0.476,
+    2.3
+   ],
+   "connections": [],
+   "params": {
+    "kind": "globe"
+   }
+  },
+  {
+   "id": "vsup2",
+   "type": "box",
+   "label": "Pipe support",
+   "ref": "",
+   "size": [
+    0.12,
+    0.3,
+    0.3
+   ],
+   "pos": [
+    -1.3000000000000003,
+    0.15,
+    2.3
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "carbon_steel"
+  },
+  {
+   "id": "valve_ball",
+   "type": "valve",
+   "label": "Ball valve DN50 (lever)",
+   "ref": "",
+   "size": [
+    0.05
+   ],
+   "pos": [
+    -1.3000000000000003,
+    0.45499999999999996,
+    2.3
+   ],
+   "connections": [],
+   "params": {
+    "kind": "ball"
+   }
+  },
+  {
+   "id": "vsup3",
+   "type": "box",
+   "label": "Pipe support",
+   "ref": "",
+   "size": [
+    0.12,
+    0.3,
+    0.3
+   ],
+   "pos": [
+    -0.35000000000000053,
+    0.15,
+    2.3
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "carbon_steel"
+  },
+  {
+   "id": "valve_butterfly",
+   "type": "valve",
+   "label": "Butterfly valve DN200 (gearbox)",
+   "ref": "",
+   "size": [
+    0.2
+   ],
+   "pos": [
+    -0.35000000000000053,
+    0.5599999999999999,
+    2.3
+   ],
+   "connections": [],
+   "params": {
+    "kind": "butterfly"
+   }
+  },
+  {
+   "id": "vsup4",
+   "type": "box",
+   "label": "Pipe support",
+   "ref": "",
+   "size": [
+    0.12,
+    0.3,
+    0.3
+   ],
+   "pos": [
+    0.5999999999999996,
+    0.15,
+    2.3
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "carbon_steel"
+  },
+  {
+   "id": "valve_check",
+   "type": "valve",
+   "label": "Swing check valve DN100",
+   "ref": "",
+   "size": [
+    0.1
+   ],
+   "pos": [
+    0.5999999999999996,
+    0.49,
+    2.3
+   ],
+   "connections": [],
+   "params": {
+    "kind": "check"
+   }
+  },
+  {
+   "id": "vsup5",
+   "type": "box",
+   "label": "Pipe support",
+   "ref": "",
+   "size": [
+    0.12,
+    0.3,
+    0.3
+   ],
+   "pos": [
+    1.5499999999999998,
+    0.15,
+    2.3
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "carbon_steel"
+  },
+  {
+   "id": "valve_control",
+   "type": "valve",
+   "label": "Control valve DN80 (diaphragm actuator)",
+   "ref": "",
+   "size": [
+    0.08
+   ],
+   "pos": [
+    1.5499999999999998,
+    0.476,
+    2.3
+   ],
+   "connections": [],
+   "params": {
+    "kind": "control"
+   }
+  },
+  {
+   "id": "table",
+   "type": "box",
+   "label": "Work table",
+   "ref": "",
+   "size": [
+    1.2,
+    0.04,
+    0.6
+   ],
+   "pos": [
+    1.8000000000000003,
+    0.88,
+    2.4
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "painted_blue"
+  },
+  {
+   "id": "bolt_hex",
+   "type": "bolt",
+   "label": "Hex bolt M20 \u00d7 100 + nut + washer",
+   "ref": "",
+   "size": [
+    0.02,
+    0.1
+   ],
+   "pos": [
+    1.4,
+    0.9500000000000001,
+    2.3
+   ],
+   "connections": [],
+   "params": {
+    "nut": true,
+    "grip": 0.06
+   }
+  },
+  {
+   "id": "bolt_sock",
+   "type": "bolt",
+   "label": "Socket head cap screw M12 \u00d7 50",
+   "ref": "",
+   "size": [
+    0.012,
+    0.05
+   ],
+   "pos": [
+    1.55,
+    0.925,
+    2.3
+   ],
+   "connections": [],
+   "params": {
+    "head": "socket"
+   }
+  },
+  {
+   "id": "nut_ny",
+   "type": "nut",
+   "label": "Nyloc nut M16",
+   "ref": "",
+   "size": [
+    0.016
+   ],
+   "pos": [
+    1.68,
+    0.908,
+    2.3
+   ],
+   "connections": [],
+   "params": {
+    "kind": "nyloc"
+   }
+  },
+  {
+   "id": "nut_fl",
+   "type": "nut",
+   "label": "Flange nut M12",
+   "ref": "",
+   "size": [
+    0.012
+   ],
+   "pos": [
+    1.78,
+    0.907,
+    2.3
+   ],
+   "connections": [],
+   "params": {
+    "kind": "flange"
+   }
+  },
+  {
+   "id": "wash_fl",
+   "type": "washer",
+   "label": "Flat washer M20",
+   "ref": "",
+   "size": [
+    0.02
+   ],
+   "pos": [
+    1.88,
+    0.902,
+    2.3
+   ],
+   "connections": [],
+   "params": {}
+  },
+  {
+   "id": "wash_sp",
+   "type": "washer",
+   "label": "Spring washer M16",
+   "ref": "",
+   "size": [
+    0.016
+   ],
+   "pos": [
+    1.98,
+    0.903,
+    2.3
+   ],
+   "connections": [],
+   "params": {
+    "kind": "spring"
+   }
+  },
+  {
+   "id": "plug",
+   "type": "spark_plug",
+   "label": "Spark plug M14",
+   "ref": "",
+   "size": [
+    0.079
+   ],
+   "pos": [
+    2.12,
+    0.9420000000000001,
+    2.3
+   ],
+   "connections": [],
+   "params": {}
+  },
+  {
+   "id": "board",
+   "type": "box",
+   "label": "Mounting plate",
+   "ref": "",
+   "size": [
+    1.2,
+    0.9,
+    0.02
+   ],
+   "pos": [
+    3.2,
+    1.35,
+    2.1
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "galvanized"
+  },
+  {
+   "id": "kmA",
+   "type": "contactor",
+   "label": "Contactor + overload relay",
+   "ref": "",
+   "size": [
+    0.045,
+    0.085,
+    0.1
+   ],
+   "pos": [
+    2.85,
+    1.55,
+    2.17
+   ],
+   "connections": [],
+   "params": {
+    "overload": true
+   }
+  },
+  {
+   "id": "isoA",
+   "type": "switch",
+   "label": "Rotary isolator",
+   "ref": "",
+   "size": [
+    0.2,
+    0.25,
+    0.15
+   ],
+   "pos": [
+    3.2,
+    1.55,
+    2.19
+   ],
+   "connections": [],
+   "params": {
+    "kind": "isolator"
+   }
+  },
+  {
+   "id": "mccb",
+   "type": "switch",
+   "label": "Moulded-case breaker",
+   "ref": "",
+   "size": [
+    0.105,
+    0.165,
+    0.09
+   ],
+   "pos": [
+    3.55,
+    1.55,
+    2.16
+   ],
+   "connections": [],
+   "params": {
+    "kind": "breaker"
+   }
+  },
+  {
+   "id": "knife",
+   "type": "switch",
+   "label": "Knife switch",
+   "ref": "",
+   "size": [
+    0.3,
+    0.38,
+    0.03
+   ],
+   "pos": [
+    3.2,
+    1.1,
+    2.13
+   ],
+   "connections": [],
+   "params": {
+    "kind": "knife"
+   }
+  }
+ ],
+ "flows": {
+  "gas": [],
+  "water": []
+ }
+}

@@ -1,0 +1,25 @@
+<!doctype html>
+<!-- Test viewer: renders one example JSON, frames one part, poses a clip at a time. Used by part_shots.py. -->
+<html><head><meta charset="utf-8"><style>html,body{margin:0;background:#eef1f4;overflow:hidden}</style></head><body>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="../../src/model.js"></script>
+<script>
+const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); R.setSize(innerWidth, innerHeight); R.outputEncoding = THREE.sRGBEncoding; document.body.appendChild(R.domElement);
+const S = new THREE.Scene(); S.background = new THREE.Color(0xeef1f4);
+S.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 0.9)); const dl = new THREE.DirectionalLight(0xffffff, 0.9); dl.position.set(3, 6, 5); S.add(dl);
+const C = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.001, 500);
+let built = null, mixer = null;
+window.load = async (file, style) => { const d = await (await fetch(file)).json(); if (style) d.style = Object.assign({}, d.style, style); if (built) S.remove(built.root); built = P2G.build(THREE, d); S.add(built.root); mixer = new THREE.AnimationMixer(built.root); return built.clips.map((c) => c.name + ':' + c.tracks.length + ':' + c.duration); };
+// frame a part (or all) from a direction; clip + time poses the animation
+window.shot = (id, dir, clip, t, pad) => {
+  mixer.stopAllAction(); built.root.traverse((o) => {});
+  if (clip) { const c = built.clips.find((x) => x.name === clip); if (c) { const a = mixer.clipAction(c); a.play(); mixer.setTime(t || 0); } } else mixer.setTime(0);
+  built.root.updateMatrixWorld(true);
+  let obj = built.root; if (id) built.root.traverse((o) => { if (o.userData && o.userData.id === id) obj = o; });
+  built.root.children.forEach((c) => { c.visible = !id || c === obj || !(c.userData && c.userData.id); });
+  const bb = new THREE.Box3().setFromObject(obj), c = bb.getCenter(new THREE.Vector3()), r = bb.getSize(new THREE.Vector3()).length() / 2 * (pad || 1.15); if (window.__off) c.add(new THREE.Vector3(...window.__off).multiplyScalar(bb.getSize(new THREE.Vector3()).length()));
+  const dv = new THREE.Vector3(...(dir || [1, 0.6, 1.4])).normalize(); C.position.copy(c).addScaledVector(dv, r / Math.sin(THREE.MathUtils.degToRad(17.5))); C.near = r / 50; C.far = r * 50; C.updateProjectionMatrix(); C.lookAt(c);
+  R.render(S, C); return [bb.min.toArray().map((v) => +v.toFixed(3)), bb.max.toArray().map((v) => +v.toFixed(3))];
+};
+window.warns = () => built.warnings.slice(0, 30);
+</script></body></html>

@@ -3,7 +3,7 @@
 (function (G) {
 'use strict';
 const P2G = {};
-P2G.TYPES = ['duct', 'casing', 'finned_coil', 'header', 'pipe', 'valve3', 'box', 'fan', 'blower', 'louver', 'sensor', 'tank', 'boiler', 'arrow', 'revolve', 'extrude', 'blade_row', 'array', 'structure', 'flame', 'pump', 'motor', 'turbine', 'glb'];
+P2G.TYPES = ['duct', 'casing', 'finned_coil', 'header', 'pipe', 'valve3', 'box', 'fan', 'blower', 'louver', 'sensor', 'tank', 'boiler', 'arrow', 'revolve', 'extrude', 'blade_row', 'array', 'structure', 'flame', 'pump', 'motor', 'turbine', 'glb', 'bolt', 'nut', 'washer', 'conveyor', 'belt', 'valve', 'spark_plug', 'piston', 'switch', 'contactor', 'switchgear'];
 P2G.MOTIONS = ['rotate', 'pendulum', 'reciprocate', 'travel', 'orbit', 'swing', 'slide', 'keys'];
 P2G.PUMP_KINDS = ['end_suction', 'ring_section', 'split_case', 'vertical_inline'];
 // IEC 60072-1 Table 1: frame H -> [A, C, D shaft, E shaft length, {S/M/L: B}] (mm). D/E for 56 and 400 not verified.
@@ -798,6 +798,555 @@ P2G.build = function (THREE, data, opts) {
     mports.shaft = { pos: vec(0.55 * L, 0, 0), dir: vec(1, 0, 0) };
     return { g, subLabels: sub, pieces, rotors, turns: num(q.turns, 4), mports, path };
   };
+  // ================= components (9 Dec): fasteners · conveyor · belt drive · valve · spark plug · piston engine · switch · contactor · switchgear =================
+  // Extra returns used here: anims [{clip:'run'|'moving', make(T) -> tracks}] (own animation), solid [nodes] (stay solid in X-ray).
+  Object.assign(MDEF, { belt: [0x1d1f22, 0.05, 0.85], ceramic: [0xf3f0e8, 0, 0.3], plastic: [0xaab0b7, 0.05, 0.55], plasticDark: [0x34373c, 0, 0.6], ore: [0x5e4a3a, 0.1, 0.95], carton: [0xb98b52, 0, 0.85], cubicle: [0xc9ccc6, 0.2, 0.55], ghostcase: [0x9aa4ad, 0.3, 0.4], red: [0xc0302a, 0.2, 0.5], green: [0x2f9e4f, 0.1, 0.4], white: [0xf4f4f0, 0, 0.5], spark: [0xdff2ff, 0, 0.2], combust: [0xff8a2a, 0, 0.4], nylon: [0x2f6fd0, 0, 0.5] });
+  {
+    const m1 = mat('ghostcase'); m1.transparent = true; m1.opacity = 0.2; m1.depthWrite = false; m1.side = THREE.DoubleSide;
+    const m2 = mat('spark'); m2.emissive = new THREE.Color(0x9fd8ff); m2.emissiveIntensity = 2;
+    const m3 = mat('combust'); m3.emissive = new THREE.Color(0xff6a10); m3.emissiveIntensity = 1.5; m3.transparent = true; m3.opacity = 0.75; m3.depthWrite = false;
+    const m4 = mat('belt'); m4.side = THREE.DoubleSide;
+  }
+  const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
+  const put = (o, x, y, z) => { o.position.set(x, y, z); return o; };
+  const ez = (t) => t * t * (3 - 2 * t);
+  const upDown = (u) => (u < 0.5 ? ez(u / 0.5) : ez(1 - (u - 0.5) / 0.5));   // 0 → 1 → 0
+  const pFmt = (m) => { const v = m * 1000; return Math.abs(v - Math.round(v)) < 0.05 ? String(Math.round(v)) : v.toFixed(1).replace(/\.0$/, ''); };
+  // open–close sequence for the "moving parts" animation: [{node, move:[dir, metres], rot:[axis, radians], shape(u)}], in the node's own frame
+  function cycleAnim(list, nTurns) {
+    return { clip: 'moving', make: (T) => {
+      const out = [], n = Math.max(48, Math.round((nTurns || 1) * 24)), ts = []; for (let k = 0; k <= n; k++) ts.push((k / n) * T);
+      list.forEach((e) => {
+        const nd = e.node, p0 = nd.position.clone(), q0 = nd.quaternion.clone(), pv = [], qv = [];
+        ts.forEach((t) => { const a = (e.shape || upDown)(t / T), pp = p0.clone(), qq = q0.clone(); if (e.move) pp.addScaledVector(e.move[0].clone().applyQuaternion(q0), e.move[1] * a); if (e.rot) qq.multiply(new THREE.Quaternion().setFromAxisAngle(e.rot[0], e.rot[1] * a)); pv.push(pp.x, pp.y, pp.z); qv.push(qq.x, qq.y, qq.z, qq.w); });
+        if (e.move) out.push(new THREE.VectorKeyframeTrack(nd.uuid + '.position', ts, pv));
+        if (e.rot) out.push(new THREE.QuaternionKeyframeTrack(nd.uuid + '.quaternion', ts, qv));
+      });
+      return out;
+    } };
+  }
+  // ISO 261 coarse pitch for a nominal diameter (m)
+  const ISO_PITCH = [[1.6, 0.35], [2, 0.4], [2.5, 0.45], [3, 0.5], [4, 0.7], [5, 0.8], [6, 1], [8, 1.25], [10, 1.5], [12, 1.75], [14, 2], [16, 2], [20, 2.5], [24, 3], [30, 3.5], [36, 4], [42, 4.5], [48, 5], [56, 5.5], [64, 6]];
+  const isoPitch = (d) => { const mm = d * 1000, r = ISO_PITCH.reduce((a, c) => (Math.abs(c[0] - mm) < Math.abs(a[0] - mm) ? c : a)); return (r[1] / 1000) * (mm > 64 ? mm / 64 : mm < 1.6 ? mm / 1.6 : 1); };
+  // right-hand helical thread ridge around Y from y0 to y1
+  function threadGeo(r, y0, y1, pitch, wire) {
+    const len = Math.abs(y1 - y0), turns = len / pitch, n = Math.max(8, Math.min(3000, Math.round(turns * 12))), pts = [];
+    for (let i = 0; i <= n; i++) { const t = i / n, a = t * turns * TAU; pts.push(v3(r * Math.sin(a), y0 + (y1 - y0) * t, r * Math.cos(a))); }
+    return sweep(pts, wire || Math.min(r * 0.14, pitch * 0.3), 5, false);
+  }
+  const hexGeo = (sAF, h) => new THREE.CylinderGeometry(sAF / Math.sqrt(3), sAF / Math.sqrt(3), h, 6);
+  function hexNutGeo(sAF, h, hole) {
+    const R = sAF / Math.sqrt(3), sh = new THREE.Shape();
+    for (let k = 0; k < 6; k++) { const a = (k * Math.PI) / 3 + Math.PI / 6; if (k) sh.lineTo(R * Math.cos(a), R * Math.sin(a)); else sh.moveTo(R * Math.cos(a), R * Math.sin(a)); }
+    sh.closePath(); const hp = new THREE.Path(); hp.absarc(0, 0, hole, 0, TAU, true); sh.holes.push(hp);
+    const g = new THREE.ExtrudeGeometry(sh, { depth: h * 0.9, bevelEnabled: true, bevelThickness: h * 0.05, bevelSize: sAF * 0.02, bevelSegments: 1, curveSegments: 20 });
+    g.translate(0, 0, -h * 0.45); g.rotateX(-Math.PI / 2); return g;
+  }
+  const ringGeo = (rOut, rIn, h) => shellGeo([[-h / 2, rOut, rIn], [h / 2, rOut, rIn]], 0, TAU, 32).body;
+  // samples a closed or open polyline by arc length: {L, at(d) -> {p, t}}
+  function polyPath(pts) {
+    const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + pts[i].distanceTo(pts[i - 1]));
+    const L = cum[cum.length - 1];
+    return { L, at: (d) => { d = Math.max(0, Math.min(L, d)); let i = 1; while (i < cum.length - 1 && cum[i] < d) i++; const a = (d - cum[i - 1]) / Math.max(cum[i] - cum[i - 1], 1e-9), t = pts[i].clone().sub(pts[i - 1]); return { p: pts[i - 1].clone().lerp(pts[i], a), t: t.lengthSq() > 1e-12 ? t.normalize() : v3(1, 0, 0) }; } };
+  }
+  // objects that ride a path and move `shift` spacings in one animation cycle (seamless loop); closed paths wrap, open paths grow in and shrink out at the ends
+  function rideTracks(objs, path, closed, shift, T, orient, fade) {
+    const out = [], N = objs.length, sp = path.L / (closed ? N : Math.max(1, N)), steps = Math.max(24, Math.round(shift * 16)), ts = [];
+    for (let k = 0; k <= steps; k++) ts.push((k / steps) * T);
+    objs.forEach((o, j) => {
+      const pv = [], qv = [], sv = [], q = new THREE.Quaternion(), s0 = o.userData.s0 || 1;
+      ts.forEach((t) => {
+        let d = (j + (shift * t) / T) * sp; if (closed) d = ((d % path.L) + path.L) % path.L; else d = d % (N * sp);
+        const r = path.at(d); pv.push(r.p.x, r.p.y, r.p.z);
+        if (orient) { q.setFromUnitVectors(v3(1, 0, 0), r.t); qv.push(q.x, q.y, q.z, q.w); }
+        const f = fade ? Math.max(1e-3, Math.min(1, d / fade, (path.L - d) / fade)) : 1; sv.push(f * s0, f * s0, f * s0);
+      });
+      out.push(new THREE.VectorKeyframeTrack(o.uuid + '.position', ts, pv));
+      if (orient) out.push(new THREE.QuaternionKeyframeTrack(o.uuid + '.quaternion', ts, qv));
+      if (fade) out.push(new THREE.VectorKeyframeTrack(o.uuid + '.scale', ts, sv));
+    });
+    return out;
+  }
+  // place a set of objects at their t = 0 positions on a path (so the still view shows them)
+  function rideStart(objs, path, closed, orient, fade) {
+    const N = objs.length, sp = path.L / Math.max(1, N);
+    objs.forEach((o, j) => { const d = j * sp, r = path.at(d); o.position.copy(r.p); if (orient) o.quaternion.setFromUnitVectors(v3(1, 0, 0), r.t); if (fade) o.scale.setScalar(Math.max(1e-3, Math.min(1, d / fade, (path.L - d) / fade)) * (o.userData.s0 || 1)); });
+  }
+  const turnTrack = (node, axis, turnsPerT, T, base) => {
+    const n = Math.max(16, Math.ceil(Math.abs(turnsPerT) * 8)), ts = [], qv = [], q = new THREE.Quaternion(), b = base || node.quaternion.clone();
+    for (let k = 0; k <= n; k++) { const t = (k / n) * T; ts.push(t); q.setFromAxisAngle(axis, TAU * turnsPerT * (t / T)); const r = b.clone().multiply(q); qv.push(r.x, r.y, r.z, r.w); }
+    return new THREE.QuaternionKeyframeTrack(node.uuid + '.quaternion', ts, qv);
+  };
+  const runT = () => { const sp = Math.max(0.25, Math.min(4, num((data.style || {}).speed, 1))); return Math.max(1.5, Math.min(16, 4 / sp)); };
+
+  // ---------- fasteners (ISO 4017 / 4762 / 4032 / 7089 typical proportions; pitch ISO 261 coarse) ----------
+  B.bolt = (p, s, q) => {
+    const d = Math.max(0.002, num(s[0], 0.012)), L = Math.max(d * 1.5, num(s[1], d * 5)), pitch = num(q.pitch, isoPitch(d)), head = q.head || 'hex', M = q.material || 'steel';
+    const g = new THREE.Group(), sub = [], pieces = [], anims = [], mports = {}, sAF = 1.5 * d + 0.001, k = 0.65 * d, top = L / 2;
+    const bolt = piece(g, 'bolt');
+    if (head === 'socket') { bolt.add(put(cyl(0.75 * d, d, 'y', M, 'socket head', 28), 0, top + d / 2, 0)); bolt.add(put(mesh(hexGeo(0.8 * d, 0.02 * d + 0.0002), 'dark', 'hex socket'), 0, top + d + 0.0001, 0)); }
+    else if (head !== 'none') { bolt.add(put(mesh(hexGeo(sAF, k), M, 'hex head'), 0, top + k / 2, 0)); bolt.add(put(cyl(0.47 * sAF, 0.05 * d, 'y', M, 'washer face', 24), 0, top + 0.025 * d, 0)); }
+    const b = Math.min(L, num(q.threadLength, head === 'none' ? L : L <= 0.125 ? 2 * d + 0.006 : L <= 0.2 ? 2 * d + 0.012 : 2 * d + 0.025)), yT = -L / 2 + b;
+    bolt.add(put(cyl(d * 0.43, b, 'y', M, 'thread core', 20), 0, -L / 2 + b / 2, 0));
+    if (L - b > 1e-4) bolt.add(put(cyl(d / 2, L - b, 'y', M, 'plain shank', 24), 0, (yT + top) / 2, 0));
+    if (q.thread !== false) bolt.add(mesh(threadGeo(d * 0.44, -L / 2 + pitch * 0.5, yT - pitch * 0.2, pitch, Math.min(d * 0.07, pitch * 0.3)), M, 'thread'));
+    const tip = new THREE.Mesh(new THREE.CylinderGeometry(d * 0.43, d * 0.3, d * 0.12, 20), mat(M)); tip.name = 'chamfered point'; tip.position.y = -L / 2 - d * 0.06; bolt.add(tip);
+    const thr = 'M' + pFmt(d) + ' × ' + pFmt(pitch);
+    lab(sub, v3(d * 0.9, -L / 4, 0), 'thread ' + thr, bolt);
+    if (head !== 'none') lab(sub, v3(sAF * 0.7, top + k, 0), head === 'socket' ? 'socket head (hex key ' + pFmt(0.8 * d) + ' mm)' : 'hex head, ' + pFmt(sAF) + ' mm across flats', bolt);
+    const grip = Math.min(L - 0.1 * d, Math.max(0.2 * d, num(q.grip, L - b * 0.55))), yj = top - grip, t = 0.18 * d, m = 0.85 * d;
+    let nut = null;
+    if (q.washer === true || q.washer === 'head' || q.washer === 'both') { const w = put(mesh(ringGeo(d, 0.54 * d, t), M, 'washer (under head)'), 0, top - t / 2, 0); g.add(w); }
+    if (q.nut) {
+      const wOn = q.washer !== false && q.washer !== 'head';
+      if (wOn) { const w = piece(g, 'washer'); w.add(put(mesh(ringGeo(d, 0.54 * d, t), M, 'flat washer'), 0, yj - t / 2, 0)); pieces.push({ node: w, off: v3(0, -L * 0.35, 0) }); }
+      nut = piece(g, 'nut (turning)'); const yn = Math.max(-L / 2 + m / 2, yj - (wOn ? t : 0) - m / 2);
+      nut.position.y = yn; nut.add(mesh(hexNutGeo(sAF, m, d * 0.5), M, 'hex nut'));
+      lab(sub, v3(sAF * 0.7, yn, 0), 'hex nut M' + pFmt(d), null);
+      pieces.push({ node: nut, off: v3(0, -L * 0.7, 0) });
+      anims.push(cycleAnim([{ node: nut, rot: [v3(0, 1, 0), -2 * TAU], move: [v3(0, -1, 0), 2 * pitch] }], 2));
+    } else anims.push(cycleAnim([{ node: bolt, rot: [v3(0, 1, 0), -2 * TAU], move: [v3(0, 1, 0), 2 * pitch] }], 2));
+    mports.head = { pos: v3(0, top + (head === 'none' ? 0 : head === 'socket' ? d : k), 0), dir: v3(0, 1, 0) }; mports.tip = { pos: v3(0, -L / 2, 0), dir: v3(0, -1, 0) };
+    return { g, subLabels: sub, pieces, anims, mports };
+  };
+  B.nut = (p, s, q) => {
+    const d = Math.max(0.002, num(s[0], 0.012)), kind = q.kind || 'hex', sAF = 1.5 * d + 0.001, M = q.material || 'steel', pitch = num(q.pitch, isoPitch(d));
+    const g = new THREE.Group(), body = new THREE.Group(); body.name = kind + ' nut (turning)'; g.add(body);
+    const hh = kind === 'nyloc' ? 0.85 * d : 0.85 * d;
+    body.add(put(mesh(hexNutGeo(sAF, hh, d * 0.5), M, 'hex nut'), 0, kind === 'nyloc' ? -0.18 * d : 0, 0));
+    if (kind === 'nyloc') { body.add(put(mesh(ringGeo(0.46 * sAF, 0.5 * d, 0.36 * d), M, 'collar'), 0, 0.42 * d, 0)); body.add(put(mesh(ringGeo(0.5 * d + 0.0004, 0.42 * d, 0.3 * d), 'nylon', 'nylon locking insert'), 0, 0.42 * d, 0)); }
+    if (kind === 'flange') body.add(put(new THREE.Mesh(new THREE.CylinderGeometry(0.5 * sAF, 0.72 * sAF, 0.2 * d, 32), mat(M)), 0, -hh / 2 - 0.1 * d, 0));
+    body.add(mesh(threadGeo(d * 0.49, -hh / 2, hh / 2, pitch, Math.min(d * 0.05, pitch * 0.25)), 'dark', 'internal thread'));
+    return { g, anims: [cycleAnim([{ node: body, rot: [v3(0, 1, 0), TAU] }], 1)], subLabels: [{ local: v3(sAF * 0.7, hh / 2, 0), text: (kind === 'nyloc' ? 'nylon-insert lock nut ' : kind === 'flange' ? 'flange nut ' : 'hex nut ') + 'M' + pFmt(d) + ', ' + pFmt(sAF) + ' mm A/F' }] };
+  };
+  B.washer = (p, s, q) => {
+    const d = Math.max(0.002, num(s[0], 0.012)), kind = q.kind || 'flat', M = q.material || 'steel', g = new THREE.Group();
+    if (kind === 'spring' || kind === 'split' || kind === 'lock') {
+      const rm = 0.78 * d, t = 0.25 * d, pts = []; for (let i = 0; i <= 60; i++) { const a = (i / 60) * TAU * 0.94; pts.push(v3(rm * Math.sin(a), -t / 2 + t * (i / 60), rm * Math.cos(a))); }
+      g.add(mesh(sweep(pts, t * 0.55, 8), M, 'split spring washer'));
+    } else g.add(mesh(ringGeo(num(q.od, 2 * d) / 2, 0.54 * d, num(q.thickness, 0.18 * d)), M, 'flat washer'));
+    return { g, subLabels: [{ local: v3(d, 0.2 * d, 0), text: (kind === 'flat' ? 'flat washer for M' : 'spring washer for M') + pFmt(d) }] };
+  };
+
+  // ---------- belt conveyor: head (drive) pulley at +x, tail at -x, top of the belt at y = 0, floor at y = -height ----------
+  B.conveyor = (p, s, q) => {
+    const L = Math.max(1, num(s[0], 6)), W = Math.max(0.15, num(s[1], 0.8)), H = Math.max(0.2, num(s[2], 0.9)), inc = (num(q.incline, 0) * Math.PI) / 180;
+    const load = q.load === undefined ? 'boxes' : String(q.load), bulk = /bulk|ore|coal|sand|grain|pellet|dri|scrap|lump|stone/i.test(load), none = /none|empty|no/i.test(load);
+    const trough = (num(q.trough, bulk ? 30 : 0) * Math.PI) / 180, Dp = bulk ? Math.min(0.9, Math.max(0.25, 0.5 * W)) : Math.min(0.32, Math.max(0.1, 0.22 * W)), rp = Dp / 2, Di = bulk ? 0.133 : 0.06, t = bulk ? 0.012 : 0.006, M = q.material || 'struct';
+    const g = new THREE.Group(), sub = [], pieces = [], anims = [], solid = [], mports = {};
+    const deck = new THREE.Group(); deck.name = 'conveyor (belt, pulleys, idlers)'; deck.rotation.z = inc; g.add(deck);
+    const xt = -L / 2 + rp, xh = L / 2 - rp, yc = -(rp + t), Lr = xh - xt, lc = trough > 0 ? W * 0.38 : W, lw = (W - lc) / 2;
+    // belt: top run (troughed: centre + two wings), return run, wraps round the pulleys
+    const beltG = new THREE.Group(); beltG.name = 'belt'; deck.add(beltG);
+    beltG.add(put(box(Lr, t, lc, 'belt', 'belt (carrying run)'), (xt + xh) / 2, -t / 2, 0));
+    if (trough > 0) [-1, 1].forEach((sg) => { const w = box(Lr, t, lw, 'belt', 'belt wing'); w.rotation.x = -sg * trough; w.position.set((xt + xh) / 2, -t / 2 + Math.sin(trough) * lw / 2, sg * (lc / 2 + Math.cos(trough) * lw / 2)); beltG.add(w); });
+    beltG.add(put(box(Lr, t, W, 'belt', 'belt (return run)'), (xt + xh) / 2, yc - rp - t / 2, 0));
+    [[xh, 0], [xt, Math.PI]].forEach(([x, ph]) => { const sg = shellGeo([[-W / 2, rp + t, rp], [W / 2, rp + t, rp]], ph, Math.PI, 28).body; sg.rotateX(Math.PI / 2); const m = mesh(sg, 'belt', 'belt round the pulley'); m.position.set(x, yc, 0); beltG.add(m); });
+    // pulleys (turning about z)
+    const pul = (x, name, big) => { const n = new THREE.Group(); n.name = name + ' (turning)'; n.position.set(x, yc, 0); deck.add(n); n.add(cyl(rp, W * 1.06, 'z', big ? 'dark' : 'steel', name, 32)); [-1, 1].forEach((sg) => { n.add(put(cyl(rp * 0.6, 0.012, 'z', 'yellow', 'end disc'), 0, 0, sg * (W * 0.53 + 0.006))); n.add(put(box(rp * 1.1, rp * 0.14, 0.014, 'dark', 'end-disc marker'), 0, 0, sg * (W * 0.53 + 0.012))); }); n.add(cyl(Math.max(0.02, rp * 0.22), W + 0.5, 'z', 'steel', 'pulley shaft')); [-1, 1].forEach((sg) => deck.add(put(box(rp * 0.9, rp * 0.7, 0.12, 'dark', 'bearing block'), x, yc, sg * (W / 2 + 0.2)))); solid.push(n); return n; };
+    const head = pul(xh, 'head (drive) pulley', true), tail = pul(xt, 'tail pulley', false);
+    // idlers
+    const idl = new THREE.Group(); idl.name = 'idlers'; deck.add(idl);
+    const spC = bulk ? 1.2 : 0.5, nC = Math.max(1, Math.floor((Lr - 0.3) / spC)), rI = Di / 2;
+    for (let i = 0; i < nC; i++) {
+      const x = xt + 0.15 + ((i + 0.5) * (Lr - 0.3)) / nC;
+      idl.add(put(cyl(rI, lc * 0.95, 'z', 'steel', 'carrying idler', 16), x, -t - rI, 0));
+      if (trough > 0) [-1, 1].forEach((sg) => { const c = cyl(rI, lw * 0.95, 'z', 'steel', 'wing idler', 16); c.rotation.x = -sg * trough; const mid = v3(x, -t / 2 + Math.sin(trough) * lw / 2, sg * (lc / 2 + Math.cos(trough) * lw / 2)), nrm = v3(0, Math.cos(trough), -sg * Math.sin(trough)); c.position.copy(mid.addScaledVector(nrm, -(t / 2 + rI))); idl.add(c); });
+      idl.add(put(box(0.05, 0.04, W * 1.12, M, 'idler frame'), x, -t - Di - 0.03, 0));
+    }
+    const nR = Math.max(1, Math.floor(Lr / 3)); for (let i = 0; i < nR; i++) { const x = xt + ((i + 0.5) * Lr) / nR; idl.add(put(cyl(rI, W * 0.95, 'z', 'steel', 'return idler', 16), x, yc - rp - t - rI, 0)); }
+    // stringers and legs
+    [-1, 1].forEach((sg) => deck.add(put(box(L - 0.05, Math.max(0.1, Di + 0.06), 0.05, M, 'stringer'), 0, -t - Di - 0.05, sg * (W / 2 + 0.12))));
+    const nL = Math.max(2, Math.ceil(L / 2.5) + 1);
+    for (let i = 0; i < nL; i++) {
+      const xd = -L / 2 + 0.3 + (i * (L - 0.6)) / (nL - 1), top = v3(xd, -t - Di - 0.1, 0).applyAxisAngle(v3(0, 0, 1), inc), hgt = top.y + H;
+      if (hgt < 0.15) continue;
+      [-1, 1].forEach((sg) => g.add(put(box(0.06, hgt, 0.06, M, 'leg'), top.x, top.y - hgt / 2, sg * (W / 2 + 0.12))));
+      g.add(put(box(0.04, 0.04, W + 0.24, M, 'leg brace'), top.x, top.y - hgt * 0.6, 0));
+    }
+    if (bulk) [-1, 1].forEach((sg) => deck.add(put(box(Math.min(2, Lr * 0.35), 0.3, 0.012, 'struct', 'skirt board'), xt + Math.min(1, Lr * 0.18) + 0.2, 0.15, sg * W * 0.32)));
+    // drive: shaft-mounted gearbox + motor on the +z side of the head pulley
+    const drive = new THREE.Group(); drive.name = 'drive (motor + gearbox)'; drive.position.set(xh, yc, W / 2 + 0.33); deck.add(drive);
+    const gb = Math.max(0.22, Dp * 0.75); drive.add(box(gb, gb, gb * 0.7, 'pump', 'gearbox')); drive.add(put(cyl(0.06, 0.35, 'z', 'steel', 'output shaft'), 0, 0, -0.18));
+    const mot = B.motor(p, [], { kw: num(q.kw, bulk ? 11 : 1.5) }), mb = new THREE.Box3().setFromObject(mot.g); mot.g.position.set(-gb / 2 - mb.max.x - 0.02, gb * 0.15, 0); drive.add(mot.g);
+    pieces.push({ node: drive, off: v3(0, 0, 0.8) });
+    // load and belt marks ride round in the running animation
+    const marks = [], loadObjs = [];
+    const loopPts = []; { const R = rp + t / 2; loopPts.push(v3(xt, -t / 2, 0)); for (let k = 0; k <= 16; k++) { const a = Math.PI / 2 - (k / 16) * Math.PI; loopPts.push(v3(xh + R * Math.cos(a), yc + R * Math.sin(a), 0)); } for (let k = 0; k <= 16; k++) { const a = -Math.PI / 2 - (k / 16) * Math.PI; loopPts.push(v3(xt + R * Math.cos(a), yc + R * Math.sin(a), 0)); } }
+    const loop = polyPath(loopPts), Tr = runT(), vWant = num(q.speed, bulk ? 1.0 : 0.4), mTurn = Math.max(1, Math.round((vWant * Tr) / (Math.PI * Dp))), dPerT = mTurn * Math.PI * Dp;
+    const kM = Math.max(1, Math.ceil(dPerT / 0.6)), nMk = Math.max(4, Math.round(loop.L / (dPerT / kM))), mkG = new THREE.BoxGeometry(0.04, t * 1.5, lc * 0.92);
+    for (let j = 0; j < nMk; j++) { const o = new THREE.Mesh(mkG, mat('white')); o.name = 'belt marking'; beltG.add(o); marks.push(o); }
+    const shiftM = Math.max(1, Math.round((dPerT * nMk) / loop.L));
+    rideStart(marks, loop, true, true, 0);
+    let topPath = null, shiftL = 0;
+    if (!none) {
+      const x0 = xt + 0.05, x1 = xh + rp * 0.2; topPath = polyPath([v3(x0, 0, 0), v3(x1, 0, 0)]);
+      const sp0 = bulk ? 0.12 : Math.max(0.35, Math.min(1.2, W * 0.9)), nI = Math.max(2, Math.round(topPath.L / sp0)); shiftL = Math.max(1, Math.round((dPerT * nI) / topPath.L));
+      const ld = new THREE.Group(); ld.name = bulk ? 'bulk load' : 'cartons'; deck.add(ld);
+      let seed = 11; const rr = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+      for (let j = 0; j < nI; j++) {
+        const o = new THREE.Group(); o.name = (bulk ? 'ore lumps ' : 'carton ') + (j + 1);
+        if (bulk) for (let k = 0; k < 3; k++) { const r = W * (0.035 + rr() * 0.03); const m = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 0), mat('ore')); m.position.set((rr() - 0.5) * 0.08, r * 0.8 + (k === 1 ? W * 0.03 : 0), (k - 1) * lc * 0.33); m.rotation.set(rr() * 3, rr() * 3, 0); o.add(m); }
+        else { const bx = Math.min(0.45, W * 0.55), by = bx * 0.65, bz = W * 0.6; o.add(put(box(bx, by, bz, 'carton', 'carton'), 0, by / 2, 0)); o.add(put(box(bx * 1.002, by * 0.08, 0.05, 'yellow', 'tape'), 0, by, 0)); }
+        ld.add(o); loadObjs.push(o); solid.push(o);
+      }
+      rideStart(loadObjs, topPath, false, false, 0.3);
+    }
+    anims.push({ clip: 'run', make: (T) => [turnTrack(head, v3(0, 0, 1), -mTurn, T), turnTrack(tail, v3(0, 0, 1), -mTurn, T)].concat(rideTracks(marks, loop, true, shiftM, T, true, 0), topPath ? rideTracks(loadObjs, topPath, false, shiftL, T, false, 0.3) : []) });
+    const wpt = (x, y, z) => v3(x, y, z).applyAxisAngle(v3(0, 0, 1), inc);
+    mports.feed = { pos: wpt(xt + 0.6, 0.5, 0), dir: v3(0, 1, 0) }; mports.discharge = { pos: wpt(xh + rp + 0.15, yc, 0), dir: v3(1, 0, 0).applyAxisAngle(v3(0, 0, 1), inc) };
+    lab(sub, wpt(xh, yc + rp + 0.25, -W * 0.3), 'head (drive) pulley', null); lab(sub, wpt(xt, yc + rp + 0.25, -W * 0.3), 'tail pulley', null);
+    lab(sub, wpt(xt + Lr * 0.35, -t - Di - 0.02, -W * 0.55), bulk ? 'troughed carrying idlers' : 'carrying rollers', null); lab(sub, wpt(xt + Lr * 0.6, yc - rp - 0.12, -W * 0.55), 'return idlers', null);
+    lab(sub, wpt(xh - 0.4, 0.5, W / 2 + 0.33), 'drive: motor + gearbox', null); lab(sub, wpt(xt + Lr * 0.5, 0.12, W * 0.55), 'belt', null);
+    return { g, subLabels: sub, pieces, anims, solid, mports, rotors: mot.rotors, turns: num(q.turns, 4) };
+  };
+
+  // ---------- belt or chain drive: shafts along z, driver at -x, driven at +x ----------
+  B.belt = (p, s, q) => {
+    const C = Math.max(0.05, num(s[0], 0.6)), D1 = Math.max(0.02, num(s[1], 0.15)), D2 = Math.max(0.02, num(s[2], D1 * 2)), r1 = D1 / 2, r2 = D2 / 2, kind = ['v_belt', 'flat', 'timing', 'chain'].includes(q.kind) ? q.kind : 'v_belt';
+    const chain = kind === 'chain', nb = chain ? 1 : Math.max(1, Math.min(8, Math.round(num(q.grooves, kind === 'v_belt' ? 2 : 1)))), bw = kind === 'v_belt' ? Math.max(0.008, Math.min(0.022, D1 * 0.09)) : chain ? Math.max(0.006, D1 * 0.06) : Math.max(0.015, num(q.width, D1 * 0.4)), gap = bw * 0.4;
+    const Wp = nb * bw + (nb - 1) * gap + bw * 0.8, x1 = -C / 2, x2 = C / 2, sb = Math.max(-0.95, Math.min(0.95, (r2 - r1) / C)), beta = Math.asin(sb);
+    const g = new THREE.Group(), sub = [], anims = [], solid = [], mports = {}, pitchCh = [0.00635, 0.008, 0.009525, 0.0127, 0.015875, 0.01905, 0.0254, 0.03175, 0.0381, 0.0508].reduce((a, c) => (Math.abs(c - D1 * 0.12) < Math.abs(a - D1 * 0.12) ? c : a));
+    const off = kind === 'v_belt' ? -bw * 0.15 : chain ? 0 : bw * 0.04, th = kind === 'v_belt' ? bw * 0.45 : Math.max(0.002, bw * 0.08);
+    const loopAt = (R1, R2) => { const pts = [], aT = Math.PI / 2 + beta; for (let k = 0; k <= 40; k++) { const a = aT - (k / 40) * (Math.PI + 2 * beta); pts.push(v3(x2 + R2 * Math.cos(a), R2 * Math.sin(a), 0)); } for (let k = 0; k <= 30; k++) { const a = -aT - (k / 30) * (Math.PI - 2 * beta); pts.push(v3(x1 + R1 * Math.cos(a), R1 * Math.sin(a), 0)); } pts.push(pts[0].clone()); return pts; };
+    const lp = loopAt(r1 + off, r2 + off), path = polyPath(lp);
+    // pulleys / sprockets (turning about z)
+    const wheel = (x, r, name) => {
+      const n = new THREE.Group(); n.name = name + ' (turning)'; n.position.x = x; g.add(n); solid.push(n);
+      if (chain) { n.add(cyl(r * 0.92, bw * 0.9, 'z', 'steel', name, 36)); const z = Math.max(9, Math.round((TAU * r) / pitchCh)); const tg = []; for (let k = 0; k < z; k++) { const b = new THREE.BoxGeometry(pitchCh * 0.45, r * 0.16, bw * 0.85); b.translate(0, r * 0.95, 0); b.rotateZ((k / z) * TAU); tg.push(b); } n.add(mesh(merge(tg), 'steel', 'teeth (' + z + ')')); n.userData.teeth = z; }
+      else {
+        n.add(cyl(r, Wp, 'z', 'dark', name + ' rim', 40));
+        if (kind === 'v_belt') for (let k = 0; k < nb; k++) { const z = -Wp / 2 + bw * 0.4 + bw / 2 + k * (bw + gap); const gr = new THREE.Mesh(new THREE.TorusGeometry(r - bw * 0.1, bw * 0.38, 6, 40), mat('belt')); gr.position.z = z; gr.name = 'groove'; n.add(gr); }
+        if (kind === 'timing') { const z = Math.max(12, Math.round((TAU * r) / 0.008)); const tg = []; for (let k = 0; k < z; k++) { const b = new THREE.BoxGeometry(0.004, 0.003, Wp); b.translate(0, r + 0.001, 0); b.rotateZ((k / z) * TAU); tg.push(b); } n.add(mesh(merge(tg), 'dark', 'pulley teeth')); }
+      }
+      n.add(cyl(r * 0.3, Wp * 1.25, 'z', 'steel', 'hub', 24));
+      for (let k = 0; k < 4; k++) { const a = (k / 4) * TAU, h = cyl(r * 0.16, Wp * 1.02 + 0.002, 'z', 'yellow', 'web hole', 16); h.position.set(r * 0.58 * Math.cos(a), r * 0.58 * Math.sin(a), 0); n.add(h); }
+      g.add(put(cyl(Math.max(0.008, r * 0.12), Wp * 3, 'z', 'steel', 'shaft'), x, 0, 0));
+      return n;
+    };
+    const w1 = wheel(x1, r1, chain ? 'driver sprocket' : 'driver pulley'), w2 = wheel(x2, r2, chain ? 'driven sprocket' : 'driven pulley');
+    // belt strands / chain
+    const movers = []; let nMv = 0;
+    const turnsD = (() => { const ratio = r1 / r2; for (let m = 2; m <= 8; m++) if (Math.abs(m * ratio - Math.round(m * ratio)) < 0.06) return m; return 4; })(), Tr = runT(), dPerT = turnsD * TAU * (r1 + off);
+    if (chain) {
+      nMv = Math.max(8, Math.round(path.L / pitchCh)); const lg = new THREE.Group(); lg.name = 'roller chain'; g.add(lg);
+      const plate = new THREE.BoxGeometry(pitchCh * 1.2, pitchCh * 0.5, bw * 0.1), roll = new THREE.CylinderGeometry(pitchCh * 0.3, pitchCh * 0.3, bw * 1.15, 10); roll.rotateX(Math.PI / 2);
+      for (let j = 0; j < nMv; j++) { const o = new THREE.Group(); o.name = 'chain link ' + (j + 1); [-1, 1].forEach((sg) => { const m = new THREE.Mesh(plate, mat(j % 2 ? 'steel' : 'dark')); m.position.z = sg * bw * 0.55; o.add(m); }); o.add(new THREE.Mesh(roll, mat('steel'))); lg.add(o); movers.push(o); }
+    } else {
+      for (let k = 0; k < nb; k++) {
+        const z = -Wp / 2 + bw * 0.4 + bw / 2 + k * (bw + gap), pts = lp.map((v) => v.clone().setZ(z));
+        if (kind === 'v_belt') g.add(mesh(sweep(pts, th, 8, false), 'belt', 'V-belt'));
+        else { const sg = []; for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1], len = a.distanceTo(b); if (len < 1e-6) continue; const bx = new THREE.BoxGeometry(len * 1.02, th * 2, bw); const ang = Math.atan2(b.y - a.y, b.x - a.x); bx.rotateZ(ang); bx.translate((a.x + b.x) / 2, (a.y + b.y) / 2, z); sg.push(bx); } g.add(mesh(merge(sg), 'belt', kind === 'timing' ? 'timing belt' : 'flat belt')); }
+      }
+      nMv = Math.max(6, Math.min(40, Math.round(path.L / 0.12))); const mg = new THREE.BoxGeometry(0.012, th * 2.6, Math.min(Wp, nb * (bw + gap)) * 0.95);
+      for (let j = 0; j < nMv; j++) { const o = new THREE.Mesh(mg, mat('yellow')); o.name = 'belt marking'; g.add(o); movers.push(o); }
+    }
+    const shift = Math.max(1, Math.round((dPerT * nMv) / path.L));
+    rideStart(movers, path, true, true, 0);
+    anims.push({ clip: 'run', make: (T) => [turnTrack(w1, v3(0, 0, 1), -turnsD, T), turnTrack(w2, v3(0, 0, 1), -turnsD * (r1 + off) / (r2 + off), T)].concat(rideTracks(movers, path, true, shift, T, true, 0)) });
+    if (q.guard) { const gd = box(C + D1 / 2 + D2 / 2 + 0.1, Math.max(D1, D2) + 0.1, Wp * 2.2, 'glass', 'belt guard (see-through)'); gd.position.x = (r2 - r1) / 4; g.add(gd); }
+    mports.driver = { pos: v3(x1, 0, Wp * 1.5), dir: v3(0, 0, 1) }; mports.driven = { pos: v3(x2, 0, Wp * 1.5), dir: v3(0, 0, 1) };
+    const nm = { v_belt: nb + ' × V-belt', flat: 'flat belt', timing: 'timing (toothed) belt', chain: 'roller chain, pitch ' + pFmt(pitchCh) + ' mm' }[kind];
+    lab(sub, v3(x1, r1 + 0.05, 0), (chain ? 'driver sprocket' : 'driver pulley') + ' Ø' + pFmt(D1) + ' mm', null); lab(sub, v3(x2, r2 + 0.05, 0), (chain ? 'driven sprocket' : 'driven pulley') + ' Ø' + pFmt(D2) + ' mm', null);
+    lab(sub, v3(0, -Math.max(r1, r2) - 0.06, 0), nm + ' · speed ratio 1 : ' + (D2 / D1).toFixed(2), null);
+    return { g, subLabels: sub, anims, solid, mports };
+  };
+
+  // ---------- in-line valve: flow along x (ports in = -x, out = +x), stem up +y ----------
+  P2G.VALVE_KINDS = ['gate', 'globe', 'ball', 'butterfly', 'check', 'control'];
+  B.valve = (p, s, q) => {
+    const D = Math.max(0.01, num(s[0], 0.1)), kind = P2G.VALVE_KINDS.includes(q.kind) ? q.kind : 'gate', M = q.material || 'valve';
+    const quarter = kind === 'ball' || kind === 'butterfly', op = q.operator || (kind === 'check' ? 'none' : kind === 'control' ? 'actuator' : kind === 'ball' ? (D <= 0.1 ? 'lever' : 'gear') : kind === 'butterfly' ? (D <= 0.15 ? 'lever' : 'gear') : 'handwheel');
+    const FF = { gate: [1.2, 0.1], globe: [1.6, 0.13], ball: [1.2, 0.1], butterfly: [0.25, 0.025], check: [1.6, 0.13], control: [1.6, 0.13] }[kind], F = num(q.length, FF[0] * D + FF[1]);
+    const Df = 1.25 * D + 0.09, tf = 0.08 * D + 0.012, nBolt = D < 0.06 ? 4 : D < 0.2 ? 8 : D < 0.45 ? 12 : 16, bcd = Df - 0.025 - 0.07 * D, db = 0.012 + 0.04 * D;
+    const g = new THREE.Group(), sub = [], anims = [], solid = [], mports = {}, open0 = num(q.open, 1) >= 0.5;
+    const bodyG = new THREE.Group(); bodyG.name = kind + ' valve body'; g.add(bodyG);
+    // ends: flanges + studs (wafer butterfly: through-studs only)
+    const studs = [];
+    if (kind === 'butterfly') { bodyG.add(shellX([[-F / 2, Df / 2 * 0.82, D / 2], [F / 2, Df / 2 * 0.82, D / 2]], 'all', M, 'wafer body')); for (let k = 0; k < nBolt; k++) { const a = ((k + 0.5) / nBolt) * TAU, c = new THREE.CylinderGeometry(db / 2, db / 2, F + 0.08, 8); c.rotateZ(Math.PI / 2); c.translate(0, (bcd / 2) * Math.cos(a), (bcd / 2) * Math.sin(a)); studs.push(c); } }
+    else [-1, 1].forEach((sg) => { const x = sg * (F / 2 - tf / 2); bodyG.add(cylX(Df / 2, tf, x, M, 'end flange', 36)); for (let k = 0; k < nBolt; k++) { const a = ((k + 0.5) / nBolt) * TAU, c = new THREE.CylinderGeometry(db / 2, db / 2, tf + 0.03, 8); c.rotateZ(Math.PI / 2); c.translate(x + sg * 0.008, (bcd / 2) * Math.cos(a), (bcd / 2) * Math.sin(a)); studs.push(c); const n = hexGeo(db * 1.6, db * 0.9); n.rotateZ(Math.PI / 2); n.translate(x - sg * (tf / 2 + db * 0.45), (bcd / 2) * Math.cos(a), (bcd / 2) * Math.sin(a)); studs.push(n); } });
+    if (studs.length) bodyG.add(mesh(merge(studs), 'dark', 'flange bolts'));
+    const run = (r, len) => bodyG.add(cylX(r, len, 0, M, 'body run', 32));
+    let stemTop = 0.9 * D, linear = null, qturn = null;
+    const yoke = (y0, y1) => { [-1, 1].forEach((sg) => bodyG.add(put(box(0.07 * D + 0.006, y1 - y0, 0.12 * D + 0.01, M, 'yoke'), sg * (0.32 * D + 0.02), (y0 + y1) / 2, 0))); bodyG.add(put(cyl(0.12 * D + 0.012, 0.08 * D + 0.01, 'y', M, 'yoke bushing'), 0, y1, 0)); };
+    if (kind === 'gate' || kind === 'globe' || kind === 'check' || kind === 'control') {
+      run(kind === 'gate' ? 0.6 * D : 0.62 * D, F - 2 * tf + 0.002);
+      if (kind === 'gate') { bodyG.add(put(cyl(0.58 * D, 1.4 * D, 'y', M, 'body (gate chamber)', 32), 0, 0.15 * D, 0)); bodyG.add(put(new THREE.Mesh(new THREE.SphereGeometry(0.58 * D, 24, 10, 0, TAU, Math.PI / 2, Math.PI / 2), mat(M)), 0, -0.55 * D, 0)); }
+      else { const sp = new THREE.Mesh(new THREE.SphereGeometry(D * 0.95, 32, 20), mat(M)); sp.scale.set(1.1, 0.95, 0.9); sp.name = 'globe body'; bodyG.add(sp); }
+      const yb = kind === 'gate' ? 0.85 * D : 0.82 * D;
+      bodyG.add(put(cyl(0.66 * D, 0.07 * D + 0.006, 'y', M, kind === 'check' ? 'bolted cover' : 'bonnet flange', 32), 0, yb, 0));
+      if (kind === 'check') {
+        const hinge = new THREE.Group(); hinge.name = 'swing disc (opens with the flow)'; hinge.position.set(-0.32 * D, 0.42 * D, 0); g.add(hinge); solid.push(hinge);
+        hinge.add(put(box(0.1 * D, 0.5 * D, 0.1 * D, 'steel', 'hinge arm'), 0.06 * D, -0.25 * D, 0)); hinge.add(put(cylX(0.44 * D, 0.08 * D, 0, 'steel', 'disc'), 0.12 * D, -0.44 * D, 0)); hinge.add(cyl(0.04 * D, 0.6 * D, 'z', 'steel', 'hinge pin'));
+        anims.push(cycleAnim([{ node: hinge, rot: [v3(0, 0, 1), (65 * Math.PI) / 180] }]));
+        const ar = new THREE.Group(); ar.name = 'flow arrow (cast on the body)'; ar.add(put(box(0.6 * D, 0.06 * D, 0.01, 'yellow', 'arrow'), -0.05 * D, 0, 0)); const cone = new THREE.Mesh(new THREE.ConeGeometry(0.09 * D, 0.18 * D, 3), mat('yellow')); cone.rotation.z = -Math.PI / 2; cone.position.x = 0.32 * D; ar.add(cone); ar.position.set(0, -0.1 * D, 0.86 * D); bodyG.add(ar);
+        lab(sub, v3(0, yb + 0.15 * D, 0), 'swing check valve — flow only one way', null);
+      } else {
+        bodyG.add(put(cyl(0.38 * D, 0.55 * D, 'y', M, 'bonnet', 28), 0, yb + 0.3 * D, 0)); bodyG.add(put(cyl(0.2 * D, 0.2 * D, 'y', 'steel', 'packing gland'), 0, yb + 0.66 * D, 0));
+        const yy0 = yb + 0.76 * D, yy1 = yy0 + (kind === 'gate' ? 1.0 : 0.75) * D; yoke(yy0, yy1); stemTop = yy1;
+        linear = new THREE.Group(); linear.name = 'stem + ' + (kind === 'gate' ? 'gate wedge' : 'plug') + ' (moves up and down)'; g.add(linear); solid.push(linear);
+        const stroke = kind === 'gate' ? 1.0 * D : 0.3 * D;
+        linear.add(put(cyl(0.05 * D + 0.004, yy1 + 0.4 * D, 'y', 'steel', 'stem'), 0, (yy1 + 0.4 * D) / 2 - 0.1 * D, 0));
+        if (kind === 'gate') linear.add(put(box(0.18 * D, 1.1 * D, 1.04 * D, 'steel', 'gate (wedge)'), 0, 0, 0));
+        else linear.add(put(cyl(0.36 * D, 0.16 * D, 'y', 'steel', 'plug (disc)'), 0, 0.02 * D, 0));
+        if (open0) linear.position.y = stroke;
+        linear.userData.stroke = stroke;
+        lab(sub, v3(0.4 * D, yb + 0.3 * D, 0.4 * D), 'bonnet', null); lab(sub, v3(0.32 * D + 0.04, (yy0 + yy1) / 2, 0.1 * D), 'yoke + rising stem', null);
+        lab(sub, v3(0, -0.2 * D, 0.62 * D), kind === 'gate' ? 'gate wedge (inside)' : kind === 'control' ? 'plug + seat (inside, throttles the flow)' : 'disc + seat (inside)', null);
+      }
+    } else if (kind === 'ball') {
+      run(0.62 * D, F - 2 * tf + 0.002); const bb = new THREE.Mesh(new THREE.SphereGeometry(0.9 * D, 32, 20), mat(M)); bb.scale.set(1.15, 0.95, 0.95); bb.name = 'ball valve body'; bodyG.add(bb);
+      bodyG.add(put(cyl(0.16 * D + 0.006, 0.35 * D, 'y', M, 'stem neck'), 0, 0.95 * D, 0)); stemTop = 1.12 * D;
+      qturn = new THREE.Group(); qturn.name = 'ball + stem (quarter turn)'; g.add(qturn); solid.push(qturn);
+      qturn.add(new THREE.Mesh(new THREE.SphereGeometry(0.72 * D, 28, 18), mat('steel'))); qturn.add(cylX(0.5 * D, 1.46 * D, 0, 'dark', 'bore through the ball', 24)); qturn.add(put(cyl(0.07 * D + 0.004, 0.6 * D, 'y', 'steel', 'stem'), 0, 0.85 * D, 0));
+      lab(sub, v3(0, -0.1 * D, 0.95 * D), 'ball with a bore (inside)', null);
+    } else if (kind === 'butterfly') {
+      const top = Df / 2 * 0.82; bodyG.add(put(cyl(0.16 * D + 0.01, 0.3 * D + 0.03, 'y', M, 'neck'), 0, top + 0.15 * D + 0.015, 0)); bodyG.add(put(box(0.3 * D + 0.04, 0.03, 0.3 * D + 0.04, M, 'top plate'), 0, top + 0.3 * D + 0.03, 0)); stemTop = top + 0.3 * D + 0.045;
+      qturn = new THREE.Group(); qturn.name = 'disc + stem (quarter turn)'; g.add(qturn); solid.push(qturn);
+      const dk = cyl(D * 0.49, 0.1 * D, 'z', 'steel', 'disc', 32); qturn.add(dk); qturn.add(put(cyl(0.05 * D + 0.004, top * 2 + 0.3 * D, 'y', 'steel', 'stem'), 0, 0.15 * D, 0));
+      lab(sub, v3(0, D * 0.2, Df / 2), 'disc turns 90° in the flow', null);
+    }
+    // operator
+    const opG = new THREE.Group(); opG.name = 'operator: ' + op; g.add(opG); let wheelNode = null;
+    if (op === 'handwheel' || (op === 'gear' && !quarter)) {
+      wheelNode = new THREE.Group(); wheelNode.name = 'handwheel (turning)'; wheelNode.position.y = stemTop + 0.06 * D + 0.01; opG.add(wheelNode);
+      const R = 0.6 * D + 0.065, rim = new THREE.Mesh(new THREE.TorusGeometry(R, R * 0.07, 8, 40), mat('red')); rim.rotation.x = Math.PI / 2; rim.name = 'handwheel rim'; wheelNode.add(rim);
+      for (let k = 0; k < 3; k++) { const sp = box(R * 2, R * 0.07, R * 0.12, 'red', 'spoke'); sp.rotation.y = (k * Math.PI) / 3; wheelNode.add(sp); } wheelNode.add(cyl(R * 0.18, R * 0.25, 'y', 'red', 'wheel hub'));
+      lab(sub, v3(R, stemTop + 0.1 * D, 0), 'handwheel', null);
+    } else if (op === 'lever') {
+      const Ll = Math.max(0.15, 2.6 * D); wheelNode = new THREE.Group(); wheelNode.name = 'lever (turning)'; wheelNode.position.y = stemTop; opG.add(wheelNode);
+      wheelNode.add(put(box(Ll, 0.012 + 0.04 * D, 0.03 + 0.08 * D, 'steel', 'lever'), Ll / 2 - 0.15 * D, 0.01, 0)); wheelNode.add(put(box(Ll * 0.35, 0.03 + 0.06 * D, 0.045 + 0.1 * D, 'red', 'lever grip'), Ll * 0.8 - 0.15 * D, 0.01, 0));
+      lab(sub, v3(Ll * 0.6, stemTop + 0.05, 0), 'lever: along the pipe = open', null);
+    } else if (op === 'gear') {
+      const gb = 0.35 * D + 0.08; opG.add(put(box(gb, gb * 0.7, gb, 'pump', 'gearbox'), 0, stemTop + gb * 0.35, 0));
+      wheelNode = new THREE.Group(); wheelNode.name = 'gearbox handwheel (turning)'; wheelNode.position.set(0, stemTop + gb * 0.35, gb / 2 + 0.05); opG.add(wheelNode);
+      const R = 0.25 * D + 0.07, rim = new THREE.Mesh(new THREE.TorusGeometry(R, R * 0.08, 8, 32), mat('red')); rim.name = 'handwheel rim'; wheelNode.add(rim); for (let k = 0; k < 3; k++) { const sp = box(R * 2, R * 0.08, R * 0.12, 'red', 'spoke'); sp.rotation.z = (k * Math.PI) / 3; wheelNode.add(sp); }
+      lab(sub, v3(0, stemTop + gb * 0.8, 0), 'worm gearbox', null);
+    } else if (op === 'actuator') {
+      if (quarter) { const w = 0.9 * D + 0.12; opG.add(put(box(0.04, 0.12 * D + 0.04, 0.04, M, 'bracket'), 0, stemTop + 0.06 * D + 0.02, 0)); opG.add(put(box(w, 0.35 * D + 0.08, 0.4 * D + 0.09, 'pump', 'rack-and-pinion actuator'), 0, stemTop + 0.12 * D + 0.04 + (0.35 * D + 0.08) / 2, 0)); [-1, 1].forEach((sg) => opG.add(put(box(0.02, 0.37 * D + 0.09, 0.42 * D + 0.1, 'steel', 'end cap'), sg * w / 2, stemTop + 0.12 * D + 0.04 + (0.35 * D + 0.08) / 2, 0)));
+        wheelNode = new THREE.Group(); wheelNode.name = 'position indicator (turning)'; wheelNode.position.y = stemTop + 0.47 * D + 0.13; opG.add(wheelNode); wheelNode.add(put(box(0.2 * D + 0.04, 0.015, 0.03, 'yellow', 'indicator pointer'), 0, 0.008, 0)); lab(sub, v3(0, stemTop + 0.5 * D + 0.15, 0), 'pneumatic actuator', null); }
+      else { const R = Math.max(0.12, 0.9 * D), yA = stemTop + 0.35 * R + 0.01; const dome = new THREE.Mesh(new THREE.SphereGeometry(R, 28, 10, 0, TAU, 0, Math.PI / 2), mat('pump')); dome.position.y = yA; dome.name = 'diaphragm housing (top)'; opG.add(dome); const lower = new THREE.Mesh(new THREE.SphereGeometry(R, 28, 10, 0, TAU, Math.PI / 2, Math.PI / 2), mat('pump')); lower.scale.y = 0.35; lower.position.y = yA; lower.name = 'diaphragm housing (bottom)'; opG.add(lower); opG.add(put(cyl(R * 1.04, 0.02, 'y', 'steel', 'diaphragm flange'), 0, yA, 0)); opG.add(put(box(0.1, 0.12, 0.06, 'box', 'positioner'), 0.32 * D + 0.1, stemTop - 0.25 * D, 0.05)); lab(sub, v3(R, yA + R * 0.6, 0), 'diaphragm actuator (air pressure moves the stem)', null); lab(sub, v3(0.32 * D + 0.18, stemTop - 0.25 * D, 0.05), 'positioner', null); }
+    } else if (op === 'motor') {
+      const bx = 0.45 * D + 0.14; opG.add(put(box(bx, bx * 0.8, bx * 0.8, 'pump', 'motor operator (gearbox)'), 0, stemTop + bx * 0.4, 0)); opG.add(put(cylX(bx * 0.28, bx * 0.8, -bx * 0.85, 'motor', 'electric motor'), 0, stemTop + bx * 0.45, 0)); lab(sub, v3(0, stemTop + bx, 0), 'electric actuator (MOV)', null);
+    }
+    // the open–close cycle in the moving-parts animation
+    const sgn = open0 ? -1 : 1, list = [];
+    if (linear) { list.push({ node: linear, move: [v3(0, 1, 0), sgn * linear.userData.stroke] }); if (wheelNode && op !== 'actuator') list.push({ node: wheelNode, rot: [op === 'gear' ? v3(0, 0, 1) : v3(0, 1, 0), sgn * 4 * TAU] }); }
+    if (qturn) { list.push({ node: qturn, rot: [v3(0, 1, 0), sgn * Math.PI / 2] }); if (wheelNode) list.push({ node: wheelNode, rot: op === 'gear' ? [v3(0, 0, 1), sgn * 6 * TAU] : [v3(0, 1, 0), sgn * Math.PI / 2] }); }
+    if (list.length) anims.push(cycleAnim(list, 6));
+    if (qturn && !open0) qturn.rotation.y = Math.PI / 2;
+    if (qturn && !open0 && wheelNode && op !== 'gear') wheelNode.rotation.y = Math.PI / 2;
+    mports.in = { pos: v3(-F / 2, 0, 0), dir: v3(-1, 0, 0) }; mports.out = { pos: v3(F / 2, 0, 0), dir: v3(1, 0, 0) };
+    lab(sub, v3(-F / 2, Df / 2 + 0.02, 0), 'DN' + Math.round(D * 1000) + ' flanged end', null);
+    return { g, subLabels: sub, anims, solid, mports, path: [v3(-F / 2, 0, 0), v3(0, 0, 0), v3(F / 2, 0, 0)] };
+  };
+
+  // ---------- spark plug (M14 × 1.25, 19 mm reach, 16 mm hex; size = overall length): electrodes at the bottom ----------
+  B.spark_plug = (p, s, q) => {
+    const k = num(s[0], 0.075) / 0.079, u = (mm) => mm * 0.001 * k, g = new THREE.Group(), sub = [], y0 = 35;   // build in mm, centred on y = 35 mm
+    const Y = (mm) => u(mm - y0), part = (geo, m, name, y) => { const o = mesh(geo, m, name); o.position.y = Y(y); g.add(o); return o; };
+    part(new THREE.CylinderGeometry(u(6.1), u(6.1), u(19), 24), 'steel', 'thread core', 9.5);
+    const th = threadGeo(u(6.4), Y(0.5), Y(18.5), u(1.25), u(0.35)); g.add(mesh(th, 'steel', 'thread M14 × 1.25'));
+    part(ringGeo(u(10), u(7), u(1.5)), 'copper', 'sealing washer', 19.75);
+    part(new THREE.CylinderGeometry(u(8.5), u(8.5), u(1.5), 28), 'steel', 'shell seat', 21.25);
+    part(hexGeo(u(16), u(8.5)), 'steel', 'hex 16 mm', 26.25);
+    part(new THREE.CylinderGeometry(u(7), u(8.2), u(3), 28), 'steel', 'crimp', 32);
+    const prof = [[0, 33.5], [6.2, 33.5], [6.2, 38], [5.4, 39]]; for (let i = 0; i < 5; i++) { const yb = 40 + i * 3.6; prof.push([6.0, yb], [6.0, yb + 1.6], [5.4, yb + 2.2]); } prof.push([5.2, 59], [4.8, 61], [0, 61]);
+    const ins = new THREE.Mesh(new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(u(r), Y(y))), 28), mat('ceramic')); ins.name = 'ceramic insulator (ribbed)'; g.add(ins);
+    part(new THREE.CylinderGeometry(u(2), u(2), u(5), 16), 'steel', 'terminal stud', 63.5);
+    part(new THREE.CylinderGeometry(u(3.2), u(3.2), u(6), 20), 'steel', 'terminal nut', 69);
+    const gr = new THREE.Mesh(new THREE.TorusGeometry(u(3.2), u(0.5), 6, 20), mat('dark')); gr.rotation.x = Math.PI / 2; gr.position.y = Y(68.5); gr.name = 'terminal groove'; g.add(gr);
+    part(new THREE.CylinderGeometry(u(1.25), u(1.25), u(5.2), 16), 'steel', 'centre electrode', 0.4);
+    part(new THREE.CylinderGeometry(u(2.4), u(1.6), u(2), 16), 'ceramic', 'insulator nose', 0.5);
+    g.add(put(box(u(1.4), u(4.9), u(2.6), 'steel', 'ground electrode'), u(5.3), Y(-1.95), 0));
+    g.add(put(box(u(6.7), u(1.4), u(2.6), 'steel', 'ground electrode (bent under the tip)'), u(2.65), Y(-3.7), 0));
+    const sp = new THREE.Group(); sp.name = 'spark (flashes)'; sp.position.y = Y(-2.6); g.add(sp);
+    sp.add(cyl(u(0.3), u(0.8), 'y', 'spark', 'spark')); sp.add(new THREE.Mesh(new THREE.SphereGeometry(u(1.4), 12, 8), mat('combust')));
+    if (q.flash !== false) sp.scale.setScalar(1e-3);   // hidden until it flashes
+    const flashes = Math.max(1, Math.round(num(q.sparks, 6)));
+    const anims = q.flash === false ? [] : [{ clip: 'run', make: (T) => { const ts = [0], sv = [1e-3, 1e-3, 1e-3]; for (let i = 0; i < flashes; i++) { const tf = ((i + 0.5) / flashes) * T; [[tf - 0.02, 1e-3], [tf, 1], [tf + 0.05, 0.6], [tf + 0.12, 1e-3]].forEach(([t, v]) => { ts.push(t); sv.push(v, v, v); }); } ts.push(T); sv.push(1e-3, 1e-3, 1e-3); return [new THREE.VectorKeyframeTrack(sp.uuid + '.scale', ts, sv)]; } }];
+    [[u(9), Y(66), 'terminal (HT lead clips on here)'], [u(7), Y(50), 'ceramic insulator'], [u(10), Y(26), 'hex 16 mm (spark-plug socket)'], [u(11), Y(19.8), 'sealing washer'], [u(9), Y(10), 'thread M14 × 1.25, 19 mm reach'], [u(-5), Y(-0.5), 'centre electrode'], [u(8), Y(-3.5), 'ground electrode · gap about 0.8 mm']].forEach(([x, y, t]) => sub.push({ local: v3(x, y, 0), text: t }));
+    return { g, subLabels: sub, anims, sparkNode: sp, solid: [sp] };
+  };
+
+  // ---------- piston engine: crank along x, cylinders in a row along x, pistons move along y ----------
+  B.piston = (p, s, q) => {
+    const bore = Math.max(0.02, num(s[0], 0.086)), stroke = Math.max(0.01, num(s[1], bore)), r = stroke / 2, l = Math.max(r * 2.4, num(q.rod, stroke * 1.7)), n = Math.max(1, Math.min(8, Math.round(num(q.cylinders, 1))));
+    const four = num(q.strokes, 4) !== 2, diesel = /diesel|compression|ci\b/i.test(String(q.ignition || '')), cr = num(q.compression, diesel ? 17 : 10), pitch = bore * 1.28;
+    let turns = Math.max(1, Math.round(num(q.turns, 2))); if (four && turns % 2) turns += 1;
+    const g = new THREE.Group(), sub = [], pieces = [], anims = [], solid = [], mports = {};
+    const hp = 0.7 * bore, hTop = 0.42 * hp, clr = stroke / (cr - 1), yHead = r + l + hTop + clr, yLow = l - r - (hp - hTop) - 0.05 * bore, xs = [];
+    for (let i = 0; i < n; i++) xs.push((i - (n - 1) / 2) * pitch);
+    const Wb = n * pitch + 0.15 * bore, Db = bore * 1.45;
+    const block = piece(g, 'cylinder block (see-through)'); block.add(put(box(Wb, yHead - yLow, Db, 'ghostcase', 'cylinder block'), 0, (yHead + yLow) / 2, 0));
+    xs.forEach((x) => block.add(put(mesh(shellGeo([[yLow, bore / 2 + 0.06 * bore, bore / 2], [yHead, bore / 2 + 0.06 * bore, bore / 2]], 0, TAU, 32).body, 'glass', 'cylinder liner'), x, 0, 0)));
+    const head = piece(g, 'cylinder head (see-through)'); head.add(put(box(Wb, 0.55 * bore, Db * 1.05, 'ghostcase', 'cylinder head'), 0, yHead + 0.275 * bore, 0));
+    const pan = piece(g, 'crankcase + oil pan (see-through)'); const yPan = -r - 0.75 * bore; pan.add(put(box(Wb, yLow - yPan, Db * 1.15, 'ghostcase', 'crankcase'), 0, (yLow + yPan) / 2, 0));
+    pieces.push({ node: head, off: v3(0, 0.9 * bore, 0) }, { node: pan, off: v3(0, -0.8 * bore, 0) });
+    // crankshaft
+    const crank = new THREE.Group(); crank.name = 'crankshaft (turning)'; g.add(crank); solid.push(crank);
+    crank.add(cylX(0.22 * bore, Wb + 0.5 * bore, 0, 'steel', 'main journals', 24));
+    const FIRE = { 1: [0], 2: [0, 360], 3: [0, 240, 480], 4: [0, 540, 180, 360], 5: [0, 144, 576, 288, 432], 6: [0, 480, 240, 600, 120, 360], 7: [0, 103, 206, 309, 411, 514, 617], 8: [0, 180, 450, 630, 270, 90, 540, 360] };   // crank angle at which each cylinder fires (inline: 1-3-4-2, 1-5-3-6-2-4 …)
+    const cyc = xs.map((x, i) => (four ? FIRE[n][i] : (i * 360) / n)), psi = cyc.map((c) => ((c % 360) * Math.PI) / 180);
+    xs.forEach((x, i) => {
+      const th = new THREE.Group(); th.name = 'crank throw ' + (i + 1); th.position.x = x; th.rotation.x = psi[i]; crank.add(th);
+      [-1, 1].forEach((sg) => { th.add(put(box(0.1 * bore, r + 0.5 * bore, 0.5 * bore, 'steel', 'crank web'), sg * 0.22 * bore, (r - 0.5 * bore) / 2 + 0.1 * bore, 0)); th.add(put(box(0.1 * bore, 0.4 * bore, 0.7 * bore, 'dark', 'counterweight'), sg * 0.22 * bore, -0.42 * bore, 0)); });
+      th.add(put(cylX(0.18 * bore, 0.36 * bore, 0, 'steel', 'crankpin', 20), 0, r, 0));
+    });
+    const fly = new THREE.Group(); fly.name = 'flywheel'; fly.position.x = Wb / 2 + 0.3 * bore; crank.add(fly);
+    fly.add(cylX(1.05 * bore, 0.14 * bore, 0, 'dark', 'flywheel', 40)); for (let k = 0; k < 6; k++) { const a = (k / 6) * TAU, h = cylX(0.12 * bore, 0.15 * bore, 0, 'yellow', 'flywheel mark', 12); h.position.set(0, 0.7 * bore * Math.cos(a), 0.7 * bore * Math.sin(a)); fly.add(h); }
+    mports.crank = { pos: v3(Wb / 2 + 0.4 * bore, 0, 0), dir: v3(1, 0, 0) };
+    // pistons, rods, valves, spark / injector, combustion
+    const P = [], R = [], IV = [], EV = [], GL = [], SP = [], lift = 0.09 * bore;
+    xs.forEach((x, i) => {
+      const pn = new THREE.Group(); pn.name = 'piston ' + (i + 1); g.add(pn); solid.push(pn); P.push(pn);
+      pn.add(put(cyl(bore / 2 * 0.985, hp, 'y', 'alu', 'piston', 32), 0, hTop - hp / 2, 0));
+      [0.07, 0.13, 0.19].forEach((dy, k) => { const rg = new THREE.Mesh(new THREE.TorusGeometry(bore / 2 * 0.99, bore * 0.012, 6, 32), mat(k < 2 ? 'dark' : 'steel')); rg.rotation.x = Math.PI / 2; rg.position.y = hTop - dy * bore; rg.name = k < 2 ? 'compression ring' : 'oil ring'; pn.add(rg); });
+      pn.add(cylX(0.12 * bore, 0.8 * bore, 0, 'steel', 'gudgeon pin', 16));
+      const rn = new THREE.Group(); rn.name = 'connecting rod ' + (i + 1); g.add(rn); solid.push(rn); R.push(rn);
+      rn.add(put(box(0.1 * bore, l - 0.4 * bore, 0.16 * bore, 'steel', 'connecting rod'), 0, l / 2, 0)); rn.add(cylX(0.3 * bore, 0.24 * bore, 0, 'steel', 'big end', 24)); rn.add(put(cylX(0.17 * bore, 0.2 * bore, 0, 'steel', 'small end', 16), 0, l, 0));
+      if (four) [[-1, IV, 'intake valve'], [1, EV, 'exhaust valve']].forEach(([sg, arr, nm]) => { const vn = new THREE.Group(); vn.name = nm + ' ' + (i + 1); vn.position.set(x, yHead, sg * 0.22 * bore); g.add(vn); solid.push(vn); arr.push(vn); vn.add(put(cyl(0.17 * bore, 0.035 * bore, 'y', sg < 0 ? 'steel' : 'hot', nm + ' head'), 0, -0.018 * bore, 0)); vn.add(put(cyl(0.03 * bore, 0.6 * bore, 'y', 'steel', 'valve stem'), 0, 0.3 * bore, 0)); vn.add(put(mesh(threadGeo(0.08 * bore, 0.3 * bore, 0.55 * bore, 0.04 * bore, 0.012 * bore), 'steel', 'valve spring'), 0, 0, 0)); });
+      const gl = new THREE.Group(); gl.name = 'combustion ' + (i + 1); gl.position.set(x, yHead, 0); g.add(gl); GL.push(gl); const gg = new THREE.CylinderGeometry(bore * 0.47, bore * 0.47, 1, 24); gg.translate(0, -0.5, 0); gl.add(mesh(gg, 'combust', 'burning mixture')); gl.scale.set(1e-3, 1e-3, 1e-3);
+      if (!diesel) { const pl = B.spark_plug(p, [bore * 0.85], { flash: false }), pb = new THREE.Box3().setFromObject(pl.g); pl.g.position.set(x, yHead - pb.min.y - 0.06 * bore, 0); g.add(pl.g); SP.push(pl.sparkNode); pl.sparkNode.scale.setScalar(1e-3); }
+      else { g.add(put(cyl(0.05 * bore, 0.7 * bore, 'y', 'steel', 'fuel injector'), x, yHead + 0.3 * bore, 0)); }
+      [[-1, 'intake port'], [1, 'exhaust port']].forEach(([sg, nm]) => { head.add(put(cyl(0.16 * bore, 0.4 * bore, 'z', sg < 0 ? 'air' : 'hot', nm), x, yHead + 0.25 * bore, sg * (Db * 0.52 + 0.2 * bore))); });
+    });
+    mports.intake = { pos: v3(xs[0], yHead + 0.25 * bore, -(Db * 0.52 + 0.4 * bore)), dir: v3(0, 0, -1) }; mports.exhaust = { pos: v3(xs[0], yHead + 0.25 * bore, Db * 0.52 + 0.4 * bore), dir: v3(0, 0, 1) };
+    const pose = (a, i) => { const th = a + psi[i], yc = r * Math.cos(th), zc = r * Math.sin(th), yp = yc + Math.sqrt(l * l - zc * zc); return { yc, zc, yp, chi: Math.asin(-zc / l) }; };
+    // put the parts in their t = 0 pose
+    xs.forEach((x, i) => { const o = pose(0, i); P[i].position.set(x, o.yp, 0); R[i].position.set(x, o.yc, o.zc); R[i].rotation.x = o.chi; });
+    anims.push({ clip: 'run', make: (T) => {
+      const N = Math.max(72, turns * 36), ts = []; for (let k = 0; k <= N; k++) ts.push((k / N) * T);
+      const out = [turnTrack(crank, v3(1, 0, 0), turns, T, new THREE.Quaternion())], qq = new THREE.Quaternion();
+      xs.forEach((x, i) => {
+        const pp = [], rp = [], rq = [], iv = [], ev = [], gs = [], gp = [], ss = [];
+        ts.forEach((t) => {
+          const a = TAU * turns * (t / T), o = pose(a, i); pp.push(x, o.yp, 0); rp.push(x, o.yc, o.zc); qq.setFromAxisAngle(v3(1, 0, 0), o.chi); rq.push(qq.x, qq.y, qq.z, qq.w);
+          const c = ((((a * 180) / Math.PI + cyc[i]) % (four ? 720 : 360)) + (four ? 720 : 360)) % (four ? 720 : 360);
+          const li = four && c > 0 && c < 180 ? lift * Math.sin((Math.PI * c) / 180) : 0, le = four && c > 540 ? lift * Math.sin((Math.PI * (c - 540)) / 180) : 0;
+          iv.push(x, yHead - li, -0.22 * bore); ev.push(x, yHead - le, 0.22 * bore);
+          const per = four ? 720 : 360, cF = four ? 360 : 0, dc = ((((c - cF + per / 2) % per) + per) % per) - per / 2, f = dc >= -5 && dc < 10 ? (dc + 5) / 15 : dc >= 10 && dc < 110 ? 1 - (dc - 10) / 100 : 0;
+          const hc = Math.max(1e-3, yHead - (o.yp + hTop)); gs.push(f > 0 ? f : 1e-3, f > 0 ? hc : 1e-3, f > 0 ? f : 1e-3);
+          const sv = dc >= -6 && dc < 4 ? 1 : 1e-3; ss.push(sv, sv, sv);
+        });
+        out.push(new THREE.VectorKeyframeTrack(P[i].uuid + '.position', ts, pp), new THREE.VectorKeyframeTrack(R[i].uuid + '.position', ts, rp), new THREE.QuaternionKeyframeTrack(R[i].uuid + '.quaternion', ts, rq), new THREE.VectorKeyframeTrack(GL[i].uuid + '.scale', ts, gs));
+        if (four) out.push(new THREE.VectorKeyframeTrack(IV[i].uuid + '.position', ts, iv), new THREE.VectorKeyframeTrack(EV[i].uuid + '.position', ts, ev));
+        if (SP[i]) out.push(new THREE.VectorKeyframeTrack(SP[i].uuid + '.scale', ts, ss));
+      });
+      return out;
+    } });
+    const x0 = xs[0];
+    [[v3(x0 + bore * 0.55, yHead - clr - hTop - stroke * 0.3, bore * 0.3), 'piston + rings'], [v3(x0 + bore * 0.3, (r + l) / 2, bore * 0.35), 'connecting rod'], [v3(x0, -r - 0.35 * bore, bore * 0.5), 'crankshaft + counterweights'], [v3(Wb / 2 + 0.3 * bore, 1.15 * bore, 0), 'flywheel'], [v3(x0, yHead + 0.65 * bore, -0.4 * bore), four ? 'intake valve (blue air side)' : 'transfer ports'], [v3(x0, yHead + 0.65 * bore, 0.45 * bore), four ? 'exhaust valve' : 'exhaust port'], [v3(x0, yHead + (diesel ? 0.8 : 1.05) * bore, 0), diesel ? 'fuel injector' : 'spark plug'], [v3(x0 - bore * 0.55, (yHead + yLow) / 2, bore * 0.5), 'cylinder (bore ' + pFmt(bore) + ' mm, stroke ' + pFmt(stroke) + ' mm)']]
+      .forEach(([v, t]) => sub.push({ local: v, text: t }));
+    return { g, subLabels: sub, pieces, anims, solid, mports };
+  };
+
+  // ---------- switch: rotary isolator · moulded-case breaker · open knife switch ----------
+  B.switch = (p, s, q) => {
+    const kind = ['isolator', 'breaker', 'knife'].includes(q.kind) ? q.kind : 'isolator', def = { isolator: [0.2, 0.25, 0.15], breaker: [0.105, 0.165, 0.09], knife: [0.3, 0.38, 0.03] }[kind];
+    const w = num(s[0], def[0]), h = num(s[1], def[1]), d = num(s[2], def[2]), g = new THREE.Group(), sub = [], anims = [], solid = [], mports = {}, sc = Math.min(w, h) / 0.2;
+    if (kind === 'isolator') {
+      g.add(box(w, h, d, 'plastic', 'enclosure')); g.add(put(box(w * 0.94, h * 0.94, 0.008, 'plastic', 'front cover'), 0, 0, d / 2 + 0.004));
+      g.add(put(box(w * 0.6, w * 0.6, 0.004, 'yellow', 'handle plate'), 0, h * 0.08, d / 2 + 0.01));
+      const hd = new THREE.Group(); hd.name = 'rotary handle (turning)'; hd.position.set(0, h * 0.08, d / 2 + 0.012); g.add(hd); solid.push(hd);
+      hd.add(cyl(w * 0.11, 0.03 * sc, 'z', 'red', 'handle hub')); hd.add(put(box(w * 0.46, w * 0.11, 0.04 * sc, 'red', 'handle'), 0, 0, 0.012 * sc));
+      for (let k = 0; k < 3; k++) g.add(put(box(w * 0.2, h * 0.3, d * 0.5, 'white', 'contact block'), (k - 1) * w * 0.27, -h * 0.05, -d * 0.05));
+      [-1, 1].forEach((sg) => g.add(put(cyl(0.012 * sc, 0.03 * sc, 'y', 'dark', 'cable gland'), sg * w * 0.25, -h / 2 - 0.015 * sc, 0)));
+      anims.push(cycleAnim([{ node: hd, rot: [v3(0, 0, 1), -Math.PI / 2] }]));
+      lab(sub, v3(w * 0.35, h * 0.3, d / 2), 'rotary handle: I = on, 0 = off (lockable)', null); lab(sub, v3(0, -h * 0.2, d / 2), 'three-pole isolator switch', null);
+    } else if (kind === 'breaker') {
+      g.add(box(w, h, d, 'plasticDark', 'moulded case')); g.add(put(box(w * 0.7, h * 0.5, 0.015, 'plasticDark', 'raised front'), 0, 0, d / 2 + 0.007)); g.add(put(box(w * 0.5, h * 0.12, 0.002, 'white', 'rating plate'), 0, -h * 0.17, d / 2 + 0.015));
+      const tg = new THREE.Group(); tg.name = 'toggle (moves)'; tg.position.set(0, h * 0.06, d / 2 + 0.015); g.add(tg); solid.push(tg);
+      tg.add(put(box(w * 0.18, h * 0.16, w * 0.12, 'white', 'toggle'), 0, h * 0.07, w * 0.04)); tg.rotation.x = -0.45;
+      [-1, 1].forEach((sg) => { for (let k = 0; k < 3; k++) g.add(put(cyl(w * 0.05, 0.004, 'z', 'steel', 'terminal screw'), (k - 1) * w * 0.3, sg * h * 0.42, d / 2 + 0.002)); });
+      anims.push(cycleAnim([{ node: tg, rot: [v3(1, 0, 0), 0.9] }]));
+      lab(sub, v3(w * 0.5, h * 0.2, d / 2), 'toggle: up = on, down = off / tripped', null); lab(sub, v3(0, h / 2 + 0.01, 0), 'line terminals', null); lab(sub, v3(0, -h / 2 - 0.02, 0), 'load terminals', null);
+    } else {
+      g.add(box(w, h, d, 'plasticDark', 'insulating base'));
+      const bl = new THREE.Group(); bl.name = 'blades + handle (swinging)'; bl.position.set(0, -h * 0.35, d / 2 + 0.03 * sc); g.add(bl); solid.push(bl);
+      for (let k = 0; k < 3; k++) {
+        const x = (k - 1) * w * 0.3;
+        g.add(put(cyl(0.012 * sc, 0.03 * sc, 'z', 'ceramic', 'insulator'), x, -h * 0.35, d / 2 + 0.015 * sc)); g.add(put(box(0.03 * sc, 0.03 * sc, 0.03 * sc, 'copper', 'hinge clip (load)'), x, -h * 0.35, d / 2 + 0.03 * sc));
+        g.add(put(cyl(0.012 * sc, 0.03 * sc, 'z', 'ceramic', 'insulator'), x, h * 0.35, d / 2 + 0.015 * sc)); [-1, 1].forEach((sg) => g.add(put(box(0.006 * sc, 0.05 * sc, 0.035 * sc, 'copper', 'jaw clip (line)'), x + sg * 0.009 * sc, h * 0.35, d / 2 + 0.035 * sc)));
+        bl.add(put(box(0.01 * sc, h * 0.72, 0.022 * sc, 'copper', 'blade'), x, h * 0.36, 0));
+      }
+      bl.add(put(box(w * 0.75, 0.02 * sc, 0.02 * sc, 'plasticDark', 'insulated cross-bar'), 0, h * 0.62, 0.02 * sc)); bl.add(put(cyl(0.012 * sc, 0.1 * sc, 'z', 'red', 'handle'), 0, h * 0.62, 0.07 * sc));
+      anims.push(cycleAnim([{ node: bl, rot: [v3(1, 0, 0), (75 * Math.PI) / 180] }]));
+      lab(sub, v3(w * 0.45, h * 0.35, d), 'jaw clips (line side)', null); lab(sub, v3(w * 0.45, -h * 0.35, d), 'hinge (load side)', null); lab(sub, v3(0, h * 0.7, d), 'knife blades — open = visible break', null);
+    }
+    mports.line = { pos: v3(0, h / 2, 0), dir: v3(0, 1, 0) }; mports.load = { pos: v3(0, -h / 2, 0), dir: v3(0, -1, 0) };
+    return { g, subLabels: sub, anims, solid, mports };
+  };
+
+  // ---------- contactor (IEC, 3-pole, AC-3), optional thermal overload relay below ----------
+  B.contactor = (p, s, q) => {
+    const w = num(s[0], 0.045), h = num(s[1], 0.085), d = num(s[2], 0.1), sc = w / 0.045, g = new THREE.Group(), sub = [], anims = [], solid = [], mports = {};
+    const front = d * 0.45, zf = d / 2;
+    g.add(put(box(w, h, d * 0.55, 'plastic', 'base (DIN-rail side)'), 0, 0, -d / 2 + d * 0.275)); g.add(put(box(w * 0.94, h * 0.62, front, 'plastic', 'front housing'), 0, 0, zf - front / 2));
+    const screws = [];
+    [[1, ['1/L1', '3/L2', '5/L3']], [-1, ['2/T1', '4/T2', '6/T3']]].forEach(([sg, names]) => names.forEach((nm, k) => { const x = (k - 1) * w * 0.3, y = sg * h * 0.4, sw = cyl(0.0035 * sc, 0.004, 'z', 'steel', 'terminal screw ' + nm); sw.position.set(x, y, 0.005 * sc); g.add(sw); screws.push(sw); g.add(put(box(0.007 * sc, 0.006 * sc, 0.01 * sc, 'dark', 'wire entry'), x, sg * (h / 2 - 0.004 * sc), 0.0)); }));
+    g.add(put(cyl(0.0025 * sc, 0.004, 'z', 'steel', 'coil terminal A1'), -w * 0.38, h * 0.27, zf - front + 0.003)); g.add(put(cyl(0.0025 * sc, 0.004, 'z', 'steel', 'coil terminal A2'), w * 0.38, -h * 0.27, zf - front + 0.003));
+    g.add(put(box(w * 0.82, h * 0.22, 0.018 * sc, 'plastic', 'auxiliary contact block (13–14 NO)'), 0, h * 0.12, zf + 0.009 * sc)); [-1, 1].forEach((sg) => g.add(put(cyl(0.0025 * sc, 0.003, 'z', 'steel', 'aux terminal'), sg * w * 0.28, h * 0.12, zf + 0.019 * sc)));
+    g.add(put(box(w * 0.3, h * 0.12, 0.002, 'dark', 'indicator window'), 0, -h * 0.12, zf + 0.001));
+    const mv = new THREE.Group(); mv.name = 'armature + contact carrier (moves when the coil is on)'; g.add(mv); solid.push(mv);
+    mv.add(put(box(w * 0.12, h * 0.05, 0.004, 'yellow', 'position indicator'), 0, -h * 0.12, zf + 0.002));
+    mv.add(put(box(w * 0.7, h * 0.12, 0.012 * sc, 'lam', 'moving armature'), 0, -h * 0.02, -d * 0.02)); mv.add(put(box(w * 0.86, h * 0.5, 0.008 * sc, 'white', 'contact carrier'), 0, 0, d * 0.08));
+    for (let k = 0; k < 3; k++) mv.add(put(box(w * 0.07, h * 0.36, 0.004 * sc, 'copper', 'moving contact bridge'), (k - 1) * w * 0.3, 0, d * 0.1));
+    for (let k = 0; k < 3; k++) [-1, 1].forEach((sg) => g.add(put(box(w * 0.08, h * 0.08, 0.006 * sc, 'copper', 'fixed contact'), (k - 1) * w * 0.3, sg * h * 0.2, d * 0.1 - 0.006 * sc)));
+    const core = new THREE.Group(); core.name = 'magnet core + coil'; g.add(core); core.position.z = -d * 0.18; solid.push(core);
+    [-1, 0, 1].forEach((k) => core.add(put(box(w * 0.14, h * 0.14, 0.03 * sc, 'lam', 'fixed core (E)'), k * w * 0.28, -h * 0.02, 0))); core.add(put(box(w * 0.7, h * 0.14, 0.01 * sc, 'lam', 'core back'), 0, -h * 0.02, -0.018 * sc));
+    const coil = new THREE.Mesh(new THREE.TorusGeometry(w * 0.15, w * 0.07, 10, 24), mat('copper')); coil.scale.set(1.4, 1, 1); coil.position.set(0, -h * 0.02, 0.002); coil.name = 'coil (A1–A2)'; core.add(coil);
+    let yBot = -h / 2;
+    if (q.overload) { const ho = 0.055 * sc; yBot -= ho; const ol = new THREE.Group(); ol.name = 'thermal overload relay'; g.add(ol); ol.add(put(box(w, ho, d * 0.85, 'plastic', 'overload relay'), 0, -h / 2 - ho / 2, -d * 0.07)); ol.add(put(cyl(0.004 * sc, 0.006, 'z', 'nylon', 'reset button'), -w * 0.25, -h / 2 - ho * 0.45, d * 0.36)); ol.add(put(cyl(0.007 * sc, 0.003, 'z', 'white', 'current setting dial'), w * 0.2, -h / 2 - ho * 0.45, d * 0.36)); for (let k = 0; k < 3; k++) ol.add(put(cyl(0.0035 * sc, 0.004, 'z', 'steel', 'load terminal'), (k - 1) * w * 0.3, -h / 2 - ho * 0.8, d * 0.2)); lab(sub, v3(w * 0.6, -h / 2 - ho / 2, d * 0.3), 'thermal overload relay (95–96 trips the coil)', null); }
+    if (q.rail !== false) g.add(put(box(Math.max(0.15, w * 3), 0.035, 0.0075, 'steel', 'DIN rail 35 mm'), 0, 0, -d / 2 - 0.004));
+    anims.push(cycleAnim([{ node: mv, move: [v3(0, 0, -1), 0.0035 * sc], shape: (u) => (u < 0.1 ? 0 : u < 0.16 ? (u - 0.1) / 0.06 : u < 0.6 ? 1 : u < 0.66 ? 1 - (u - 0.6) / 0.06 : 0) }]));
+    lab(sub, v3(0, h / 2 + 0.008, 0), 'line terminals 1/L1 3/L2 5/L3', null); lab(sub, v3(0, yBot - 0.01, 0), q.overload ? 'load terminals (via overload) T1 T2 T3' : 'load terminals 2/T1 4/T2 6/T3', null);
+    lab(sub, v3(-w * 0.6, h * 0.27, 0), 'coil A1', null); lab(sub, v3(w * 0.6, -h * 0.27, 0), 'coil A2', null); lab(sub, v3(0, h * 0.24, zf + 0.02), 'auxiliary contact 13–14 (NO)', null);
+    mports.line = { pos: v3(0, h / 2, 0), dir: v3(0, 1, 0) }; mports.load = { pos: v3(0, yBot, 0), dir: v3(0, -1, 0) };
+    return { g, subLabels: sub, anims, solid, mports };
+  };
+
+  // ---------- switchgear lineup: MV (withdrawable vacuum breakers) or LV (ACB incomer + feeder modules); front = +z ----------
+  B.switchgear = (p, s, q) => {
+    const n = Math.max(1, Math.min(20, Math.round(num(q.panels, 4)))), lv = /lv|low/i.test(String(q.kind || ''));
+    const W = num(s[0], n * (lv ? 0.6 : 0.75)), H = num(s[1], lv ? 2.2 : 2.3), D = num(s[2], lv ? 0.8 : 1.4), w = W / n, M = q.material || 'cubicle';
+    const g = new THREE.Group(), sub = [], pieces = [], anims = [], solid = [], mports = {}, names = Array.isArray(q.names) ? q.names : [], openI = Math.max(0, Math.min(n - 1, Math.round(num(q.open, 0))));
+    const zF = D / 2;
+    // busbars along the whole lineup (top rear)
+    const bus = new THREE.Group(); bus.name = 'main busbars (L1 L2 L3)'; g.add(bus); solid.push(bus);
+    for (let k = 0; k < 3; k++) bus.add(put(box(W - 0.04, 0.1, 0.012, 'copper', 'busbar L' + (k + 1)), 0, H / 2 - 0.3 - k * 0.14, -D / 2 + 0.25));
+    for (let i = 0; i < n; i++) {
+      const x = -W / 2 + (i + 0.5) * w, pn = new THREE.Group(); pn.name = 'panel ' + (i + 1) + (names[i] ? ' — ' + names[i] : ''); g.add(pn);
+      pn.add(put(box(w * 0.995, H, D * 0.985, M, 'cubicle'), x, 0, -D * 0.0075)); pn.add(put(box(w * 0.995, 0.08, D * 0.985, 'dark', 'base frame'), x, -H / 2 + 0.04, 0));
+      pn.add(put(box(w * 0.8, 0.02, D * 0.3, M, 'pressure-relief flap'), x, H / 2 + 0.01, -D * 0.2));
+      const door = (y0, y1, name, hinge) => { const dg = new THREE.Group(); dg.name = name + ' (door)'; dg.position.set(x - w / 2 + 0.012, (y0 + y1) / 2, zF + 0.012); pn.add(dg); dg.add(put(box(w - 0.024, y1 - y0 - 0.01, 0.02, M, name), (w - 0.024) / 2, 0, 0)); dg.add(put(box(0.02, 0.12, 0.03, 'dark', 'door handle'), w - 0.07, 0, 0.02)); return dg; };
+      for (let c = 0; c < 3; c++) pn.add(put(cyl(0.025, 0.4, 'y', 'dark', 'cable'), x + (c - 1) * 0.12, -H / 2 + 0.2, -D * 0.1));
+      mports['cable' + (i + 1)] = { pos: v3(x, -H / 2, -D * 0.1), dir: v3(0, -1, 0) };
+      if (!lv) {
+        const lvDoor = door(H / 2 - 0.6, H / 2 - 0.02, 'low-voltage compartment');
+        lvDoor.add(put(box(0.16, 0.13, 0.03, 'plasticDark', 'protection relay'), w * 0.3, 0.06, 0.02)); lvDoor.add(put(box(0.1, 0.1, 0.02, 'white', 'meter'), w * 0.62, 0.08, 0.02));
+        [['red', 0.25], ['green', 0.4], ['white', 0.55]].forEach(([c, f]) => lvDoor.add(put(cyl(0.012, 0.02, 'z', c, c + ' indicator lamp'), w * f, -0.15, 0.02)));
+        const bDoor = door(-0.2, H / 2 - 0.62, 'circuit-breaker compartment');
+        bDoor.add(put(box(w * 0.4, 0.3, 0.005, 'glass', 'viewing window'), w * 0.45, 0.25, 0.012)); bDoor.add(put(box(0.04, 0.02, 0.012, 'dark', 'racking slot'), w * 0.45, -0.25, 0.012));
+        bDoor.add(put(box(w - 0.03, 0.012, 0.004, 'dark', 'mimic busbar'), (w - 0.024) / 2, 0.55, 0.012)); bDoor.add(put(box(0.012, 0.5, 0.004, 'dark', 'mimic line'), w * 0.2, 0.3, 0.012)); bDoor.add(put(box(0.05, 0.05, 0.005, 'green', 'mimic breaker (open)'), w * 0.2, 0.25, 0.014));
+        door(-H / 2 + 0.1, -0.22, 'cable compartment cover');
+        const vcb = new THREE.Group(); vcb.name = 'vacuum circuit breaker ' + (i + 1) + ' (withdrawable)'; vcb.position.set(x, 0.25, D * 0.05); pn.add(vcb); solid.push(vcb);
+        vcb.add(put(box(w * 0.7, 0.55, D * 0.35, 'plasticDark', 'breaker mechanism'), 0, 0, D * 0.05)); for (let c = 0; c < 3; c++) { const xx = (c - 1) * w * 0.2; vcb.add(put(cyl(0.05, 0.28, 'y', 'ceramic', 'vacuum interrupter'), xx, 0.05, -D * 0.17)); [0.16, -0.06].forEach((yy) => vcb.add(put(cyl(0.018, D * 0.2, 'z', 'copper', 'primary contact arm'), xx, yy, -D * 0.3))); }
+        [-1, 1].forEach((sg) => [-1, 1].forEach((sz) => vcb.add(put(cylX(0.04, 0.03, sg * w * 0.32, 'dark', 'wheel'), 0, -0.3, sz * D * 0.12))));
+        if (i === openI) anims.push(cycleAnim([{ node: bDoor, rot: [v3(0, 1, 0), -1.75], shape: (u) => (u < 0.2 ? ez(u / 0.2) : u < 0.8 ? 1 : ez(1 - (u - 0.8) / 0.2)) }, { node: vcb, move: [v3(0, 0, 1), D * 0.42], shape: (u) => (u < 0.25 ? 0 : u < 0.45 ? ez((u - 0.25) / 0.2) : u < 0.55 ? 1 : u < 0.75 ? ez(1 - (u - 0.55) / 0.2) : 0) }]));
+        pieces.push({ node: vcb, off: v3(0, 0, D * 0.75) });
+        if (i === 0) { lab(sub, v3(x, H / 2 - 0.3, zF + 0.1), 'protection relay + meters', null); lab(sub, v3(x, 0.25, zF + 0.15), 'circuit breaker (withdrawable)', null); lab(sub, v3(x, -H / 2 + 0.4, zF + 0.1), 'cable compartment', null); }
+      } else {
+        if (i === 0) { const acb = door(H / 2 - 0.9, H / 2 - 0.05, 'air circuit breaker'); acb.add(put(box(w * 0.7, 0.55, 0.12, 'plasticDark', 'ACB fascia'), (w - 0.024) / 2, 0, 0.06)); [['green', -0.12], ['red', 0.12]].forEach(([c, dx]) => acb.add(put(cyl(0.018, 0.02, 'z', c, c === 'green' ? 'ON push button' : 'OFF push button'), (w - 0.024) / 2 + dx, 0.1, 0.13))); acb.add(put(box(0.08, 0.03, 0.04, 'dark', 'charging handle'), (w - 0.024) / 2, -0.12, 0.14)); door(-H / 2 + 0.1, H / 2 - 0.95, 'incomer cable compartment'); if (i === openI) anims.push(cycleAnim([{ node: acb, rot: [v3(0, 1, 0), -1.6] }])); lab(sub, v3(x, H / 2 - 0.45, zF + 0.2), 'air circuit breaker (incomer)', null); }
+        else { const hM = (H - 0.15) / 4; for (let m = 0; m < 4; m++) { const y0 = -H / 2 + 0.1 + m * hM, dr = door(y0, y0 + hM - 0.01, 'feeder module ' + (m + 1)); dr.add(put(box(0.05, 0.08, 0.03, 'red', 'MCCB handle'), w * 0.4, 0, 0.02)); dr.add(put(box(0.06, 0.04, 0.005, 'white', 'label'), w * 0.65, 0.04, 0.012)); if (i === openI && m === 3) anims.push(cycleAnim([{ node: dr, rot: [v3(0, 1, 0), -1.6] }])); } if (i === 1) lab(sub, v3(x, 0, zF + 0.1), 'feeder modules (MCCBs)', null); }
+      }
+      lab(sub, v3(x, H / 2 + 0.12, zF), names[i] || (i === 0 ? 'Incomer' : 'Feeder ' + i), null);
+    }
+    lab(sub, v3(0, H / 2 - 0.3, -D / 2 + 0.3), 'main busbars (copper, L1 L2 L3)', null);
+    mports.busduct = { pos: v3(-W / 2 + w / 2, H / 2, -D * 0.25), dir: v3(0, 1, 0) };
+    return { g, subLabels: sub, pieces, anims, solid, mports };
+  };
+
   B.sensor = (p, s, q) => {
     const L = num(s[0], 1), ax = dirVec(q.axis || 'x'), g = new THREE.Group();
     const rod = cyl(num(s[1], 0.02) / 2, L, 'y', 'yellow', 'averaging thermocouple element'); alignY(rod, ax); g.add(rod);
@@ -1035,7 +1584,7 @@ P2G.build = function (THREE, data, opts) {
   // ---------- looks: finish, colour, opacity, x-ray ----------
   const style = data.style || {};
   {
-    const ACCENT = new Set(['yellow', 'panel', 'signal']), XRAY = new Set(['casing', 'duct', 'box', 'tank', 'boiler', 'blower', 'header', 'valve3', 'fan', 'louver', 'pipe', 'pump', 'turbine', 'motor']), MACH = new Set(['pump', 'turbine', 'motor', 'blower', 'fan']);
+    const ACCENT = new Set(['yellow', 'panel', 'signal']), XRAY = new Set(['casing', 'duct', 'box', 'tank', 'boiler', 'blower', 'header', 'valve3', 'fan', 'louver', 'pipe', 'pump', 'turbine', 'motor', 'valve', 'switch', 'contactor', 'switchgear']), MACH = new Set(['pump', 'turbine', 'motor', 'blower', 'fan']);
     const cache = {}, setOp = (m, v) => { m.transparent = true; m.opacity = v; m.depthWrite = false; m.side = THREE.DoubleSide; };
     Object.values(info).forEach((it) => {
       const p = it.p, fin = p.finish || (style.finishes && style.finishes[p.type]) || '', col = p.color || '';
@@ -1044,7 +1593,7 @@ P2G.build = function (THREE, data, opts) {
       if (!fin && !col && op === null && !xr0) return;
       const F = P2G.FINISHES[fin];
       // X-ray on a machine: the casing turns see-through, the rotor (impeller, blades, shaft) stays solid so its turning shows
-      const rots = MACH.has(p.type) ? [it.rotor].concat(it.rotors || []).filter(Boolean) : [];
+      const rots = (MACH.has(p.type) ? [it.rotor].concat(it.rotors || []) : []).concat(it.solid || []).filter(Boolean);
       const inRotor = (o) => { for (let a = o; a && a !== it.g; a = a.parent) if (rots.includes(a)) return true; return false; };
       it.g.traverse((o) => {
         if (!o.isMesh || !o.material || ACCENT.has(o.material.name) || /^(label|fluid|arrow)/.test(o.material.name)) return;
@@ -1348,6 +1897,7 @@ P2G.build = function (THREE, data, opts) {
     Object.values(info).forEach((it) => {
       const turns = num(it.turns, 2);
       [it.rotor].concat(it.rotors || []).filter(Boolean).forEach((r) => spin(r, new THREE.Vector3(0, 1, 0), turns));
+      (it.anims || []).forEach((a) => { if (a.clip !== 'moving') tracks.push(...a.make(T)); });   // builders' own running animations (pistons, belts, sparks)
     });
     glbInto('run', T, tracks);
     if (tracks.length) clips.push(new THREE.AnimationClip('FlueGas', T, tracks));
@@ -1355,7 +1905,7 @@ P2G.build = function (THREE, data, opts) {
   // 3 Water flow — ordered chain of parts
   {
     let routes = (data.flows && data.flows.water) || [];
-    if (!(data.flows && 'water' in data.flows) && !routes.length) { const ch = parts.filter((p) => ['pipe', 'header', 'finned_coil', 'valve3'].includes(p.type)).map((p) => p.id); if (ch.length) routes = [{ name: 'main', parts: ch }]; }
+    if (!(data.flows && 'water' in data.flows) && !routes.length) { const ch = parts.filter((p) => ['pipe', 'header', 'finned_coil', 'valve3', 'valve'].includes(p.type)).map((p) => p.id); if (ch.length) routes = [{ name: 'main', parts: ch }]; }
     const tracks = []; const built = [];
     // routes are drawn in the modelled pose: put every keyed part back to its drawn pose while the routes are measured
     const kSaved = Object.values(info).filter((it) => it.kBase).map((it) => { const o = [it, it.g.position.clone(), it.g.quaternion.clone(), it.g.scale.clone()]; it.g.position.copy(it.kBase.pos); it.g.quaternion.copy(it.kBase.quat); it.g.scale.copy(it.kBase.scale); return o; });
@@ -1437,6 +1987,7 @@ P2G.build = function (THREE, data, opts) {
       for (let k = 0; k <= 32; k++) { const t = (k / 32) * T, u = t / T, a = u < 0.5 ? ease(u / 0.5) : ease(1 - (u - 0.5) / 0.5); times.push(t); q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), a * Math.PI / 2); vals.push(q.x, q.y, q.z, q.w); }
       tracks.push(new THREE.QuaternionKeyframeTrack(it.rotNode.uuid + '.quaternion', times, vals));
     });
+    Object.values(info).forEach((it) => (it.anims || []).forEach((a) => { if (a.clip === 'moving') tracks.push(...a.make(T)); }));   // valves, switches, doors, nuts
     tracks.push(...motionTracks.moving); glbInto('moving', T, tracks);
     if (tracks.length) clips.push(new THREE.AnimationClip('ValveTurn', T, tracks));
   }
@@ -1657,16 +2208,18 @@ P2G.TEMPLATES = {
   stack: 'chimney / stack. pos = centre of the bottom. params {height (45), diameter at the base (2.3), top diameter (1.6), plume: fluid kind leaving the top ("exhaust")}.',
   compressor_group: 'a row of centrifugal compressors or blowers with their motors and headers. pos = centre of the group at floor level. params {count (3), wheel diameter (2.6), spacing (3.6)}. The row runs along x before "rot". Sub-parts: <id>_suction, <id>_discharge (headers).',
   heat_recovery: 'flue-gas heat recovery box (recuperator, economiser, waste-heat boiler) with finned coil banks inside. pos = centre of the floor. params {length (10), height (10), depth (8), coils (2)}. Sub-parts: <id>_coil1, <id>_coil2 … (top first).',
-  conveyor: 'belt conveyor in a gallery between two points (pos is ignored). params {from: [x,y,z], to: [x,y,z], width (1.8), supports: spacing of support legs m (12), carry: fluid kind of the solids carried ("burden"), color: hex colour of the solids}.'
+  conveyor: 'plant-scale belt conveyor in a covered gallery between two points, given as params from and to (pos is ignored; without from/to the detailed "conveyor" machine is drawn instead). params {from: [x,y,z], to: [x,y,z], width (1.8), supports: spacing of support legs m (12), carry: fluid kind of the solids carried ("burden"), color: hex colour of the solids}.'
 };
 P2G.TYPES.push(...Object.keys(P2G.TEMPLATES));
+// a conveyor with params.from / params.to is the plant-scale gallery template; without them it is the detailed belt conveyor (B.conveyor)
+P2G.isTemplate = (p) => !!(p && P2G.TEMPLATES[p.type] && (p.type !== 'conveyor' || (p.params && Array.isArray(p.params.from) && Array.isArray(p.params.to))));
 P2G.expand = function (data) {
   const parts = (data && data.parts) || [];
-  if (!parts.some((p) => p && P2G.TEMPLATES[p.type])) return data;
+  if (!parts.some(P2G.isTemplate)) return data;
   const num = (x, d) => (Number.isFinite(+x) && x !== '' && x !== null ? +x : d);
   const out = [], routes = [];
   parts.forEach((p) => {
-    if (!p || !P2G.TEMPLATES[p.type]) { out.push(p); return; }
+    if (!P2G.isTemplate(p)) { out.push(p); return; }
     const q = p.params || {}, id = p.id, P0 = (p.pos || [0, 0, 0]).map((v) => num(v, 0)), a = (num(p.rot && p.rot[1], 0) * Math.PI) / 180, ca = Math.cos(a), sa = Math.sin(a);
     const W = (v) => [P0[0] + v[0] * ca + v[2] * sa, P0[1] + v[1], P0[2] - v[0] * sa + v[2] * ca];   // local -> world (turn about +y, then move)
     const D = (v) => [v[0] * ca + v[2] * sa, v[1], -v[0] * sa + v[2] * ca];                          // directions
