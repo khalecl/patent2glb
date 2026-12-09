@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plant Q Roadmap Challenge</title>
+<meta name="claude:search" content="A team workshop tool for a steel plant energy course. Teams pick energy efficiency measures from eight cards, place each in a year from 2027 to 2031, and watch a live dashboard of energy intensity, CO2, budget and EU carbon border cost. Plans are shared live with a trainer screen, which can trigger a surprise budget cut.">
+<script src="https://www.gstatic.com/firebasejs/10.0.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.0.0/firebase-database-compat.js"></script>
+<script src="config.js"></script>
+<script src="data.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: plain, working tool for a timed classroom exercise
+   IDEA: a capital committee's planning board for Plant Q
+   PICTURE: the live dashboard gauges at the top are the picture
+   COLOUR and TYPE: ice ground, ink text, hot pink accent; Space Grotesk + Inter
+   LAYOUT: dashboard band, then measure cards, then answer box */
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#dff1f7);--card:light-dark(#ffffff,#0c3242);--line:light-dark(#b9d6e0,#1d4a5c);--hot:#ff2e7e;--ok:light-dark(#0b7a4b,#4fd69a);--mut:light-dark(#4a6470,#9cb8c3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Space Grotesk",Inter,sans-serif}
+.band{padding:clamp(18px,3vw,40px) max(4vw,14px)}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--ink);color:var(--bg)}
+.top h1{margin:0 0 4px;font-size:clamp(26px,4vw,40px);line-height:1.05}
+.top p{margin:0;opacity:.85}
+.join{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.join input{flex:1 1 200px;min-height:44px;padding:0 12px;border-radius:8px;border:0;background:var(--bg);color:var(--ink);font-size:16px}
+.gauges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:18px}
+.g{background:rgba(255,255,255,.08);border-radius:10px;padding:12px}
+.g b{display:block;font-size:13px;font-weight:600;opacity:.8}
+.g .num{font-size:clamp(24px,3.4vw,34px);font-weight:700;white-space:nowrap}
+.g small{display:block;font-size:13px;opacity:.85}
+.bar{height:8px;border-radius:4px;background:rgba(255,255,255,.2);margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--bg);transition:width .3s}
+.g.good .num::after{content:" ✓";color:#4fd69a}
+.g.bad .num{color:var(--hot)}
+.g.bad .bar i{background:var(--hot)}
+.alert{display:none;margin-top:14px;padding:12px 14px;border-radius:8px;background:var(--hot);color:#fff;font-weight:600}
+.alert.on{display:block}
+@media(max-width:700px){.gauges{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<header class="band top">
+  <h1>Plant Q roadmap challenge</h1>
+  <p><span id="sync" style="display:inline-block;padding:2px 10px;border-radius:12px;background:rgba(255,255,255,.15);font-size:13px;margin-right:8px">Connecting…</span>Reach 17.1 GJ/t and −8% CO₂ by end-2031, within budget. Teaching data for training use.</p>
+  <div class="join"><input id="team" placeholder="Team name" aria-label="Team name"><button id="reset" style="padding:0 16px;border-radius:8px;border:0;background:var(--bg);color:var(--ink)">Clear plan</button></div>
+  <div class="gauges">
+    <div class="g" id="gE"><b>Energy intensity</b><span class="num" id="vE">19.00</span><small>GJ/t · target ≤ 17.10</small><div class="bar"><i id="bE"></i></div></div>
+    <div class="g" id="gC"><b>CO₂, Scope 1+2</b><span class="num" id="vC">1.345</span><small id="sC">tCO₂/t · target −8%</small><div class="bar"><i id="bC"></i></div></div>
+    <div class="g" id="gB"><b>Capital used</b><span class="num" id="vB">0.0</span><small id="sB">of USD 40.0 M</small><div class="bar"><i id="bB"></i></div></div>
+    <div class="g"><b>Customer's CBAM saving</b><span class="num" id="vX">0.00</span><small>EUR M/yr at EUR 82.5/t</small><div class="bar"><i id="bX"></i></div></div>
+  </div>
+  <div class="alert" id="alert">Budget cut by 20%: the board has reduced capital to USD 32.0 M. Remove or delay a measure.</div>
+</header>
+
+<style>
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.c{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.c.on{border-color:var(--hot)}
+.c h2{margin:0;font-size:18px;line-height:1.2}
+.tag{font-size:13px;color:var(--mut)}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:14px}
+.facts span:nth-child(even){text-align:right;font-weight:600;white-space:nowrap}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:auto}
+.row select{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:0 8px;font-size:16px}
+.row button{flex:1;border-radius:8px;border:0;background:var(--ink);color:var(--bg);font-weight:600}
+.c.on .row button{background:var(--hot);color:#fff}
+.late{font-size:13px;color:var(--hot);font-weight:600;display:none}
+.late.on{display:block}
+</style>
+<main class="band">
+  <h2 style="margin:0 0 4px;font-size:22px">Measure cards</h2>
+  <p style="margin:0 0 14px;color:var(--mut)">Tap Add, then choose a start year. Savings only count if the project finishes by end-2031.</p>
+  <div class="cards" id="cards"></div>
+</main>
+
+<style>
+.ans textarea{width:100%;min-height:96px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:16px;color:var(--ink)}
+.sum{background:var(--card);border-radius:12px;padding:16px;margin-top:12px;border:1px solid var(--line)}
+.sum ul{margin:6px 0 0;padding-left:20px}
+.foot{font-size:13px;color:var(--mut)}
+.tw{margin-top:18px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tw input{width:120px;min-height:44px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:16px}
+.tw button{padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--card)}
+</style>
+<section class="band ans">
+  <h2 style="margin:0 0 8px;font-size:22px">Your answer to the EU customer</h2>
+  <textarea id="msg" placeholder="One sentence: what you will do, by when, and what it means for their carbon cost."></textarea>
+  <div class="sum" id="sum"></div>
+  <p class="foot" id="cls"></p>
+  <p class="foot">Teaching dataset for Plant Q (1,000,000 t/yr gas DRI-EAF, 200,000 t/yr to the EU). Energy savings are based on ranges in the course sources; capital costs are illustrative teaching values. Prices: gas USD 4.00/GJ, electricity USD 0.036/kWh. Factors: gas 0.0503 tCO₂/GJ, grid 0.46 tCO₂/MWh. Your plan is shared live with the trainer screen.</p>
+</section>
+
+<script>
+{
+const C=window.CAP_CONFIG||{},M=CAP.M,esc=CAP.esc,SES=CAP.session(),KEY='pq-cap-'+SES;
+const $=id=>document.getElementById(id);
+let st={tid:'',team:'',pick:{},msg:''},cut=false,db=null,sync='offline';
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)st=Object.assign(st,s)}catch(e){}
+if(!st.tid)st.tid='t'+Math.random().toString(36).slice(2,10);
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+$('cls').textContent='Class code: '+SES;
+$('cards').innerHTML=M.map(m=>{
+ const ys=[];for(let y=m.y0;y<=2031;y++)ys.push(`<option>${y}</option>`);
+ return `<article class="c" id="c-${m.id}"><h2>${esc(m.n)}</h2><div class="tag">${m.k==='g'?'Saves gas':'Saves electricity'} · ${esc(m.s)}</div>
+ <div class="facts"><span>Energy saved</span><span>${m.g.toFixed(m.g<0.01?4:3)} GJ/t</span><span>CO₂ saved</span><span>${CAP.co2(m).toFixed(4)} t/t</span><span>Capital</span><span>USD ${m.c.toFixed(m.c<1?3:1)} M</span><span>Payback</span><span>${(m.c*1e6/CAP.usd(m)).toFixed(1)} yr</span><span>Build time</span><span>${m.d} yr, from ${m.y0}</span></div>
+ <div class="late" id="l-${m.id}">Finishes after 2031: savings not counted</div>
+ <div class="row"><select id="y-${m.id}" aria-label="Start year">${ys.join('')}</select><button id="b-${m.id}">Add</button></div></article>`}).join('');
+let tmr=null;
+const push=r=>{if(!db)return;clearTimeout(tmr);tmr=setTimeout(()=>{db.ref(C.rootPath+'/sessions/'+SES+'/teams/'+st.tid).set({name:(st.team||'').slice(0,40),pick:st.pick,msg:(st.msg||'').slice(0,400),sec:+r.sec.toFixed(3),pct:+r.pct.toFixed(2),cap:+r.cap.toFixed(3),cbam:+r.cbam.toFixed(3),met:r.met,t:Date.now()}).catch(()=>{sync='denied';showSync()})},400)};
+const showSync=()=>{$('sync').textContent={live:'Live',connecting:'Connecting…',offline:'Offline',denied:'Offline (check database rules)'}[sync]};
+const draw=(send)=>{
+ const bud=cut?(C.budgetAfterCut||32):(C.budget||40),r=CAP.calc(st.pick,bud),list=[];
+ M.forEach(m=>{const p=st.pick[m.id];$('c-'+m.id).classList.toggle('on',!!p);$('b-'+m.id).textContent=p?'Remove':'Add';
+  const lt=!!p&&r.late.includes(m.id);$('l-'+m.id).classList.toggle('on',lt);
+  if(p){$('y-'+m.id).value=p;list.push(`${esc(m.n)}: start ${esc(p)}${lt?' (too late)':''}`)}});
+ $('vE').textContent=r.sec.toFixed(2);$('bE').style.width=Math.min(100,(19-r.sec)/1.9*100)+'%';$('gE').className='g'+(r.sec<=17.1?' good':'');
+ $('vC').textContent=r.co2.toFixed(3);$('sC').textContent=`tCO₂/t · −${r.pct.toFixed(1)}% (target −8%)`;$('bC').style.width=Math.min(100,r.pct/8*100)+'%';$('gC').className='g'+(r.pct>=8?' good':'');
+ $('vB').textContent=r.cap.toFixed(1);$('sB').textContent=`of USD ${bud.toFixed(1)} M`;$('bB').style.width=Math.min(100,r.cap/bud*100)+'%';$('gB').className='g'+(r.cap>bud?' bad':'');
+ $('vX').textContent=r.cbam.toFixed(2);$('bX').style.width=Math.min(100,r.cbam/2*100)+'%';
+ $('alert').classList.toggle('on',cut);
+ $('sum').innerHTML=`<strong>${esc(st.team||'Your team')}</strong>: ${r.met?'all targets met within budget.':'targets not yet met.'}<br>Energy ${r.sec.toFixed(2)} GJ/t · CO₂ −${r.pct.toFixed(1)}% · capital USD ${r.cap.toFixed(1)} M of ${bud.toFixed(1)} M · customer CBAM saving EUR ${r.cbam.toFixed(2)} M/yr${list.length?'<ul><li>'+list.join('</li><li>')+'</li></ul>':''}${st.msg?'<p style="margin:8px 0 0"><em>“'+esc(st.msg)+'”</em></p>':''}`;
+ keep();if(send!==false)push(r)};
+M.forEach(m=>{
+ $('b-'+m.id).addEventListener('click',()=>{if(st.pick[m.id])delete st.pick[m.id];else st.pick[m.id]=$('y-'+m.id).value;draw()});
+ $('y-'+m.id).addEventListener('change',e=>{if(st.pick[m.id]){st.pick[m.id]=e.target.value;draw()}})});
+$('team').value=st.team;$('msg').value=st.msg;
+$('team').addEventListener('input',e=>{st.team=e.target.value;draw()});
+$('msg').addEventListener('input',e=>{st.msg=e.target.value;draw()});
+$('reset').addEventListener('click',()=>{st.pick={};draw()});
+try{db=CAP.db()}catch(e){db=null}
+if(db){sync='connecting';
+ db.ref('.info/connected').on('value',s=>{if(sync!=='denied'){sync=s.val()?'live':'connecting';showSync()}});
+ db.ref(C.rootPath+'/sessions/'+SES+'/cut').on('value',s=>{cut=!!s.val();draw(false)},()=>{sync='denied';showSync()});}
+showSync();draw(false);
+}
+</script>
+</body>
+</html>

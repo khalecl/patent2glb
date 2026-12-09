@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plant Q Trainer Screen</title>
+<meta name="claude:search" content="Trainer screen for the Plant Q roadmap capstone. Shows every team's live plan side by side with energy intensity, CO2 cut, capital used and their sentence to the customer, with a button to trigger the budget cut and a QR code for joining.">
+<script src="https://www.gstatic.com/firebasejs/10.0.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.0.0/firebase-database-compat.js"></script>
+<script src="config.js"></script>
+<script src="data.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Projector view: ink ground, ice text, one pink accent, large readable figures */
+:root{--bg:#06222e;--ink:#dff1f7;--card:#0c3242;--line:#1d4a5c;--hot:#ff2e7e;--ok:#4fd69a;--mut:#9cb8c3;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,.num{font-family:"Space Grotesk",Inter,sans-serif}
+button{font:inherit;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.top{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding:20px max(3vw,14px);border-bottom:1px solid var(--line)}
+.top h1{margin:0;font-size:clamp(24px,3vw,36px)}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#cutB.on{background:var(--hot);border-color:var(--hot);color:#fff}
+.pill{font-size:14px;color:var(--mut)}
+.join{display:flex;gap:14px;align-items:center;padding:12px max(3vw,14px)}
+.join canvas{background:#fff;border-radius:8px;padding:6px}
+.join a{color:var(--ink);font-size:15px;word-break:break-all}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;padding:16px max(3vw,14px) 32px}
+.t{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:14px}
+.t.met{border-color:var(--ok)}
+.t h2{margin:0 0 8px;font-size:20px;display:flex;justify-content:space-between;gap:8px}
+.t h2 span{font-size:14px;color:var(--ok);white-space:nowrap}
+.k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px}
+.k div{background:rgba(255,255,255,.05);border-radius:8px;padding:6px 8px}
+.k b{display:block;font-size:12px;color:var(--mut);font-weight:600}
+.k .num{font-size:22px;font-weight:700;white-space:nowrap}
+.bad{color:var(--hot)}.ok{color:var(--ok)}
+.t ul{margin:4px 0;padding-left:18px;font-size:14px}
+.t q{display:block;font-style:italic;margin-top:6px;color:var(--ink)}
+.empty{color:var(--mut);padding:24px max(3vw,14px)}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Plant Q roadmap: all teams</h1>
+  <div class="ctl">
+    <span class="pill" id="sync">Connecting…</span>
+    <span class="pill" id="cls"></span>
+    <button id="cutB">Budget cut −20%</button>
+    <button id="sortB">Sort: best energy</button>
+    <button id="clearB">Clear teams</button>
+  </div>
+</header>
+<div class="join"><canvas id="qr" width="132" height="132" aria-label="QR code to join"></canvas><div><div class="pill">Teams join here</div><a id="link"></a></div></div>
+<div id="grid" class="grid"></div>
+<p class="empty" id="empty">No teams yet. Teams appear here as soon as they type a name or add a card.</p>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+<script>
+{
+const C=window.CAP_CONFIG||{},M=CAP.M,esc=CAP.esc,SES=CAP.session();
+const $=id=>document.getElementById(id);
+const ROOT=C.rootPath+'/sessions/'+SES;
+let teams={},cut=false,sortE=true,armed=false;
+$('cls').textContent='Class code: '+SES;
+const url=new URL('index.html?s='+encodeURIComponent(SES),location.href).href;
+$('link').href=url;$('link').textContent=url;
+try{new QRious({element:$('qr'),value:url,size:132})}catch(e){$('qr').style.display='none'}
+const draw=()=>{
+ const bud=cut?(C.budgetAfterCut||32):(C.budget||40);
+ $('cutB').classList.toggle('on',cut);$('cutB').textContent=cut?'Budget cut ON (undo)':'Budget cut −20%';
+ let list=Object.entries(teams).map(([id,t])=>({id,t,r:CAP.calc(t.pick||{},bud)}));
+ list.sort((a,b)=>sortE?a.r.sec-b.r.sec:(b.t.t||0)-(a.t.t||0));
+ $('empty').style.display=list.length?'none':'block';
+ $('grid').innerHTML=list.map(({t,r})=>{
+  const names=M.filter(m=>t.pick&&t.pick[m.id]).map(m=>`${esc(m.n)} (${esc(t.pick[m.id])}${r.late.includes(m.id)?', too late':''})`);
+  return `<article class="t${r.met?' met':''}"><h2>${esc(t.name||'Unnamed team')}${r.met?'<span>Targets met ✓</span>':''}</h2>
+  <div class="k"><div><b>GJ/t</b><span class="num ${r.sec<=17.1?'ok':''}">${r.sec.toFixed(2)}</span></div>
+  <div><b>CO₂ cut</b><span class="num ${r.pct>=8?'ok':''}">−${r.pct.toFixed(1)}%</span></div>
+  <div><b>USD M of ${bud}</b><span class="num ${r.cap>bud?'bad':''}">${r.cap.toFixed(1)}</span></div></div>
+  <div class="pill">Customer CBAM saving EUR ${r.cbam.toFixed(2)} M/yr</div>
+  ${names.length?'<ul><li>'+names.join('</li><li>')+'</li></ul>':''}
+  ${t.msg?'<q>'+esc(t.msg)+'</q>':''}</article>`}).join('')};
+const db=(()=>{try{return CAP.db()}catch(e){return null}})();
+if(!db){$('sync').textContent='Offline (Firebase not loaded)'}else{
+ db.ref('.info/connected').on('value',s=>{$('sync').textContent=s.val()?'Live':'Connecting…'});
+ db.ref(ROOT+'/teams').on('value',s=>{teams=s.val()||{};draw()},()=>{$('sync').textContent='Offline (check database rules)'});
+ db.ref(ROOT+'/cut').on('value',s=>{cut=!!s.val();draw()});
+ $('cutB').addEventListener('click',()=>db.ref(ROOT+'/cut').set(!cut));
+ $('clearB').addEventListener('click',()=>{
+  if(!armed){armed=true;$('clearB').textContent='Click again to clear';setTimeout(()=>{armed=false;$('clearB').textContent='Clear teams'},4000);return}
+  armed=false;$('clearB').textContent='Clear teams';db.ref(ROOT).remove()});}
+$('sortB').addEventListener('click',()=>{sortE=!sortE;$('sortB').textContent=sortE?'Sort: best energy':'Sort: latest change';draw()});
+draw();
+}
+</script>
+</body>
+</html>
