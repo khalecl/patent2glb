@@ -100,7 +100,7 @@
   },
   {
    "id": "gridtx1",
-   "type": "box",
+   "type": "transformer",
    "label": "Main power transformers",
    "ref": "",
    "size": [
@@ -115,9 +115,8 @@
    ],
    "connections": [],
    "params": {
-    "plain": true
+    "kva": 40000
    },
-   "finish": "painted_grey",
    "explode": [
     0,
     0,
@@ -126,7 +125,7 @@
   },
   {
    "id": "gridtx2",
-   "type": "box",
+   "type": "transformer",
    "label": "",
    "ref": "",
    "size": [
@@ -141,9 +140,8 @@
    ],
    "connections": [],
    "params": {
-    "plain": true
+    "kva": 40000
    },
-   "finish": "painted_grey",
    "explode": [
     0,
     0,
@@ -1227,29 +1225,26 @@
   },
   {
    "id": "driconv",
-   "type": "box",
+   "type": "conveyor",
    "label": "DRI conveyor to the melt shop",
    "ref": "16",
    "size": [
     16,
     1.2,
-    1.6
+    6.3
    ],
    "pos": [
     -4,
-    6,
+    6.3,
     -2
    ],
    "connections": [],
    "params": {
-    "plain": true
+    "load": "bulk",
+    "color": "#45484d",
+    "legSpacing": 4,
+    "kw": 22
    },
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "finish": "painted_grey",
    "explode": [
     0,
     0,

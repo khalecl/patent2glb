@@ -5,7 +5,7 @@ Layout (metres, +y up, site compressed): substation and gas station on -x, DR pl
 the middle, billet yard on +x, oxygen plant behind (-z), compressed air and cooling water in front (+z), control room with the
 energy management system (EnMS) on -x. Energy and material flows run all the time; meter data pulses to the EnMS.
 """
-from gen_common import part, pipe, box, mark, route, keys, save, P3
+from gen_common import part, pipe, box, mark, route, keys, save, P3, conv
 
 ELEC, GAS, OXY, DRI, STEEL, BILL, WATER, DATA = '#d7b4ff', '#d9b23a', '#cfefff', '#5a5d63', '#ff7410', '#b0b8c0', '#2f80ff', '#5ff0c8'
 BLD = '#9aa7b4'
@@ -24,7 +24,7 @@ box('ground', 'Site (teaching layout, not the real plot plan)', '', [130, 0.2, 9
 # ---------- 1. incoming energy ----------
 building('substation', 'Main substation (grid supply)', '1', [12, 6, 10], (-55, 3, -28))
 for k in range(2):
-    box(f'gridtx{k+1}', 'Main power transformers' if k == 0 else '', '', [4, 4.5, 3.5], (-58 + 6 * k, 2.25, -28), 'painted_grey', [0, 0, 0])
+    part(f'gridtx{k+1}', 'transformer', 'Main power transformers' if k == 0 else '', '', [4, 4.5, 3.5], (-58 + 6 * k, 2.25, -28), {'kva': 40000}, None, [0, 0, 0])
 meter('M1', 'M1 Main electricity meter (utility revenue meter)', 'M1', (-48.5, 0.9, -24))
 building('gasstation', 'Natural gas receiving station (pressure reduction)', '2', [10, 4, 8], (-55, 2, 26))
 meter('G1', 'G1 Natural gas fiscal meter (whole site)', 'G1', (-48.5, 0.9, 23))
@@ -71,7 +71,7 @@ pipe('hvline', 'Power cables to the plant (on a cable rack)', '', 0.35, [(-50, 6
 pipe('gasmain', 'Natural gas main (on a pipe rack)', '', 0.5, [(-50, 4, 22), (-12, 4, 22), (-12, 4, 6), (-12, 4, -8)], 'painted_green', [0, 0, 0], color=GAS)
 pipe('gasms', '', '', 0.35, [(-12, 4, 22), (26, 4, 22), (26, 4, 9)], 'painted_green', [0, 0, 0], color=GAS)
 pipe('o2line', 'Oxygen pipeline', '', 0.35, [(8, 5, -29), (8, 5, -10)], 'stainless', [0, 0, 0], color='#9fd6ff')
-box('driconv', 'DRI conveyor to the melt shop', '16', [16, 1.2, 1.6], (-4, 6, -2), 'painted_grey', [0, 0, 0], rot=[0, 0, 0])
+part('driconv', 'conveyor', 'DRI conveyor to the melt shop', '16', [16, 1.2, 6.3], (-4, 6.3, -2), {'load': 'bulk', 'color': '#45484d', 'legSpacing': 4, 'kw': 22}, None, [0, 0, 0])
 
 # ---------- flows ----------
 route('electricity to the EAF', 'electric_current', [(-55, 5, -28), (-50, 6, -24), (-34, 6, -24), (-34, 6, -16), (6, 6, -16), (6, 6, -10), (6, 5, -2)], ELEC, radius=0.6, spacing=3.0)

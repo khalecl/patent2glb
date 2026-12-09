@@ -8,7 +8,7 @@ Cycle 40 s: power on 3-31 s (off-gas, steam making, hot DRI feeding); power off 
 The accumulator keeps sending steam to the users the whole time.
 """
 import math
-from gen_common import part, pipe, box, mark, route, keys, save, P3
+from gen_common import part, pipe, box, mark, route, keys, save, P3, conv
 
 CUT = 100
 OZ = -1.25                    # off-gas line plane
@@ -63,11 +63,11 @@ part('drishaft', 'revolve', 'DR plant shaft furnace (bottom part only)', '18', [
 pipe('hotdis', 'Hot discharge (no cooling gas loop: DRI leaves at about 700 °C)', '19', 0.7, [(DX, 4.0, 0), (DX, 2.0, 0), (DX + 2.0, 1.6, 0)], 'insulation', [0, -0.6, 0], flanges=False)
 L1, L2 = (DX + 2.0, 1.6, 0), (-6.5, 19.5, 0)
 dx, dy = L2[0] - L1[0], L2[1] - L1[1]; LEN = math.hypot(dx, dy); ANG = math.degrees(math.atan2(dy, dx))
-part('hotconv', 'box', 'Hot DRI conveyor in an insulated, inerted housing', '20', [round(LEN, 2), 1.2, 1.6], ((L1[0] + L2[0]) / 2, (L1[1] + L2[1]) / 2, 0), {'plain': True}, 'insulation', [0, 1.0, 0], rot=[0, 0, round(ANG, 2)])
+conv('hotconv', 'Hot DRI conveyor in an insulated, inerted housing', '20', L1, L2, 1.0, [0, 1.0, 0], color='#ff7a2a', glow=True, cover='solid', kw=30)
 part('hotbin', 'revolve', 'Hot DRI surge bin (insulated, nitrogen-blanketed; a short buffer, not storage)', '21', [], (HX - 2.0, 15.0, HZ),
      {'axis': 'y', 'cutaway': CUT, 'stations': [[0, 0.3, 0.2], [1.2, 1.4, 1.25], [4.5, 1.4, 1.25], [4.6, 1.4, 0]]}, 'insulation', [-0.8, 1.8, 0])
-pipe('n2', 'Nitrogen to the bin (keeps air out so hot DRI cannot re-oxidise)', '22', 0.08, [(-14.0, 0.5, 4.0), (-14.0, 19.0, 4.0), (HX - 2.0, 19.0, 4.0), (HX - 2.0, 19.0, HZ + 0.6), (HX - 2.0, 19.65, HZ + 0.6)], 'painted_green', [0, 1.8, 0.6], flanges=False, color='#7ad1a6')
-box('feeder', 'Feeder (sets the DRI feed rate to the furnace power)', '23', [1.2, 0.6, 1.2], (HX - 2.0, 14.6, HZ), 'painted_grey', [-0.8, 1.6, 0])
+pipe('n2', 'Nitrogen to the bin (keeps air out so hot DRI cannot re-oxidise)', '22', 0.08, [(-14.0, 0.5, 4.0), (-14.0, 19.0, 4.0), (HX - 2.0, 19.0, 4.0), (HX - 2.0, 19.0, HZ + 0.6), (HX - 2.0, 19.65, HZ + 0.6)], 'painted_green', [0, 1.8, 0.6], flanges=False, color='#7ad1a6', open='start')
+conv('feeder', 'Feeder: short belt that sets the DRI feed rate to the furnace power', '23', (HX - 2.6, 14.5, HZ), (HX - 1.4, 14.5, HZ), 0.7, [-0.8, 1.6, 0], color='#ff7a2a', glow=True, kw=2.2)
 pipe('chute', 'Insulated chute to the 5th roof hole', '24', 0.5, [(HX - 2.0, 14.3, HZ), (HX - 2.0, 12.0, HZ), (HX, 7.0, HZ), (HX, 5.3, HZ)], 'insulation', [-0.6, 1.2, 0], flanges=False)
 
 # ---------- markers ----------

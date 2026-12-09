@@ -69,8 +69,11 @@ pipe('hotair', 'Hot air main (recuperator → burner)', '16', 0.4, HOTAIR, 'insu
 
 # ---------- natural gas train ----------
 GAS = '#d9b23a'
-pipe('gasfix', 'Natural gas supply (fixed)', '17', 0.14, [(-7.5, 0.6, 2.2), (CX - 0.4, 0.6, 2.2), (CX - 0.4, 0.6, 0.6), (CX - 0.4, ARMY + 1.0, 0.6), (CX, ARMY + 1.0, 0.6)], 'painted_green', [0, 0, 0], color=GAS)
-box('valves', 'Gas safety shut-off valves (double block and bleed) and flow control', '18', [0.5, 0.9, 0.5], (-6.4, 1.0, 2.2), 'safety_yellow', [0, 0, 0.8])
+pipe('gasfix', 'Natural gas supply (fixed)', '17', 0.14, [(-7.5, 0.6, 2.2), (CX - 0.4, 0.6, 2.2), (CX - 0.4, 0.6, 0.6), (CX - 0.4, ARMY + 1.0, 0.6), (CX, ARMY + 1.0, 0.6)], 'painted_green', [0, 0, 0], color=GAS, open='start')
+part('valves', 'valve', 'Gas safety shut-off valve 1 (double block and bleed)', '18', [0.14], (-6.95, 0.6, 2.2), {'kind': 'ball', 'operator': 'actuator'}, None, [0, 0, 0.8])
+part('valves2', 'valve', 'Gas safety shut-off valve 2', '', [0.14], (-6.0, 0.6, 2.2), {'kind': 'ball', 'operator': 'actuator'}, None, [0, 0, 0.8])
+part('bleed', 'valve', 'Bleed valve: vents the gas trapped between the two shut-off valves', '', [0.03], (-6.48, 0.86, 2.2), {'kind': 'ball', 'operator': 'motor', 'open': 0}, None, [0, 0.4, 0.8], rot=[0, 0, 90])
+part('fcv', 'valve', 'Gas flow control valve (sets the burner firing rate)', '', [0.14], (-5.25, 0.6, 2.2), {'kind': 'control'}, None, [0, 0, 0.8])
 pipe('gasarm', 'Gas line on the arm', '', 0.12, [(CX, ARMY + 1.0, 0.6), (CX + 0.6, ARMY + 1.0, 0.45), (0, ARMY + 1.0, 0.45), (0, LT + 2.1, 0.45), (0, LT + 1.85, 0.1)], 'painted_green', [0, 2.4, 0], parent='head', color=GAS)
 
 # ---------- markers (flows show only while the burner fires) ----------

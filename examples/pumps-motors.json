@@ -149,10 +149,104 @@
    ],
    "params": {
     "from": "es.discharge",
-    "to": "aOutA"
+    "to": "cvA.in"
    },
    "ref": "",
    "connections": []
+  },
+  {
+   "id": "cvA",
+   "type": "valve",
+   "label": "Non-return (swing check) valve",
+   "ref": "",
+   "size": [
+    0.08
+   ],
+   "pos": [
+    0.0,
+    0.893,
+    0.192
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "connections": [],
+   "params": {
+    "kind": "check"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "pvA",
+   "type": "pipe",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.08
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "from": "cvA.out",
+    "to": "gvA.in"
+   }
+  },
+  {
+   "id": "gvA",
+   "type": "valve",
+   "label": "Discharge isolating (gate) valve",
+   "ref": "",
+   "size": [
+    0.08
+   ],
+   "pos": [
+    0.0,
+    1.22,
+    0.192
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "connections": [],
+   "params": {
+    "kind": "gate"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "pdA2",
+   "type": "pipe",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.08
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "from": "gvA.out",
+    "to": "aOutA"
+   }
   },
   {
    "id": "aOutA",
@@ -318,10 +412,104 @@
    ],
    "params": {
     "from": "rs.discharge",
-    "to": "aOutB"
+    "to": "cvB.in"
    },
    "ref": "",
    "connections": []
+  },
+  {
+   "id": "cvB",
+   "type": "valve",
+   "label": "Non-return (swing check) valve",
+   "ref": "",
+   "size": [
+    0.09
+   ],
+   "pos": [
+    0.42,
+    1.016,
+    -2.4
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "connections": [],
+   "params": {
+    "kind": "check"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "pvB",
+   "type": "pipe",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.09
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "from": "cvB.out",
+    "to": "gvB.in"
+   }
+  },
+  {
+   "id": "gvB",
+   "type": "valve",
+   "label": "Discharge isolating (gate) valve",
+   "ref": "",
+   "size": [
+    0.09
+   ],
+   "pos": [
+    0.42,
+    1.357,
+    -2.4
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "connections": [],
+   "params": {
+    "kind": "gate"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "pdB2",
+   "type": "pipe",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.09
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "from": "gvB.out",
+    "to": "aOutB"
+   }
   },
   {
    "id": "aOutB",
@@ -665,10 +853,104 @@
    ],
    "params": {
     "from": "bb3.discharge",
-    "to": "aFwOut"
+    "to": "cvD.in"
    },
    "ref": "",
    "connections": []
+  },
+  {
+   "id": "cvD",
+   "type": "valve",
+   "label": "Non-return (swing check) valve",
+   "ref": "",
+   "size": [
+    0.09
+   ],
+   "pos": [
+    1.342,
+    1.144,
+    -5.014
+   ],
+   "rot": [
+    0,
+    -90,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "kind": "check"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "pvD",
+   "type": "pipe",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.09
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "from": "cvD.out",
+    "to": "gvD.in"
+   }
+  },
+  {
+   "id": "gvD",
+   "type": "valve",
+   "label": "Discharge isolating (gate) valve",
+   "ref": "",
+   "size": [
+    0.09
+   ],
+   "pos": [
+    1.342,
+    1.144,
+    -4.673
+   ],
+   "rot": [
+    0,
+    -90,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "kind": "gate"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "pdD2",
+   "type": "pipe",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.09
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "from": "gvD.out",
+    "to": "aFwOut"
+   }
   },
   {
    "id": "aFwOut",
@@ -699,7 +981,11 @@
     "parts": [
      "psA",
      "es",
-     "pdA"
+     "pdA",
+     "cvA",
+     "pvA",
+     "gvA",
+     "pdA2"
     ]
    },
    {
@@ -708,7 +994,11 @@
     "parts": [
      "psB",
      "rs",
-     "pdB"
+     "pdB",
+     "cvB",
+     "pvB",
+     "gvB",
+     "pdB2"
     ]
    },
    {
@@ -728,7 +1018,11 @@
     "parts": [
      "psD",
      "bb3",
-     "pdD"
+     "pdD",
+     "cvD",
+     "pvD",
+     "gvD",
+     "pdD2"
     ]
    },
    {

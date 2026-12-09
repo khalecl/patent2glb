@@ -109,8 +109,7 @@ for i,(ang,mx) in enumerate(el):
     part(f'arc{n}','flame','Electric arc'+sfx,'',[0.85,0.7],(ex,3.2,ez),{'dir':'-y','fuel':'arc','sparks':6,'parent':f'elec{n}','explode':None,
          'motion':keys(scale='xyz',keys=[[0,0],[20.4,0],[21,1],[31,1],[31.6,0]])})
 # transformer + flexible cables (fixed)
-part('transformer','box','Furnace transformer','23',[3.0,3.6,3.0],(-7.2,2.6,-6.4),{'plain':True},'painted_grey',explode=[-1.5,0,-1.0])
-part('radiators','array','Transformer cooling radiators','',[],(-8.95,2.5,-7.6),{'of':{'type':'box','size':[0.5,2.6,0.05],'params':{'plain':True}},'count':12,'step':[0,0,0.22],'parent':'transformer'},'painted_grey',explode=[0,0,0])
+part('transformer','transformer','Furnace transformer (oil-immersed, LV side to the furnace)','23',[3.0,3.6,3.0],(-7.2,2.6,-6.4),{'kva':95000},None,explode=[-1.5,0,-1.0],rot=[0,-90,0])
 for i,(ang,mx) in enumerate(el):
     z0=-5.6-0.0*i
     part(f'cable{i+1}','pipe','Flexible secondary cables' if i==0 else f'Flexible secondary cables ({i+1})','24' if i==0 else '',[0.26],(0,0,0),

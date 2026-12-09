@@ -94,7 +94,7 @@
   },
   {
    "id": "comp1",
-   "type": "box",
+   "type": "screw_compressor",
    "label": "Rotary screw compressor 1 (enclosed package, load/unload control)",
    "ref": "1",
    "size": [
@@ -109,9 +109,8 @@
    ],
    "connections": [],
    "params": {
-    "plain": true
+    "kw": 55
    },
-   "finish": "painted_blue",
    "explode": [
     0,
     0,
@@ -196,7 +195,7 @@
   },
   {
    "id": "comp2",
-   "type": "box",
+   "type": "screw_compressor",
    "label": "Rotary screw compressor 2 (enclosed package, load/unload control)",
    "ref": "",
    "size": [
@@ -211,9 +210,8 @@
    ],
    "connections": [],
    "params": {
-    "plain": true
+    "kw": 55
    },
-   "finish": "painted_blue",
    "explode": [
     0,
     0,
@@ -321,37 +319,28 @@
   },
   {
    "id": "drain",
-   "type": "revolve",
+   "type": "valve",
    "label": "Timer drain valve (opens every few minutes, loses air each time)",
    "ref": "L4",
-   "size": [],
+   "size": [
+    0.025
+   ],
    "pos": [
     -7.1,
-    0.25,
+    0.3,
     -0.6
    ],
    "connections": [],
    "params": {
-    "axis": "y",
-    "stations": [
-     [
-      0,
-      0.12,
-      0
-     ],
-     [
-      0.3,
-      0.12,
-      0
-     ]
-    ]
+    "kind": "ball",
+    "operator": "motor",
+    "open": 0
    },
    "explode": [
     0,
     -0.4,
     -1.2
-   ],
-   "color": "#e2332b"
+   ]
   },
   {
    "id": "rxout",
@@ -1173,59 +1162,23 @@
    ]
   },
   {
-   "id": "valveact",
-   "type": "box",
-   "label": "Pneumatic valve actuators (DRI plant)",
+   "id": "valvebody",
+   "type": "valve",
+   "label": "Pneumatic valve actuators (DRI plant): process valve with a pneumatic actuator",
    "ref": "10",
    "size": [
-    0.5,
-    0.8,
-    0.5
+    0.15
    ],
    "pos": [
     8.0,
-    0.7,
+    0.62,
     2.6
    ],
    "connections": [],
    "params": {
-    "plain": true
+    "kind": "butterfly",
+    "operator": "actuator"
    },
-   "finish": "painted_red",
-   "explode": [
-    0,
-    0,
-    1.4
-   ]
-  },
-  {
-   "id": "valvebody",
-   "type": "revolve",
-   "label": "Process valve (gas line)",
-   "ref": "",
-   "size": [],
-   "pos": [
-    8.0,
-    0.1,
-    2.6
-   ],
-   "connections": [],
-   "params": {
-    "axis": "y",
-    "stations": [
-     [
-      0,
-      0.3,
-      0
-     ],
-     [
-      0.4,
-      0.3,
-      0
-     ]
-    ]
-   },
-   "finish": "cast_iron",
    "explode": [
     0,
     0,
@@ -2351,7 +2304,6 @@
     "bagfilter",
     "pulsehdr",
     "u1line",
-    "valveact",
     "valvebody",
     "u2line",
     "hose",
@@ -2381,11 +2333,6 @@
      1.6
     ],
     "pulsehdr": [
-     0,
-     0,
-     1.6
-    ],
-    "valveact": [
      0,
      0,
      1.6

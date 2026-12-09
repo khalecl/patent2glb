@@ -43,12 +43,23 @@ part('isoA', 'switch', 'Rotary isolator', [0.2, 0.25, 0.15], [3.2, 1.55, 2.19], 
 part('mccb', 'switch', 'Moulded-case breaker', [0.105, 0.165, 0.09], [3.55, 1.55, 2.16], {'kind': 'breaker'})
 part('knife', 'switch', 'Knife switch', [0.3, 0.38, 0.03], [3.2, 1.1, 2.13], {'kind': 'knife'})
 
+# --- batch 2 (right side): heat exchangers, compressor, transformer, capacitor bank, steam traps; crane over the whole library ---
+part('hx', 'heat_exchanger', 'Shell-and-tube heat exchanger (2 tube passes)', [3.0, 0.5], [8.4, 0.75, -1.0], {'passes': 2})
+part('phx', 'plate_hx', 'Plate heat exchanger', [0.45, 1.1, 0.45], [8.6, 0.85, 1.2])
+part('screw', 'screw_compressor', 'Rotary screw air compressor 37 kW', [0, 0, 0], [11.6, 0.9, -1.0], {'kw': 37})
+part('txo', 'transformer', 'Oil transformer 1600 kVA', [2.2, 1.8, 1.3], [11.6, 0.9, 1.6], {'kva': 1600})
+part('txd', 'transformer', 'Cast-resin dry transformer 1000 kVA', [1.6, 1.6, 0.9], [11.6, 0.8, 4.2], {'kva': 1000, 'kind': 'dry'})
+part('apfc', 'capacitor_bank', 'Power-factor correction bank, 6 × 50 kvar', [0.8, 2.0, 0.6], [8.5, 1.0, 3.6], {'steps': 6, 'kvar': 50})
+part('trapf', 'steam_trap', 'Float steam trap DN25', [0.025], [2.35, T + 0.075, 2.3])
+part('trapt', 'steam_trap', 'Thermodynamic steam trap DN20', [0.02], [2.6, T + 0.025, 2.3], {'kind': 'thermodynamic'})
+part('crane', 'crane', 'Overhead travelling crane 20 t', [20, 7.5, 14], [3.5, 0, -0.5], {'capacity': 20})
+
 meta = {
     'title': 'Parts library — mechanical and electrical components',
     'source': 'Generic parts drawn to typical published proportions: ISO 4017 / 4762 / 4032 / 7089 and ISO 261 coarse pitch (fasteners); ASME B16.10 and B16.5 class 150 (valve lengths and flanges, approximate); IEC 60947-4-1 contactors; IEC 62271-200 metal-clad switchgear (layout only); spark plug M14 × 1.25. Not a specific product.',
     'units': 'm',
     'notes': 'Every part is at its real size, so zoom in on the small ones or use "This part alone". Running: belts, conveyors, engines and spark. Moving parts: valves open and close, switches and the contactor switch, a switchgear door opens and the breaker racks out, the nut unscrews. Exploded: engine head and pan, conveyor drive, breakers.',
-    'exNote': 'One of each new part type at its real size. Running plays the conveyors, belt and chain drives, the engines (4-stroke: intake, compression, spark, power, exhaust) and the spark plug. Moving parts opens and closes the valves, switches the contactor and switches, opens a switchgear door and racks the breaker out, and unscrews the nut. Zoom in on the small parts, or click one and use “This part alone”. The AI reader can now use all of these types.',
+    'exNote': 'One of each new part type at its real size. Running plays the conveyors, belt and chain drives, the engines (4-stroke: intake, compression, spark, power, exhaust), the spark plug, the screw compressor rotors, the flows in the heat exchangers, the transformer oil circulation, the capacitor steps and the steam traps. Moving parts opens and closes the valves, switches the contactor and switches, opens a switchgear door and racks the breaker out, and unscrews the nut, and lifts with the overhead crane. Zoom in on the small parts, or click one and use “This part alone”. The AI reader can now use all of these types.',
 }
 out = {'meta': meta, 'parts': P, 'flows': {'gas': [], 'water': []}}
 json.dump(out, open(os.path.join(ROOT, 'examples', 'parts-library.json'), 'w'), indent=1)

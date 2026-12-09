@@ -16,11 +16,11 @@ box('slab', 'Compressor house floor', '', [12, 0.2, 9], (-7.5, -0.1, 0), 'concre
 part('house', 'box', 'Compressor house (walls drawn see-through)', '', [12, 6, 9], (-7.5, 3, 0), {'plain': True}, None, [0, 0, 0], color='#9aa7b4', opacity=0.12)
 for k, z in enumerate((-2.2, 1.6)):
     n = k + 1
-    box(f'comp{n}', f'Rotary screw compressor {n} (enclosed package, load/unload control)', '1' if k == 0 else '', [2.6, 2.0, 1.8], (-11.0, 1.0, z), 'painted_blue', [0, 0, -1.6 if k == 0 else 1.6])
+    part(f'comp{n}', 'screw_compressor', f'Rotary screw compressor {n} (enclosed package, load/unload control)', '1' if k == 0 else '', [2.6, 2.0, 1.8], (-11.0, 1.0, z), {'kw': 55}, None, [0, 0, -1.6 if k == 0 else 1.6])
     part(f'cfan{n}', 'fan', f'Package cooling fan {n}', '', [1.0], (-11.4, 2.05, z), {'axis': 'y', 'blades': 5}, None, [0, 0.6, -1.6 if k == 0 else 1.6])
     pipe(f'cdis{n}', 'Compressor discharge (after the built-in aftercooler)' if k == 0 else '', '', 0.16, [(-9.7, 1.6, z), (-8.8, 1.6, z), (-8.8, 2.6, z), (-8.8, 2.6, -0.6), (-7.9, 2.6, -0.6)], 'carbon_steel', [0, 0, -0.8 if k == 0 else 0.8])
 part('wetrx', 'tank', 'Wet air receiver (storage, first water drop-out)', '3', [1.5, 2.6], (-7.1, 1.85, -0.6), {}, 'painted_grey', [0, 0, -1.2])
-part('drain', 'revolve', 'Timer drain valve (opens every few minutes, loses air each time)', 'L4', [], (-7.1, 0.25, -0.6), {'axis': 'y', 'stations': [[0, 0.12, 0], [0.3, 0.12, 0]]}, None, [0, -0.4, -1.2], color='#e2332b')
+part('drain', 'valve', 'Timer drain valve (opens every few minutes, loses air each time)', 'L4', [0.025], (-7.1, 0.3, -0.6), {'kind': 'ball', 'operator': 'motor', 'open': 0}, None, [0, -0.4, -1.2])
 pipe('rxout', 'Receiver outlet', '', 0.16, [(-6.35, 2.8, -0.6), (-5.6, 2.8, -0.6), (-5.6, 2.8, 0.9), (-5.2, 2.8, 0.9)], 'carbon_steel', [0, 0, 0])
 box('dryer', 'Refrigerated air dryer', '4', [1.4, 1.8, 1.2], (-4.5, 0.9, 0.9), 'painted_grey', [0, 0, 1.2])
 part('filter', 'revolve', 'Line filter', '5', [], (-3.3, 2.2, 0.9), {'axis': 'y', 'stations': [[0, 0.16, 0], [0.7, 0.16, 0]]}, 'stainless', [0, 0, 1.2])
@@ -44,8 +44,7 @@ for k, (x, lab) in enumerate(DROPS):
 box('bagfilter', DROPS[0][1], '9', [2.4, 3.0, 1.6], (2.0, 1.5, 3.0), 'painted_grey', [0, 0, 1.4])
 pipe('pulsehdr', 'Pulse-air header and diaphragm valves', '', 0.22, [(1.0, 3.1, 2.4), (3.0, 3.1, 2.4)], 'carbon_steel', [0, 0, 1.4], flanges=False)
 pipe('u1line', '', '', 0.08, [(2.0, 1.1, 1.2), (2.0, 0.6, 1.2), (2.0, 0.6, 2.0), (1.2, 0.6, 2.0), (1.2, 3.1, 2.2)], 'carbon_steel', [0, 0, 1.0])
-box('valveact', DROPS[1][1], '10', [0.5, 0.8, 0.5], (8.0, 0.7, 2.6), 'painted_red', [0, 0, 1.4])
-part('valvebody', 'revolve', 'Process valve (gas line)', '', [], (8.0, 0.1, 2.6), {'axis': 'y', 'stations': [[0, 0.3, 0], [0.4, 0.3, 0]]}, 'cast_iron', [0, 0, 1.4])
+part('valvebody', 'valve', DROPS[1][1] + ': process valve with a pneumatic actuator', '10', [0.15], (8.0, 0.62, 2.6), {'kind': 'butterfly', 'operator': 'actuator'}, None, [0, 0, 1.4])
 pipe('u2line', '', '', 0.06, [(8.0, 1.1, 1.2), (8.0, 1.0, 2.0), (8.0, 1.1, 2.6)], 'carbon_steel', [0, 0, 1.0], flanges=False)
 pipe('hose', DROPS[2][1] + ': rubber hose', '11', 0.06, [(14.0, 1.1, 1.2), (14.0, 0.5, 1.6), (14.8, 0.3, 2.6), (15.6, 0.9, 3.2)], 'rubber', [0, 0, 1.2], flanges=False, bend=0.4)
 box('tool', 'Pneumatic tool (impact wrench)', '', [0.4, 0.3, 0.2], (15.75, 1.0, 3.25), 'painted_grey', [0, 0, 1.2])
@@ -97,10 +96,10 @@ TOPICS = [
      'key': [[AIR, 'Compressed air: compressors → receiver → dryer → filter → header']]},
     {'id': 'demand', 'name': 'Demand side: users and wasteful uses',
      'note': 'Reduce the demand first: every scfm not used saves compressor power, and a smaller demand may need fewer compressors. Open tubes waste air; a 1/8-inch open tube at 100 psig uses about 26 scfm, and an air-saver nozzle on it about 9 scfm (Energy Management Handbook §22.9.2). Shut air off automatically (solenoid valves) when a line stops. Each drop leaves from the top of the header so water in the main does not run into the tools.',
-     'parts': ['header', 'drop1', 'drop2', 'drop3', 'drop4', 'frl1', 'frl2', 'frl3', 'frl4', 'bagfilter', 'pulsehdr', 'u1line', 'valveact', 'valvebody', 'u2line', 'hose', 'tool', 'bench', 'blowtube', 'pg2', 'prod'],
+     'parts': ['header', 'drop1', 'drop2', 'drop3', 'drop4', 'frl1', 'frl2', 'frl3', 'frl4', 'bagfilter', 'pulsehdr', 'u1line', 'valvebody', 'u2line', 'hose', 'tool', 'bench', 'blowtube', 'pg2', 'prod'],
      'see': ['header'],
      'flows': ['air to user 1', 'air to user 2', 'air to user 3', 'air to user 4', 'blow-off tube (blows all the time)', 'pulse-jet air', 'air to the valve actuator', 'air to the tool'],
-     'explode': {'bagfilter': [0, 0, 1.6], 'pulsehdr': [0, 0, 1.6], 'valveact': [0, 0, 1.6], 'valvebody': [0, 0, 1.6], 'tool': [0, 0, 1.4], 'bench': [0, 0, 1.4], 'hose': [0, 0, 1.2], 'blowtube': [0, 0, 1.2]},
+     'explode': {'bagfilter': [0, 0, 1.6], 'pulsehdr': [0, 0, 1.6], 'valvebody': [0, 0, 1.6], 'tool': [0, 0, 1.4], 'bench': [0, 0, 1.4], 'hose': [0, 0, 1.2], 'blowtube': [0, 0, 1.2]},
      'key': [[USE, 'Air used by the plant (stops at 14 s, when production stops) — except the open blow-off tube, which never stops']]},
 ]
 

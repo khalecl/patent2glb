@@ -504,78 +504,79 @@
    "finish": "carbon_steel"
   },
   {
-   "id": "motor",
-   "type": "revolve",
-   "label": "Prime mover (electric motor)",
-   "ref": "7",
-   "size": [],
-   "pos": [
-    -3.35,
-    0.85,
-    0
-   ],
-   "connections": [],
-   "params": {
-    "axis": "z",
-    "stations": [
-     [
-      -0.4,
-      0.32
-     ],
-     [
-      0.4,
-      0.32
-     ],
-     [
-      0.4,
-      0.08
-     ],
-     [
-      0.6,
-      0.08
-     ]
-    ],
-    "material": "steel",
-    "motion": [
-     {
-      "type": "rotate",
-      "axis": "z",
-      "turns": 6
-     }
-    ]
-   },
-   "explode": [
-    -1.0,
-    0,
-    0
-   ],
-   "finish": "painted_blue"
-  },
-  {
-   "id": "belt",
+   "id": "mstand",
    "type": "box",
-   "label": "Belt guard",
+   "label": "Motor stand",
    "ref": "",
    "size": [
-    1.45,
-    0.35,
-    0.12
+    0.75,
+    0.42,
+    0.7
    ],
    "pos": [
-    -2.7,
-    1.2,
-    0.62
+    -3.35,
+    0.51,
+    0.12
    ],
    "connections": [],
    "params": {
     "plain": true
    },
-   "explode": [
-    -0.6,
-    0,
-    0.8
+   "finish": "painted_grey"
+  },
+  {
+   "id": "motor",
+   "type": "motor",
+   "label": "Prime mover (electric motor, 37 kW)",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -3.35,
+    0.95,
+    0.12
    ],
-   "finish": "safety_yellow"
+   "rot": [
+    0,
+    -90,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "kw": 37,
+    "turns": 6
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "belt",
+   "type": "belt",
+   "label": "V-belt drive (motor sheave \u2192 gear reducer sheave, behind its guard)",
+   "ref": "",
+   "size": [
+    1.408,
+    0.2,
+    0.66
+   ],
+   "pos": [
+    -2.675,
+    1.15,
+    0.66
+   ],
+   "rot": [
+    0,
+    0,
+    16.5
+   ],
+   "connections": [],
+   "params": {
+    "kind": "v_belt",
+    "grooves": 3,
+    "guard": true
+   }
   },
   {
    "id": "rod",

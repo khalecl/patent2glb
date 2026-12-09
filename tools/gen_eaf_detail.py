@@ -104,9 +104,13 @@ for i,(ang,mx) in enumerate(el):
     part(f'gland{n}','revolve','Electrode gland (roof seal ring)'+sfx,'29' if i==0 else '',[],(ex,5.8,ez),{'axis':'y','stations':[[0,0.45,0.32],[0.12,0.45,0.32]],'parent':'head'},'water_cooled',explode=[3.2,6.6,0])
     part(f'arc{n}','flame','Electric arc'+sfx,'',[0.85,0.7],(ex,3.2,ez),{'dir':'-y','fuel':'arc','sparks':6,'parent':f'elec{n}','explode':None,
          'motion':keys(scale='xyz',keys=[[0,0],[3.4,0],[3.8,1],[28.5,1],[29.0,0]])})
+def conv(id, label, ref, a, b, W, explode=None, **params):
+    dx, dy, dz = b[0] - a[0], b[1] - a[1], b[2] - a[2]; hz = math.hypot(dx, dz)
+    L = math.hypot(hz, dy); inc = math.degrees(math.atan2(dy, hz)); yaw = math.degrees(math.atan2(-dz, dx))
+    pr = {'load': 'bulk', 'legs': False, 'incline': round(inc, 2)}; pr.update(params)
+    return part(id, 'conveyor', label, ref, [round(L, 2), W, 1.0], ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 0.3, (a[2] + b[2]) / 2), pr, None, explode, rot=[0, round(yaw, 2), 0] if abs(yaw) > 0.01 else None)
 # transformer + flexible cables (fixed)
-part('transformer','box','Furnace transformer','23',[3.0,3.6,3.0],(-7.2,2.6,-6.4),{'plain':True},'painted_grey',explode=[-1.5,0,-1.0])
-part('radiators','array','Transformer cooling radiators','',[],(-8.95,2.5,-7.6),{'of':{'type':'box','size':[0.5,2.6,0.05],'params':{'plain':True}},'count':12,'step':[0,0,0.22],'parent':'transformer'},'painted_grey',explode=[0,0,0])
+part('transformer','transformer','Furnace transformer (oil-immersed, LV side to the furnace)','23',[3.0,3.6,3.0],(-7.2,2.6,-6.4),{'kva':95000},None,explode=[-1.5,0,-1.0],rot=[0,-90,0])
 CY=3.4; L0=round(8.35-CY,3)
 for i,(ang,mx) in enumerate(el):
     zb=round(-7.0+0.6*i,2); sfx='' if i==0 else f' ({i+1})'
@@ -147,9 +151,9 @@ part('hole5','revolve','5th hole: DRI feed opening in the roof','30',[],(HX,5.28
 part('drisleeve','revolve','Telescopic chute end (raised before the furnace tilts)','31',[],(HX,13.6,HZ),{'axis':'y','stations':[[-7.4,0.3,0.22],[0,0.3,0.22]],
      'motion':keys(scale='y',keys=[[0,1],[28.5,1],[29.5,0.06],[41.2,0.06],[42,1]])},'carbon_steel',explode=[0,0,0])
 part('drichute','revolve','DRI feed chute (fixed)','32',[],(HX,13.4,HZ),{'axis':'y','stations':[[0,0.36,0.28],[3.3,0.36,0.28]]},'carbon_steel',explode=[0,0,0])
-part('drifeeder','box','Weigh feeder (sets the DRI feed rate to the furnace power)','33',[1.0,0.5,1.0],(HX,16.95,HZ),{'plain':True},'painted_grey',explode=[0,0,0])
+conv('drifeeder','Weigh feeder: short belt that sets the DRI feed rate to the furnace power','33',(HX-0.6,16.75,HZ),(HX+0.6,16.75,HZ),0.6,[0,0,0],color='#45484d',kw=2.2)
 part('dribin','revolve','DRI day bin','34',[],(HX,17.2,HZ),{'axis':'y','stations':[[0,0.3,0.2],[1.0,1.25,1.15],[3.0,1.25,1.15],[3.1,1.25,0]]},'painted_blue',explode=[0,0,0])
-part('driconv','box','DRI conveyor from the DR plant (hot DRI needs a sealed, insulated one)','35',[14.0,0.5,1.2],(HX-7.0,20.75,HZ),{'plain':True},'painted_blue',explode=[0,0,0])
+conv('driconv','DRI conveyor from the DR plant (hot DRI needs a sealed, insulated one)','35',(HX-14.0,20.6,HZ),(HX+0.3,20.6,HZ),1.0,[0,0,0],color='#45484d',kw=15)
 mark('drifeed','DRI feed (marker)',(HX,16.6,HZ),[[0,0],[4.3,0],[4.8,1],[27.8,1],[28.2,0]])
 
 # ---------- 2. foaming slag + door manipulator with lances (Karbowniczek Figs 5.5, 5.6; Fruehan Fig. 10.64) ----------
@@ -307,9 +311,9 @@ TOPICS=[
   'key':[['#ff7a1a','Off-gas: up to 1700 °C and 30% CO at the 4th hole, cooled to about 120 °C at the chimney (orange → grey)'],['#9ed8ff','Outside air pulled in at the gap: it burns the CO'],['#c9c0b2','Canopy-hood fume from deslagging and tapping']]},
  {'id':'power','name':'Electricity and the arcs',
   'note':'The furnace transformer takes the supply (for example 30 kV) down to a low voltage with a very high current (tens of kA). The current goes through copper bus bars, then water-cooled flexible cables hanging in a U so the electrodes can move, then the current-conducting arms, the copper electrode holders and the graphite electrodes, and jumps as three arcs into the steel; the bath carries it from one arc to the next. It is alternating current, so the dots only show the path. Arm, mast and electrode (about 20 t) move together: the automatic regulation keeps the arc length right, up to 30–35 cm/s. Example furnace (Fruehan Table 10.18, 115 t): 95 MVA transformer, 60 MW active power, 600 mm electrodes.',
-  'parts':['transformer','radiators','cable1','cable2','cable3','cleg1','cleg2','cleg3','mast1','mast2','mast3','arm1','arm2','arm3','holder1','holder2','holder3','gland1','gland2','gland3','bath','power','cur1','cur2','cur3','bathcur']+EL,
+  'parts':['transformer','cable1','cable2','cable3','cleg1','cleg2','cleg3','mast1','mast2','mast3','arm1','arm2','arm3','holder1','holder2','holder3','gland1','gland2','gland3','bath','power','cur1','cur2','cur3','bathcur']+EL,
   'flows':CURR,
-  'explode':{'transformer':[-1.5,0,-1.2],'radiators':[-1.5,0,-1.2],'cable1':[-0.8,0,-0.7],'cable2':[-0.8,0,-0.7],'cable3':[-0.8,0,-0.7],'cleg1':[-0.8,0,-0.7],'cleg2':[-0.8,0,-0.7],'cleg3':[-0.8,0,-0.7],'arm1':[0,1.4,0],'arm2':[0,1.4,0],'arm3':[0,1.4,0],'gland1':[0,0.6,0],'gland2':[0,0.6,0],'gland3':[0,0.6,0],'bath':[0,-0.6,0]},
+  'explode':{'transformer':[-1.5,0,-1.2],'cable1':[-0.8,0,-0.7],'cable2':[-0.8,0,-0.7],'cable3':[-0.8,0,-0.7],'cleg1':[-0.8,0,-0.7],'cleg2':[-0.8,0,-0.7],'cleg3':[-0.8,0,-0.7],'arm1':[0,1.4,0],'arm2':[0,1.4,0],'arm3':[0,1.4,0],'gland1':[0,0.6,0],'gland2':[0,0.6,0],'gland3':[0,0.6,0],'bath':[0,-0.6,0]},
   'key':[['#d7b4ff','Current path: transformer → cables → arms → holders → electrodes → arcs → bath (AC: the dots show the path, not one direction)'],['#c9b6ff','The three arcs: the furnace heat comes from here'],['#3b3b40','Graphite electrodes (worn away at the tip, a new section is added on top)'],['#b87333','Copper: current-conducting arms and electrode holders']]},
  {'id':'energy','name':'Energy balance (where 600 kWh/t goes)',
   'note':'Numbers from the course manual (Day 1, Section 2.5 worked example); the flow shape follows Karbowniczek Fig. 10.1. Out: liquid steel 58% = 348 kWh/t, slag 9% = 54, cooling water 9% = 54, off-gas 22% = 132, other 2% = 12 (radiation, electrical losses). Check: 348 + 54 + 54 + 132 + 12 = 600 kWh/t. Parts are coloured by where the energy comes in or goes out.',

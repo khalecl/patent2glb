@@ -575,29 +575,27 @@
   },
   {
    "id": "chargeconv",
-   "type": "box",
+   "type": "conveyor",
    "label": "Pellet charging conveyor (shortened)",
    "ref": "14",
    "size": [
     76.2,
-    1.6,
-    2.4
+    1.4,
+    1.0
    ],
    "pos": [
     -32.25,
-    27.8,
+    28.1,
     0.0
    ],
    "connections": [],
    "params": {
-    "plain": true
+    "load": "bulk",
+    "legs": false,
+    "incline": 38.66,
+    "color": "#9c3f1c",
+    "kw": 75
    },
-   "rot": [
-    0,
-    0,
-    38.66
-   ],
-   "finish": "painted_blue",
    "explode": [
     -3,
     5,
@@ -1981,29 +1979,32 @@
   },
   {
    "id": "cdriconv",
-   "type": "box",
+   "type": "conveyor",
    "label": "Cold DRI (CDRI) conveyor",
    "ref": "43",
    "size": [
-    1.8,
-    1.4,
-    43.04
+    43.04,
+    1.2,
+    1.0
    ],
    "pos": [
     0.0,
-    17.5,
+    17.8,
     -21.0
    ],
    "connections": [],
    "params": {
-    "plain": true
+    "load": "bulk",
+    "legs": false,
+    "incline": 27.99,
+    "color": "#45484d",
+    "kw": 37
    },
    "rot": [
-    27.99,
     0,
+    90.0,
     0
    ],
-   "finish": "painted_blue",
    "explode": [
     0,
     -1,
@@ -2051,29 +2052,34 @@
   },
   {
    "id": "hotconv",
-   "type": "box",
+   "type": "conveyor",
    "label": "Hot DRI transport conveyor (option: hot DRI at about 600 °C+ to the EAF, distances under 200 m)",
    "ref": "45",
    "size": [
-    1.8,
-    1.4,
-    27.85
+    27.85,
+    1.2,
+    1.0
    ],
    "pos": [
     0.0,
-    8.2,
+    8.5,
     16.1
    ],
    "connections": [],
    "params": {
-    "plain": true
+    "load": "bulk",
+    "legs": false,
+    "incline": 3.29,
+    "color": "#ff7a2a",
+    "glow": true,
+    "cover": "solid",
+    "kw": 30
    },
    "rot": [
-    176.71,
     0,
+    -90.0,
     0
    ],
-   "finish": "insulation",
    "explode": [
     0,
     -1,

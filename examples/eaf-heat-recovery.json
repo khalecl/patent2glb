@@ -1466,29 +1466,29 @@
   },
   {
    "id": "hotconv",
-   "type": "box",
+   "type": "conveyor",
    "label": "Hot DRI conveyor in an insulated, inerted housing",
    "ref": "20",
    "size": [
     27.98,
-    1.2,
-    1.6
+    1.0,
+    1.0
    ],
    "pos": [
     -17.25,
-    10.55,
-    0
+    10.85,
+    0.0
    ],
    "connections": [],
    "params": {
-    "plain": true
+    "load": "bulk",
+    "legs": false,
+    "incline": 39.78,
+    "color": "#ff7a2a",
+    "glow": true,
+    "cover": "solid",
+    "kw": 30
    },
-   "rot": [
-    0,
-    0,
-    39.78
-   ],
-   "finish": "insulation",
    "explode": [
     0,
     1.0,
@@ -1584,7 +1584,8 @@
     ],
     "material": "steel",
     "bendRadius": 0.3,
-    "flanges": false
+    "flanges": false,
+    "open": "start"
    },
    "finish": "painted_green",
    "explode": [
@@ -1596,24 +1597,28 @@
   },
   {
    "id": "feeder",
-   "type": "box",
-   "label": "Feeder (sets the DRI feed rate to the furnace power)",
+   "type": "conveyor",
+   "label": "Feeder: short belt that sets the DRI feed rate to the furnace power",
    "ref": "23",
    "size": [
     1.2,
-    0.6,
-    1.2
+    0.7,
+    1.0
    ],
    "pos": [
     -3.45,
-    14.6,
+    14.8,
     1.0
    ],
    "connections": [],
    "params": {
-    "plain": true
+    "load": "bulk",
+    "legs": false,
+    "incline": 0.0,
+    "color": "#ff7a2a",
+    "glow": true,
+    "kw": 2.2
    },
-   "finish": "painted_grey",
    "explode": [
     -0.8,
     1.6,

@@ -18,6 +18,14 @@ def keys(**k):
     m = {'type': 'keys'}; m.update(k); return m
 
 
+def conv(id, label, ref, a, b, W, explode=None, **params):
+    """real belt conveyor (type conveyor) from the feed point a to the discharge point b; carried by the plant structure (no legs)"""
+    dx, dy, dz = b[0] - a[0], b[1] - a[1], b[2] - a[2]; hz = math.hypot(dx, dz)
+    L = math.hypot(hz, dy); inc = math.degrees(math.atan2(dy, hz)); yaw = math.degrees(math.atan2(-dz, dx))
+    pr = {'load': 'bulk', 'legs': False, 'incline': round(inc, 2)}; pr.update(params)
+    return part(id, 'conveyor', label, ref, [round(L, 2), W, 1.0], ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 0.3, (a[2] + b[2]) / 2), pr, None, explode, rot=[0, round(yaw, 2), 0] if abs(yaw) > 0.01 else None)
+
+
 def pipe(id, label, ref, dia, pts, finish='carbon_steel', explode=None, **q):
     prm = {'points': [[round(v, 3) for v in p] for p in pts], 'material': 'steel', 'bendRadius': q.pop('bend', max(0.3, dia * 1.5))}
     color = q.pop('color', None); opacity = q.pop('opacity', None)

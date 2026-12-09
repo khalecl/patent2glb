@@ -16,7 +16,7 @@ window.shot = (id, dir, clip, t, pad) => {
   if (clip) { const c = built.clips.find((x) => x.name === clip); if (c) { const a = mixer.clipAction(c); a.play(); mixer.setTime(t || 0); } } else mixer.setTime(0);
   built.root.updateMatrixWorld(true);
   let obj = built.root; if (id) built.root.traverse((o) => { if (o.userData && o.userData.id === id) obj = o; });
-  built.root.children.forEach((c) => { c.visible = !id || c === obj || !(c.userData && c.userData.id); });
+  built.root.children.forEach((c) => { c.visible = window.__all || !id || c === obj || !(c.userData && c.userData.id); });
   const bb = new THREE.Box3().setFromObject(obj), c = bb.getCenter(new THREE.Vector3()), r = bb.getSize(new THREE.Vector3()).length() / 2 * (pad || 1.15); if (window.__off) c.add(new THREE.Vector3(...window.__off).multiplyScalar(bb.getSize(new THREE.Vector3()).length()));
   const dv = new THREE.Vector3(...(dir || [1, 0.6, 1.4])).normalize(); C.position.copy(c).addScaledVector(dv, r / Math.sin(THREE.MathUtils.degToRad(17.5))); C.near = r / 50; C.far = r * 50; C.updateProjectionMatrix(); C.lookAt(c);
   R.render(S, C); return [bb.min.toArray().map((v) => +v.toFixed(3)), bb.max.toArray().map((v) => +v.toFixed(3))];

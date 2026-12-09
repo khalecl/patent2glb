@@ -3330,8 +3330,8 @@
   },
   {
    "id": "transformer",
-   "type": "box",
-   "label": "Furnace transformer",
+   "type": "transformer",
+   "label": "Furnace transformer (oil-immersed, LV side to the furnace)",
    "ref": "23",
    "size": [
     3.0,
@@ -3345,52 +3345,17 @@
    ],
    "connections": [],
    "params": {
-    "plain": true
+    "kva": 95000
    },
-   "finish": "painted_grey",
+   "rot": [
+    0,
+    -90,
+    0
+   ],
    "explode": [
     -1.5,
     0,
     -1.0
-   ]
-  },
-  {
-   "id": "radiators",
-   "type": "array",
-   "label": "Transformer cooling radiators",
-   "ref": "",
-   "size": [],
-   "pos": [
-    -8.95,
-    2.5,
-    -7.6
-   ],
-   "connections": [],
-   "params": {
-    "of": {
-     "type": "box",
-     "size": [
-      0.5,
-      2.6,
-      0.05
-     ],
-     "params": {
-      "plain": true
-     }
-    },
-    "count": 12,
-    "step": [
-     0,
-     0,
-     0.22
-    ],
-    "parent": "transformer"
-   },
-   "finish": "painted_grey",
-   "explode": [
-    0,
-    0,
-    0
    ]
   },
   {
@@ -4324,24 +4289,27 @@
   },
   {
    "id": "drifeeder",
-   "type": "box",
-   "label": "Weigh feeder (sets the DRI feed rate to the furnace power)",
+   "type": "conveyor",
+   "label": "Weigh feeder: short belt that sets the DRI feed rate to the furnace power",
    "ref": "33",
    "size": [
-    1.0,
-    0.5,
+    1.2,
+    0.6,
     1.0
    ],
    "pos": [
     -1.45,
-    16.95,
+    17.05,
     1.0
    ],
    "connections": [],
    "params": {
-    "plain": true
+    "load": "bulk",
+    "legs": false,
+    "incline": 0.0,
+    "color": "#45484d",
+    "kw": 2.2
    },
-   "finish": "painted_grey",
    "explode": [
     0,
     0,
@@ -4394,24 +4362,27 @@
   },
   {
    "id": "driconv",
-   "type": "box",
+   "type": "conveyor",
    "label": "DRI conveyor from the DR plant (hot DRI needs a sealed, insulated one)",
    "ref": "35",
    "size": [
-    14.0,
-    0.5,
-    1.2
+    14.3,
+    1.0,
+    1.0
    ],
    "pos": [
-    -8.45,
-    20.75,
+    -8.299999999999999,
+    20.900000000000002,
     1.0
    ],
    "connections": [],
    "params": {
-    "plain": true
+    "load": "bulk",
+    "legs": false,
+    "incline": 0.0,
+    "color": "#45484d",
+    "kw": 15
    },
-   "finish": "painted_blue",
    "explode": [
     0,
     0,
@@ -10042,7 +10013,6 @@
    "note": "The furnace transformer takes the supply (for example 30 kV) down to a low voltage with a very high current (tens of kA). The current goes through copper bus bars, then water-cooled flexible cables hanging in a U so the electrodes can move, then the current-conducting arms, the copper electrode holders and the graphite electrodes, and jumps as three arcs into the steel; the bath carries it from one arc to the next. It is alternating current, so the dots only show the path. Arm, mast and electrode (about 20 t) move together: the automatic regulation keeps the arc length right, up to 30\u201335 cm/s. Example furnace (Fruehan Table 10.18, 115 t): 95 MVA transformer, 60 MW active power, 600 mm electrodes.",
    "parts": [
     "transformer",
-    "radiators",
     "cable1",
     "cable2",
     "cable3",
@@ -10085,11 +10055,6 @@
    ],
    "explode": {
     "transformer": [
-     -1.5,
-     0,
-     -1.2
-    ],
-    "radiators": [
      -1.5,
      0,
      -1.2

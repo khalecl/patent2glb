@@ -20,7 +20,7 @@ async def main():
         print('warnings', json.dumps(await pg.evaluate("warns()"))[:1500])
         for sh in SHOTS:
             name, pid, d, clip, t = sh[0], sh[1], sh[2], sh[3] if len(sh) > 3 else None, sh[4] if len(sh) > 4 else 0
-            await pg.evaluate("(o)=>{window.__off=o}", sh[6] if len(sh) > 6 else None)
+            await pg.evaluate("(o)=>{window.__off=o[0]; window.__all=o[1]}", [sh[6] if len(sh) > 6 else None, os.environ.get('ALL') == '1'])
             bb = await pg.evaluate("(a)=>shot(a[0],a[1],a[2],a[3],a[4])", [pid, d, clip, t, sh[5] if len(sh) > 5 else None])
             await pg.screenshot(path=f'{OUT}/{name}.png')
         print('errors', errs[:5]); await b.close()

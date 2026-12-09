@@ -29,6 +29,13 @@ def incline(id, label, ref, a, b, w, h, finish, explode=None, **kw):
     L = math.hypot(dx, dy); ang = math.degrees(math.atan2(dy, dx))
     return part(id, 'box', label, ref, [round(L, 2), h, w], mid, {'plain': True}, finish, explode, rot=[0, 0, round(ang, 2)], **kw)
 
+def conv(id, label, ref, a, b, W, explode=None, **params):
+    """real belt conveyor (type conveyor) from the feed point a to the discharge point b; carried by the plant structure (no legs)"""
+    dx, dy, dz = b[0] - a[0], b[1] - a[1], b[2] - a[2]; hz = math.hypot(dx, dz)
+    L = math.hypot(hz, dy); inc = math.degrees(math.atan2(dy, hz)); yaw = math.degrees(math.atan2(-dz, dx))
+    pr = {'load': 'bulk', 'legs': False, 'incline': round(inc, 2)}; pr.update(params)
+    return part(id, 'conveyor', label, ref, [round(L, 2), W, 1.0], ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 0.3, (a[2] + b[2]) / 2), pr, None, explode, rot=[0, round(yaw, 2), 0] if abs(yaw) > 0.01 else None)
+
 CUT = 100          # cut-away (degrees) facing the viewer (+z)
 Y0 = 10.0          # shaft bottom (discharge) level
 RI, RO = 2.75, 3.15   # shaft inner radius (5.5 m class), outer shell radius
@@ -59,7 +66,7 @@ part('feeder', 'box', 'Burden feeder (controls how fast the bed moves down)', '1
 # top: feed pipe, proportioning hopper, charging conveyor
 part('feedleg', 'revolve', 'Feed pipe with gas seal', '12', [], (0, 44.5, 0), {'axis': 'y', 'stations': [[0, 0.55, 0.4], [3.0, 0.55, 0.4]]}, 'carbon_steel', [0, 4.0, 0])
 part('hopper', 'revolve', 'Proportioning hopper (pellets in)', '13', [], (0, 47.5, 0), {'axis': 'y', 'stations': [[0, 0.6, 0.45], [1.2, 2.2, 2.0], [3.6, 2.2, 2.0]]}, 'painted_grey', [0, 5.0, 0])
-incline('chargeconv', 'Pellet charging conveyor (shortened)', '14', (-62, 4, 0), (-2.5, 51.6, 0), 2.4, 1.6, 'painted_blue', [-3, 5, 0])
+conv('chargeconv', 'Pellet charging conveyor (shortened)', '14', (-62, 4, 0), (-2.5, 51.6, 0), 1.4, [-3, 5, 0], color='#9c3f1c', kw=75)
 part('tower', 'structure', 'Shaft furnace tower (steel structure)', '15', [13, 52, 13], (0, 26, 0),
      {'kind': 'frame', 'bays': [1, 1], 'levels': 9, 'member': 0.35}, 'painted_blue', [-9, 0, -9])
 
@@ -114,9 +121,9 @@ part('coolcomp', 'blower', 'Cooling gas compressor', '41', [2.2, 1.0], (-4.5, 1.
 pipe('coolin', 'Cooling gas back into the cone (with some natural gas)', '42', 0.8, [(CX, 11.6, CZ), (CX, 13.0, CZ), (-4.5, 13.0, CZ), (-4.5, 13.0, -2.6), (-1.0, 13.0, -0.6)], 'carbon_steel', [-2, 0, -4], bend=1.0)
 
 # ---------- products ----------
-incline('cdriconv', 'Cold DRI (CDRI) conveyor', '43', (0, 7.4, -2.0), (0, 27.6, -40.0), 1.8, 1.4, 'painted_blue', [0, -1, -4])
+conv('cdriconv', 'Cold DRI (CDRI) conveyor', '43', (0, 7.4, -2.0), (0, 27.6, -40.0), 1.2, [0, -1, -4], color='#45484d', kw=37)
 part('silo', 'revolve', 'Cold DRI storage silo (kept cool and inert)', '44', [], (0, 0, -44), {'axis': 'y', 'stations': [[0, 4.2, 4.0], [22, 4.2, 4.0], [25, 1.0, 0.8]]}, 'concrete', [0, 0, -6])
-incline('hotconv', 'Hot DRI transport conveyor (option: hot DRI at about 600 °C+ to the EAF, distances under 200 m)', '45', (0, 7.4, 2.2), (0, 9.0, 30.0), 1.8, 1.4, 'insulation', [0, -1, 5])
+conv('hotconv', 'Hot DRI transport conveyor (option: hot DRI at about 600 °C+ to the EAF, distances under 200 m)', '45', (0, 7.4, 2.2), (0, 9.0, 30.0), 1.2, [0, -1, 5], color='#ff7a2a', glow=True, cover='solid', kw=30)
 part('meltshop', 'box', 'Melt shop with the EAF (hot DRI charging)', '46', [18, 14, 12], (0, 7, 37), {'plain': True}, None, [0, 0, 8], color='#9aa7b4', opacity=0.25)
 
 # ---------- flows (routes with points; all play in the gas / solids flow animation) ----------
