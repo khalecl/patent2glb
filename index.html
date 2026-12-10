@@ -207,6 +207,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
       <p class="small" id="aiWho"></p>
       <label class="f">What to read<select id="rdMode">
         <option value="whole">The whole drawing in one go</option>
+        <option value="picture">A 3D picture, render or photo — one model describes, a second arranges</option>
         <option value="layout">Phase 1 — overall layout: main units only, as simple blocks</option>
         <option value="detail">Phase 2 — detail one unit of the model you see now</option>
       </select></label>
@@ -226,6 +227,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
         <label class="f">API key (kept only in this browser)<input id="nvKey" type="password" spellcheck="false" autocomplete="off"></label>
         <label class="f">Vision model (must accept images)<select id="nvPick" aria-label="Choose a model"><option value="">Press “List models” to fill this list</option></select></label>
         <label class="f">Model name (filled by the list; you can also type one)<input id="nvModel" spellcheck="false" autocomplete="off"></label>
+        <label class="f">Second model — arranges 3D pictures (text only; empty = the same model)<input id="nvModel2" spellcheck="false" autocomplete="off" placeholder="e.g. a strong text model from the same provider"></label>
         <div class="row"><button id="bNvModels" type="button">List models</button><button id="bNvTest" type="button">Test connection</button></div>
       </div>
       
@@ -455,7 +457,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
 (function (G) {
 'use strict';
 const P2G = {};
-P2G.TYPES = ['duct', 'casing', 'finned_coil', 'header', 'pipe', 'valve3', 'box', 'fan', 'blower', 'louver', 'sensor', 'tank', 'boiler', 'arrow', 'revolve', 'extrude', 'blade_row', 'array', 'structure', 'flame', 'pump', 'motor', 'turbine', 'glb', 'bolt', 'nut', 'washer', 'conveyor', 'belt', 'valve', 'spark_plug', 'piston', 'switch', 'contactor', 'switchgear', 'heat_exchanger', 'plate_hx', 'screw_compressor', 'transformer', 'capacitor_bank', 'crane', 'steam_trap'];
+P2G.TYPES = ['radiator', 'duct', 'casing', 'finned_coil', 'header', 'pipe', 'valve3', 'box', 'fan', 'blower', 'louver', 'sensor', 'tank', 'boiler', 'arrow', 'revolve', 'extrude', 'blade_row', 'array', 'structure', 'flame', 'pump', 'motor', 'turbine', 'glb', 'bolt', 'nut', 'washer', 'conveyor', 'belt', 'valve', 'spark_plug', 'piston', 'switch', 'contactor', 'switchgear', 'heat_exchanger', 'plate_hx', 'screw_compressor', 'transformer', 'capacitor_bank', 'crane', 'steam_trap'];
 P2G.MOTIONS = ['rotate', 'pendulum', 'reciprocate', 'travel', 'orbit', 'swing', 'slide', 'keys'];
 P2G.PUMP_KINDS = ['end_suction', 'ring_section', 'split_case', 'vertical_inline'];
 // IEC 60072-1 Table 1: frame H -> [A, C, D shaft, E shaft length, {S/M/L: B}] (mm). D/E for 56 and 400 not verified.
@@ -2106,6 +2108,34 @@ P2G.build = function (THREE, data, opts) {
     return { g, subLabels: sub, anims, solid, mports, path: [mports.in.pos.clone(), v3(0, 0, 0), mports.out.pos.clone()] };
   };
 
+  // ---------- radiator (engine / vehicle / generator set): finned core between two tanks; air passes through along z ----------
+  // size [width, height, core thickness]; tanks on top and bottom (q.tanks:"side" puts them left and right); hose necks on the back (-z)
+  B.radiator = (p, s, q) => {
+    const W = num(s[0], 0.7), H = num(s[1], 0.6), T = num(s[2], Math.max(0.03, W * 0.06)), side = q.tanks === 'side', g = new THREE.Group(), sub = [], mports = {}, anims = [];
+    const tk = side ? Math.max(0.05, W * 0.1) : Math.max(0.05, H * 0.12), cw = side ? W - 2 * tk : W, ch = side ? H : H - 2 * tk, rN = Math.max(0.012, Math.min(0.05, Math.min(W, H) * 0.045));
+    // core: flat tubes (one way) and fins (the other way), merged so the face shows the real grid
+    const tubes = [], fins = [], nT = Math.max(8, Math.min(70, Math.round((side ? ch : cw) / 0.011))), nF = Math.max(10, Math.min(90, Math.round((side ? cw : ch) / 0.008)));
+    for (let i = 0; i < nT; i++) { const u = -0.5 + (i + 0.5) / nT; const b = side ? new THREE.BoxGeometry(cw, ch / nT * 0.35, T) : new THREE.BoxGeometry(cw / nT * 0.35, ch, T); b.translate(side ? 0 : u * cw, side ? u * ch : 0, 0); tubes.push(b); }
+    for (let i = 0; i < nF; i++) { const u = -0.5 + (i + 0.5) / nF; const b = side ? new THREE.BoxGeometry(cw / nF * 0.25, ch, T * 0.96) : new THREE.BoxGeometry(cw, ch / nF * 0.25, T * 0.96); b.translate(side ? u * cw : 0, side ? 0 : u * ch, 0); fins.push(b); }
+    g.add(mesh(merge(tubes), 'steel', 'core tubes')); g.add(mesh(merge(fins), 'pump', 'core fins'));
+    g.add(put(box(cw, ch, T * 0.5, 'dark', 'core (behind the fins)'), 0, 0, -T * 0.1));
+    const tankA = side ? put(box(tk, H, T * 1.8, 'dark', 'inlet tank'), -W / 2 + tk / 2, 0, -T * 0.2) : put(box(W, tk, T * 1.8, 'dark', 'top tank'), 0, H / 2 - tk / 2, -T * 0.2);
+    const tankB = side ? put(box(tk, H, T * 1.8, 'dark', 'outlet tank'), W / 2 - tk / 2, 0, -T * 0.2) : put(box(W, tk, T * 1.8, 'dark', 'bottom tank'), 0, -H / 2 + tk / 2, -T * 0.2);
+    g.add(tankA, tankB);
+    [-1, 1].forEach((k) => g.add(put(box(side ? cw : 0.012, side ? 0.012 : ch, T * 1.2, 'steel', 'side frame'), side ? 0 : k * (W / 2 - 0.006), side ? k * (H / 2 - 0.006) : 0, 0)));
+    const neck = (name, pos, dir, r, len) => { const n = cyl(r, len, 'y', 'steel', name); alignY(n, dir); n.position.copy(pos).addScaledVector(dir, len / 2); g.add(n); const bead = cyl(r * 1.15, r * 0.35, 'y', 'steel', name + ' bead'); alignY(bead, dir); bead.position.copy(pos).addScaledVector(dir, len * 0.75); g.add(bead); return { pos: pos.clone().addScaledVector(dir, len), dir: dir.clone() }; };
+    const back = v3(0, 0, -1), zB = -T * 0.2 - T * 0.9;
+    const pIn = side ? v3(-W / 2 + tk / 2, H * 0.35, zB) : v3(W * 0.35, H / 2 - tk / 2, zB), pOut = side ? v3(W / 2 - tk / 2, -H * 0.35, zB) : v3(-W * 0.35, -H / 2 + tk / 2, zB);
+    mports.in = neck('inlet neck (hot coolant in)', pIn, back, rN, rN * 2.5);
+    mports.out = neck('outlet neck (cooled coolant out)', pOut, back, rN, rN * 2.5);
+    if (q.cap !== false) { const pc = side ? v3(-W / 2 + tk / 2, H / 2, -T * 0.2) : v3(-W * 0.3, H / 2, -T * 0.2); mports.cap = neck('filler neck', pc, v3(0, 1, 0), rN * 0.8, rN * 1.2); g.add(put(cyl(rN * 1.25, rN * 0.5, 'y', 'dark', 'pressure cap'), mports.cap.pos.x, mports.cap.pos.y + rN * 0.2, mports.cap.pos.z)); }
+    if (q.drain !== false) { const pd = side ? v3(W / 2 - tk / 2, -H / 2, -T * 0.2) : v3(W * 0.4, -H / 2, -T * 0.2); mports.drain = neck('drain tap', pd, v3(0, -1, 0), rN * 0.35, rN * 1.5); g.add(put(box(rN * 1.6, rN * 0.3, rN * 0.3, 'valve', 'drain tap handle'), mports.drain.pos.x, mports.drain.pos.y + rN * 0.4, mports.drain.pos.z)); }
+    // coolant path: in → inlet tank → across the core → outlet tank → out
+    const path = side ? [mports.in.pos.clone(), v3(-W / 2 + tk / 2, H * 0.35, -T * 0.2), v3(-cw / 4, H * 0.2, 0), v3(cw / 4, -H * 0.2, 0), v3(W / 2 - tk / 2, -H * 0.35, -T * 0.2), mports.out.pos.clone()]
+      : [mports.in.pos.clone(), v3(W * 0.35, H / 2 - tk / 2, -T * 0.2), v3(W * 0.2, ch * 0.3, 0), v3(-W * 0.2, -ch * 0.3, 0), v3(-W * 0.35, -H / 2 + tk / 2, -T * 0.2), mports.out.pos.clone()];
+    lab(sub, v3(0, H / 2 + 0.02, 0), side ? 'inlet tank' : 'top tank (hot coolant in)', null); lab(sub, v3(0, 0, T), 'core: tubes + fins (air passes through)', null); lab(sub, v3(0, -H / 2 - 0.02, 0), side ? 'outlet tank' : 'bottom tank (cooled coolant out)', null);
+    return { g, subLabels: sub, anims, mports, path };
+  };
   B.sensor = (p, s, q) => {
     const L = num(s[0], 1), ax = dirVec(q.axis || 'x'), g = new THREE.Group();
     const rod = cyl(num(s[1], 0.02) / 2, L, 'y', 'yellow', 'averaging thermocouple element'); alignY(rod, ax); g.add(rod);
@@ -4107,7 +4137,7 @@ const TYPE_ALIAS = {
   screw: ['bolt'], cap_screw: ['bolt', { head: 'socket' }], socket_screw: ['bolt', { head: 'socket' }], hex_bolt: ['bolt'], stud: ['bolt', { head: 'none' }], stud_bolt: ['bolt', { head: 'none' }], fastener: ['bolt'],
   lock_nut: ['nut', { kind: 'nyloc' }], nyloc_nut: ['nut', { kind: 'nyloc' }], hex_nut: ['nut'], flange_nut: ['nut', { kind: 'flange' }], lock_washer: ['washer', { kind: 'spring' }], spring_washer: ['washer', { kind: 'spring' }], flat_washer: ['washer'],
   gate_valve: ['valve', { kind: 'gate' }], globe_valve: ['valve', { kind: 'globe' }], ball_valve: ['valve', { kind: 'ball' }], butterfly_valve: ['valve', { kind: 'butterfly' }], check_valve: ['valve', { kind: 'check' }], non_return_valve: ['valve', { kind: 'check' }], control_valve: ['valve', { kind: 'control' }], isolation_valve: ['valve', { kind: 'gate' }], shutoff_valve: ['valve', { kind: 'gate' }], valve2: ['valve'],
-  shell_and_tube: ['heat_exchanger'], heat_exchanger_shell_tube: ['heat_exchanger'], shell_tube_heat_exchanger: ['heat_exchanger'], hx: ['heat_exchanger'], cooler: ['heat_exchanger'], condenser: ['heat_exchanger'], plate_heat_exchanger: ['plate_hx'], phe: ['plate_hx'],
+  radiator: ['radiator'], car_radiator: ['radiator'], engine_radiator: ['radiator'],   shell_and_tube: ['heat_exchanger'], heat_exchanger_shell_tube: ['heat_exchanger'], shell_tube_heat_exchanger: ['heat_exchanger'], hx: ['heat_exchanger'], cooler: ['heat_exchanger'], condenser: ['heat_exchanger'], plate_heat_exchanger: ['plate_hx'], phe: ['plate_hx'],
   compressor: ['screw_compressor'], air_compressor: ['screw_compressor'], rotary_screw_compressor: ['screw_compressor'], screw_air_compressor: ['screw_compressor'], power_transformer: ['transformer'], dry_transformer: ['transformer', { kind: 'dry' }], furnace_transformer: ['transformer'],
   capacitor: ['capacitor_bank'], apfc_panel: ['capacitor_bank'], pf_correction: ['capacitor_bank'], power_factor_correction: ['capacitor_bank'], overhead_crane: ['crane'], eot_crane: ['crane'], bridge_crane: ['crane'], steam_trap_float: ['steam_trap'], float_trap: ['steam_trap'], td_trap: ['steam_trap', { kind: 'thermodynamic' }], trap: ['steam_trap'],
   belt_conveyor: ['conveyor'], conveyor_belt: ['conveyor'],
@@ -4321,7 +4351,7 @@ const use = (n) => (window.claude && typeof window.claude.use === 'function' ? w
 /* reader choice + AI provider settings (stored only in this browser) */
 /* providers: OpenAI-compatible /chat/completions (or Anthropic /messages). imgKB = largest inline image we send. */
 const PROVIDERS = {
-  nvidia: { name: 'NVIDIA build (free tier)', base: 'https://nvidia-proxy.khaled-mohamed-rady.workers.dev/v1', model: 'nvidia/nemotron-3.5-super-vl-120b-a12b', imgKB: 175, kw: true, note: 'Free endpoints at build.nvidia.com. Browsers cannot call NVIDIA directly, so calls go through your Cloudflare proxy. Images are kept under ~175 KB each.' },
+  nvidia: { name: 'NVIDIA build (free tier)', base: 'https://nvidia-proxy.khaled-mohamed-rady.workers.dev/v1', model: 'nvidia/nemotron-3.5-super-vl-120b-a12b', model2: 'nvidia/nemotron-3-ultra-550b-a55b', imgKB: 175, kw: true, note: 'Free endpoints at build.nvidia.com. Browsers cannot call NVIDIA directly, so calls go through your Cloudflare proxy. Images are kept under ~175 KB each.' },
   openrouter: { name: 'OpenRouter', base: 'https://openrouter.ai/api/v1', model: '', imgKB: 1500, note: 'One key for many vendors’ models, including some free ones. Pick a model whose input includes images.' },
   gemini: { name: 'Google Gemini (OpenAI-compatible)', base: 'https://generativelanguage.googleapis.com/v1beta/openai', model: '', imgKB: 1500, note: 'Key from Google AI Studio. Uses Google’s OpenAI-compatible endpoint.' },
   groq: { name: 'Groq', base: 'https://api.groq.com/openai/v1', model: '', imgKB: 900, note: 'Fast; choose a vision model from "List models".' },
@@ -4342,8 +4372,8 @@ let nv = Object.assign({}, NV_DEF);
 const PV = () => PROVIDERS[nv.prov] || PROVIDERS.custom, pvName = () => PV().name.replace(/ \(.*\)$/, '');
 Object.keys(PROVIDERS).forEach((k) => { const o = document.createElement('option'); o.value = k; o.textContent = PROVIDERS[k].name; $('#nvProv').appendChild(o); });
 function loadProv(k) {
-  const d = PROVIDERS[k] || PROVIDERS.custom; nv = Object.assign({ prov: k, base: d.base, key: '', model: d.model }, profiles[k] || {}, { prov: k, think: false }); // thinking: removed — in tests it only stalled the free tier
-  $('#nvProv').value = k; $('#nvBase').value = nv.base; $('#nvKey').value = nv.key; $('#nvModel').value = nv.model;
+  const d = PROVIDERS[k] || PROVIDERS.custom; nv = Object.assign({ prov: k, base: d.base, key: '', model: d.model }, profiles[k] || {}, { prov: k, think: false }); if (!nv.model2 && d.model2) nv.model2 = d.model2; // thinking: removed — in tests it only stalled the free tier
+  $('#nvProv').value = k; $('#nvBase').value = nv.base; $('#nvKey').value = nv.key; $('#nvModel').value = nv.model; $('#nvModel2').value = nv.model2 || '';
   $('#nvKey').placeholder = d.nokey ? 'not needed' : k === 'nvidia' ? 'nvapi-…' : 'paste your key'; $('#nvNote').textContent = d.note || '';
   fillPick(nv.models || [], nv.vis || []);
 }
@@ -4358,12 +4388,12 @@ function fillPick(list, vis) {
   if (cur && !list.includes(cur)) add(sel, cur, cur + ' (typed — not in the list)');
   sel.value = cur;
 }
-function saveProv() { nv = Object.assign(nv, { base: $('#nvBase').value.trim().replace(/\/+$/, ''), key: $('#nvKey').value.trim(), model: $('#nvModel').value.trim(), think: false }); profiles[nv.prov] = Object.assign({}, nv); store.set('p2g.ai', JSON.stringify(Object.assign(profiles, { _last: nv.prov }))); }
+function saveProv() { nv = Object.assign(nv, { base: $('#nvBase').value.trim().replace(/\/+$/, ''), key: $('#nvKey').value.trim(), model: $('#nvModel').value.trim(), model2: $('#nvModel2').value.trim(), think: false }); profiles[nv.prov] = Object.assign({}, nv); store.set('p2g.ai', JSON.stringify(Object.assign(profiles, { _last: nv.prov }))); }
 loadProv(PROVIDERS[profiles._last] ? profiles._last : 'nvidia');
 $('#nvPick').addEventListener('change', () => { if ($('#nvPick').value) { $('#nvModel').value = $('#nvPick').value; saveProv(); $('#nvModel').dispatchEvent(new Event('change')); } });
 $('#nvModel').addEventListener('change', () => fillPick(nv.models || [], nv.vis || []));
 $('#nvProv').addEventListener('change', () => { loadProv($('#nvProv').value); profiles._last = nv.prov; store.set('p2g.ai', JSON.stringify(profiles)); readerUI(); });
-['nvBase', 'nvKey', 'nvModel'].forEach((id) => $('#' + id).addEventListener('change', () => { saveProv(); readerUI(); }));
+['nvBase', 'nvKey', 'nvModel', 'nvModel2'].forEach((id) => $('#' + id).addEventListener('change', () => { saveProv(); readerUI(); }));
 const savedReader = store.get('p2g.reader');
 if (savedReader === 'nvidia' || savedReader === 'claude') $('#reader').value = savedReader;
 function readerUI() {
@@ -4433,29 +4463,7 @@ function parseLegend(text, flows) {
   return { items, flows: String(flows || '').trim() };
 }
 function notesBlock() { const n = $('#notes').value.trim(); return n ? `\nDESCRIPTION / NOTES FROM THE USER (text from the document or the user's own notes). Trust these names, numbers and sizes over guesses from the images:\n${n.slice(0, 20000)}\n` : ''; }
-function promptFor(hints, hasPhoto, nDraw, tiled, legend, scope) {
-  const lgText = legend && legend.items && legend.items.length ? `
-REFERENCE LEGEND (from step 1, checked by the user). Use exactly these reference numbers with these names. Make a part for every physical number (several parts may share a number only when they are the same thing, e.g. two duct sections D) — except numbers for sub-parts that a component type draws itself (see COMPONENTS): name those in that component's label. Do not use numbers that are not in this list. Text in [ ] says what the leader line points at; text in { } says where that object is on the sheet, on a 0–1000 grid (across from the left, down from the top). Use these places for the layout: parts that are side by side, above or below each other on the sheet must be so in your model too. After you answer, the builder moves parts to these measured places, so make sizes match what is drawn.
-${legend.items.map((x) => legendLines({ items: [x] }) + legendWhere(legend, x)).join('\n')}${legend.flows ? '\nWhat flows where: ' + legend.flows : ''}
-` : '';
-  return `You read 2D engineering and patent drawings and turn them into a parts list for a parametric 3D builder of process equipment (ducts, heat-exchanger coils, headers, piping, valves, blowers, louvers, control boxes).
-${sheetsLine(nDraw, tiled, hasPhoto)} Combine all views into ONE consistent 3D layout: take depth from plan and section views, and part names from the text.
-${scope || ''}${notesBlock()}${lgText}
-Return ONLY one JSON object, no prose and no code fences, with keys "meta", "parts", "flows".
-
-Conventions: metres; +Y is up; the drawing sheet's horizontal is X and vertical is Y; +Z points out of the sheet toward the viewer. Put the main equipment near the origin. Where the drawing gives no dimension, estimate realistic sizes for this kind of equipment — measure positions from THIS drawing. "pos" is the part centre.
-MEASURE, DO NOT INVENT. First pick the largest part and give it a realistic width in metres; that sets the scale. Then place every other part where it is drawn relative to it, at the same scale: left of it on the sheet → smaller x; higher on the sheet → larger y. Keep the drawn proportions (a part drawn half as wide as the coil is half as wide).
-ONE VIEW ONLY (a single side or front view and no plan or section): the drawing shows x and y but not depth. Put every part at z = 0 (its centre in the drawing plane) unless the drawing shows it is in front or behind (hidden dashed lines = behind). Give depths (the z size) from typical proportions: ducts, casings and coils are about as deep as they are wide unless the text says otherwise; boxes, valves and controllers are small. Two things drawn overlapping are either one inside the other (a coil inside its casing) or one in front of the other; say which in meta.notes.
-PERSPECTIVE / ISOMETRIC / OBLIQUE PICTURE (a 3D-looking drawing): the sheet's horizontal is NOT the X axis. Find the three edge directions of the main box-shaped part: vertical lines are Y; the two sets of receding parallel lines are X and Z (in isometric they slope about 30° up to the right and up to the left). Measure lengths along those directions, not across the sheet. A part drawn further up-and-back along a receding line is further back (smaller z), not higher. If the sheet is printed turned on its side (text runs up the page), turn it upright first.
-Several views (side + plan + section): take x from any of them, y from side views and sections, z from the plan; the same reference numeral is the same part in every view.
-
-PIPES: do not give coordinates. Give params.from and params.to as "partId.port"; the builder routes the pipe with elbows so it always meets the parts. Ports: header → "end+", "end-"; valve3 → its port names (in1, in2, out); valve → "in", "out"; pump → "suction", "discharge", "shaft"; motor → "shaft"; conveyor → "feed", "discharge"; switch / contactor → "line", "load"; pipe → "start", "end", "mid" (mid makes a tee); finned_coil → "in", "out"; every part also has "top", "bottom", "left", "right", "front", "back". Writing just "partId" lets the builder pick the nearest port. Optional params.via: [[x,y,z], …] waypoints. A pipe that comes from or leaves to outside the drawing connects to an arrow part placed where it leaves. Two pipes may join each other ("p1.end").
-
-Use the drawing's reference numerals as "ref" (string) and the drawing's own words for "label". Never invent numerals; leave ref "" when a part has none. When you guess a part or a dimension, add "confidence":"low" to that part.
-
-Part fields: id (short, unique), type, label, ref, size (array), pos [x,y,z], connections (ids), params (object), optional explode [dx,dy,dz] for the exploded view.
-Types:
-- duct: size [w,h,d], thin open sheet duct; gas flows along it.
+const TYPES_DOC = `- duct: size [w,h,d], thin open sheet duct; gas flows along it.
 - casing: size [w,h,d] walls around a coil; params {wall, openFront:true}.
 - finned_coil: finned tube bank. size [straight tube length along X, vertical span from first to last pass, depth span of parallel circuits]; params {passes, circuits, tubeOD, finOD, finPitch, stub (tube extension to the headers), header:"left"|"right"}. Serpentine with U-bends by default; the first pass starts at the top on the header side. For straight finned tubes such as heat pipes use {serpentine:false, tubeAxis:"x"|"y"|"z", tilt: degrees of the bank plane from horizontal}.
 - header: size [length, diameter]; params {axis:"x"|"y"|"z"}.
@@ -4484,18 +4492,42 @@ COMPONENTS — real machine and electrical parts, drawn to typical standard prop
 - belt: belt or chain drive between two parallel shafts along z (driver at −x, driven at +x); size [centre distance, driver diameter, driven diameter]; params {kind:"v_belt"|"flat"|"timing"|"chain", grooves (V-belts), guard:true}. Ports driver, driven. Turns at the right speed ratio.
 - bolt: size [nominal diameter, length]; params {head:"hex"|"socket"|"none" (stud), nut:true, washer:true|"head"|"both", grip (head to joint face)}; axis +y, head on top, pos = middle of the shank. Thread pitch ISO coarse. nut: size [nominal diameter]; params {kind:"hex"|"nyloc"|"flange"}. washer: size [nominal diameter]; params {kind:"flat"|"spring"}. For a bolt circle use array with "of" a bolt.
 - spark_plug: size [overall length] (0.079 for M14); electrodes down.
-- piston: working reciprocating engine (cylinders in a row along x, crank along x, pistons up +y); size [bore, stroke]; params {cylinders (1–8), strokes: 4|2, ignition:"spark"|"diesel", rod (length), compression (ratio)}. Shows crank, rods, pistons with rings, valves, spark plugs or injectors and the burning charge at the right crank angle. Ports crank, intake, exhaust. Use it for compressors and pumps with pistons too (a single cylinder).
+- piston: working reciprocating engine — use it for a whole ENGINE (diesel or petrol) rather than a plain box (cylinders in a row along x, crank along x, pistons up +y); size [bore, stroke]; params {cylinders (1–8), strokes: 4|2, ignition:"spark"|"diesel", rod (length), compression (ratio)}. Shows crank, rods, pistons with rings, valves, spark plugs or injectors and the burning charge at the right crank angle. Ports crank, intake, exhaust. Use it for compressors and pumps with pistons too (a single cylinder).
 - switch: size [w,h,d]; params {kind:"isolator" (rotary handle) | "breaker" (moulded-case circuit breaker) | "knife" (open knife switch)}. Ports line (top), load (bottom). Switches in the moving-parts animation.
 - contactor: IEC 3-pole contactor (default 45 × 85 × 100 mm); params {overload:true (thermal overload relay below), rail:false (no DIN rail)}. Ports line, load. Pulls in in the moving-parts animation.
 - switchgear: a lineup of cubicles, front +z; size [total width, height, depth]; params {panels, kind:"mv" (withdrawable vacuum breakers) | "lv" (ACB incomer + feeder modules), names:["Incomer", …], open: index of the panel whose door opens}. Ports cable1…cableN (bottom), busduct (top).
 - heat_exchanger: shell-and-tube (horizontal along x, channel at −x); size [length, shell diameter]; params {passes:1|2|4, baffles, flows:false to hide its own flows}. Ports tube_in, tube_out, shell_in, shell_out. In a water route add side:"tube" or "shell".
+- radiator: vehicle or engine radiator: finned core between two tanks, air passes through its face (+z front); size [width, height, core thickness]; params {tanks:"top" (default) | "side", cap, drain}. Hose necks on the back: ports in (upper tank), out (lower tank), cap (filler neck), drain. In a water route the coolant goes in → across the core → out.
 - plate_hx: plate heat exchanger; size [plate width, plate height, pack length]; params {plates}. Ports hot_in, hot_out, cold_in, cold_out (route side:"hot"|"cold").
 - screw_compressor: oil-injected rotary screw air compressor package (motor, two meshing rotors, oil separator, cooler, fan, controller); size [w,h,d] (grows to fit the motor); params {kw, enclosure:false}. Ports intake, discharge. Use a piston part for reciprocating compressors.
 - transformer: oil-immersed power transformer with radiators, conservator, Buchholz relay, bushings, tap changer, core and windings inside; size [w,h,d] of the tank; params {kva, kind:"dry" for cast-resin}. HV side +z, LV side −z. Ports hv1…hv3, lv.
 - capacitor_bank: automatic power-factor correction cubicle (controller, step contactors, capacitor cans, detuning reactors); size [w,h,d]; params {steps, kvar (per step), reactors:false}. Port supply.
 - crane: electric overhead travelling crane (runway beams on columns along z, bridge girders across x, trolley, hoist, hook); size [span, rail height, runway length]; params {capacity (t), columns:false}. Port hook.
 - steam_trap: size [pipe bore]; params {kind:"float" | "thermodynamic"}. Ports in, out.
-Electrical wiring between them: pipe with material "signal" from "id.port" to "id.port".
+Electrical wiring between them: pipe with material "signal" from "id.port" to "id.port".`;
+function promptFor(hints, hasPhoto, nDraw, tiled, legend, scope) {
+  const lgText = legend && legend.items && legend.items.length ? `
+REFERENCE LEGEND (from step 1, checked by the user). Use exactly these reference numbers with these names. Make a part for every physical number (several parts may share a number only when they are the same thing, e.g. two duct sections D) — except numbers for sub-parts that a component type draws itself (see COMPONENTS): name those in that component's label. Do not use numbers that are not in this list. Text in [ ] says what the leader line points at; text in { } says where that object is on the sheet, on a 0–1000 grid (across from the left, down from the top). Use these places for the layout: parts that are side by side, above or below each other on the sheet must be so in your model too. After you answer, the builder moves parts to these measured places, so make sizes match what is drawn.
+${legend.items.map((x) => legendLines({ items: [x] }) + legendWhere(legend, x)).join('\n')}${legend.flows ? '\nWhat flows where: ' + legend.flows : ''}
+` : '';
+  return `You read 2D engineering and patent drawings and turn them into a parts list for a parametric 3D builder of process equipment (ducts, heat-exchanger coils, headers, piping, valves, blowers, louvers, control boxes).
+${sheetsLine(nDraw, tiled, hasPhoto)} Combine all views into ONE consistent 3D layout: take depth from plan and section views, and part names from the text.
+${scope || ''}${notesBlock()}${lgText}
+Return ONLY one JSON object, no prose and no code fences, with keys "meta", "parts", "flows".
+
+Conventions: metres; +Y is up; the drawing sheet's horizontal is X and vertical is Y; +Z points out of the sheet toward the viewer. Put the main equipment near the origin. Where the drawing gives no dimension, estimate realistic sizes for this kind of equipment — measure positions from THIS drawing. "pos" is the part centre.
+MEASURE, DO NOT INVENT. First pick the largest part and give it a realistic width in metres; that sets the scale. Then place every other part where it is drawn relative to it, at the same scale: left of it on the sheet → smaller x; higher on the sheet → larger y. Keep the drawn proportions (a part drawn half as wide as the coil is half as wide).
+ONE VIEW ONLY (a single side or front view and no plan or section): the drawing shows x and y but not depth. Put every part at z = 0 (its centre in the drawing plane) unless the drawing shows it is in front or behind (hidden dashed lines = behind). Give depths (the z size) from typical proportions: ducts, casings and coils are about as deep as they are wide unless the text says otherwise; boxes, valves and controllers are small. Two things drawn overlapping are either one inside the other (a coil inside its casing) or one in front of the other; say which in meta.notes.
+PERSPECTIVE / ISOMETRIC / OBLIQUE PICTURE (a 3D-looking drawing): the sheet's horizontal is NOT the X axis. Find the three edge directions of the main box-shaped part: vertical lines are Y; the two sets of receding parallel lines are X and Z (in isometric they slope about 30° up to the right and up to the left). Measure lengths along those directions, not across the sheet. A part drawn further up-and-back along a receding line is further back (smaller z), not higher. If the sheet is printed turned on its side (text runs up the page), turn it upright first.
+Several views (side + plan + section): take x from any of them, y from side views and sections, z from the plan; the same reference numeral is the same part in every view.
+
+PIPES: do not give coordinates. Give params.from and params.to as "partId.port"; the builder routes the pipe with elbows so it always meets the parts. Ports: header → "end+", "end-"; valve3 → its port names (in1, in2, out); valve → "in", "out"; pump → "suction", "discharge", "shaft"; motor → "shaft"; conveyor → "feed", "discharge"; switch / contactor → "line", "load"; pipe → "start", "end", "mid" (mid makes a tee); finned_coil → "in", "out"; every part also has "top", "bottom", "left", "right", "front", "back". Writing just "partId" lets the builder pick the nearest port. Optional params.via: [[x,y,z], …] waypoints. A pipe that comes from or leaves to outside the drawing connects to an arrow part placed where it leaves. Two pipes may join each other ("p1.end").
+
+Use the drawing's reference numerals as "ref" (string) and the drawing's own words for "label". Never invent numerals; leave ref "" when a part has none. When you guess a part or a dimension, add "confidence":"low" to that part.
+
+Part fields: id (short, unique), type, label, ref, size (array), pos [x,y,z], connections (ids), params (object), optional explode [dx,dy,dz] for the exploded view.
+Types:
+${TYPES_DOC}
 These components draw their own sub-parts — pulleys and belts of a belt drive; pulleys, idlers, belt and drive of a conveyor; handwheel, stem and disc of a valve; nut and washer of a bolt; pistons, rods, crank and valves of an engine; doors and breakers of switchgear. Never add separate parts for those: put their reference numbers in the component's label instead (e.g. "V-belt drive (pulleys 12, 18)").
 EQUIPMENT TEMPLATES — use one of these whenever a unit matches: one part with a few numbers, and the builder draws all its detail, internals and its own flows (much better than building it from shells):
 ${Object.entries(P2G.TEMPLATES).map(([k, v]) => '- ' + k + ': ' + v).join('\n')}
@@ -4727,8 +4759,8 @@ async function nvChat(content, opts) {
     let r, useKw = !opts.noKwargs && !!PV().kw, maxT = opts.maxTokens || (nv.think ? 32768 : 16384);
     for (let attempt = 0; attempt < 5; attempt++) {
       let body, url;
-      if (isAnth()) { url = nv.base + '/messages'; body = { model: nv.model, max_tokens: Math.min(maxT, 16000), messages: [{ role: 'user', content: toAnth(content) }], stream: true }; if (nv.think) body.thinking = { type: 'enabled', budget_tokens: 8000 }; else body.temperature = 0.2; }
-      else { url = nv.base + '/chat/completions'; body = { model: nv.model, messages: [{ role: 'user', content }], max_tokens: maxT, temperature: nv.think ? 0.6 : 0.2, stream: true }; if (useKw) body.chat_template_kwargs = { enable_thinking: !!nv.think, thinking: !!nv.think }; }
+      if (isAnth()) { url = nv.base + '/messages'; body = { model: opts.model || nv.model, max_tokens: Math.min(maxT, 16000), messages: [{ role: 'user', content: toAnth(content) }], stream: true }; if (nv.think) body.thinking = { type: 'enabled', budget_tokens: 8000 }; else body.temperature = 0.2; }
+      else { url = nv.base + '/chat/completions'; body = { model: opts.model || nv.model, messages: [{ role: 'user', content }], max_tokens: maxT, temperature: nv.think ? 0.6 : 0.2, stream: true }; if (useKw) body.chat_template_kwargs = { enable_thinking: !!nv.think, thinking: !!nv.think }; }
       try { r = await fetch(url, { method: 'POST', signal: ctl.signal, headers: aiHeaders(true), body: JSON.stringify(body) }); }
       catch (e) {
         if (ctl.stalled) throw new Error('No answer from ' + pvName() + ' for 3 minutes (free-tier queue?). Try again or pick another model.');
@@ -4909,7 +4941,211 @@ function applyAnswer(text, by, finish, lg) {
   if (lg && lg.guessNote) setStatus('#aiStatus', $('#aiStatus').textContent + lg.guessNote, true);
   $('#bBuild').focus();
 }
-$('#bUseAns').addEventListener('click', () => { try { applyAnswer($('#ansText').value, 'Edited answer', '', legend); } catch (e) { setStatus('#aiStatus', e.message, true); } });
+$('#bUseAns').addEventListener('click', () => { try { let v = null; try { v = extractJSON($('#ansText').value).value; } catch (e) {} if (v && lastDesc && (Array.isArray(v.relations) || Array.isArray(v.connections)) && Array.isArray(v.parts)) applyPlan(v, lastDesc, 'Edited plan'); else applyAnswer($('#ansText').value, 'Edited answer', '', legend); } catch (e) { setStatus('#aiStatus', e.message, true); } });
+/* ---------- 3D pictures: two models, then the program arranges ----------
+   Step 1 (vision model): DESCRIBE the picture — names, outline boxes, which way each part faces, what is in front of /
+   behind / attached to what, and what is connected to what. No coordinates: vision models name things well but cannot
+   measure depth from one perspective picture.
+   Step 2 (second model, text only — it never sees the picture): an engineer's check. Picks the builder type and real
+   sizes, fixes the circuit the way the system really works, adds hidden parts, writes the flow circuits.
+   Step 3 (this program): places every part from the outline boxes and the relations, turns it to its facing, routes
+   hoses and pipes between real ports, and makes the flows. */
+let lastDesc = null;
+const DIRV = { toward: [0, 0, 1], away: [0, 0, -1], right: [1, 0, 0], left: [-1, 0, 0], up: [0, 1, 0], down: [0, -1, 0] };
+const FRONT_X = new Set(['pump', 'motor', 'turbine', 'heat_exchanger', 'valve', 'valve3', 'header', 'screw_compressor', 'belt', 'piston', 'boiler']);
+const CARRY_KIND = { coolant: 'hot_water', water: 'water', air: 'air', oil: 'oil', exhaust: 'exhaust', gas: 'fuel_gas', steam: 'steam', fuel: 'fuel_oil', refrigerant: 'refrigerant', electric: 'electric_current' };
+const CARRY_COL = { coolant: '#2f80ed', water: '#2f80ed', air: '#9fd3ff', oil: '#b8860b', exhaust: '#8a8f98', gas: '#f2c94c', steam: '#e0e0e0', fuel: '#c0392b', refrigerant: '#27ae60' };
+function facingOf(v) { const s = String(v || '').toLowerCase(); if (/toward|front|viewer|near/.test(s)) return 'toward'; if (/away|back|behind|rear|far/.test(s)) return 'away'; for (const k of ['left', 'right', 'up', 'down']) if (s.includes(k)) return k; if (/top|upward/.test(s)) return 'up'; if (/bottom|downward/.test(s)) return 'down'; return ''; }
+function axisTypes() { const out = new Set(); TYPES_DOC.split('\n').forEach((l) => { const m = l.match(/^- ([a-z_0-9]+)[ :]/); if (m && /\baxis\b/.test(l)) out.add(m[1]); }); out.add('fan'); return out; }
+function scenePrompt(hints, hasPhoto, nDraw, tiled) {
+  return `You look at a 3D-looking picture (a render, illustration, cut-away or photo) of a machine or system. This is step 1 of 2: DESCRIBE what you see. Another engineer will build the 3D model from your words, so do NOT give coordinates or sizes in metres.
+${sheetsLine(nDraw, tiled, hasPhoto)}
+${notesBlock()}
+Directions are as seen in the picture: "left", "right", "up", "down", "toward" (closer to the viewer, in front) and "away" (farther from the viewer, behind).
+For every component — every labelled item, plus any clear unlabelled component — give:
+- "id": short unique id (letters, digits, _).
+- "name": the label text exactly as written; with no label, your engineering name + " (guess)".
+- "what": a few words: what it looks like and what it is fixed to.
+- "box": its outline on a 0–1000 grid over the whole image, [left, top, right, bottom], 0,0 = top-left. Box the object itself, not its label text. For a hose or pipe, box its whole visible run.
+- "facing": where its front faces or its axis points (toward / away / left / right / up / down): a radiator → the side the air enters; a fan → along its shaft; a pump, motor or engine → its shaft or pulley end; a tank → up.
+- "over": ids of the components it is drawn in front of (it hides part of them).
+Then "relations": [[A, "in front of" | "behind" | "left of" | "right of" | "above" | "below" | "attached to" | "inside", B], …] — at least one for each component. Use how parts hide each other: the one drawn over another is in front of it.
+Then "connections": [{"from": id, "to": id, "carries": "coolant" | "water" | "air" | "oil" | "exhaust" | "gas" | "steam" | "fuel" | "refrigerant" | "belt" | "shaft" | "electric", "via": "<id of the hose or pipe, if it is a listed component>"}] — follow the hoses, pipes, belts and cables you can see from end to end.
+"flows": 1–3 sentences: what flows where, in which direction.
+Return ONLY one JSON object, no prose: {"title": "...", "parts": [...], "relations": [...], "connections": [...], "flows": "..."}
+${hints ? '\nThe user adds: ' + hints : ''}`;
+}
+function engineerPrompt(desc, hints) {
+  return `You are a mechanical and process engineer. Another model looked at a 3D picture and wrote the DESCRIPTION below. You cannot see the picture. Turn the description into a BUILD PLAN for a parametric 3D builder.
+Do NOT give coordinates: a program places the parts from the outline boxes and your relations.
+${notesBlock()}
+Your job:
+1. Check the description against how this kind of system really works, and correct it. Fix wrong connections (the circuit must be the real one, in the real order). Add components the system needs but the picture hides (e.g. a water pump inside an engine cooling circuit) with "hidden": true. Remove entries that are not separate components (a passage inside a casting, an arrow, a label for a whole area) — mention them in notes instead.
+2. For each part, choose the best "type" from TYPES below and give "size" in metres in that type's own format and the "params" that type takes. Keep the description's ids and names. A whole engine, block or machine body with no better type: "box" (size [length, height, width]).
+3. "facing": toward | away | left | right | up | down. Keep the description's value unless it is impossible. For the builder: a fan's facing is its axis; a pump, motor, turbine, heat exchanger or valve faces its shaft or outlet end; flat things (radiator, coil, casing) face their large side.
+4. "relations": [[A, rel, B], …] with rel one of "in front of", "behind", "left of", "right of", "above", "below", "attached to", "inside" — left/right/up/down/toward/away as seen in the picture. Keep the description's relations when they are right; every part except the largest needs at least one relation to a bigger part. Use "attached to" for parts bolted onto another (thermostat housing on the engine, fan on its hub, tap on the radiator).
+5. Hoses, pipes, ducts and cables are NOT parts here: put each one in "connections": {"from": "id.port" or "id", "to": "id.port" or "id", "carries", "dia": inner diameter in m, "name": the label text if the picture labels it, "ref": the label id if any}. Use port names from TYPES when the type has ports; otherwise just the id. Belts and shafts between machines: carries "belt" or "shaft" (or a "belt" part when it is a real belt drive).
+Choosing types: an engine → piston (cylinders, ignition) — never a plain box; a vehicle or engine radiator → radiator (its cap, filler neck and drain tap are part of it: do not add them as separate parts); a cooling fan → fan; a coolant, oil or EGR cooler → plate_hx or heat_exchanger; a tank or reservoir → tank; a thermostat or heater valve → valve (kind control, operator none); a belt drive → belt. Small fittings that are part of a bigger component go in that component's label, not as extra parts. Sizes must be real: a car heater valve has a bore of about 0.016 m, not 0.1.
+6. "flows": one entry per circuit, in the order the fluid passes the parts: {"name", "carries", "path": [part ids, first to last, back to the first for a closed loop]}.
+Return ONLY one JSON object, no prose:
+{"title": "...", "notes": "what you changed and why, in plain words", "parts": [{"id", "name", "type", "size", "params", "facing", "hidden"}], "relations": [...], "connections": [...], "flows": [...]}
+
+TYPES:
+${TYPES_DOC}
+
+DESCRIPTION:
+${JSON.stringify(desc)}
+${hints ? '\nThe user adds: ' + hints : ''}`;
+}
+async function askText(who, prompt, what, signal) {
+  if (who === 'nvidia') {
+    const model = (nv.model2 || '').trim() || nv.model;
+    return nvChat([{ type: 'text', text: prompt }], { signal, model, retry429: true,
+      onText: (t, rsn) => setStatus('#aiStatus', t ? `${model} is writing the ${what}… ${t.length.toLocaleString()} characters` : rsn ? `${model} is thinking… ${rsn.toLocaleString()} characters` : `${model} is working on the ${what}…`) });
+  }
+  const res = await sample(prompt, { modelTier: 'complex', signal, onText: ({ text: t }) => setStatus('#aiStatus', `Claude is writing the ${what}… ${(t || '').length.toLocaleString()} characters`) });
+  return { text: res.text, finish: '' };
+}
+/* builds one part by itself at the origin: its real outline (after turning) and its ports */
+function probePart(q) {
+  try {
+    const r = P2G.build(THREE, { meta: {}, parts: [JSON.parse(JSON.stringify(Object.assign({}, q, { pos: [0, 0, 0] })))], flows: { gas: [], water: [] } });
+    r.root.updateMatrixWorld(true);
+    const bb = new THREE.Box3().setFromObject(r.root); if (bb.isEmpty()) return null;
+    const ports = (r.portList ? r.portList(q.id) : []).map((x) => x.name);
+    r.root.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
+    return { c: bb.getCenter(new THREE.Vector3()), h: bb.getSize(new THREE.Vector3()).multiplyScalar(0.5), ports };
+  } catch (e) { return null; }
+}
+function arrangeScene(eng, desc) {
+  const AX = axisTypes(), dparts = {}; (desc.parts || []).forEach((p) => p && p.id && (dparts[p.id] = p));
+  const parts = (eng.parts || []).filter((p) => p && p.id && p.type && p.type !== 'pipe').map((p) => {
+    const d = dparts[p.id] || {}, face = facingOf(p.facing || d.facing), q = { id: String(p.id), type: String(p.type), label: p.name || d.name || p.id, ref: '', size: Array.isArray(p.size) ? p.size.map(Number).filter(Number.isFinite) : [], pos: [0, 0, 0], connections: [], params: Object.assign({}, p.params || {}) };
+    if (p.hidden) q.confidence = 'low';
+    // turn it to its facing: types with an axis take params.axis; the others turn about the vertical
+    if (face && AX.has(q.type) && !(q.type === 'tank' && (face === 'up' || face === 'down'))) q.params.axis = face === 'toward' || face === 'away' ? 'z' : face === 'left' || face === 'right' ? 'x' : 'y';
+    else if (face && DIRV[face][1] === 0) { const v = DIRV[face], ang = Math.round((Math.atan2(v[0], v[2]) * 180) / Math.PI), base = FRONT_X.has(q.type) ? 90 : 0; const y = ((ang - base) % 360 + 540) % 360 - 180; if (y) q.rot = [0, y, 0]; }
+    return { q, d, box: gridBox(d.box), face, hidden: !!p.hidden };
+  });
+  if (!parts.length) throw Object.assign(new Error('The plan had no parts.'), { noJson: true });
+  const byId = {}; parts.forEach((P) => { byId[P.q.id] = P; const pr = probePart(P.q); P.off = pr ? pr.c : new THREE.Vector3(); P.h = pr ? pr.h : new THREE.Vector3(0.25, 0.25, 0.25); P.ports = pr ? pr.ports : []; P.c = new THREE.Vector3(); });
+  // scale: outline boxes (0–1000 grid) against the real sizes
+  const ks = []; parts.forEach((P) => { if (!P.box) return; const bw = P.box[2] - P.box[0], bh = P.box[3] - P.box[1], w = Math.max(P.h.x, P.h.z) * 2, h = P.h.y * 2; if (bw > 8 && w > 0.01) ks.push(bw / w); if (bh > 8 && h > 0.01) ks.push(bh / h); });
+  ks.sort((a, b) => a - b); const k = ks.length ? ks[Math.floor(ks.length / 2)] : 500;
+  // a size far from what the picture shows (more than 2× off against the others) is scaled to the picture
+  parts.forEach((P) => {
+    if (!P.box || !P.q.size.length) return; const bw = (P.box[2] - P.box[0]) / k, bh = (P.box[3] - P.box[1]) / k, want = Math.max(bw, bh), have = Math.max(P.h.x, P.h.y, P.h.z) * 2;
+    if (!(want > 0) || !(have > 0)) return; const f = want / have; if (f > 0.5 && f < 2) return;
+    P.q.size = P.q.size.map((v) => +(v * f).toPrecision(3)); ['impeller', 'rod'].forEach((kk) => { if (Number.isFinite(+P.q.params[kk])) P.q.params[kk] = +(P.q.params[kk] * f).toPrecision(3); }); P.rescaled = f;
+    const pr = probePart(P.q); if (pr) { P.off = pr.c; P.h = pr.h; P.ports = pr.ports; }
+  });
+  parts.forEach((P) => { if (P.box) P.c.set(((P.box[0] + P.box[2]) / 2 - 500) / k, (500 - (P.box[1] + P.box[3]) / 2) / k, 0); });
+  // relations, from the plan and from the description (the plan wins when both name the same pair)
+  const norm = (r) => { const t = String(r || '').toLowerCase(); return /front/.test(t) ? 'front' : /behind|back/.test(t) ? 'behind' : /left/.test(t) ? 'left' : /right/.test(t) ? 'right' : /above|over|on top/.test(t) ? 'above' : /below|under|beneath/.test(t) ? 'below' : /inside|within/.test(t) ? 'inside' : /attach|mount|\bon\b|fix|bolt/.test(t) ? 'attached' : ''; };
+  const rels = [], seen = new Set(), over = new Set();
+  (desc.parts || []).forEach((p) => (Array.isArray(p.over) ? p.over : []).forEach((b) => over.add(p.id + '>' + b)));
+  const addRel = (a, t, b) => { if (!t || !byId[a] || !byId[b] || a === b) return; const key = [a, b].sort().join('|'); if (seen.has(key)) return; seen.add(key); rels.push([a, t, b]); };
+  (eng.relations || []).concat(desc.relations || []).forEach((r) => { if (Array.isArray(r) && r.length >= 3) addRel(String(r[0]), norm(r[1]), String(r[2])); });
+  over.forEach((k) => { const [a, b] = k.split('>'); addRel(a, 'front', b); });
+  // a part the picture hides starts at the part it is attached to (left/right/up/down are then kept from that part)
+  const partner = (P) => { for (const [a, , b] of rels) { if (a === P.q.id && byId[b].box) return byId[b]; if (b === P.q.id && byId[a].box) return byId[a]; } return null; };
+  parts.forEach((P) => { if (P.box) return; const o = partner(P) || parts.find((x) => x.box); if (o) P.c.copy(o.c); P.z0 = true; });
+  // LEFT/RIGHT and UP/DOWN come from the picture; the relations only decide DEPTH (toward / away from the viewer)
+  const ov2 = (A, B) => A.box && B.box ? !(A.box[2] < B.box[0] || B.box[2] < A.box[0] || A.box[3] < B.box[1] || B.box[3] < A.box[1]) : true;
+  const area = (P) => (P.box ? (P.box[2] - P.box[0]) * (P.box[3] - P.box[1]) : 0);
+  const ahead = (A, B) => over.has(A.q.id + '>' + B.q.id) ? 1 : over.has(B.q.id + '>' + A.q.id) ? -1 : 0;
+  const gapOf = (A, B) => Math.max(0.005, 0.02 * Math.min(A.h.length(), B.h.length()));
+  const lin = { left: ['x', -1], right: ['x', 1], above: ['y', 1], below: ['y', -1] };
+  const linked = new Set(rels.filter((r) => r[1] === 'inside' || r[1] === 'attached').map((r) => [r[0], r[2]].sort().join('|')));
+  const overlap = (A, B) => ['x', 'y', 'z'].every((c) => Math.abs(A.c[c] - B.c[c]) < A.h[c] + B.h[c] - 1e-4);
+  const anchor = parts.slice().sort((a, b) => b.h.length() - a.h.length())[0];
+  for (let it = 0; it < 80; it++) {
+    let moved = 0; const push = (P, c, v, w) => { if (P === anchor && c === 'z') return; const d = (v - P.c[c]) * (w || 0.5); if (Math.abs(d) > 1e-4) { P.c[c] += d; moved++; } };
+    rels.forEach(([a, t, b]) => {
+      const A = byId[a], B = byId[b];
+      if (lin[t]) { if (A.box && B.box) return; const [c, s] = lin[t], need = B.c[c] + s * (A.h[c] + B.h[c]); if (s * (A.c[c] - need) < 0) push(A, c, need); return; }
+      if (t === 'front' || t === 'behind') { const s = t === 'front' ? 1 : -1, need = B.c.z + s * (A.h.z + B.h.z + gapOf(A, B)); if (!ov2(A, B)) { if (s * (A.c.z - B.c.z) < 0) push(A, 'z', B.c.z + s * gapOf(A, B)); return; } if (s * (A.c.z - need) < 0) { push(A, 'z', need); push(B, 'z', A.c.z - s * (A.h.z + B.h.z + gapOf(A, B)), 0.25); } return; }
+      if (t === 'inside') { push(A, 'z', B.c.z); return; }
+      if (t === 'attached') {
+        if (ov2(A, B)) { const s = ahead(A, B) || (area(A) <= area(B) ? 1 : -1), F = s > 0 ? A : B, G = s > 0 ? B : A; push(F, 'z', G.c.z + (F.h.z + G.h.z)); }
+        else if (Math.abs(A.c.z - B.c.z) > Math.max(A.h.z, B.h.z)) push(area(A) <= area(B) ? A : B, 'z', (area(A) <= area(B) ? B : A).c.z);
+      }
+    });
+    // two parts in the same space: the one drawn over the other (or drawn smaller) is in front
+    for (let i = 0; i < parts.length; i++) for (let j = i + 1; j < parts.length; j++) {
+      const A = parts[i], B = parts[j]; if (!overlap(A, B) || linked.has([A.q.id, B.q.id].sort().join('|')) && (A.z0 || B.z0)) continue;
+      const s = ahead(A, B) || (area(A) <= area(B) ? 1 : -1), F = s > 0 ? A : B, G = s > 0 ? B : A;
+      if (F.z0 && !G.z0) { push(F, 'z', G.c.z - (F.h.z + G.h.z + gapOf(F, G))); continue; }   // a hidden part goes behind what hides it
+      push(F, 'z', G.c.z + F.h.z + G.h.z + gapOf(F, G));
+    }
+    if (!moved) break;
+  }
+  // stand it on the floor, centre it
+  const lo = Math.min(...parts.map((P) => P.c.y - P.h.y)), mx = (Math.min(...parts.map((P) => P.c.x - P.h.x)) + Math.max(...parts.map((P) => P.c.x + P.h.x))) / 2, mz = (Math.min(...parts.map((P) => P.c.z - P.h.z)) + Math.max(...parts.map((P) => P.c.z + P.h.z))) / 2;
+  parts.forEach((P) => { P.c.x -= mx; P.c.y -= lo; P.c.z -= mz; const p = P.c.clone().sub(P.off); P.q.pos = [p.x, p.y, p.z].map((v) => +v.toFixed(3)); });
+  // a radiator's hose necks are on its back: turn it round when the parts its hoses go to are on its front side
+  parts.forEach((P) => {
+    if (P.q.type !== 'radiator') return; const ends = new Set(), id = P.q.id, cs = eng.connections || [], pid = (x) => String(x || '').split('.')[0];
+    cs.forEach((c) => { if (!c) return; const f = pid(c.from), t = pid(c.to); [[f, t], [t, f]].forEach(([a, b]) => { if (a !== id) return; if (byId[b]) ends.add(b); else cs.forEach((c2) => { if (c2 && pid(c2.from) === b && byId[pid(c2.to)]) ends.add(pid(c2.to)); if (c2 && pid(c2.to) === b && byId[pid(c2.from)]) ends.add(pid(c2.from)); }); }); });
+    ends.delete(id); if (!ends.size) return;
+    const d = new THREE.Vector3(); ends.forEach((e) => d.add(byId[e].c.clone().sub(P.c))); d.y = 0; if (d.lengthSq() < 1e-6) return;
+    const ay = (((P.q.rot && P.q.rot[1]) || 0) * Math.PI) / 180, backV = new THREE.Vector3(-Math.sin(ay), 0, -Math.cos(ay));
+    if (backV.dot(d) < 0) { const r = (((P.q.rot && P.q.rot[1]) || 0) + 180 + 540) % 360 - 180; P.q.rot = [0, r, 0]; const pr = probePart(P.q); if (pr) { P.off = pr.c; const p = P.c.clone().sub(P.off); P.q.pos = [p.x, p.y, p.z].map((v) => +v.toFixed(3)); } }
+  });
+  // hoses, pipes and cables between ports
+  const hoseOf = {}, out = parts.map((P) => P.q), sizes = parts.map((P) => P.h.length() * 2).sort((a, b) => a - b), med = sizes[Math.floor(sizes.length / 2)] || 1, pipes = {};
+  const endSpec = (spec, other) => {
+    const [id, port] = String(spec || '').split('.'), P = byId[id]; if (!P) return null;
+    if (port && P.ports.includes(port)) return id + '.' + port;
+    if (P.ports.length) return id;
+    const O = byId[String(other || '').split('.')[0]], dir = O ? O.c.clone().sub(P.c) : new THREE.Vector3(0, 0, 1), c = ['x', 'y', 'z'].map((a) => Math.abs(dir[a]) / (P.h[a] + 1e-6)), a = ['x', 'y', 'z'][c.indexOf(Math.max(...c))];
+    const pt = P.c.clone(); pt[a] += Math.sign(dir[a] || 1) * P.h[a]; return [pt.x, pt.y, pt.z].map((v) => +v.toFixed(3));
+  };
+  // "A → top_hose → B": a connection end that is not a part is a hose; join the two halves into one pipe named after it
+  const conns = [], via = {}, isPart = (x) => !!byId[String(x || '').split('.')[0]];
+  (eng.connections || []).forEach((cn) => { if (!cn) return; const f = String(cn.from || ''), t = String(cn.to || ''); if (!isPart(f) && f) (via[f] = via[f] || { ins: [], outs: [], cn }).outs.push(cn); if (!isPart(t) && t) (via[t] = via[t] || { ins: [], outs: [], cn }).ins.push(cn); if (isPart(f) && isPart(t)) conns.push(cn); });
+  const dname = (id) => { const d = dparts[id] || (eng.parts || []).find((p) => p && p.id === id); return (d && d.name) || String(id).replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase()); };
+  Object.entries(via).forEach(([h, v]) => v.ins.forEach((a) => v.outs.forEach((b) => { if (isPart(a.from) && isPart(b.to)) conns.push(Object.assign({}, a, { to: b.to, name: a.name || dname(h), hose: h, dia: a.dia || b.dia })); })));
+  conns.forEach((cn, i) => {
+    if (!cn) return; const carries = String(cn.carries || 'water').toLowerCase(); if (carries === 'belt' || carries === 'shaft') return;
+    const a = endSpec(cn.from, cn.to), b = endSpec(cn.to, cn.from); if (!a || !b) return;
+    const ia = String(cn.from).split('.')[0], ib = String(cn.to).split('.')[0], id = ('h_' + ia + '_' + ib).replace(/[^A-Za-z0-9_]/g, '_') + (pipes[ia + '>' + ib] ? '_' + i : '');
+    const cap = Math.min(...[ia, ib].filter((x) => byId[x]).map((x) => Math.max(byId[x].h.x, byId[x].h.y, byId[x].h.z) * 0.3)), dia = Math.min(0.4, cap || 0.4, Math.max(0.01, Number(cn.dia) || med * 0.035));   // a hose is never fatter than the parts it joins
+    out.push({ id, type: 'pipe', label: cn.name || `${(byId[ia] && byId[ia].q.label) || ia} → ${(byId[ib] && byId[ib].q.label) || ib}`, ref: '', size: [carries === 'electric' ? Math.min(dia, 0.02) : dia], pos: [0, 0, 0], connections: [ia, ib], params: Object.assign({ from: a, to: b, flanges: false, bolts: false }, carries === 'electric' ? { material: 'signal' } : {}), color: carries === 'electric' ? undefined : CARRY_COL[carries] });
+    pipes[ia + '>' + ib] = id; pipes[ib + '>' + ia] = pipes[ib + '>' + ia] || id; if (cn.hose) hoseOf[cn.hose] = hoseOf[cn.hose] || id;
+  });
+  // flow circuits: the parts in order, with the hose between each pair
+  const water = [];
+  (eng.flows || []).forEach((f) => {
+    if (!f || !Array.isArray(f.path)) return; const seq = [];
+    const carries = String(f.carries || 'water').toLowerCase(); if (/belt|shaft|electric|drive/.test(carries)) return;
+    const path = f.path.map(String).filter((id) => byId[id] || hoseOf[id]);
+    path.forEach((id, n) => { if (hoseOf[id]) { if (seq[seq.length - 1] !== hoseOf[id]) seq.push(hoseOf[id]); return; } if (seq[seq.length - 1] !== id) seq.push(id); const nx = path[n + 1]; if (nx && byId[nx] && pipes[id + '>' + nx]) seq.push(pipes[id + '>' + nx]); });
+    if (seq.length > 1) water.push({ name: f.name || 'flow', kind: CARRY_KIND[carries] || 'water', parts: seq.filter((x, n) => x !== seq[n - 1]), count: 20 });
+  });
+  const title = eng.title || desc.title || 'Picture model';
+  return { meta: { title, source: 'picture: described by one model, checked by a second, arranged by the program', units: 'm', notes: String(eng.notes || '').trim(), scene: { description: desc, plan: eng } }, parts: out, flows: { gas: [], water } };
+}
+async function runPicture(who, by, hints, signal, lgSeen) {
+  setStatus('#aiStatus', `Step 1 of 2: ${by} is describing the picture (names, what faces where, what is in front, what connects)…`);
+  const a1 = await askReader(who, (ph, n, tl) => scenePrompt(hints, ph, n, tl), 'description', signal);
+  showAnswer(a1, by + ' (step 1: description)');
+  let desc; try { desc = extractJSON(a1.text).value; } catch (e) { $('#ansWrap').open = true; throw Object.assign(new Error(`Step 1: ${by} did not return a description (${e.message}). See "Last answer" and read again.`), { noJson: true }); }
+  if (!Array.isArray(desc.parts) || !desc.parts.length) throw Object.assign(new Error('Step 1: the description had no parts. Read again, or add a hint.'), { noJson: true });
+  const by2 = who === 'nvidia' ? ((nv.model2 || '').trim() || nv.model) : 'Claude';
+  setStatus('#aiStatus', `Step 1 done: ${desc.parts.length} components described. Step 2 of 2: ${by2} is checking it like an engineer (types, sizes, the real circuit)…`);
+  const a2 = await askText(who, engineerPrompt(desc, hints), 'build plan', signal);
+  showAnswer(a2, by2 + ' (step 2: engineer\'s plan)');
+  let eng; try { eng = extractJSON(a2.text).value; } catch (e) { $('#ansWrap').open = true; throw Object.assign(new Error(`Step 2: ${by2} did not return a plan (${e.message}). See "Last answer" — fix it there and press "Use this answer", or read again.`), { noJson: true }); }
+  lastDesc = desc; applyPlan(eng, desc, by + (by2 !== by ? ' + ' + by2 : ''));
+}
+function applyPlan(eng, desc, by) {
+  const obj = normalize(arrangeScene(eng, desc));
+  data = obj; renderTable(); markDirty(); build(); lastRead = { mode: 'whole', ids: null };
+  const hid = (eng.parts || []).filter((p) => p && p.hidden).length, nPipe = obj.parts.filter((p) => p.type === 'pipe').length;
+  $('#pNote').textContent = `Read from a 3D picture by ${by}: one model described it, the second checked it, and the program placed the parts from what is in front, behind and attached.` + (obj.meta.notes ? ' Engineer\'s notes: ' + obj.meta.notes : '') + ' Move or turn parts in the parts table if one is off.';
+  setStatus('#aiStatus', `Built ${obj.parts.length - nPipe} parts and ${nPipe} hoses/pipes` + (hid ? ` (${hid} the picture hides, added by the engineer step — amber edge)` : '') + `, ${obj.flows.water.length} flow circuit(s). Look at "Checks" under the 3D view.`);
+}
 async function askReader(who, makePrompt, what, signal) {
   if (who === 'nvidia') return readWithNvidia(makePrompt, signal, what);
   lastAskTiled = false;
@@ -4934,6 +5170,7 @@ async function runReading(who, useLegend) {
   let hints = $('#hints').value.trim();
   try {
     let lg = useLegend;
+    if (!lg && $('#rdMode').value === 'picture') { await runPicture(who, by, hints, abort.signal); fixUI(); if ($('#autoFix').checked && openChecks().length) await runFix(who, abort.signal, true); return; }
     if (!lg && $('#rdMode').value === 'whole') {
       setStatus('#aiStatus', `Step 1 of 2: ${by} is listing the reference numbers…`);
       const a1 = await askReader(who, (ph, n, tl) => legendPrompt(hints, ph, n, tl), 'reference legend', abort.signal);
@@ -4944,6 +5181,11 @@ async function runReading(who, useLegend) {
         views: (Array.isArray(v.views) ? v.views : []).filter((x) => x && typeof x === 'object').map((x) => ({ sheet: Math.max(1, Math.round(+x.sheet) || 1), fig: String(x.fig || '').trim(), kind: String(x.kind || '').toLowerCase().trim(), box: gridBox(x.box) })),
         sheets: lastAskTiled ? null : await sheetSizes() };
       showLegend(lg);
+      if (lg.views.length && lg.views.every((x) => x.kind === 'perspective' || x.kind === 'text') && lg.views.some((x) => x.kind === 'perspective')) {
+        setStatus('#aiStatus', 'Step 1 says this is a 3D picture, not a flat drawing — switching to "3D picture" reading (describe, then arrange).');
+        await runPicture(who, by, (hints + (lg.items.length ? '\nNames seen in step 1: ' + lg.items.map((x) => x.name).join('; ') : '')).trim(), abort.signal);
+        fixUI(); if ($('#autoFix').checked && openChecks().length) await runFix(who, abort.signal, true); return;
+      }
       const guessed = lg.items.filter((x) => /\(guess\)\s*$|^\?$/.test(x.name)).length;
       lg.guessNote = guessed > lg.items.length / 2 && !$('#notes').value.trim() ? ` ${guessed} of ${lg.items.length} names are guesses — paste the patent text (its description) into "Description / notes" and read again: the names and the layout come out much better.` : '';
       setStatus('#aiStatus', `Step 1 done: ${lg.items.length} reference numbers. Step 2 of 2: ${by} is making the parts list…`);
@@ -5016,7 +5258,8 @@ $('#bFix').addEventListener('click', async () => {
   finally { $('#bStop').hidden = true; abort = null; readerUI(); fixUI(); }
 });
 const MODE_NOTES = {
-  whole: 'Reads every part at once. Best for one machine or one patent figure set.',
+  whole: 'Reads every part at once. Best for one machine or one patent figure set. If step 1 finds only 3D pictures, it switches to the 3D-picture reading by itself.',
+  picture: 'For 3D-looking pictures (renders, cut-aways, photos). Step 1: the vision model only describes — names, which way each part faces, what is in front of, behind or attached to what, and what connects to what. Step 2: a second model (text only; set it under the provider, or the same model is used) checks it like an engineer: builder types, real sizes, the real circuit, hidden parts. Then the program places and connects the parts.',
   layout: 'Phase 1. Add overview pictures (aerial, top or side views, renders, a flowsheet). The reader places the main units as simple blocks with realistic sizes. Then use Phase 2 on each unit.',
   detail: 'Phase 2. Clear the drawings, paste close-ups of ONE unit (photos, drawings, data-sheet figures), choose the unit below — or click it in the 3D view — and read. Its detail is modelled inside its space and replaces the block. Works on any model, also the examples and imported .glb files.'
 };
@@ -5755,7 +5998,7 @@ $('#lLoad').addEventListener('change', async (e) => {
 window.__l2g = LY;
 
 window.__walk = WALK;
-window.__p2g = { exportGLB, glbSummary, get data() { return data; }, zip, asm: AS };
+window.__p2g = { exportGLB, glbSummary, get data() { return data; }, get view() { return { scene, cam, ctl }; }, zip, asm: AS };
 }
 </script>
 </body>

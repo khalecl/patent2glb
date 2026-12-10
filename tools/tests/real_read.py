@@ -1,9 +1,9 @@
 """Run the real page with the real NVIDIA proxy (forwarded through Python, since the browser here
-has no route out). Args: drawing path(s); env TWO=1 for two-step, OUT=name for outputs, HINTS=..."""
+has no route out). Args: drawing path(s); env MODE=whole|picture|layout, M2=second model, OUT=name for outputs, HINTS=..."""
 import os, sys, json, asyncio, requests, time
 from playwright.async_api import async_playwright
 ROOT=os.environ.get('ROOT','/home/claude/patent2glb'); NM='/home/claude/patent2glb/node_modules/three/'
-PROXY='nvidia-proxy.khaled-mohamed-rady.workers.dev'; K=open('os.environ.get('NVKEY_FILE', '/home/claude/tests_k/.nvkey')').read().strip()
+PROXY='nvidia-proxy.khaled-mohamed-rady.workers.dev'; K=open(os.environ.get('NVKEY_FILE', '/home/claude/tests_k/.nvkey')).read().strip()
 OUT=os.environ.get('OUT','run'); files=sys.argv[1:]
 REQS=[]
 async def fwd(route):
@@ -31,7 +31,8 @@ async def main():
         await pg.goto(f'http://localhost:{port}/index.html'); await pg.wait_for_timeout(2500)
         await pg.evaluate("(k)=>{const e=document.querySelector('#nvKey');e.value=k;e.dispatchEvent(new Event('change'));document.querySelector('#reader').value='nvidia';document.querySelector('#reader').dispatchEvent(new Event('change'))}",K)
         await pg.set_input_files('#fDraw',files); await pg.wait_for_timeout(2500)
-        await pg.evaluate(f"document.querySelector('#twoPass').checked={'true' if os.environ.get('TWO') else 'false'}; document.querySelector('#autoFix').checked=false; document.querySelector('#hints').value={json.dumps(os.environ.get('HINTS',''))}; document.querySelector('#notes').value={json.dumps(open(os.environ['NOTES']).read() if os.environ.get('NOTES') else '')}")
+        await pg.evaluate(f"document.querySelector('#autoFix').checked=false; document.querySelector('#hints').value={json.dumps(os.environ.get('HINTS',''))}; document.querySelector('#notes').value={json.dumps(open(os.environ['NOTES']).read() if os.environ.get('NOTES') else '')}")
+        await pg.evaluate("(a)=>{const m=document.querySelector('#rdMode');m.value=a[0];m.dispatchEvent(new Event('change'));if(a[1]){const e=document.querySelector('#nvModel2');e.value=a[1];e.dispatchEvent(new Event('change'));}}", [os.environ.get('MODE','whole'), os.environ.get('M2','')])
         await pg.evaluate("document.querySelector('#bRead').click()")
         for _ in range(1200):
             await pg.wait_for_timeout(500)

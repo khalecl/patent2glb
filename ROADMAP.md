@@ -1,5 +1,13 @@
 # Patent2GLB roadmap
 
+## Done — 3D pictures: two models, then the program arranges (10 Dec 2026)
+- Problem (K's engine-cooling picture): the vision model named the parts but put every part at z = 0 ("as if it made the 3D in a 2D way"), turned the fan the wrong way and wired the top hose to the expansion tank.
+- New reading mode *A 3D picture…*; "whole drawing" switches to it when step 1 reports only perspective views.
+- Step 1 vision model describes (no coordinates). Step 2 a second text model (NVIDIA: Nemotron 3 Ultra 550B) fixes the circuit and picks types and sizes. Step 3 `arrangeScene` places, turns, sizes, connects.
+- Tested with K's key on the cooling picture: the engineer step added the hidden water pump, put the circuit in the real order (pump → block → thermostat → top hose → radiator → bottom hose → pump) and the heater, oil-cooler and EGR loops; the program built 11 parts and 11 hoses with 0 checks.
+- New `radiator` type; engines are `piston` (not a box); "Use this answer" also accepts an edited step-2 plan.
+- Next: drag-to-move and port-to-port wiring in the main view (Simulink-style), belts wrapped round chosen pulleys.
+
 ## Done
 - Drawing reading (Claude inside claude.ai, NVIDIA free endpoints on GitHub Pages), two-step legend → parts list, routed pipes, checks
 - Animated .glb export; AR Quick Look (.usdz) with QR link; baked 3D labels

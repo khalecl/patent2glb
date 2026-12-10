@@ -3,7 +3,7 @@
 (function (G) {
 'use strict';
 const P2G = {};
-P2G.TYPES = ['duct', 'casing', 'finned_coil', 'header', 'pipe', 'valve3', 'box', 'fan', 'blower', 'louver', 'sensor', 'tank', 'boiler', 'arrow', 'revolve', 'extrude', 'blade_row', 'array', 'structure', 'flame', 'pump', 'motor', 'turbine', 'glb', 'bolt', 'nut', 'washer', 'conveyor', 'belt', 'valve', 'spark_plug', 'piston', 'switch', 'contactor', 'switchgear', 'heat_exchanger', 'plate_hx', 'screw_compressor', 'transformer', 'capacitor_bank', 'crane', 'steam_trap'];
+P2G.TYPES = ['radiator', 'duct', 'casing', 'finned_coil', 'header', 'pipe', 'valve3', 'box', 'fan', 'blower', 'louver', 'sensor', 'tank', 'boiler', 'arrow', 'revolve', 'extrude', 'blade_row', 'array', 'structure', 'flame', 'pump', 'motor', 'turbine', 'glb', 'bolt', 'nut', 'washer', 'conveyor', 'belt', 'valve', 'spark_plug', 'piston', 'switch', 'contactor', 'switchgear', 'heat_exchanger', 'plate_hx', 'screw_compressor', 'transformer', 'capacitor_bank', 'crane', 'steam_trap'];
 P2G.MOTIONS = ['rotate', 'pendulum', 'reciprocate', 'travel', 'orbit', 'swing', 'slide', 'keys'];
 P2G.PUMP_KINDS = ['end_suction', 'ring_section', 'split_case', 'vertical_inline'];
 // IEC 60072-1 Table 1: frame H -> [A, C, D shaft, E shaft length, {S/M/L: B}] (mm). D/E for 56 and 400 not verified.
@@ -1654,6 +1654,34 @@ P2G.build = function (THREE, data, opts) {
     return { g, subLabels: sub, anims, solid, mports, path: [mports.in.pos.clone(), v3(0, 0, 0), mports.out.pos.clone()] };
   };
 
+  // ---------- radiator (engine / vehicle / generator set): finned core between two tanks; air passes through along z ----------
+  // size [width, height, core thickness]; tanks on top and bottom (q.tanks:"side" puts them left and right); hose necks on the back (-z)
+  B.radiator = (p, s, q) => {
+    const W = num(s[0], 0.7), H = num(s[1], 0.6), T = num(s[2], Math.max(0.03, W * 0.06)), side = q.tanks === 'side', g = new THREE.Group(), sub = [], mports = {}, anims = [];
+    const tk = side ? Math.max(0.05, W * 0.1) : Math.max(0.05, H * 0.12), cw = side ? W - 2 * tk : W, ch = side ? H : H - 2 * tk, rN = Math.max(0.012, Math.min(0.05, Math.min(W, H) * 0.045));
+    // core: flat tubes (one way) and fins (the other way), merged so the face shows the real grid
+    const tubes = [], fins = [], nT = Math.max(8, Math.min(70, Math.round((side ? ch : cw) / 0.011))), nF = Math.max(10, Math.min(90, Math.round((side ? cw : ch) / 0.008)));
+    for (let i = 0; i < nT; i++) { const u = -0.5 + (i + 0.5) / nT; const b = side ? new THREE.BoxGeometry(cw, ch / nT * 0.35, T) : new THREE.BoxGeometry(cw / nT * 0.35, ch, T); b.translate(side ? 0 : u * cw, side ? u * ch : 0, 0); tubes.push(b); }
+    for (let i = 0; i < nF; i++) { const u = -0.5 + (i + 0.5) / nF; const b = side ? new THREE.BoxGeometry(cw / nF * 0.25, ch, T * 0.96) : new THREE.BoxGeometry(cw, ch / nF * 0.25, T * 0.96); b.translate(side ? u * cw : 0, side ? 0 : u * ch, 0); fins.push(b); }
+    g.add(mesh(merge(tubes), 'steel', 'core tubes')); g.add(mesh(merge(fins), 'pump', 'core fins'));
+    g.add(put(box(cw, ch, T * 0.5, 'dark', 'core (behind the fins)'), 0, 0, -T * 0.1));
+    const tankA = side ? put(box(tk, H, T * 1.8, 'dark', 'inlet tank'), -W / 2 + tk / 2, 0, -T * 0.2) : put(box(W, tk, T * 1.8, 'dark', 'top tank'), 0, H / 2 - tk / 2, -T * 0.2);
+    const tankB = side ? put(box(tk, H, T * 1.8, 'dark', 'outlet tank'), W / 2 - tk / 2, 0, -T * 0.2) : put(box(W, tk, T * 1.8, 'dark', 'bottom tank'), 0, -H / 2 + tk / 2, -T * 0.2);
+    g.add(tankA, tankB);
+    [-1, 1].forEach((k) => g.add(put(box(side ? cw : 0.012, side ? 0.012 : ch, T * 1.2, 'steel', 'side frame'), side ? 0 : k * (W / 2 - 0.006), side ? k * (H / 2 - 0.006) : 0, 0)));
+    const neck = (name, pos, dir, r, len) => { const n = cyl(r, len, 'y', 'steel', name); alignY(n, dir); n.position.copy(pos).addScaledVector(dir, len / 2); g.add(n); const bead = cyl(r * 1.15, r * 0.35, 'y', 'steel', name + ' bead'); alignY(bead, dir); bead.position.copy(pos).addScaledVector(dir, len * 0.75); g.add(bead); return { pos: pos.clone().addScaledVector(dir, len), dir: dir.clone() }; };
+    const back = v3(0, 0, -1), zB = -T * 0.2 - T * 0.9;
+    const pIn = side ? v3(-W / 2 + tk / 2, H * 0.35, zB) : v3(W * 0.35, H / 2 - tk / 2, zB), pOut = side ? v3(W / 2 - tk / 2, -H * 0.35, zB) : v3(-W * 0.35, -H / 2 + tk / 2, zB);
+    mports.in = neck('inlet neck (hot coolant in)', pIn, back, rN, rN * 2.5);
+    mports.out = neck('outlet neck (cooled coolant out)', pOut, back, rN, rN * 2.5);
+    if (q.cap !== false) { const pc = side ? v3(-W / 2 + tk / 2, H / 2, -T * 0.2) : v3(-W * 0.3, H / 2, -T * 0.2); mports.cap = neck('filler neck', pc, v3(0, 1, 0), rN * 0.8, rN * 1.2); g.add(put(cyl(rN * 1.25, rN * 0.5, 'y', 'dark', 'pressure cap'), mports.cap.pos.x, mports.cap.pos.y + rN * 0.2, mports.cap.pos.z)); }
+    if (q.drain !== false) { const pd = side ? v3(W / 2 - tk / 2, -H / 2, -T * 0.2) : v3(W * 0.4, -H / 2, -T * 0.2); mports.drain = neck('drain tap', pd, v3(0, -1, 0), rN * 0.35, rN * 1.5); g.add(put(box(rN * 1.6, rN * 0.3, rN * 0.3, 'valve', 'drain tap handle'), mports.drain.pos.x, mports.drain.pos.y + rN * 0.4, mports.drain.pos.z)); }
+    // coolant path: in → inlet tank → across the core → outlet tank → out
+    const path = side ? [mports.in.pos.clone(), v3(-W / 2 + tk / 2, H * 0.35, -T * 0.2), v3(-cw / 4, H * 0.2, 0), v3(cw / 4, -H * 0.2, 0), v3(W / 2 - tk / 2, -H * 0.35, -T * 0.2), mports.out.pos.clone()]
+      : [mports.in.pos.clone(), v3(W * 0.35, H / 2 - tk / 2, -T * 0.2), v3(W * 0.2, ch * 0.3, 0), v3(-W * 0.2, -ch * 0.3, 0), v3(-W * 0.35, -H / 2 + tk / 2, -T * 0.2), mports.out.pos.clone()];
+    lab(sub, v3(0, H / 2 + 0.02, 0), side ? 'inlet tank' : 'top tank (hot coolant in)', null); lab(sub, v3(0, 0, T), 'core: tubes + fins (air passes through)', null); lab(sub, v3(0, -H / 2 - 0.02, 0), side ? 'outlet tank' : 'bottom tank (cooled coolant out)', null);
+    return { g, subLabels: sub, anims, mports, path };
+  };
   B.sensor = (p, s, q) => {
     const L = num(s[0], 1), ax = dirVec(q.axis || 'x'), g = new THREE.Group();
     const rod = cyl(num(s[1], 0.02) / 2, L, 'y', 'yellow', 'averaging thermocouple element'); alignY(rod, ax); g.add(rod);
