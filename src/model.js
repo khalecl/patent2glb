@@ -3,7 +3,7 @@
 (function (G) {
 'use strict';
 const P2G = {};
-P2G.TYPES = ['radiator', 'duct', 'casing', 'finned_coil', 'header', 'pipe', 'valve3', 'box', 'fan', 'blower', 'louver', 'sensor', 'tank', 'boiler', 'arrow', 'revolve', 'extrude', 'blade_row', 'array', 'structure', 'flame', 'pump', 'motor', 'turbine', 'glb', 'bolt', 'nut', 'washer', 'conveyor', 'belt', 'valve', 'spark_plug', 'piston', 'switch', 'contactor', 'switchgear', 'heat_exchanger', 'plate_hx', 'screw_compressor', 'transformer', 'capacitor_bank', 'crane', 'steam_trap'];
+P2G.TYPES = ['gear', 'shaft', 'radiator', 'duct', 'casing', 'finned_coil', 'header', 'pipe', 'valve3', 'box', 'fan', 'blower', 'louver', 'sensor', 'tank', 'boiler', 'arrow', 'revolve', 'extrude', 'blade_row', 'array', 'structure', 'flame', 'pump', 'motor', 'turbine', 'glb', 'bolt', 'nut', 'washer', 'conveyor', 'belt', 'valve', 'spark_plug', 'piston', 'switch', 'contactor', 'switchgear', 'heat_exchanger', 'plate_hx', 'screw_compressor', 'transformer', 'capacitor_bank', 'crane', 'steam_trap'];
 P2G.MOTIONS = ['rotate', 'pendulum', 'reciprocate', 'travel', 'orbit', 'swing', 'slide', 'keys'];
 P2G.PUMP_KINDS = ['end_suction', 'ring_section', 'split_case', 'vertical_inline'];
 // IEC 60072-1 Table 1: frame H -> [A, C, D shaft, E shaft length, {S/M/L: B}] (mm). D/E for 56 and 400 not verified.
@@ -1591,6 +1591,50 @@ P2G.build = function (THREE, data, opts) {
   };
 
   // ---------- electric overhead travelling (EOT) crane: runway along z, bridge spans x, hook moves ----------
+  // ---------- spur gear and transmission shaft (14 Dec: Assembly editor step 4) ----------
+  // Both are built in a holder whose local z is the shaft direction (axis x, y or z); the turning node spins about that z.
+  const AXB = { x: [[0, 1, 0], [0, 0, 1], [1, 0, 0]], y: [[0, 0, 1], [1, 0, 0], [0, 1, 0]], z: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] };
+  const axisHolder = (axis) => { const b = (AXB[axis] || AXB.z).map((a) => v3(a[0], a[1], a[2])), h = new THREE.Group(); h.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(b[0], b[1], b[2])); return { h, e3: b[2] }; };
+  B.gear = (p, s, q) => {
+    const d = Math.max(0.01, num(s[0], 0.1)), z = Math.max(6, Math.min(300, Math.round(num(q.teeth, 20)))), b = Math.max(0.002, num(s[1], Math.max(0.006, d * 0.25))), m = d / z;
+    const ra = d / 2 + m, rf = Math.max(d / 2 - 1.25 * m, d * 0.18), rb = Math.max(0.002, Math.min(num(q.bore, d * 0.2) / 2, rf * 0.6)), rh = Math.min(rf * 0.78, rb * 2.1);
+    const ax = ['x', 'y', 'z'].includes(q.axis) ? q.axis : 'z', { h, e3 } = axisHolder(ax), g = new THREE.Group(), sub = [], anims = [], mports = {}, M = q.material || 'steel';
+    g.add(h); const rot = new THREE.Group(); rot.name = 'gear (turning)'; rot.rotation.z = num(q.offset, 0) * deg; h.add(rot);
+    const P = Math.PI / z, sh = new THREE.Shape(), pt = (r, a) => [r * Math.cos(a), r * Math.sin(a)];
+    for (let k = 0; k < z; k++) {
+      const a = k * 2 * P, pts = [pt(rf, a - P), pt(rf, a - P * 0.62), pt(ra, a - P * 0.28), pt(ra, a + P * 0.28), pt(rf, a + P * 0.62)];
+      pts.forEach(([x, y], i) => (k === 0 && i === 0 ? sh.moveTo(x, y) : sh.lineTo(x, y)));
+    }
+    sh.closePath();
+    const hole = (cx, cy, r) => { const c = new THREE.Path(); c.absarc(cx, cy, r, 0, Math.PI * 2, true); return c; };
+    const web = d > 0.2 && rf * 0.72 - rh > d * 0.08;
+    if (web) { const rr = (rh + rf * 0.72) / 2, hr = (rf * 0.72 - rh) * 0.36; for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2 + P; sh.holes.push(hole(rr * Math.cos(a), rr * Math.sin(a), hr)); } }
+    sh.holes.push(hole(0, 0, rh * 0.98));
+    const ext = (shape, depth) => { const geo = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 18 }); geo.translate(0, 0, -depth / 2); return geo; };
+    rot.add(mesh(ext(sh, b), M, 'gear teeth'));
+    const hub = new THREE.Shape(); hub.absarc(0, 0, rh, 0, Math.PI * 2, false);
+    const bore = new THREE.Path(); bore.moveTo(rb, 0); bore.absarc(0, 0, rb, 0, Math.PI * 1.88, false); bore.lineTo(rb * 1.25 * Math.cos(Math.PI * 1.88), rb * 1.25 * Math.sin(Math.PI * 1.88)); bore.lineTo(rb * 1.25, 0); bore.closePath(); hub.holes.push(bore);
+    rot.add(mesh(ext(hub, q.hub === false ? b : b * 1.5), q.hub === false ? M : 'dark', 'hub with keyway'));
+    mports.hub_front = { pos: e3.clone().multiplyScalar(b * 0.75), dir: e3.clone() }; mports.hub_back = { pos: e3.clone().multiplyScalar(-b * 0.75), dir: e3.clone().negate() };
+    lab(sub, e3.clone().multiplyScalar(b), z + ' teeth · module ' + (m * 1000).toFixed(1) + ' mm', null);
+    const turns = num(q.turns, 2); anims.push({ clip: 'run', make: (T) => [turnTrack(rot, v3(0, 0, 1), turns, T)] });
+    return { g, subLabels: sub, anims, mports };
+  };
+  B.shaft = (p, s, q) => {
+    const L = Math.max(0.02, num(s[0], 0.6)), r = Math.max(0.003, num(s[1], 0.05) / 2), ax = ['x', 'y', 'z'].includes(q.axis) ? q.axis : 'x', { h, e3 } = axisHolder(ax);
+    const g = new THREE.Group(), sub = [], anims = [], mports = {}, M = q.material || 'steel';
+    g.add(h); const rot = new THREE.Group(); rot.name = 'shaft (turning)'; h.add(rot);
+    rot.add(cyl(r, L, 'z', M, 'shaft', 28));
+    if (q.keys !== false) [-1, 1].forEach((k) => rot.add(put(box(r * 0.5, r * 0.3, Math.min(L * 0.2, r * 5), 'dark', 'key'), 0, r * 0.92, k * (L / 2 - Math.min(L * 0.12, r * 3)))));
+    if (q.coupling !== false) [-1, 1].forEach((k) => {
+      const c = new THREE.Group(); c.name = 'coupling half'; c.position.z = k * (L / 2 - r * 1.1); rot.add(c);
+      c.add(cyl(r * 2.1, r * 1.8, 'z', 'dark', 'coupling hub', 28)); c.add(put(cyl(r * 3.1, r * 0.5, 'z', M, 'coupling flange', 32), 0, 0, k * r * 0.9));
+      for (let i = 0; i < 4; i++) { const a = (i / 4) * Math.PI * 2 + Math.PI / 4; c.add(put(cyl(r * 0.22, r * 0.9, 'z', 'dark', 'coupling bolt', 10), r * 2.5 * Math.cos(a), r * 2.5 * Math.sin(a), k * r * 0.9)); }
+    });
+    mports.end1 = { pos: e3.clone().multiplyScalar(-L / 2), dir: e3.clone().negate() }; mports.end2 = { pos: e3.clone().multiplyScalar(L / 2), dir: e3.clone() };
+    const turns = num(q.turns, 4); anims.push({ clip: 'run', make: (T) => [turnTrack(rot, v3(0, 0, 1), turns, T)] });
+    return { g, subLabels: sub, anims, mports };
+  };
   B.crane = (p, s, q) => {
     const S = num(s[0], 16), Hr = num(s[1], 10), Lr = num(s[2], 30), cap = num(q.capacity, 50), g = new THREE.Group(), sub = [], pieces = [], anims = [], mports = {};
     const hb = Math.max(0.6, S / 18), M = q.material || 'yellow';

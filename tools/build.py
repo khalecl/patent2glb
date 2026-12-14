@@ -45,7 +45,8 @@ OVR={'pipe':{'size':[0.1],'params':{'points':[[0,0,0],[1.2,0,0],[1.2,0.8,0]]}},'
  'structure':{'size':[4,6,4],'params':{'kind':'frame','bays':[1,1],'levels':2,'member':0.2}},'finned_coil':{'size':[2,1,0.6],'params':{'passes':4,'circuits':2}},
  'radiator':{'size':[0.7,0.5,0.04],'params':{'tanks':'side','cap':True}},'header':{'size':[2,0.2],'params':{'axis':'x'}},'valve3':{'size':[0.1],'params':{}},
  'shaft_furnace':{'size':[],'params':{}},'reformer':{'size':[],'params':{}},'vessel':{'size':[],'params':{'diameter':2,'height':6}},'stack':{'size':[],'params':{'height':20}},
- 'compressor_group':{'size':[],'params':{'count':2}},'heat_recovery':{'size':[],'params':{'length':6,'height':6,'depth':4}},'flame':{'size':[1.3,0.45],'params':{'dir':[0,1,0],'fuel':'gas'}}}
+ 'compressor_group':{'size':[],'params':{'count':2}},'heat_recovery':{'size':[],'params':{'length':6,'height':6,'depth':4}},'flame':{'size':[1.3,0.45],'params':{'dir':[0,1,0],'fuel':'gas'}},
+ 'gear':{'size':[0.12,0.03],'params':{'teeth':24,'axis':'z'}},'shaft':{'size':[0.8,0.05],'params':{'axis':'x'}}}
 for t,o in OVR.items(): pal[t]=dict({'type':t},**o)
 ae=open(S+'ae.html').read().replace('/*PALDEF*/',json.dumps(pal,separators=(',',':')).replace('<','\\u003c')).replace('/*TYPESDOC*/',json.dumps(td.group(1) if td else '').replace('<','\\u003c')).replace('/*MODEL*/',open(S+'model.js').read())
 os.makedirs(os.path.join(ROOT,'ae'),exist_ok=True); open(os.path.join(ROOT,'ae','index.html'),'w').write(ae); print('ae',len(ae))
