@@ -27,5 +27,25 @@ open(os.path.join(ROOT,'index.html'),'w').write(p); print(len(p))
 # Assembly editor page: ae/index.html (same part builders, the type notes from the main page)
 import re
 td=re.search(r"const TYPES_DOC = `(.*?)`;",open(S+'page.html').read(),re.S)
-ae=open(S+'ae.html').read().replace('/*TYPESDOC*/',json.dumps(td.group(1) if td else '').replace('<','\\u003c')).replace('/*MODEL*/',open(S+'model.js').read())
+# palette defaults for the Assembly editor: one real part per type from the examples, cleaned of links to other parts
+EXD=os.path.join(ROOT,'examples'); pal={}
+DROP={'parent','from','to','via','follow','path','motion','portRefs','actuatorRef'}
+for f in ['parts-library.json']+sorted(x for x in os.listdir(EXD) if x.endswith('.json') and x not in('parts-library.json','prompt-example.json')):
+    for pp in json.load(open(os.path.join(EXD,f))).get('parts',[]):
+        t=pp.get('type')
+        if not t or t in pal or t=='glb': continue
+        q={k:v for k,v in (pp.get('params') or {}).items() if k not in DROP}
+        pts=q.get('points')
+        if isinstance(pts,list) and pts and all(isinstance(a,list) for a in pts): o=pts[0]; q['points']=[[round(a[i]-o[i],4) for i in range(3)] for a in pts]
+        e={'type':t,'size':pp.get('size',[]),'params':q}
+        for k in ('finish','color'):
+            if pp.get(k): e[k]=pp[k]
+        pal[t]=e
+OVR={'pipe':{'size':[0.1],'params':{'points':[[0,0,0],[1.2,0,0],[1.2,0.8,0]]}},'casing':{'size':[2,1.5,1],'params':{'wall':0.06}},
+ 'structure':{'size':[4,6,4],'params':{'kind':'frame','bays':[1,1],'levels':2,'member':0.2}},'finned_coil':{'size':[2,1,0.6],'params':{'passes':4,'circuits':2}},
+ 'radiator':{'size':[0.7,0.5,0.04],'params':{'tanks':'side','cap':True}},'header':{'size':[2,0.2],'params':{'axis':'x'}},'valve3':{'size':[0.1],'params':{}},
+ 'shaft_furnace':{'size':[],'params':{}},'reformer':{'size':[],'params':{}},'vessel':{'size':[],'params':{'diameter':2,'height':6}},'stack':{'size':[],'params':{'height':20}},
+ 'compressor_group':{'size':[],'params':{'count':2}},'heat_recovery':{'size':[],'params':{'length':6,'height':6,'depth':4}},'flame':{'size':[1.3,0.45],'params':{'dir':[0,1,0],'fuel':'gas'}}}
+for t,o in OVR.items(): pal[t]=dict({'type':t},**o)
+ae=open(S+'ae.html').read().replace('/*PALDEF*/',json.dumps(pal,separators=(',',':')).replace('<','\\u003c')).replace('/*TYPESDOC*/',json.dumps(td.group(1) if td else '').replace('<','\\u003c')).replace('/*MODEL*/',open(S+'model.js').read())
 os.makedirs(os.path.join(ROOT,'ae'),exist_ok=True); open(os.path.join(ROOT,'ae','index.html'),'w').write(ae); print('ae',len(ae))

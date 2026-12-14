@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* Assembly editor: the same steel-night bench as Patent2GLB, laid out like a CAD workbench.
-   Left: the parts tree. Centre: the model, view cube and view bar. Right: properties of what is picked. */
-:root{color-scheme:dark;--bg:#0e1216;--pane:#13181d;--card:#1a2026;--line:#262e36;--ink:#e8ebee;--mute:#94a0ab;--stage:#161b20;--gas:#ff6a1a;--water:#1e9bff;--bad:#ff5a36;--field:#0f1316;--r:8px}
+   Left: the parts tree (families). Centre: the model, palette, view cube and view bar. Right: properties of what is picked. */
+:root{color-scheme:dark;--bg:#0e1216;--pane:#13181d;--card:#1a2026;--line:#262e36;--ink:#e8ebee;--mute:#94a0ab;--stage:#161b20;--gas:#ff6a1a;--water:#1e9bff;--bad:#ff5a36;--field:#0f1316}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
@@ -23,27 +23,27 @@ button.go:hover{filter:brightness(1.08)}
 button:disabled{opacity:.45;cursor:not-allowed}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,.row:focus-visible{outline:2px solid var(--water);outline-offset:1px}
 input,select,textarea{background:var(--field);border:1px solid var(--line);border-radius:6px;padding:4px 7px;min-height:30px;width:100%}
-input[type=checkbox]{width:16px;height:16px;min-height:0;accent-color:var(--gas)}
+input[type=checkbox]{width:16px;height:16px;min-height:0;accent-color:var(--gas);flex:none}
 input[type=color]{padding:2px;width:44px;height:30px}
 input[type=range]{accent-color:var(--gas);padding:0;border:0;background:none}
 .mute{color:var(--mute)}
 .app{height:100%;display:grid;grid-template-rows:52px 1fr}
 /* top bar */
-.top{display:flex;align-items:center;gap:14px;padding:0 12px;border-bottom:1px solid var(--line);background:var(--pane)}
+.top{display:flex;align-items:center;gap:12px;padding:0 12px;border-bottom:1px solid var(--line);background:var(--pane)}
 .brand{display:flex;align-items:baseline;gap:8px;text-decoration:none;color:var(--ink)}
 .brand b{font:600 17px "Barlow Semi Condensed",sans-serif;color:var(--mute)}.brand b:hover{color:var(--ink)}
 .brand h1{font-size:19px}
 .brand i{font-style:normal;color:#3a4652}
-.tools{display:flex;align-items:center;gap:8px;margin-left:12px}
+.tools{display:flex;align-items:center;gap:8px;margin-left:10px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
-.seg button{border:0;border-radius:0;background:transparent;min-width:58px}
+.seg button{border:0;border-radius:0;background:transparent;min-width:54px}
 .seg button+button{border-left:1px solid var(--line)}
 .seg button.on{background:var(--gas);color:#1b0d04}
 .ic{min-width:34px;padding:4px 8px;font-size:16px}
 .chk{display:inline-flex;align-items:center;gap:6px;font-weight:600;cursor:pointer;user-select:none;padding:0 4px}
 .spacer{flex:1}
 .menu{position:relative}
-.menu summary{list-style:none;min-height:32px;padding:5px 12px;border:1px solid var(--line);border-radius:7px;background:var(--card);cursor:pointer;font-weight:600}
+.menu summary{list-style:none;min-height:32px;padding:5px 12px;border:1px solid var(--line);border-radius:7px;background:var(--card);cursor:pointer;font-weight:600;white-space:nowrap}
 .menu summary::-webkit-details-marker{display:none}
 .menu summary::after{content:" ▾";color:var(--mute)}
 .pop{position:absolute;right:0;top:calc(100% + 6px);z-index:30;width:300px;max-height:min(72vh,620px);overflow:auto;background:var(--pane);border:1px solid var(--line);border-radius:10px;box-shadow:0 18px 40px rgba(0,0,0,.45);padding:6px;display:flex;flex-direction:column}
@@ -51,24 +51,36 @@ input[type=range]{accent-color:var(--gas);padding:0;border:0;background:none}
 .pop button:hover{background:var(--card)}
 .pop .sub{font-size:12px;color:var(--mute);padding:8px 10px 2px;text-transform:uppercase;letter-spacing:.06em}
 .pop hr{border:0;border-top:1px solid var(--line);margin:5px 4px}
+.pop label{display:flex;align-items:center;gap:9px;padding:6px 10px;border-radius:6px;cursor:pointer}.pop label:hover{background:var(--card)}
+.pop label kbd{margin-left:auto}
+kbd{font:600 11px ui-monospace,monospace;background:var(--card);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;white-space:nowrap;color:var(--mute)}
 /* workbench */
-.wb{display:grid;grid-template-columns:280px 1fr 350px;min-height:0}
+.wb{display:grid;grid-template-columns:290px 1fr 350px;min-height:0}
+.app.noL .wb{grid-template-columns:0 1fr 350px}.app.noR .wb{grid-template-columns:290px 1fr 0}.app.noL.noR .wb{grid-template-columns:0 1fr 0}
+.app.noL .pane.left,.app.noR .pane.right{display:none}
 .pane{background:var(--pane);overflow:auto;min-height:0;display:flex;flex-direction:column}
 .pane.left{border-right:1px solid var(--line)}
 .pane.right{border-left:1px solid var(--line)}
-.ph{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:12px 12px 8px}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 12px 8px}
 .ph h2{font-size:18px}
+.ph button{min-height:28px;padding:2px 9px;font-weight:500;font-size:13px}
 .find{margin:0 12px 8px;width:auto}
-.tree{flex:1;padding:0 6px 10px;outline:none}
+.tree{flex:1;padding:0 6px 10px;outline:none;min-height:0;overflow:auto}
+.pane.left{overflow:hidden}
 .row{display:flex;align-items:center;gap:4px;height:30px;padding-right:4px;border-radius:6px;cursor:pointer;user-select:none;position:relative}
 .row:hover{background:var(--card)}
 .row.sel{background:rgba(255,106,26,.16);box-shadow:inset 2px 0 0 var(--gas)}
 .row.off .nm{opacity:.42}
 .row.drop{outline:1px dashed var(--gas)}
-.tw{width:20px;height:20px;flex:none;display:grid;place-items:center;color:var(--mute);border:0;background:none;min-height:0;padding:0;font-size:11px}
+.row.grp .nm{font-weight:600}
+.row.grp .gi{color:#ffcf66}
+.row .gi{width:16px;flex:none;text-align:center;font-size:12px;color:var(--mute)}
+.row .gi.att{color:var(--water)}
+.tw{width:18px;height:20px;flex:none;display:grid;place-items:center;color:var(--mute);border:0;background:none;min-height:0;padding:0;font-size:11px}
 .tw.leaf{visibility:hidden}
 .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tag{font-size:11.5px;color:var(--mute);flex:none;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nm input{min-height:24px;padding:1px 5px}
+.tag{font-size:11.5px;color:var(--mute);flex:none;max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ref{font-size:11px;font-weight:600;color:#1b0d04;background:#ffcf66;border-radius:4px;padding:0 4px;flex:none}
 .rb{border:0;background:none;min-height:0;padding:2px 4px;color:var(--mute);opacity:0;font-size:13px}
 .row:hover .rb,.rb.on{opacity:1}.rb.on{color:var(--gas)}
@@ -78,6 +90,7 @@ input[type=range]{accent-color:var(--gas);padding:0;border:0;background:none}
 /* stage */
 .stage{position:relative;background:var(--stage);overflow:hidden;min-height:0}
 .stage>canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+.stage.drop>canvas{outline:2px dashed var(--gas);outline-offset:-6px}
 .cube{position:absolute;top:10px;right:10px;width:104px;height:104px;cursor:pointer;z-index:4}
 .cube canvas{width:104px!important;height:104px!important;display:block}
 .vbar{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:2px;padding:4px;background:rgba(14,18,22,.86);border:1px solid var(--line);border-radius:10px;z-index:4;backdrop-filter:blur(6px);max-width:calc(100% - 24px);overflow-x:auto}
@@ -87,14 +100,45 @@ input[type=range]{accent-color:var(--gas);padding:0;border:0;background:none}
 .vbar i{width:1px;background:var(--line);margin:4px 3px;flex:none}
 .anim{position:absolute;left:12px;bottom:12px;z-index:4}
 .anim select{background:rgba(14,18,22,.86);width:auto;min-height:38px;border-radius:9px}
-.modeTag{position:absolute;left:12px;top:10px;z-index:4;font-size:12px;color:var(--mute);background:rgba(14,18,22,.7);padding:3px 8px;border-radius:6px;pointer-events:none}
-.iso{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:8px;background:rgba(14,18,22,.9);border:1px solid var(--gas);border-radius:9px;padding:4px 6px 4px 12px}
+.chips{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:5;display:flex;flex-direction:column;gap:6px;align-items:center}
+.chip2{display:flex;align-items:center;gap:8px;background:rgba(14,18,22,.92);border:1px solid var(--gas);border-radius:9px;padding:4px 6px 4px 12px;white-space:nowrap}
+.chip2 button{min-height:28px;padding:2px 10px}
 .empty{position:absolute;inset:0;display:grid;place-items:center;padding:24px;z-index:3;pointer-events:none}
 .empty>div{pointer-events:auto;max-width:520px;display:flex;flex-direction:column;gap:12px;background:rgba(19,24,29,.94);border:1px dashed #3a4652;border-radius:14px;padding:24px}
 .empty h2{font-size:24px}.empty p{margin:0;color:#b9c3cc}
 .empty .acts{display:flex;flex-wrap:wrap;gap:8px}
-.toast{position:absolute;left:50%;bottom:66px;transform:translateX(-50%);z-index:6;background:#20272e;border:1px solid var(--line);border-radius:9px;padding:7px 14px;max-width:min(640px,90%);box-shadow:0 10px 30px rgba(0,0,0,.4);opacity:0;transition:opacity .2s;pointer-events:none}
+.toast{position:absolute;left:50%;bottom:66px;transform:translateX(-50%);z-index:9;background:#20272e;border:1px solid var(--line);border-radius:9px;padding:7px 14px;max-width:min(640px,90%);box-shadow:0 10px 30px rgba(0,0,0,.4);opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}.toast.bad{border-color:var(--bad)}
+/* palette: a strip of family icons; hover one to see its parts, hover a part to read what it is */
+.pal{position:absolute;left:10px;top:10px;z-index:6;display:flex;flex-direction:column;gap:4px;padding:5px;background:rgba(14,18,22,.88);border:1px solid var(--line);border-radius:12px;backdrop-filter:blur(6px);max-height:calc(100% - 80px);overflow-y:auto;overflow-x:hidden}
+.pal .ttl{font:600 10.5px Barlow,sans-serif;letter-spacing:.08em;color:var(--mute);text-align:center;padding:1px 0 2px}
+.catb{width:46px;height:46px;min-height:0;padding:3px;border-radius:9px;background:var(--card);display:grid;place-items:center;position:relative}
+.catb img{width:38px;height:38px;object-fit:contain;pointer-events:none}
+.catb.on{border-color:var(--gas);background:#241a14}
+.fly{position:absolute;z-index:7;left:72px;top:10px;width:min(388px,calc(100% - 84px));max-height:calc(100% - 80px);overflow:auto;background:rgba(19,24,29,.97);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 40px rgba(0,0,0,.45);padding:10px}
+.fly h3{font-size:16px;margin:0 0 2px}.fly .sub3{font-size:12px;color:var(--mute);margin:0 0 8px}
+.pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.pi{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 3px 5px;min-height:0;border-radius:9px;background:var(--card);font-weight:500;font-size:11.5px;line-height:1.15;white-space:normal;text-align:center;cursor:grab}
+.pi:hover{border-color:var(--gas)}
+.pi img{width:64px;height:64px;object-fit:contain;pointer-events:none}
+.pi span{pointer-events:none}
+.tip{position:fixed;z-index:50;max-width:280px;background:#0b0e11;border:1px solid #3a4652;border-radius:9px;padding:8px 10px;font-size:12.5px;line-height:1.35;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.tip b{display:block;font:600 14px "Barlow Semi Condensed",sans-serif;margin-bottom:2px}
+.tip span{color:#b9c3cc}
+.tip kbd{margin-top:5px;display:inline-block}
+/* connect card */
+.link{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:8;width:min(470px,calc(100% - 150px));background:rgba(19,24,29,.97);border:1px solid var(--gas);border-radius:12px;box-shadow:0 18px 40px rgba(0,0,0,.45);padding:10px 12px;display:flex;flex-direction:column;gap:9px}
+.link .lt{display:flex;align-items:center;gap:8px}
+.link .lt b{font:600 16px "Barlow Semi Condensed",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.link .lt .ar{color:var(--gas)}
+.link .ways{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.link .ways button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:7px 9px;text-align:left;white-space:normal;line-height:1.2}
+.link .ways button small{font-weight:400;color:var(--mute);font-size:11.5px}
+.link .ways button.on{border-color:var(--gas);background:#241a14}
+.link .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.link label.f2{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mute)}
+.link .inl{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.link .inl input[type=number]{width:80px}
 /* properties */
 .props{padding:4px 0 20px}
 .crumb{display:flex;flex-wrap:wrap;gap:2px 4px;padding:0 14px;font-size:12px;color:var(--mute)}
@@ -123,19 +167,26 @@ details.sec[open]>summary::after{transform:rotate(90deg)}
 .doc{font-size:12px;color:var(--mute);background:var(--card);border-radius:6px;padding:7px 9px;margin:0}
 .inline{display:flex;gap:6px;align-items:center}
 textarea{min-height:180px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
-.keys{padding:4px 14px 0;display:grid;grid-template-columns:minmax(0,130px) 1fr;gap:5px 10px;font-size:12.5px}
-.keys kbd{font:600 11.5px ui-monospace,monospace;background:var(--card);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;white-space:nowrap;justify-self:start}
+.keys{padding:4px 14px 0;display:grid;grid-template-columns:118px 1fr;gap:6px 10px;font-size:12.5px;align-items:start}
+.keys kbd{justify-self:start;color:var(--ink);white-space:normal}
 .keys span{color:var(--mute)}
 .stat{display:flex;gap:16px;padding:6px 14px 10px}.stat div{display:flex;flex-direction:column}.stat b{font:600 22px "Barlow Semi Condensed",sans-serif}.stat span{font-size:12px;color:var(--mute)}
 .tabs{display:none}
+/* clean view: only the model, the view cube and the view bar */
+.app.clean{grid-template-rows:1fr}.app.clean .top{display:none}
+.pane.left{grid-column:1}.stage{grid-column:2}.pane.right{grid-column:3}
+.app.clean .wb{grid-template-columns:0 1fr 0}.app.clean .pane{display:none}
+.app.clean .pal,.app.clean .fly,.app.clean .anim{display:none}
+.app.noPal .pal,.app.noPal .fly{display:none}.app.noCube .cube{display:none}.app.noBar .vbar{display:none}.app.noAnim .anim{display:none}
 /* narrow screens: model on top, panels below with tabs */
 @media (max-width:900px){
   body{overflow:auto}
   .app{height:auto;min-height:100%;grid-template-rows:auto auto}
   .top{flex-wrap:wrap;padding:8px 10px;gap:8px}
   .tools{margin-left:0}
-  .wb{grid-template-columns:1fr;grid-template-rows:58vh auto auto}
+  .wb,.app.noL .wb,.app.noR .wb{grid-template-columns:1fr;grid-template-rows:62vh auto auto}
   .stage{order:-1}
+  .pane.left,.stage,.pane.right{grid-column:1}
   .tabs{display:flex;gap:6px;padding:8px 10px;background:var(--pane);border-bottom:1px solid var(--line)}
   .tabs button{flex:1}.tabs button.on{border-color:var(--gas);color:var(--gas)}
   .pane{border:0!important;max-height:none}
@@ -145,21 +196,37 @@ textarea{min-height:180px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;re
   .rb{opacity:1}
   .cube{width:84px;height:84px}.cube canvas{width:84px!important;height:84px!important}
   .vbar{bottom:8px}.anim{bottom:58px}
+  .catb{width:40px;height:40px}.catb img{width:32px;height:32px}
+  .fly{left:60px}.pgrid{grid-template-columns:repeat(3,1fr)}
+  .link{width:calc(100% - 20px);top:auto;bottom:60px}
 }
 </style>
 </head>
 <body>
-<div class="app">
+<div class="app" id="app">
   <header class="top">
     <a class="brand" href="../" title="Back to Patent2GLB"><b>Patent2GLB</b><i>/</i><h1>Assembly editor</h1></a>
     <div class="tools">
       <div class="seg" role="group" aria-label="Tool">
-        <button type="button" data-tool="select" title="Select only (Q)">Select</button><button type="button" data-tool="translate" class="on" title="Move (W)">Move</button><button type="button" data-tool="rotate" title="Turn (E)">Turn</button>
+        <button type="button" data-tool="select" title="Select only (Q)">Select</button><button type="button" data-tool="translate" class="on" title="Move (W)">Move</button><button type="button" data-tool="rotate" title="Turn (E)">Turn</button><button type="button" data-tool="hide" title="Hide: click parts in the view to hide them (X)">Hide</button>
       </div>
       <label class="chk" title="Move in 0.05 m steps, turn in 15° steps"><input type="checkbox" id="snapOn" checked> Snap</label>
       <button type="button" class="ic" id="undo" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button><button type="button" class="ic" id="redo" title="Redo (Ctrl+Y)" aria-label="Redo">↷</button>
     </div>
-    <div class="spacer"></div>
+    <div class="spacer keep"></div>
+    <details class="menu" id="showMenu"><summary title="Choose what is on the screen">Show</summary>
+      <div class="pop" style="width:260px">
+        <label><input type="checkbox" data-show="L" checked> Parts list</label>
+        <label><input type="checkbox" data-show="R" checked> Properties</label>
+        <label><input type="checkbox" data-show="Pal" checked> Palette</label>
+        <label><input type="checkbox" data-show="Cube" checked> View cube</label>
+        <label><input type="checkbox" data-show="Bar" checked> View bar</label>
+        <label><input type="checkbox" data-show="Anim" checked> Animation menu</label>
+        <label><input type="checkbox" data-show="Grid" checked> Floor grid</label>
+        <hr><button type="button" id="showAll">Show all hidden parts <kbd>Alt+H</kbd></button>
+      </div>
+    </details>
+    <button type="button" class="keep" id="cleanBtn" title="Clean view: only the model (Z)">⤢ Clean view</button>
     <details class="menu" id="fileMenu"><summary>File</summary>
       <div class="pop">
         <button type="button" data-act="open">Open a parts JSON or .glb…</button>
@@ -178,23 +245,30 @@ textarea{min-height:180px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;re
   <main class="wb">
     <div class="tabs" role="tablist"><button type="button" data-tabbtn="parts" class="on">Parts</button><button type="button" data-tabbtn="props">Properties</button></div>
     <aside class="pane left on" data-tab="parts" aria-label="Parts">
-      <div class="ph"><h2>Parts</h2><span class="mute" id="count"></span></div>
+      <div class="ph"><h2>Parts</h2><span class="mute" id="count"></span><button type="button" id="regroup" title="Sort the parts into families again: what sits on or inside what">Re-sort families</button></div>
       <input class="find" id="find" type="search" placeholder="Find a part" aria-label="Find a part">
       <div class="tree" id="tree" role="tree" tabindex="-1"></div>
-      <p class="hint">Drag a part onto another to put it inside (they then move together). Drop it on the empty space below to take it out.</p>
+      <p class="hint">Families show what sits on or inside what. Click a family to pick all of it. Drag rows to re-sort; drop on the empty space to take a part out. <b style="color:var(--water)">⛓</b> = attached (moves with its part).</p>
     </aside>
     <section class="stage" id="stage" aria-label="3D view">
-      <div class="modeTag" id="modeTag">Perspective</div>
+      <div class="pal" id="pal" aria-label="Palette"><div class="ttl">ADD</div></div>
+      <div class="fly" id="fly" hidden></div>
       <div class="cube" id="cube" title="Click a face to look from that side"></div>
-      <div class="iso" id="isoBar" hidden><span id="isoTxt">Showing one part</span><button type="button" id="isoExit">Show all (Esc)</button></div>
+      <div class="chips" id="chips">
+        <div class="chip2" id="isoBar" hidden><span id="isoTxt">Showing one part</span><button type="button" id="isoExit">Show all (Esc)</button></div>
+        <div class="chip2" id="hidBar" hidden><span id="hidTxt"></span><button type="button" id="hidShow">Show all</button></div>
+        <div class="chip2" id="linkHint" hidden><span id="linkTxt"></span><button type="button" id="linkCancel">Cancel (Esc)</button></div>
+        <div class="chip2 keep" id="cleanBar" hidden><span>Clean view</span><button type="button" id="cleanExit">Back (Z)</button></div>
+      </div>
+      <div class="link" id="link" hidden></div>
       <div class="anim"><select id="clip" aria-label="Play an animation"><option value="">▶ Animation: off</option></select></div>
       <div class="vbar" role="toolbar" aria-label="Views">
-        <button type="button" data-view="front" title="Front (1)">Front</button><button type="button" data-view="back" title="Back (Ctrl+1)">Back</button><button type="button" data-view="left" title="Left (Ctrl+3)">Left</button><button type="button" data-view="right" title="Right (3)">Right</button><button type="button" data-view="top" title="Top (7)">Top</button><button type="button" data-view="bottom" title="Bottom (Ctrl+7)">Bottom</button><button type="button" data-view="iso" title="Isometric (0)">3D</button>
+        <button type="button" data-view="front" title="Front (1)">Front</button><button type="button" data-view="back" title="Back (Ctrl+1)">Back</button><button type="button" data-view="left" title="Left (Ctrl+3)">Left</button><button type="button" data-view="right" title="Right (3)">Right</button><button type="button" data-view="top" title="Top (7)">Top</button><button type="button" data-view="bottom" title="Bottom (Ctrl+7)">Bottom</button><button type="button" data-view="iso" title="3D view (0)">3D</button>
         <i></i><button type="button" id="proj" title="Flat (orthographic) or perspective (5)">Flat</button><button type="button" id="frame" title="Frame the picked parts, or all (F)">Frame</button>
       </div>
       <div class="empty" id="empty" hidden><div>
         <h2>Empty model</h2>
-        <p>Make a design in Patent2GLB with the AI reader and press <b>Assembly editor</b> there, or start here from a file or an example.</p>
+        <p>Make a design in Patent2GLB with the AI reader and press <b>Assembly editor</b> there, start from a file, or drag parts in from the palette on the left.</p>
         <div class="acts" style="padding:0"><button type="button" class="go" data-act="open">Open a file…</button><button type="button" id="emptyEx">Add an example</button><a href="../" style="align-self:center;color:var(--water)">Go to Patent2GLB</a></div>
       </div></div>
       <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -202,8 +276,10 @@ textarea{min-height:180px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;re
     <aside class="pane right" data-tab="props" aria-label="Properties"><div class="props" id="props"></div></aside>
   </main>
 </div>
+<div class="tip" id="tip" hidden></div>
 <input type="file" id="fileIn" hidden accept=".json,.glb,application/json,model/gltf-binary">
 <script type="application/json" id="types-doc">/*TYPESDOC*/</script>
+<script type="application/json" id="pal-def">/*PALDEF*/</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/TransformControls.js"></script>
@@ -220,10 +296,12 @@ const V = (a) => new THREE.Vector3(num(a && a[0], 0), num(a && a[1], 0), num(a &
 const r4 = (v) => [v.x, v.y, v.z].map((x) => { const y = +x.toFixed(4); return Object.is(y, -0) ? 0 : y; });
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const el = (tag, props, kids) => { const e = document.createElement(tag); if (props) for (const k in props) { if (k === 'class') e.className = props[k]; else if (k === 'text') e.textContent = props[k]; else if (k.startsWith('on')) e.addEventListener(k.slice(2), props[k]); else if (k in e && typeof props[k] !== 'string') e[k] = props[k]; else e.setAttribute(k, props[k]); } (kids || []).forEach((c) => c && e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c)); return e; };
-const TYPES_DOC = (() => { const m = {}; try { String(JSON.parse($('#types-doc').textContent) || '').split('\n').forEach((l) => { const x = l.match(/^- ([a-z_0-9]+):\s*(.*)$/); if (x) m[x[1]] = x[2]; }); } catch (e) {} return m; })();
+const TYPES_DOC = (() => { const m = {}; try { String(JSON.parse($('#types-doc').textContent) || '').split('\n').forEach((l) => { const x = l.match(/^- ([a-z_0-9]+):\s*(.*)$/); if (x) m[x[1]] = x[2]; }); } catch (e) {} Object.assign(m, Object.fromEntries(Object.entries(P2G.TEMPLATES || {}).filter(([k]) => !m[k]))); return m; })();
+const PAL_DEF = (() => { try { return JSON.parse($('#pal-def').textContent); } catch (e) { return {}; } })();
 const CLIP_NAMES = { Exploded: 'Exploded view', FlueGas: 'Running (flows, rotors)', ValveTurn: 'Moving parts', Operation: 'Operating sequence' };
 let toastT = 0;
-function toast(t, bad) { const e = $('#toast'); e.textContent = t; e.classList.toggle('bad', !!bad); e.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('show'), bad ? 6000 : 3600); }
+function toast(t, bad) { const e = $('#toast'); e.textContent = t; e.classList.toggle('bad', !!bad); e.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('show'), bad ? 6000 : 3800); }
+const store = { get(k, d) { try { const v = localStorage.getItem('ae.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('ae.' + k, JSON.stringify(v)); } catch (e) {} } };
 
 /* small key-value store shared with the main page (same site) */
 const IDB = {
@@ -235,24 +313,155 @@ const IDB = {
 window.name = 'p2g-ae';
 
 /* ================= state ================= */
-const S = { data: emptyData(), sel: [], hidden: new Set(), iso: null, undo: [], redo: [], open: new Set(), built: null, byId: new Map(), kids: new Map(), tool: 'translate', playing: false };
-function emptyData() { return { meta: { title: 'New model', units: 'm' }, parts: [], flows: {} }; }
+const S = { data: emptyData(), sel: [], selNode: null, hidden: new Set(), iso: null, undo: [], redo: [], open: new Set(), built: null, byId: new Map(), kids: new Map(), tnode: new Map(), tpar: new Map(), tool: 'translate', playing: false, link: null };
+function emptyData() { return { meta: { title: 'New model', units: 'm' }, parts: [], flows: {}, tree: [] }; }
 function index() {
   S.byId = new Map(S.data.parts.map((p) => [p.id, p])); S.kids = new Map();
   S.data.parts.forEach((p) => { const pa = parentOf(p); if (pa) { if (!S.kids.has(pa)) S.kids.set(pa, []); S.kids.get(pa).push(p.id); } });
+  cleanTree();
 }
 const parentOf = (p) => { const a = p && p.params && p.params.parent; return a && S.byId.has(a) && a !== p.id ? a : null; };
 const kidsOf = (id) => S.kids.get(id) || [];
 function subtree(id, out = []) { out.push(id); kidsOf(id).forEach((k) => { if (!out.includes(k)) subtree(k, out); }); return out; }
 function ancestors(id) { const out = []; let a = parentOf(S.byId.get(id)), g = 0; while (a && g++ < 60 && !out.includes(a)) { out.push(a); a = parentOf(S.byId.get(a)); } return out; }
+const rootOf = (id) => { const a = ancestors(id); return a.length ? a[a.length - 1] : id; };
 const topOnly = (ids) => ids.filter((id) => !ancestors(id).some((a) => ids.includes(a)));
-const nameOf = (p) => (p ? p.label || p.type.replace(/_/g, ' ') : '');
+const nameOf = (p) => (p ? p.label || TNAME[p.type] || p.type.replace(/_/g, ' ') : '');
 const routed = (p) => p.type === 'pipe' && p.params && (p.params.from || p.params.to);
+
+/* ================= the family tree (data.tree) =================
+   An outline of the model, saved with it: {g:name, id, c:[…]} is a family or group, {p:partId, c:[…]} is a part and what sits on / inside it.
+   It only organises — it does not change how parts are built. Attached parts (params.parent) always show under the part they are attached to. */
+const nk = (n) => (n.g !== undefined ? 'g:' + n.id : 'p:' + n.p);
+function treeOf() { if (!Array.isArray(S.data.tree)) S.data.tree = []; return S.data.tree; }
+function cleanTree() {
+  const seen = new Set(), gids = new Set();
+  const walk = (arr) => { const out = []; (arr || []).forEach((n) => {
+    if (!n || typeof n !== 'object') return;
+    if (n.p !== undefined) {
+      const ok = S.byId.has(n.p) && !parentOf(S.byId.get(n.p)) && !seen.has(n.p); if (ok) seen.add(n.p);
+      const kids = walk(n.c); if (ok) out.push(kids.length ? { p: n.p, c: kids } : { p: n.p }); else out.push(...kids);
+    } else if (n.g !== undefined) {
+      let id = String(n.id || ''); while (!id || gids.has(id)) id = 'g' + (gids.size + 1) + (id ? 'b' : ''); gids.add(id);
+      const kids = walk(n.c); if (kids.length) out.push({ g: String(n.g), id, c: kids });
+    } }); return out; };
+  const t = walk(treeOf());
+  S.data.parts.forEach((p) => { if (!parentOf(p) && !seen.has(p.id)) t.push({ p: p.id }); });
+  S.data.tree = t; tIndex();
+}
+function tIndex() { S.tnode = new Map(); S.tpar = new Map(); const w = (arr, par) => arr.forEach((n) => { const k = nk(n); S.tnode.set(k, n); S.tpar.set(k, par); if (n.c) w(n.c, n); }); w(treeOf(), null); }
+const sibs = (k) => { const par = S.tpar.get(k); return par ? par.c : treeOf(); };
+function tDetach(k) { const n = S.tnode.get(k), par = S.tpar.get(k), arr = sibs(k), i = arr.indexOf(n); if (i >= 0) arr.splice(i, 1); if (par && par.p !== undefined && !par.c.length) delete par.c; return n; }
+function tIsDesc(k, anc) { let a = S.tpar.get(k), g = 0; while (a && g++ < 200) { if (nk(a) === anc) return true; a = S.tpar.get(nk(a)); } return false; }
+function partsIn(n) { const out = new Set(); const w = (m) => { if (m.p !== undefined && S.byId.has(m.p)) subtree(m.p).forEach((x) => out.add(x)); (m.c || []).forEach(w); }; w(n); return [...out]; }
+function nodeOfPart(id) { return S.tnode.get('p:' + rootOf(id)); }
+function newGid() { let i = 1; while (S.tnode.has('g:g' + i)) i++; return 'g' + i; }
+function tPath(k) { const out = []; let a = S.tpar.get(k), g = 0; while (a && g++ < 200) { out.unshift(a); a = S.tpar.get(nk(a)); } return out; }
+
+/* automatic families: a part sits ON another (its bottom on the other's top, inside its outline) or is INSIDE it.
+   Pipes and flow arrows join the family at their ends. Families of two or more parts are named after their main machine. */
+const MAIN_TYPES = ['turbine', 'shaft_furnace', 'reformer', 'boiler', 'heat_recovery', 'vessel', 'pump', 'screw_compressor', 'compressor_group', 'blower', 'fan', 'piston', 'heat_exchanger', 'plate_hx', 'radiator', 'transformer', 'switchgear', 'capacitor_bank', 'crane', 'conveyor', 'tank', 'stack', 'motor', 'finned_coil', 'casing', 'valve'];
+function autoTree(ids) {
+  const all = (ids || S.data.parts.map((p) => p.id)).filter((id) => S.byId.has(id) && !parentOf(S.byId.get(id)));
+  if (!S.built) return all.map((id) => ({ p: id }));
+  const B = new Map(); all.forEach((id) => B.set(id, boxOf([id])));
+  const conn = (id) => ['pipe', 'arrow'].includes(S.byId.get(id).type);
+  const vol = (b) => Math.max(1e-9, (b.max.x - b.min.x) * (b.max.y - b.min.y) * (b.max.z - b.min.z)), foot = (b) => Math.max(1e-9, (b.max.x - b.min.x) * (b.max.z - b.min.z));
+  const solids = all.filter((id) => !conn(id) && !B.get(id).isEmpty());
+  const fam = new Map();
+  const upChain = (id) => { const s = new Set(); let a = id; while (a && !s.has(a)) { s.add(a); a = fam.get(a); } return s; };
+  // bigger first, so a part chooses among parents that already know their own place
+  solids.slice().sort((a, b) => vol(B.get(b)) - vol(B.get(a))).forEach((b) => {
+    const bb = B.get(b), vB = vol(bb), fB = foot(bb), hB = bb.max.y - bb.min.y, cx = (bb.min.x + bb.max.x) / 2, cz = (bb.min.z + bb.max.z) / 2;
+    let best = null, score = Infinity;
+    solids.forEach((a) => {
+      if (a === b) return; const ab = B.get(a), vA = vol(ab);
+      const i = ab.clone().intersect(bb), inside = !i.isEmpty() && vol(i) / vB > 0.8 && vA > vB * 1.5;
+      const tol = Math.max(0.02, 0.06 * hB), on = Math.abs(bb.min.y - ab.max.y) <= tol && cx >= ab.min.x && cx <= ab.max.x && cz >= ab.min.z && cz <= ab.max.z && foot(ab) >= fB * 0.5 && foot(ab) <= fB * 30;
+      if (!inside && !on) return; if (upChain(a).has(b)) return;
+      const s = inside ? vA : 1e12 + foot(ab); if (s < score) { score = s; best = a; }
+    });
+    if (best) fam.set(b, best);
+  });
+  const root = (id) => { let a = id, g = 0; while (fam.has(a) && g++ < 100) a = fam.get(a); return a; };
+  // parts that touch join one family (the bigger family keeps its root; the other hangs under the part it touches).
+  // A big slab does not pull in everything standing on it: families more than 20× apart in footprint stay separate.
+  const touch = (a, b, pad) => a.min.x - pad <= b.max.x && b.min.x - pad <= a.max.x && a.min.y - pad <= b.max.y && b.min.y - pad <= a.max.y && a.min.z - pad <= b.max.z && b.min.z - pad <= a.max.z;
+  const famOf = () => { const m = new Map(); solids.forEach((id) => { const r = root(id); if (!m.has(r)) m.set(r, []); m.get(r).push(id); }); return m; };
+  for (let pass = 0; pass < 4; pass++) {
+    const m = famOf(), fb = new Map(); m.forEach((ids, r) => fb.set(r, boxOf(ids)));
+    let changed = false;
+    const roots = [...m.keys()].sort((a, b) => vol(fb.get(b)) - vol(fb.get(a)));
+    roots.forEach((r) => {
+      if (fam.has(r)) return; const R0 = fb.get(r), small = m.get(r);
+      let best = null, bd = Infinity;
+      roots.forEach((o) => {
+        if (o === r || root(o) === r || vol(fb.get(o)) < vol(R0)) return; const O = fb.get(o), f1 = foot(R0), f2 = foot(O);
+        const os = O.getSize(new THREE.Vector3()), slab = os.y < 0.15 * Math.min(os.x, os.z);
+        if ((slab && f2 > f1 * 20) || (m.get(o).length + small.length) > 60) return;
+        const pad = Math.max(0.05, 0.06 * Math.min(R0.getSize(new THREE.Vector3()).length(), os.length()));
+        if (!touch(R0, O, pad)) return;
+        m.get(o).forEach((id) => { const b = B.get(id); if (!touch(R0, b, pad)) return; const d = R0.distanceToPoint(b.getCenter(new THREE.Vector3())); if (d < bd) { bd = d; best = id; } });
+      });
+      if (best && !upChain(best).has(r)) { fam.set(r, best); changed = true; }
+    });
+    if (!changed) break;
+  }
+  const members = new Map(); solids.forEach((id) => { const r = root(id); if (!members.has(r)) members.set(r, []); members.get(r).push(id); });
+  // connectors: pipes by their ends (both ends in one family, or only one end in a family), arrows by where they are
+  const famBox = (r) => boxOf(members.get(r) || [r]), extra = new Map(), loosePipes = [], looseArrows = [];
+  const whose = (pt, pad) => { let best = null, bv = Infinity; members.forEach((m, r) => { const b = famBox(r).expandByScalar(pad); if (b.containsPoint(pt)) { const v = vol(b); if (v < bv) { bv = v; best = r; } } }); return best; };
+  const put = (r, id) => { if (!extra.has(r)) extra.set(r, []); extra.get(r).push(id); };
+  const assign = (list) => list.forEach((id) => {
+    const p = S.byId.get(id), q = p.params || {}; let r1 = null, r2 = null;
+    if (p.type === 'pipe') {
+      const end = (s) => { const k = String(s || '').split('.')[0]; return S.byId.has(k) ? root(rootOf(k)) : null; };
+      if (q.from || q.to) { r1 = end(q.from); r2 = end(q.to); }
+      else if (Array.isArray(q.points) && q.points.length > 1) { r1 = whose(V(q.points[0]), 0.3); r2 = whose(V(q.points[q.points.length - 1]), 0.3); }
+      if (r1 && (r1 === r2 || !r2)) put(r1, id); else if (r2 && !r1) put(r2, id); else loosePipes.push(id);
+    } else { const c = B.get(id).getCenter(new THREE.Vector3()); r1 = B.get(id).isEmpty() ? null : whose(c, 0.6); if (r1) put(r1, id); else looseArrows.push(id); }
+  });
+  assign(all.filter(conn));
+  // valves, traps and gauges sitting on a pipe join that pipe's family
+  const INLINE = ['valve', 'valve3', 'steam_trap', 'sensor'];
+  solids.filter((id) => INLINE.includes(S.byId.get(id).type) && root(id) === id && (members.get(id) || []).length === 1).forEach((id) => {
+    const b = B.get(id), pad = Math.max(0.03, b.getSize(new THREE.Vector3()).length() * 0.1);
+    let host = null; extra.forEach((ids, r) => { if (!host && r !== id && ids.some((pid) => touch(b, B.get(pid), pad))) host = r; });
+    if (!host) { members.delete(id); host = whose(b.getCenter(new THREE.Vector3()), 0.8); members.set(id, [id]); if (host === id) host = null; }
+    if (!host) return; members.delete(id); members.get(host).push(id); fam.set(id, host);
+    for (const [r, ids] of extra) { if (r === id) { ids.forEach((x) => (extra.get(host) || extra.set(host, []).get(host)).push(x)); extra.delete(id); } }
+  });
+  { const again = loosePipes.splice(0); assign(again); }
+  const kidsF = new Map(); solids.forEach((id) => { const a = fam.get(id); if (a) { if (!kidsF.has(a)) kidsF.set(a, []); kidsF.get(a).push(id); } });
+  const order = new Map(S.data.parts.map((p, i) => [p.id, i])), byOrder = (a, b) => order.get(a) - order.get(b);
+  const node = (id) => { const k = (kidsF.get(id) || []).sort(byOrder).map(node); return k.length ? { p: id, c: k } : { p: id }; };
+  const names = new Map(), out = [];
+  const nameFam = (ids) => { let best = null, bs = -Infinity; ids.forEach((id) => { const p = S.byId.get(id), ti = MAIN_TYPES.indexOf(p.type), s = (ti >= 0 ? (MAIN_TYPES.length - ti) * 1e6 : 0) + Math.min(9e5, vol(B.get(id))); if (s > bs) { bs = s; best = p; } }); let n = shortName(nameOf(best)); const c = (names.get(n) || 0) + 1; names.set(n, c); return c > 1 ? n + ' (' + c + ')' : n; };
+  let gi = 1; const gid = () => { while (S.tnode.has('g:g' + gi) || out.some((n) => n.id === 'g' + gi)) gi++; return 'g' + gi++; };
+  [...members.keys()].sort(byOrder).forEach((r) => {
+    const m = members.get(r), ex = (extra.get(r) || []).sort(byOrder);
+    if (m.length + ex.length < 2) { out.push(node(r)); return; }
+    out.push({ g: nameFam(m), id: gid(), c: [node(r)].concat(ex.map((id) => ({ p: id }))) });
+  });
+  if (loosePipes.length) out.push(loosePipes.length > 1 ? { g: 'Pipes between families', id: gid(), c: loosePipes.sort(byOrder).map((id) => ({ p: id })) } : { p: loosePipes[0] });
+  if (looseArrows.length) out.push(looseArrows.length > 1 ? { g: 'Flow arrows', id: gid(), c: looseArrows.sort(byOrder).map((id) => ({ p: id })) } : { p: looseArrows[0] });
+  all.filter((id) => !conn(id) && B.get(id).isEmpty()).forEach((id) => out.push({ p: id }));
+  return out;
+}
+function shortName(n) { n = String(n); if (n.length <= 34) return n; const c = n.split(/\s*[:(,;—–]\s*/)[0]; return c.length >= 4 ? c : n.slice(0, 32) + '…'; }
+function sortFamilies(msg) {
+  // parts placed by the old assembly editor keep one family per component
+  const asm = new Map(); S.data.parts.forEach((p) => { if (!parentOf(p)) { const k = p.asm || ''; if (!asm.has(k)) asm.set(k, []); asm.get(k).push(p.id); } });
+  let t;
+  if (asm.size > 1) { t = []; asm.forEach((ids, k) => { const a = (S.data.assemblies || []).find((x) => x.id === k); const nodes = autoTree(ids); if (k && nodes.length > 1) t.push({ g: (a && a.name) || k, id: 'a_' + k, c: nodes }); else t.push(...nodes); }); }
+  else t = autoTree();
+  S.data.tree = t; cleanTree(); if (msg) toast(msg);
+}
 
 /* undo / redo: snapshots of the parts JSON (imported .glb assets are kept aside, they never change) */
 const snap = () => JSON.stringify(S.data, (k, v) => (k === 'assets' ? undefined : v));
 function pushUndo() { S.undo.push(snap()); if (S.undo.length > 100) S.undo.shift(); S.redo.length = 0; undoUI(); }
-function restore(js) { const a = S.data.assets; S.data = JSON.parse(js); if (a) S.data.assets = a; index(); S.sel = S.sel.filter((id) => S.byId.has(id)); rebuild(); save(); }
+function restore(js) { const a = S.data.assets; S.data = JSON.parse(js); if (a) S.data.assets = a; index(); S.sel = S.sel.filter((id) => S.byId.has(id)); S.selNode = null; rebuild(); save(); }
 function doUndo() { if (!S.undo.length) return toast('Nothing to undo.'); S.redo.push(snap()); restore(S.undo.pop()); undoUI(); toast('Undone.'); }
 function doRedo() { if (!S.redo.length) return toast('Nothing to redo.'); S.undo.push(snap()); restore(S.redo.pop()); undoUI(); toast('Redone.'); }
 function undoUI() { $('#undo').disabled = !S.undo.length; $('#redo').disabled = !S.redo.length; }
@@ -260,6 +469,8 @@ let saveT = 0;
 function save() { clearTimeout(saveT); saveT = setTimeout(() => IDB.set('ae:work', S.data).catch(() => {}), 400); }
 /* every edit: snapshot, change, rebuild */
 function edit(fn, msg) { pushUndo(); fn(); index(); rebuild(); save(); if (msg) toast(msg); }
+/* tree-only edits (no rebuild needed) */
+function editTree(fn, msg) { pushUndo(); fn(); cleanTree(); renderTree(); renderProps(); save(); if (msg) toast(msg); }
 
 /* ================= 3D ================= */
 const stage = $('#stage');
@@ -272,7 +483,7 @@ let grid = new THREE.GridHelper(40, 40, 0x3c4752, 0x222930); scene.add(grid);
 function fitGrid(root) {   // grid of 1 m squares (10 m on big sites), a little bigger than the model
   const bb = root ? new THREE.Box3().setFromObject(root) : new THREE.Box3(), sz = bb.isEmpty() ? 0 : Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z, Math.abs(bb.min.x) * 2, Math.abs(bb.max.x) * 2, Math.abs(bb.min.z) * 2, Math.abs(bb.max.z) * 2);
   const size = Math.min(4000, Math.max(40, Math.ceil((sz * 1.4) / 10) * 10)), div = size <= 200 ? size : size / 10;
-  if (grid.userData.size === size) return; scene.remove(grid); grid.geometry.dispose(); grid = new THREE.GridHelper(size, div, 0x3c4752, 0x222930); grid.userData.size = size; scene.add(grid);
+  if (grid.userData.size === size) return; const vis = grid.visible; scene.remove(grid); grid.geometry.dispose(); grid = new THREE.GridHelper(size, div, 0x3c4752, 0x222930); grid.userData.size = size; grid.visible = vis; scene.add(grid);
 }
 const camP = new THREE.PerspectiveCamera(40, 1, 0.02, 3000); camP.position.set(7, 5, 10);
 const camO = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 6000); const ORTHO_BACK = 1500; let orthoH = 5;
@@ -281,6 +492,7 @@ const ctl = new THREE.OrbitControls(cam, R.domElement); ctl.enableDamping = true
 const tc = new THREE.TransformControls(cam, R.domElement); tc.setSize(0.85); scene.add(tc);
 const pivot = new THREE.Object3D(); scene.add(pivot);
 const helpers = new THREE.Group(); scene.add(helpers);
+const portDots = new THREE.Group(); scene.add(portDots);
 let mixer = null; const clock = new THREE.Clock();
 const halfTan = () => Math.tan((camP.fov * DEG) / 2);
 function resize() {
@@ -297,7 +509,7 @@ function setProj(flat) {
   if (flat) { orthoH = Math.max(0.2, d * halfTan()); camO.zoom = 1; camO.position.copy(tg).addScaledVector(dir, ORTHO_BACK); cam = camO; }
   else { camP.position.copy(tg).addScaledVector(dir, d); cam = camP; }
   ctl.object = cam; tc.camera = cam; resize(); cam.lookAt(tg); ctl.update();
-  $('#proj').textContent = flat ? 'Perspective' : 'Flat'; $('#modeTag').textContent = flat ? 'Flat view' : 'Perspective';
+  $('#proj').textContent = flat ? 'Perspective' : 'Flat';
 }
 function placeCam(tg, dir, d) {
   if (cam === camP) cam.position.copy(tg).addScaledVector(dir, d);
@@ -342,13 +554,13 @@ const cubeMats = CUBE_FACES.map(([t]) => {
 });
 const cubeM = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.6, 1.6), cubeMats); cubeS.add(cubeM);
 cubeS.add(new THREE.LineSegments(new THREE.EdgesGeometry(cubeM.geometry), new THREE.LineBasicMaterial({ color: 0x7d8b98 })));
-{ const ax = [[0xff6b6b, [1, 0, 0]], [0x7bd88f, [0, 1, 0]], [0x6aa8ff, [0, 0, 1]]]; ax.forEach(([c, d]) => { const v = V(d); cubeS.add(new THREE.ArrowHelper(v, V([-0.8, -0.8, -0.8]).addScaledVector(v, 0), 1.25, c, 0.2, 0.12)); }); }
+[[0xff6b6b, [1, 0, 0]], [0x7bd88f, [0, 1, 0]], [0x6aa8ff, [0, 0, 1]]].forEach(([c, d]) => cubeS.add(new THREE.ArrowHelper(V(d), V([-0.8, -0.8, -0.8]), 1.25, c, 0.2, 0.12)));
 let cubeHover = -1;
 function cubePick(e) { const r = cubeR.domElement.getBoundingClientRect(), m = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), rc = new THREE.Raycaster(); rc.setFromCamera(m, cubeCam); const h = rc.intersectObject(cubeM)[0]; return h ? h.face.materialIndex : -1; }
 cubeR.domElement.addEventListener('pointermove', (e) => { const i = cubePick(e); if (i === cubeHover) return; if (cubeHover >= 0) cubeMats[cubeHover].color.set(0xffffff); cubeHover = i; if (i >= 0) cubeMats[i].color.set(0xffb37a); });
 cubeR.domElement.addEventListener('pointerleave', () => { if (cubeHover >= 0) cubeMats[cubeHover].color.set(0xffffff); cubeHover = -1; });
 cubeR.domElement.addEventListener('click', (e) => { const i = cubePick(e); if (i >= 0) view(CUBE_FACES[i][1]); });
-function renderCube() { const d = cam.position.clone().sub(ctl.target).normalize(); cubeCam.position.copy(d).multiplyScalar(5); cubeCam.up.set(0, 1, 0); cubeCam.lookAt(0, 0, 0); cubeR.render(cubeS, cubeCam); }
+function renderCube() { if ($('#cube').offsetParent === null) return; const d = cam.position.clone().sub(ctl.target).normalize(); cubeCam.position.copy(d).multiplyScalar(5); cubeCam.up.set(0, 1, 0); cubeCam.lookAt(0, 0, 0); cubeR.render(cubeS, cubeCam); }
 
 /* ================= build ================= */
 P2G.assetCache = P2G.assetCache || {};
@@ -367,51 +579,65 @@ function rebuild() {
   if (r) {
     scene.add(r.root); r.root.updateMatrixWorld(true); fitGrid(r.root);
     r.root.traverse((o) => { if (!o.isMesh && !o.isLine && !o.isPoints) return; let a = o; while (a && !(a.userData && a.userData.id)) a = a.parent; owner.set(o, a ? resolveId(a.userData.id) : null); });
-    const sel = $('#clip'), cur = sel.value; sel.innerHTML = '<option value="">▶ Animation: off</option>';
-    r.clips.forEach((c) => sel.appendChild(el('option', { value: c.name, text: '▶ ' + (CLIP_NAMES[c.name] || c.name) }))); sel.value = '';
-    void cur;
+    const sel = $('#clip'); sel.innerHTML = '<option value="">▶ Animation: off</option>';
+    r.clips.forEach((c) => sel.appendChild(el('option', { value: c.name, text: '▶ ' + (CLIP_NAMES[c.name] || c.name) })));
   }
-  applyVis(); renderTree(); renderProps(); syncGizmo();
+  applyVis(); renderTree(); renderProps(); syncGizmo(); if (S.link && S.link.b) showPorts();
   const n = S.data.parts.length; $('#count').textContent = n ? n + ' part' + (n > 1 ? 's' : '') : '';
-  $('#empty').hidden = n > 0;
+  $('#empty').hidden = n > 0; $('#regroup').hidden = n < 2;
 }
-/* hide / isolate (editor view only — not saved in the model) */
+/* hide / show only (editor view only — not saved in the model) */
 const hiddenEff = (id) => S.hidden.has(id) || ancestors(id).some((a) => S.hidden.has(a));
-const inIso = (id) => !S.iso || id === S.iso || ancestors(id).includes(S.iso);
+const inIso = (id) => !S.iso || S.iso.ids.has(id);
 function applyVis() {
   owner.forEach((id, o) => { o.visible = id ? !hiddenEff(id) && inIso(id) : !S.iso; });
-  $('#isoBar').hidden = !S.iso; if (S.iso) $('#isoTxt').textContent = 'Showing only: ' + nameOf(S.byId.get(S.iso));
+  $('#isoBar').hidden = !S.iso; if (S.iso) $('#isoTxt').textContent = 'Showing only: ' + S.iso.name;
+  const nh = S.hidden.size; $('#hidBar').hidden = !nh; $('#hidTxt').textContent = nh + ' part' + (nh > 1 ? 's' : '') + ' hidden';
 }
 function setHidden(ids, on) { ids.forEach((id) => (on ? S.hidden.add(id) : S.hidden.delete(id))); applyVis(); renderTree(); }
-function isolate(id) { S.iso = S.iso === id ? null : id; applyVis(); renderTree(); if (S.iso) frame([id]); }
+function showAll() { S.hidden.clear(); applyVis(); renderTree(); toast('All parts shown.'); }
+function isolate(ids, name) {
+  const key = ids.slice().sort().join('|');
+  if (S.iso && S.iso.key === key) S.iso = null;
+  else { const s = new Set(); ids.forEach((id) => subtree(id).forEach((k) => s.add(k))); S.iso = { key, ids: s, name }; }
+  applyVis(); renderTree(); if (S.iso) frame(ids);
+}
 
 /* ================= selection ================= */
-function select(ids, add) {
+function select(ids, add, nodeKey) {
   ids = (ids || []).filter((id) => S.byId.has(id));
-  if (add) { const all = ids.every((id) => S.sel.includes(id)); S.sel = all ? S.sel.filter((id) => !ids.includes(id)) : [...new Set(S.sel.concat(ids))]; } else S.sel = ids;
-  S.sel.forEach((id) => ancestors(id).forEach((a) => S.open.add(a)));
+  if (add) { const all = ids.every((id) => S.sel.includes(id)); S.sel = all ? S.sel.filter((id) => !ids.includes(id)) : [...new Set(S.sel.concat(ids))]; S.selNode = null; }
+  else { S.sel = ids; S.selNode = nodeKey || null; }
+  S.sel.forEach((id) => { ancestors(id).forEach((a) => S.open.add('p:' + a)); const n = nodeOfPart(id); if (n) tPath(nk(n)).forEach((a) => S.open.add(nk(a))); });
+  if (S.selNode) tPath(S.selNode).forEach((a) => S.open.add(nk(a)));
   renderTree(true); renderProps(); syncGizmo();
 }
+function selectNode(k) { const n = S.tnode.get(k); if (n) select(partsIn(n), false, k); }
+/* U: pick the family around what is picked (again: the next family up) */
+function pickUp() {
+  let k = S.selNode;
+  if (!k && S.sel.length === 1) { const id = S.sel[0], a = ancestors(id); if (a.length) return select([a[0]]); const n = nodeOfPart(id); k = n && nk(n); if (n && n.c) return selectNode(k); }
+  const par = k && S.tpar.get(k); if (par) selectNode(nk(par)); else toast('That is the whole family.');
+}
 function syncHelpers() {
-  while (helpers.children.length > S.sel.length) { const h = helpers.children.pop(); helpers.remove(h); }
+  while (helpers.children.length > S.sel.length) helpers.remove(helpers.children[helpers.children.length - 1]);
   S.sel.forEach((id, i) => {
-    let h = helpers.children[i]; if (!h) { h = new THREE.Box3Helper(new THREE.Box3(), new THREE.Color(0xff6a1a)); h.material.depthTest = false; h.material.transparent = true; h.renderOrder = 10; helpers.add(h); }
-    const it = S.built && S.built.info[id]; h.visible = !!it; if (it) h.box.setFromObject(it.g);
+    let h = helpers.children[i]; if (!h) { h = new THREE.Box3Helper(new THREE.Box3(), new THREE.Color(0xff6a1a)); h.material.depthTest = false; h.material.transparent = true; h.material.opacity = 0.85; h.renderOrder = 10; helpers.add(h); }
+    const it = S.built && S.built.info[id]; h.visible = !!it && !hiddenEff(id) && inIso(id); if (it) h.box.setFromObject(it.g);
   });
 }
 function syncGizmo() {
   const ids = topOnly(S.sel).filter((id) => S.built && S.built.info[id]);
-  if (S.tool === 'select' || !ids.length || S.playing) { tc.detach(); return; }
-  const bb = boxOf(ids);
-  if (ids.length === 1) { const g = S.built.info[ids[0]].g; g.getWorldPosition(pivot.position); if (routed(S.byId.get(ids[0])) || S.byId.get(ids[0]).params && S.byId.get(ids[0]).params.points) bb.getCenter(pivot.position); }
-  else bb.getCenter(pivot.position);
+  if (!['translate', 'rotate'].includes(S.tool) || !ids.length || S.playing) { tc.detach(); return; }
+  const bb = boxOf(ids), one = ids.length === 1 && S.byId.get(ids[0]);
+  if (one && !routed(one) && !(one.params && one.params.points)) S.built.info[ids[0]].g.getWorldPosition(pivot.position); else bb.getCenter(pivot.position);
   pivot.quaternion.identity(); pivot.scale.set(1, 1, 1); pivot.updateMatrixWorld(true);
   tc.setMode(S.tool); tc.attach(pivot);
 }
-function setTool(t) { S.tool = t; $$('[data-tool]').forEach((b) => b.classList.toggle('on', b.dataset.tool === t)); syncGizmo(); }
+function setTool(t) { S.tool = t; $$('[data-tool]').forEach((b) => b.classList.toggle('on', b.dataset.tool === t)); syncGizmo(); R.domElement.style.cursor = t === 'hide' ? 'crosshair' : ''; if (t === 'hide') toast('Hide: click the parts you want out of the way. Show all brings them back.'); }
 function snapUI() { const on = $('#snapOn').checked; tc.setTranslationSnap(on ? 0.05 : null); tc.setRotationSnap(on ? 15 * DEG : null); }
 
-/* dragging the gizmo: the picked parts (and every part inside them) follow the pivot */
+/* dragging the gizmo: the picked parts (and every part attached to them) follow the pivot */
 let drag = null;
 tc.addEventListener('dragging-changed', (e) => {
   ctl.enabled = !e.value;
@@ -421,8 +647,9 @@ tc.addEventListener('dragging-changed', (e) => {
   } else if (drag) {
     const D = pivot.matrixWorld.clone().multiply(drag.P0.clone().invert()), ids = drag.items.map((x) => x.id); drag = null;
     if (isIdentity(D)) return;
-    const skip = ids.filter((id) => routed(S.byId.get(id)));
+    const skip = ids.filter((id) => routed(S.byId.get(id))), keep = S.selNode;
     edit(() => moveParts(ids, D), skip.length ? 'Pipes routed between two parts follow their ends — move the parts instead.' : null);
+    if (keep && S.tnode.has(keep)) { S.selNode = keep; renderTree(); renderProps(); }
   }
 });
 tc.addEventListener('objectChange', () => {
@@ -433,7 +660,7 @@ tc.addEventListener('objectChange', () => {
 function isIdentity(m) { const e = m.elements, I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]; return e.every((x, i) => Math.abs(x - I[i]) < 1e-7); }
 
 /* ================= moving parts in the parts JSON ================= */
-// A part's world matrix is (assembly matrix) × translate(pos) × rotate(rot°, XYZ). Parts inside it keep their own world pos, so they move too.
+// A part's world matrix is (assembly matrix) × translate(pos) × rotate(rot°, XYZ). Attached parts keep their own world pos, so they move too.
 function asmM(p) {
   const m = new THREE.Matrix4(), a = p.asm && (S.data.assemblies || []).find((x) => x && x.id === p.asm); if (!a) return m;
   const s = num(a.scale, 1); return m.compose(V(a.pos), new THREE.Quaternion().setFromEuler(eul(a.rot)), new THREE.Vector3(s, s, s));
@@ -454,7 +681,7 @@ function applyD(p, D) {
   if (rot.some((x) => Math.abs(x) > 1e-6)) p.rot = rot; else delete p.rot;
 }
 function moveParts(ids, D) { const all = new Set(); topOnly(ids).forEach((id) => subtree(id).forEach((k) => all.add(k))); all.forEach((id) => applyD(S.byId.get(id), D)); }
-function setPlace(id, pos, rot) {   // typed position / turn: the part and everything inside it move
+function setPlace(id, pos, rot) {   // typed position / turn: the part and everything attached to it move
   const p = S.byId.get(id), A = asmM(p), W0 = A.clone().multiply(localM(p)), W1 = A.clone().multiply(localM(Object.assign({}, p, { pos, rot })));
   if (Array.isArray(p.params && p.params.points) && p.params.points.length) { const d = V(pos).sub(V(p.pos)); edit(() => moveParts([id], new THREE.Matrix4().makeTranslation(d.x, d.y, d.z))); return; }
   edit(() => moveParts([id], W1.multiply(W0.invert())));
@@ -465,7 +692,7 @@ function uniqueId(base) { base = String(base).replace(/[^\w-]/g, '_') || 'part';
 function remove(ids) {
   const all = new Set(); topOnly(ids).forEach((id) => subtree(id).forEach((k) => all.add(k)));
   if (!all.size) return;
-  edit(() => { S.data.parts = S.data.parts.filter((p) => !all.has(p.id)); S.sel = []; all.forEach((id) => S.hidden.delete(id)); if (all.has(S.iso)) S.iso = null; }, `Removed ${all.size} part${all.size > 1 ? 's' : ''}. Ctrl+Z brings ${all.size > 1 ? 'them' : 'it'} back.`);
+  edit(() => { S.data.parts = S.data.parts.filter((p) => !all.has(p.id)); S.sel = []; S.selNode = null; all.forEach((id) => S.hidden.delete(id)); S.iso = null; }, `Removed ${all.size} part${all.size > 1 ? 's' : ''}. Ctrl+Z brings ${all.size > 1 ? 'them' : 'it'} back.`);
 }
 function duplicate(ids) {
   const tops = topOnly(ids); if (!tops.length) return;
@@ -481,52 +708,112 @@ function duplicate(ids) {
       if (tops.includes(p.id)) newTops.push(c.id);
       applyD(c, D); S.data.parts.push(c);
     });
+    // the copy goes into the same family, right after the original
+    tops.forEach((t) => { const k = 'p:' + t, n = S.tnode.get(k); if (!n) return; const arr = sibs(k); arr.splice(arr.indexOf(n) + 1, 0, { p: map.get(t) }); });
   }, `Duplicated ${tops.length > 1 ? tops.length + ' parts' : nameOf(S.byId.get(tops[0]))}.`);
   select(newTops);
 }
-function setParent(ids, pa) {
+/* attach = physical: the part moves, explodes and animates with the part it is attached to */
+function attach(ids, pa, quiet) {
   ids = topOnly(ids).filter((id) => id !== pa && !(pa && subtree(id).includes(pa)));
-  if (!ids.length) return toast('A part cannot go inside itself or inside one of its own parts.', true);
+  if (!ids.length) { toast('A part cannot be attached to itself or to a part attached to it.', true); return false; }
   edit(() => ids.forEach((id) => { const p = S.byId.get(id); p.params = p.params || {}; if (pa) p.params.parent = pa; else delete p.params.parent; }),
-    pa ? `${ids.length > 1 ? ids.length + ' parts are' : nameOf(S.byId.get(ids[0])) + ' is'} now inside ${nameOf(S.byId.get(pa))} and move${ids.length > 1 ? '' : 's'} with it.` : 'Taken out — it now moves on its own.');
-  if (pa) S.open.add(pa); renderTree();
+    quiet ? null : pa ? `${ids.length > 1 ? ids.length + ' parts are' : nameOf(S.byId.get(ids[0])) + ' is'} now attached to ${nameOf(S.byId.get(pa))} and move${ids.length > 1 ? '' : 's'} with it.` : `Free: ${ids.length > 1 ? ids.length + ' parts now move' : nameOf(S.byId.get(ids[0])) + ' now moves'} on its own.`);
+  if (pa) S.open.add('p:' + pa); renderTree(); return true;
+}
+function free(ids) {
+  ids = ids.filter((id) => parentOf(S.byId.get(id))); if (!ids.length) return toast('Nothing picked is attached.');
+  edit(() => ids.forEach((id) => { delete S.byId.get(id).params.parent; }), `Free: ${ids.length > 1 ? ids.length + ' parts now move' : nameOf(S.byId.get(ids[0])) + ' now moves'} on its own.`);
+}
+function groupSel() {
+  const ids = topOnly(S.sel).filter((id) => nodeOfPart(id) && rootOf(id) === id); if (!ids.length) return;
+  let gk = null;
+  editTree(() => {
+    const first = 'p:' + ids[0], arr = sibs(first), at = arr.indexOf(S.tnode.get(first)), g = { g: 'New family', id: newGid(), c: [] };
+    arr.splice(at, 0, g); ids.forEach((id) => { tIndex(); const n = tDetach('p:' + id); if (n) g.c.push(n); });
+    gk = 'g:' + g.id; S.open.add(gk);
+  }, 'Grouped. Type a name for the family.');
+  if (gk) { selectNode(gk); setTimeout(() => renameRow(gk), 50); }
+}
+function ungroup(k) {
+  const n = S.tnode.get(k); if (!n || n.g === undefined) return;
+  editTree(() => { const arr = sibs(k), i = arr.indexOf(n); arr.splice(i, 1, ...n.c); S.selNode = null; }, 'Family removed — its parts are still there.');
 }
 
 /* ================= parts tree ================= */
-let dragId = null;
+let dragKey = null;
 function renderTree(scroll) {
   const box = $('#tree'), q = $('#find').value.trim().toLowerCase(); box.textContent = '';
-  if (!S.data.parts.length) { box.appendChild(el('div', { class: 'none', text: 'No parts yet.' })); return; }
-  const match = (p) => !q || (nameOf(p) + ' ' + p.id + ' ' + p.type + ' ' + (p.ref || '')).toLowerCase().includes(q);
-  const show = new Set(); if (q) S.data.parts.forEach((p) => { if (match(p)) { show.add(p.id); ancestors(p.id).forEach((a) => show.add(a)); } });
-  const roots = S.data.parts.filter((p) => !parentOf(p));
-  const add = (p, depth) => {
-    if (q && !show.has(p.id)) return;
-    const ks = kidsOf(p.id), open = q ? true : S.open.has(p.id), sel = S.sel.includes(p.id), off = hiddenEff(p.id) || !inIso(p.id);
-    const r = el('div', { class: 'row' + (sel ? ' sel' : '') + (off ? ' off' : ''), role: 'treeitem', tabindex: '-1', draggable: 'true', 'data-id': p.id, title: p.id + ' · ' + p.type });
-    if (ks.length) r.setAttribute('aria-expanded', String(open));
-    r.style.paddingLeft = 4 + depth * 14 + 'px';
-    r.appendChild(el('button', { type: 'button', class: 'tw' + (ks.length ? '' : ' leaf'), text: open ? '▾' : '▸', 'aria-label': open ? 'Collapse' : 'Expand', onclick: (e) => { e.stopPropagation(); S.open.has(p.id) ? S.open.delete(p.id) : S.open.add(p.id); renderTree(); } }));
+  if (!S.data.parts.length) { box.appendChild(el('div', { class: 'none', text: 'No parts yet. Drag some in from the palette.' })); return; }
+  const eyeBtn = (ids, on, label) => el('button', { type: 'button', class: 'rb' + (on ? ' on' : ''), text: on ? '◌' : '●', title: on ? 'Show' : 'Hide (H)', 'aria-label': (on ? 'Show ' : 'Hide ') + label, onclick: (e) => { e.stopPropagation(); setHidden(ids, !on); } });
+  const isoBtn = (ids, label) => { const on = S.iso && S.iso.key === ids.slice().sort().join('|'); return el('button', { type: 'button', class: 'rb' + (on ? ' on' : ''), text: '◎', title: 'Show only this (I)', 'aria-label': 'Show only ' + label, onclick: (e) => { e.stopPropagation(); isolate(ids, label); } }); };
+  const dnd = (r, k) => {
+    r.draggable = true;
+    r.addEventListener('dragstart', (e) => { dragKey = k; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', k); });
+    r.addEventListener('dragover', (e) => { if (dragKey && dragKey !== k) { e.preventDefault(); e.stopPropagation(); r.classList.add('drop'); } });
+    r.addEventListener('dragleave', () => r.classList.remove('drop'));
+    r.addEventListener('drop', (e) => { e.preventDefault(); e.stopPropagation(); r.classList.remove('drop'); const from = dragKey; dragKey = null; moveNode(from, k); });
+  };
+  const caret = (k, has, open) => el('button', { type: 'button', class: 'tw' + (has ? '' : ' leaf'), text: open ? '▾' : '▸', 'aria-label': open ? 'Collapse' : 'Expand', onclick: (e) => { e.stopPropagation(); S.open.has(k) ? S.open.delete(k) : S.open.add(k); renderTree(); } });
+  const partRow = (id, depth, fam, attached) => {
+    const p = S.byId.get(id), ks = kidsOf(id), k = 'p:' + id, has = ks.length + fam.length > 0, open = S.open.has(k);
+    const sel = (S.sel.includes(id) && !S.selNode) || S.selNode === k, off = hiddenEff(id) || !inIso(id);
+    const r = el('div', { class: 'row' + (sel ? ' sel' : '') + (off ? ' off' : ''), role: 'treeitem', tabindex: '-1', 'data-k': k, title: nameOf(p) + ' · ' + id + ' · ' + p.type });
+    if (has) r.setAttribute('aria-expanded', String(open));
+    r.style.paddingLeft = 2 + depth * 14 + 'px';
+    r.appendChild(caret(k, has, open));
+    r.appendChild(el('span', { class: 'gi' + (attached ? ' att' : ''), text: attached ? '⛓' : '', title: attached ? 'Attached: moves with ' + nameOf(S.byId.get(parentOf(p))) : '' }));
     r.appendChild(el('span', { class: 'nm', text: nameOf(p) }));
     if (p.ref) r.appendChild(el('span', { class: 'ref', text: p.ref }));
-    r.appendChild(el('span', { class: 'tag', text: ks.length ? ks.length + ' inside' : p.type.replace(/_/g, ' ') }));
-    r.appendChild(el('button', { type: 'button', class: 'rb' + (S.iso === p.id ? ' on' : ''), text: '◎', title: 'Show only this part (I)', 'aria-label': 'Show only ' + nameOf(p), onclick: (e) => { e.stopPropagation(); isolate(p.id); } }));
-    r.appendChild(el('button', { type: 'button', class: 'rb' + (S.hidden.has(p.id) ? ' on' : ''), text: S.hidden.has(p.id) ? '◌' : '●', title: S.hidden.has(p.id) ? 'Show (H)' : 'Hide (H)', 'aria-label': (S.hidden.has(p.id) ? 'Show ' : 'Hide ') + nameOf(p), onclick: (e) => { e.stopPropagation(); setHidden([p.id], !S.hidden.has(p.id)); } }));
-    r.addEventListener('click', (e) => select([p.id], e.shiftKey || e.ctrlKey || e.metaKey));
-    r.addEventListener('dblclick', () => frame([p.id]));
-    r.addEventListener('dragstart', (e) => { dragId = p.id; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', p.id); });
-    r.addEventListener('dragover', (e) => { if (dragId && dragId !== p.id) { e.preventDefault(); e.stopPropagation(); r.classList.add('drop'); } });
-    r.addEventListener('dragleave', () => r.classList.remove('drop'));
-    r.addEventListener('drop', (e) => { e.preventDefault(); e.stopPropagation(); r.classList.remove('drop'); const ids = S.sel.includes(dragId) ? S.sel : [dragId]; dragId = null; setParent(ids, p.id); });
+    r.appendChild(el('span', { class: 'tag', text: (TNAME[p.type] || p.type).toLowerCase() }));
+    r.appendChild(isoBtn([id], nameOf(p))); r.appendChild(eyeBtn([id], S.hidden.has(id), nameOf(p)));
+    r.addEventListener('click', (e) => { if (e.altKey) return linkPick(id); select([id], e.shiftKey || e.ctrlKey || e.metaKey); });
+    r.addEventListener('dblclick', () => frame([id]));
+    if (!attached) dnd(r, k);
     box.appendChild(r);
-    if (open) ks.forEach((k) => add(S.byId.get(k), depth + 1));
+    if (open) { ks.forEach((c) => partRow(c, depth + 1, [], true)); fam.forEach((n) => addNode(n, depth + 1)); }
   };
-  roots.forEach((p) => add(p, 0));
-  if (scroll && S.sel.length) { const r = box.querySelector(`.row[data-id="${CSS.escape(S.sel[S.sel.length - 1])}"]`); if (r) r.scrollIntoView({ block: 'nearest' }); }
+  const groupRow = (n, depth) => {
+    const k = nk(n), ids = partsIn(n), open = S.open.has(k), off = ids.length && ids.every((i) => hiddenEff(i) || !inIso(i));
+    const r = el('div', { class: 'row grp' + (S.selNode === k ? ' sel' : '') + (off ? ' off' : ''), role: 'treeitem', tabindex: '-1', 'data-k': k, title: 'Family: click to pick all of it · double-click the name to rename' });
+    r.setAttribute('aria-expanded', String(open)); r.style.paddingLeft = 2 + depth * 14 + 'px';
+    r.appendChild(caret(k, true, open)); r.appendChild(el('span', { class: 'gi', text: '▣' }));
+    const nm = el('span', { class: 'nm', text: n.g }); nm.addEventListener('dblclick', (e) => { e.stopPropagation(); renameRow(k); }); r.appendChild(nm);
+    r.appendChild(el('span', { class: 'tag', text: ids.length + ' parts' }));
+    r.appendChild(isoBtn(ids, n.g)); r.appendChild(eyeBtn(ids, ids.length && ids.every((i) => S.hidden.has(i)), n.g));
+    r.addEventListener('click', (e) => { if (e.shiftKey || e.ctrlKey || e.metaKey) select(ids, true); else selectNode(k); });
+    dnd(r, k); box.appendChild(r);
+    if (open) n.c.forEach((c) => addNode(c, depth + 1));
+  };
+  const addNode = (n, depth) => (n.g !== undefined ? groupRow(n, depth) : partRow(n.p, depth, n.c || [], false));
+  if (q) {   // search: a flat list of the parts that match, with their family
+    const hits = S.data.parts.filter((p) => (nameOf(p) + ' ' + p.id + ' ' + p.type + ' ' + (p.ref || '')).toLowerCase().includes(q));
+    if (!hits.length) box.appendChild(el('div', { class: 'none', text: 'No part matches.' }));
+    hits.forEach((p) => { partRow(p.id, 0, [], !!parentOf(p)); const fam = tPath('p:' + rootOf(p.id)).filter((n) => n.g !== undefined).map((n) => n.g).pop(); if (fam) box.lastChild.querySelector('.tag').textContent = fam; });
+  } else treeOf().forEach((n) => addNode(n, 0));
+  if (scroll) { const k = S.selNode || (S.sel.length ? 'p:' + S.sel[S.sel.length - 1] : ''); const r = k && box.querySelector(`.row[data-k="${CSS.escape(k)}"]`); if (r) r.scrollIntoView({ block: 'nearest' }); }
 }
-$('#tree').addEventListener('dragover', (e) => { if (dragId) e.preventDefault(); });
-$('#tree').addEventListener('drop', (e) => { e.preventDefault(); if (!dragId) return; const ids = S.sel.includes(dragId) ? S.sel : [dragId]; dragId = null; setParent(ids, null); });
+function moveNode(from, to) {
+  if (!from) return;
+  if (from === to || (to && tIsDesc(to, from))) return toast('A family cannot go inside itself.', true);
+  const tn = to && S.tnode.get(to), tname = tn ? (tn.g !== undefined ? tn.g : nameOf(S.byId.get(tn.p))) : '';
+  editTree(() => {
+    const n = tDetach(from); if (!n) return; tIndex();
+    if (!to) treeOf().push(n); else { const t = S.tnode.get(to); (t.c = t.c || []).push(n); S.open.add(to); }
+  }, to ? 'Moved into ' + tname + '.' : 'Taken out of its family.');
+}
+function renameRow(k) {
+  const r = $(`#tree .row[data-k="${CSS.escape(k)}"] .nm`), n = S.tnode.get(k); if (!r || !n) return;
+  const i = el('input', { type: 'text', value: n.g, 'aria-label': 'Family name' }); r.textContent = ''; r.appendChild(i); i.focus(); i.select();
+  let done = false;
+  const finish = (ok) => { if (done) return; done = true; const v = i.value.trim(); if (ok && v && v !== n.g) editTree(() => { S.tnode.get(k).g = v; }); else renderTree(); };
+  i.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') finish(true); if (e.key === 'Escape') finish(false); });
+  i.addEventListener('blur', () => finish(true)); i.addEventListener('click', (e) => e.stopPropagation());
+}
+$('#tree').addEventListener('dragover', (e) => { if (dragKey) e.preventDefault(); });
+$('#tree').addEventListener('drop', (e) => { e.preventDefault(); if (!dragKey) return; const k = dragKey; dragKey = null; if (!S.tpar.get(k)) return; moveNode(k, null); });
 $('#find').addEventListener('input', () => renderTree());
+$('#regroup').addEventListener('click', () => { pushUndo(); sortFamilies('Sorted into families by what sits on or inside what. Ctrl+Z puts the old list back.'); treeOf().forEach((n) => { if (n.g !== undefined) S.open.add(nk(n)); }); renderTree(); renderProps(); save(); });
 
 /* ================= properties ================= */
 const MDEF = { rotate: { axis: 'y', turns: 1 }, pendulum: { axis: 'z', angle: 20, cycles: 1 }, reciprocate: { dir: '+y', distance: 0.3, cycles: 1 }, travel: { dir: '+x', distance: 1, cycles: 1 }, orbit: { axis: 'y', radius: 0.5, cycles: 1 }, swing: { axis: 'y', angle: 90 }, slide: { dir: '+x', distance: 0.5 }, keys: { move: '+y', keys: [[0, 0], [2, 0.5], [4, 0]] } };
@@ -542,35 +829,39 @@ function sel_(opts, val, onch, aria) { const s = el('select', { 'aria-label': ar
 function txt(val, onch, aria, ph) { const i = el('input', { type: 'text', value: val || '', 'aria-label': aria || '', placeholder: ph || '' }); i.addEventListener('change', () => onch(i.value)); return i; }
 function setP(id, fn, msg) { edit(() => fn(S.byId.get(id)), msg); }
 const FINISH_OPTS = () => [['', 'Default']].concat(Object.keys(P2G.FINISHES || {}).map((k) => [k, P2G.FINISHES[k].label || k]));
-
+function crumbFor(k) {
+  const path = tPath(k); if (!path.length) return null;
+  const c = el('div', { class: 'crumb' }); path.forEach((n) => { c.appendChild(el('button', { type: 'button', text: n.g !== undefined ? n.g : nameOf(S.byId.get(n.p)), title: 'Pick this whole family', onclick: () => selectNode(nk(n)) })); c.appendChild(el('span', { text: '›' })); }); return c;
+}
 function renderProps() {
   const box = $('#props'); box.textContent = '';
   if (!S.sel.length) return renderModelProps(box);
+  if (S.selNode && (S.sel.length > 1 || S.selNode.startsWith('g:'))) return renderFamilyProps(box, S.selNode);
   if (S.sel.length > 1) return renderMultiProps(box);
   const p = S.byId.get(S.sel[0]), id = p.id, q = p.params || {};
-  // breadcrumb: the assemblies this part sits in
-  const anc = ancestors(id).reverse();
-  if (anc.length) { const c = el('div', { class: 'crumb' }); anc.forEach((a) => { c.appendChild(el('button', { type: 'button', text: nameOf(S.byId.get(a)), onclick: () => select([a]) })); c.appendChild(el('span', { text: '›' })); }); box.appendChild(c); }
+  const cr = crumbFor('p:' + rootOf(id)) || (rootOf(id) !== id ? el('div', { class: 'crumb' }) : null);
+  if (cr) { if (rootOf(id) !== id) ancestors(id).reverse().forEach((a) => { cr.appendChild(el('button', { type: 'button', text: nameOf(S.byId.get(a)), onclick: () => select([a]) })); cr.appendChild(el('span', { text: '›' })); }); box.appendChild(cr); }
   box.appendChild(el('div', { class: 'title', text: nameOf(p) }));
   const nIn = subtree(id).length - 1;
-  box.appendChild(el('div', { class: 'sub2', text: `${p.type.replace(/_/g, ' ')} · id ${id}${nIn ? ` · ${nIn} part${nIn > 1 ? 's' : ''} inside` : ''}` }));
+  box.appendChild(el('div', { class: 'sub2', text: `${(TNAME[p.type] || p.type).toLowerCase()} · id ${id}${nIn ? ` · ${nIn} part${nIn > 1 ? 's' : ''} attached` : ''}` }));
   box.appendChild(el('div', { class: 'acts' }, [
     el('button', { type: 'button', text: 'Frame', title: 'F', onclick: () => frame([id]) }),
-    el('button', { type: 'button', text: S.iso === id ? 'Show all' : 'Only this', title: 'I', onclick: () => isolate(id) }),
+    el('button', { type: 'button', text: 'Only this', title: 'I', onclick: () => isolate([id], nameOf(p)) }),
     el('button', { type: 'button', text: 'Hide', title: 'H', onclick: () => setHidden([id], true) }),
+    el('button', { type: 'button', text: 'Its family', title: 'U — pick the family it belongs to', onclick: pickUp }),
     el('button', { type: 'button', text: 'Duplicate', title: 'Ctrl+D', onclick: () => duplicate([id]) }),
     el('button', { type: 'button', text: 'Remove', title: 'Delete', onclick: () => remove([id]) })
   ]));
   // Part
-  const types = P2G.TYPES.slice().sort();
+  const types = P2G.TYPES.filter((t) => t !== 'glb' || p.type === 'glb').sort((a, b) => (TNAME[a] || a).localeCompare(TNAME[b] || b));
   const parentOpts = [['', '— nothing (free) —']].concat(S.data.parts.filter((x) => !subtree(id).includes(x.id)).map((x) => [x.id, nameOf(x) + (x.ref ? ' (' + x.ref + ')' : '') + ' · ' + x.id]));
   const partF = [
     field('Name', txt(p.label, (v) => setP(id, (x) => { x.label = v.trim(); }), 'Name')),
     field('Reference', txt(p.ref, (v) => setP(id, (x) => { x.ref = v.trim(); }), 'Reference number', 'e.g. 12')),
-    field('Type', sel_(types, p.type, (v) => setP(id, (x) => { x.type = v; }, 'Type changed to ' + v.replace(/_/g, ' ') + '.'), 'Type')),
-    field('Inside', sel_(parentOpts, parentOf(p) || '', (v) => setParent([id], v || null), 'Inside which part'), 'The part it belongs to: it moves, explodes and animates with it')
+    field('Type', sel_(types.map((t) => [t, TNAME[t] || t]), p.type, (v) => setP(id, (x) => { x.type = v; }, 'Type changed to ' + (TNAME[v] || v) + '.'), 'Type')),
+    field('Attached to', sel_(parentOpts, parentOf(p) || '', (v) => (v ? attach([id], v) : free([id])), 'Attached to'), 'It moves, explodes and animates with that part')
   ];
-  if (TYPES_DOC[p.type]) partF.push(el('details', { class: 'about' }, [el('summary', { text: 'What a ' + p.type.replace(/_/g, ' ') + ' takes (size and settings)' }), el('p', { class: 'doc', text: TYPES_DOC[p.type] })]));
+  if (TYPES_DOC[p.type]) partF.push(el('details', { class: 'about' }, [el('summary', { text: 'What a ' + (TNAME[p.type] || p.type).toLowerCase() + ' takes (size and settings)' }), el('p', { class: 'doc', text: TYPES_DOC[p.type] })]));
   box.appendChild(sec('Part', true, [el('div', { class: 'fs' }, partF)]));
   // Place
   const placeF = [];
@@ -578,7 +869,7 @@ function renderProps() {
   else {
     placeF.push(field('Position m', xyz(p.pos || [0, 0, 0], 0.05, (v) => setPlace(id, v, p.rot), 'm')));
     if (!(Array.isArray(q.points) && q.points.length)) placeF.push(field('Turn °', xyz(p.rot || [0, 0, 0], 15, (v) => setPlace(id, p.pos, v), '°')));
-    if (kidsOf(id).length) placeF.push(el('p', { class: 'doc', text: 'The parts inside it move and turn with it.' }));
+    if (kidsOf(id).length) placeF.push(el('p', { class: 'doc', text: 'The parts attached to it move and turn with it.' }));
   }
   box.appendChild(sec('Place', true, [el('div', { class: 'fs' }, placeF)]));
   // Size
@@ -626,6 +917,32 @@ function renderProps() {
     o.id = id; setP(id, (x) => { Object.keys(x).forEach((k) => delete x[k]); Object.assign(x, o); }, 'Part updated.');
   } }), el('span', { class: 'mute', text: 'Edit any field, then Apply.' })])])]));
 }
+function togetherSec(ids) {
+  const parentOpts = [['', '— nothing (free) —']].concat(S.data.parts.filter((x) => !ids.some((i) => subtree(i).includes(x.id))).map((x) => [x.id, nameOf(x) + ' · ' + x.id]));
+  const col = el('input', { type: 'color', value: '#9aa4ae', 'aria-label': 'Colour' }); col.addEventListener('change', () => edit(() => ids.forEach((i) => (S.byId.get(i).color = col.value))));
+  return sec('Together', true, [el('div', { class: 'fs' }, [
+    el('p', { class: 'doc', text: 'Drag the arrows or rings to move or turn them together. J attaches them all to the first one picked; Shift+J frees them.' }),
+    field('Attach to', sel_(parentOpts, '', (v) => (v ? attach(ids, v) : free(ids)), 'Attach to')),
+    field('Finish', sel_(FINISH_OPTS(), '', (v) => edit(() => ids.forEach((i) => { const p = S.byId.get(i); if (v) p.finish = v; else delete p.finish; })), 'Finish')),
+    field('Colour', col)
+  ])]);
+}
+function renderFamilyProps(box, k) {
+  const n = S.tnode.get(k), ids = S.sel, isG = n && n.g !== undefined, name = n ? (isG ? n.g : nameOf(S.byId.get(n.p)) + ' and what sits on it') : 'Family';
+  const cr = n && crumbFor(k); if (cr) box.appendChild(cr);
+  box.appendChild(el('div', { class: 'title', text: name }));
+  box.appendChild(el('div', { class: 'sub2', text: `Family · ${ids.length} parts` }));
+  box.appendChild(el('div', { class: 'acts' }, [
+    el('button', { type: 'button', text: 'Frame', onclick: () => frame(ids) }),
+    el('button', { type: 'button', text: 'Only these', onclick: () => isolate(ids, name) }),
+    el('button', { type: 'button', text: 'Hide', onclick: () => setHidden(ids, true) }),
+    el('button', { type: 'button', text: 'Family above', title: 'U', onclick: pickUp }),
+    el('button', { type: 'button', text: 'Duplicate', onclick: () => duplicate(ids) }),
+    el('button', { type: 'button', text: 'Remove', onclick: () => remove(ids) })
+  ]));
+  if (isG) box.appendChild(sec('Family', true, [el('div', { class: 'fs' }, [field('Name', txt(n.g, (v) => v.trim() && editTree(() => { S.tnode.get(k).g = v.trim(); }), 'Family name')), el('div', { class: 'inline' }, [el('button', { type: 'button', text: 'Ungroup', title: 'Ctrl+Shift+G — keeps the parts, removes the family', onclick: () => ungroup(k) })])])]));
+  box.appendChild(togetherSec(ids));
+}
 function renderMultiProps(box) {
   const ids = S.sel;
   box.appendChild(el('div', { class: 'title', text: ids.length + ' parts picked' }));
@@ -633,17 +950,11 @@ function renderMultiProps(box) {
   box.appendChild(el('div', { class: 'acts' }, [
     el('button', { type: 'button', text: 'Frame', onclick: () => frame(ids) }),
     el('button', { type: 'button', text: 'Hide', onclick: () => setHidden(ids, true) }),
+    el('button', { type: 'button', text: 'Make a family', title: 'Ctrl+G', onclick: groupSel }),
     el('button', { type: 'button', text: 'Duplicate', onclick: () => duplicate(ids) }),
     el('button', { type: 'button', text: 'Remove', onclick: () => remove(ids) })
   ]));
-  const parentOpts = [['', '— nothing (free) —']].concat(S.data.parts.filter((x) => !ids.some((i) => subtree(i).includes(x.id))).map((x) => [x.id, nameOf(x) + ' · ' + x.id]));
-  const col = el('input', { type: 'color', value: '#9aa4ae', 'aria-label': 'Colour' }); col.addEventListener('change', () => edit(() => ids.forEach((i) => (S.byId.get(i).color = col.value))));
-  box.appendChild(sec('Together', true, [el('div', { class: 'fs' }, [
-    el('p', { class: 'doc', text: 'Drag the arrows or rings to move or turn them together.' }),
-    field('Put inside', sel_(parentOpts, '', (v) => setParent(ids, v || null), 'Put inside')),
-    field('Finish', sel_(FINISH_OPTS(), '', (v) => edit(() => ids.forEach((i) => { const p = S.byId.get(i); if (v) p.finish = v; else delete p.finish; })), 'Finish')),
-    field('Colour', col)
-  ])]));
+  box.appendChild(togetherSec(ids));
 }
 function renderModelProps(box) {
   const d = S.data, n = d.parts.length;
@@ -651,10 +962,11 @@ function renderModelProps(box) {
   box.appendChild(el('div', { class: 'sub2', text: n ? 'Click a part in the view or the list to change it.' : 'Nothing here yet.' }));
   if (n) {
     let tris = 0; if (S.built) S.built.root.traverse((o) => { if (o.isMesh) tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; });
-    box.appendChild(el('div', { class: 'stat' }, [el('div', {}, [el('b', { text: String(n) }), el('span', { text: 'parts' })]), el('div', {}, [el('b', { text: Math.round(tris / 1000) + 'k' }), el('span', { text: 'triangles' })]), el('div', {}, [el('b', { text: String(S.built ? S.built.clips.length : 0) }), el('span', { text: 'animations' })])]));
+    const fams = [...S.tnode.keys()].filter((k) => k.startsWith('g:')).length;
+    box.appendChild(el('div', { class: 'stat' }, [el('div', {}, [el('b', { text: String(n) }), el('span', { text: 'parts' })]), el('div', {}, [el('b', { text: String(fams) }), el('span', { text: 'families' })]), el('div', {}, [el('b', { text: Math.round(tris / 1000) + 'k' }), el('span', { text: 'triangles' })]), el('div', {}, [el('b', { text: String(S.built ? S.built.clips.length : 0) }), el('span', { text: 'animations' })])]));
   }
   box.appendChild(sec('Model', true, [el('div', { class: 'fs' }, [field('Title', txt(d.meta && d.meta.title, (v) => edit(() => { d.meta = d.meta || {}; d.meta.title = v.trim() || 'Model'; }), 'Title'))])]));
-  const K = [['Click', 'pick a part'], ['Shift+click', 'pick more'], ['Double-click', 'frame it'], ['W / E / Q', 'move / turn / select only'], ['F', 'frame picked or all'], ['1 3 7 · Ctrl', 'front, right, top · opposite side'], ['5 · 0', 'flat or perspective · 3D view'], ['H · Alt+H', 'hide · show all'], ['I', 'show only the picked part'], ['Ctrl+D · Del', 'duplicate · remove'], ['Ctrl+Z · Ctrl+Y', 'undo · redo'], ['Esc', 'unpick']];
+  const K = [['Click', 'pick a part'], ['Shift+click', 'pick more'], ['U', 'pick its family (again: the next one up)'], ['Double-click', 'frame it'], ['W / E / Q', 'move / turn / select only'], ['X', 'hide tool: click parts to hide them'], ['Z', 'clean view: only the model'], ['Alt+click ×2', 'connect two parts: attach, snap or pipe'], ['J · Shift+J', 'attach the picked parts to the first one · free them'], ['Ctrl+G', 'make a family of the picked parts'], ['F', 'frame picked or all'], ['1 3 7 · Ctrl', 'front, right, top · opposite side'], ['5 · 0', 'flat or perspective · 3D view'], ['H · Alt+H', 'hide · show all'], ['I', 'show only the picked'], ['Ctrl+D · Del', 'duplicate · remove'], ['Ctrl+Z · Ctrl+Y', 'undo · redo'], ['Esc', 'cancel · unpick']];
   box.appendChild(sec('Keys', true, [el('div', { class: 'keys' }, K.flatMap(([k, t]) => [el('kbd', { text: k }), el('span', { text: t })]))]));
 }
 
@@ -663,16 +975,194 @@ let down = null;
 R.domElement.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, onGizmo: !!tc.axis }; });
 R.domElement.addEventListener('pointerup', (e) => {
   if (!down || down.onGizmo || tc.dragging || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 5) { down = null; return; } down = null;
-  const id = pickAt(e); select(id ? [id] : [], e.shiftKey || e.ctrlKey || e.metaKey);
+  if (S.link && S.link.b && S.link.mode && pickPort(e)) return;
+  const id = pickAt(e);
+  if (e.altKey || (S.link && !S.link.b)) { if (id) linkPick(id); return; }
+  if (S.tool === 'hide') { if (id) { setHidden([id], true); toast('Hidden: ' + nameOf(S.byId.get(id)) + '. Alt+H or “Show all” brings it back.'); } return; }
+  select(id ? [id] : [], e.shiftKey || e.ctrlKey || e.metaKey);
 });
-R.domElement.addEventListener('dblclick', (e) => { const id = pickAt(e); if (id) frame([id]); });
-function pickAt(e) {
+R.domElement.addEventListener('dblclick', (e) => { const id = pickAt(e); if (id && S.tool !== 'hide') frame([id]); });
+function rayAt(e) { const r = R.domElement.getBoundingClientRect(), m = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), rc = new THREE.Raycaster(); rc.setFromCamera(m, cam); return rc; }
+function hitAt(e) {
   if (!S.built) return null;
-  const r = R.domElement.getBoundingClientRect(), m = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), rc = new THREE.Raycaster(); rc.setFromCamera(m, cam);
   const vis = (o) => { for (let a = o; a; a = a.parent) if (!a.visible) return false; return true; };
-  const hit = rc.intersectObject(S.built.root, true).find((h) => h.object.isMesh && owner.get(h.object) && vis(h.object));
-  return hit ? owner.get(hit.object) : null;
+  return rayAt(e).intersectObject(S.built.root, true).find((h) => h.object.isMesh && owner.get(h.object) && vis(h.object)) || null;
 }
+function pickAt(e) { const h = hitAt(e); return h ? owner.get(h.object) : null; }
+
+/* ================= palette ================= */
+const TNAME = { box: 'Box / block', revolve: 'Turned shape', extrude: 'Profile (extrusion)', array: 'Repeated parts', structure: 'Steel structure', casing: 'Casing', duct: 'Duct', louver: 'Louvre', arrow: 'Flow arrow', pipe: 'Pipe', header: 'Header', valve: 'Valve', valve3: 'Three-way valve', steam_trap: 'Steam trap', sensor: 'Gauge / sensor', pump: 'Pump', motor: 'Electric motor', fan: 'Fan', blower: 'Blower', turbine: 'Steam turbine', screw_compressor: 'Screw compressor', compressor_group: 'Compressor row', piston: 'Engine (pistons)', conveyor: 'Belt conveyor', belt: 'Belt / chain drive', crane: 'Overhead crane', finned_coil: 'Finned coil', heat_exchanger: 'Shell & tube exchanger', plate_hx: 'Plate heat exchanger', radiator: 'Radiator', boiler: 'Boiler drum', heat_recovery: 'Heat recovery box', flame: 'Flame', blade_row: 'Blade row', tank: 'Tank', vessel: 'Vessel / column', stack: 'Chimney', shaft_furnace: 'Shaft furnace', reformer: 'Reformer', transformer: 'Transformer', switchgear: 'Switchgear', switch: 'Switch', contactor: 'Contactor', capacitor_bank: 'Capacitor bank', spark_plug: 'Spark plug', bolt: 'Bolt', nut: 'Nut', washer: 'Washer', glb: 'Imported model' };
+const CATS = [
+  ['Shapes', 'Blocks, turned and profiled shapes, frames', ['box', 'revolve', 'extrude', 'array', 'structure', 'casing', 'duct', 'louver']],
+  ['Piping', 'Pipes, headers, valves and gauges', ['pipe', 'header', 'valve', 'valve3', 'steam_trap', 'sensor', 'arrow']],
+  ['Machines', 'Pumps, motors, fans, turbines and drives', ['pump', 'motor', 'fan', 'blower', 'turbine', 'screw_compressor', 'compressor_group', 'piston', 'belt', 'conveyor', 'crane', 'blade_row']],
+  ['Heat', 'Exchangers, coils, boilers and flames', ['heat_exchanger', 'plate_hx', 'radiator', 'finned_coil', 'boiler', 'heat_recovery', 'flame']],
+  ['Plant', 'Tanks, vessels, furnaces and chimneys', ['tank', 'vessel', 'stack', 'shaft_furnace', 'reformer']],
+  ['Electrical', 'Transformers, switchgear and controls', ['transformer', 'switchgear', 'capacitor_bank', 'switch', 'contactor', 'spark_plug']],
+  ['Fasteners', 'Bolts, nuts and washers', ['bolt', 'nut', 'washer']]
+].map(([n, d, t]) => [n, d, t.filter((x) => P2G.TYPES.includes(x))]);
+const CAT_ICON = { Shapes: 'box', Piping: 'valve', Machines: 'pump', Heat: 'heat_exchanger', Plant: 'tank', Electrical: 'transformer', Fasteners: 'bolt' };
+const docLine = (t) => { let d = String(TYPES_DOC[t] || '').replace(/^size\s*\[[^\]]*\],?\s*/i, ''); d = (d.split(/\.\s|;\s/)[0] || d).replace(/\s*\b(params|size)\b.*$/i, '').replace(/[;:,.\s]+$/, ''); return d.length > 150 ? d.slice(0, 147) + '…' : d; };
+function defPart(t) { const d = clone(PAL_DEF[t] || { type: t, size: [1, 1, 1], params: {} }); d.type = t; d.label = TNAME[t] || t; d.pos = [0, 0, 0]; d.params = d.params || {}; delete d.rot; return d; }
+/* thumbnails: each part type built once, alone, and pictured from the 3D view direction */
+const thumbs = {}; let thumbR = null, thumbS = null, thumbC = null; const thumbQ = [];
+function thumbOf(t) {
+  if (thumbs[t] !== undefined) return thumbs[t];
+  if (!thumbR) {
+    thumbR = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); thumbR.setPixelRatio(1); thumbR.setSize(128, 128); thumbR.outputEncoding = THREE.sRGBEncoding; thumbR.toneMapping = THREE.ACESFilmicToneMapping;
+    thumbS = new THREE.Scene(); thumbS.environment = new THREE.PMREMGenerator(thumbR).fromScene(new THREE.RoomEnvironment(), 0.04).texture;
+    thumbS.add(new THREE.HemisphereLight(0xffffff, 0x2a3440, 0.6)); const d = new THREE.DirectionalLight(0xffffff, 1.1); d.position.set(4, 8, 6); thumbS.add(d); thumbC = new THREE.PerspectiveCamera(30, 1, 0.001, 5000);
+  }
+  let r; try { r = P2G.build(THREE, { parts: [Object.assign(defPart(t), { id: 'x' })], flows: {} }); } catch (e) { return (thumbs[t] = ''); }
+  thumbS.add(r.root); r.root.updateMatrixWorld(true);
+  const bb = new THREE.Box3().setFromObject(r.root), c = bb.getCenter(new THREE.Vector3()), rad = Math.max(1e-3, bb.getSize(new THREE.Vector3()).length() / 2);
+  thumbC.position.copy(c).add(new THREE.Vector3(1, 0.75, 1.2).normalize().multiplyScalar((rad / Math.sin(15 * DEG)) * 0.98)); thumbC.lookAt(c); thumbC.near = rad / 50; thumbC.far = rad * 50; thumbC.updateProjectionMatrix();
+  thumbR.render(thumbS, thumbC); thumbs[t] = thumbR.domElement.toDataURL('image/png');
+  thumbS.remove(r.root); dispose(r.root); return thumbs[t];
+}
+function queueThumb(img, t) { if (thumbs[t] !== undefined) { if (thumbs[t]) img.src = thumbs[t]; return; } thumbQ.push([img, t]); }
+function pumpThumbs() { const t0 = performance.now(); while (thumbQ.length && performance.now() - t0 < 30) { const [img, t] = thumbQ.shift(); const u = thumbOf(t); if (u) img.src = u; } }
+const BLANK = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="14" y="14" width="36" height="36" rx="6" fill="none" stroke="#3a4652" stroke-width="3"/></svg>');
+const tip = $('#tip');
+const canHover = matchMedia('(hover: hover)').matches;
+function showTip(target, html) { if (!canHover) return; tip.innerHTML = html; tip.hidden = false; const r = target.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight; let x = r.right + 10, y = r.top + r.height / 2 - h / 2; if (x + w > innerWidth - 8) x = r.left - w - 10; if (x < 8) { x = Math.min(innerWidth - w - 8, Math.max(8, r.left)); y = r.bottom + 8; } tip.style.left = x + 'px'; tip.style.top = Math.max(8, Math.min(innerHeight - h - 8, y)) + 'px'; }
+const hideTip = () => { tip.hidden = true; };
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let flyCat = null, flyT = 0;
+function buildPalette() {
+  const pal = $('#pal');
+  CATS.forEach(([name, desc]) => {
+    const img = el('img', { src: BLANK, alt: '' }); queueThumb(img, CAT_ICON[name]);
+    const b = el('button', { type: 'button', class: 'catb', 'aria-label': name + ': ' + desc, 'data-cat': name }, [img]);
+    let openedAt = 0;
+    const open = () => { clearTimeout(flyT); if (flyCat !== name || $('#fly').hidden) openedAt = performance.now(); openFly(name); showTip(b, `<b>${esc(name)}</b><span>${esc(desc)}</span>`); };
+    b.addEventListener('mouseenter', open); b.addEventListener('focus', open);
+    b.addEventListener('click', () => { if (flyCat === name && !$('#fly').hidden && performance.now() - openedAt > 500) { closeFly(); hideTip(); } else open(); });
+    b.addEventListener('mouseleave', () => { hideTip(); flyT = setTimeout(closeFly, 350); });
+    pal.appendChild(b);
+  });
+  const fly = $('#fly'); fly.addEventListener('mouseenter', () => clearTimeout(flyT)); fly.addEventListener('mouseleave', () => { hideTip(); flyT = setTimeout(closeFly, 350); });
+}
+function openFly(name) {
+  const fly = $('#fly'), cat = CATS.find((c) => c[0] === name); if (!cat) return;
+  if (flyCat === name && !fly.hidden) return;
+  flyCat = name; $$('.catb').forEach((b) => b.classList.toggle('on', b.dataset.cat === name));
+  fly.textContent = ''; fly.appendChild(el('h3', { text: name })); fly.appendChild(el('p', { class: 'sub3', text: 'Click to add at the centre, or drag into the view — onto a part to put it in that part’s family.' }));
+  const g = el('div', { class: 'pgrid' });
+  cat[2].forEach((t) => {
+    const img = el('img', { src: BLANK, alt: '' }); queueThumb(img, t);
+    const b = el('button', { type: 'button', class: 'pi', draggable: 'true', 'aria-label': 'Add ' + (TNAME[t] || t) }, [img, el('span', { text: TNAME[t] || t })]);
+    b.addEventListener('mouseenter', () => showTip(b, `<b>${esc(TNAME[t] || t)}</b><span>${esc(docLine(t))}</span><br><kbd>click: add · drag: place</kbd>`));
+    b.addEventListener('mouseleave', hideTip);
+    b.addEventListener('click', () => { hideTip(); addPart(t, null); });
+    b.addEventListener('dragstart', (e) => { hideTip(); e.dataTransfer.setData('application/x-p2g-type', t); e.dataTransfer.setData('text/plain', t); e.dataTransfer.effectAllowed = 'copy'; });
+    g.appendChild(b);
+  });
+  fly.appendChild(g); fly.hidden = false;
+}
+function closeFly() { $('#fly').hidden = true; flyCat = null; $$('.catb').forEach((b) => b.classList.remove('on')); }
+stage.addEventListener('dragover', (e) => { if ([...e.dataTransfer.types].includes('application/x-p2g-type')) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; stage.classList.add('drop'); closeFly(); } });
+stage.addEventListener('dragleave', (e) => { if (e.target === stage || e.target === R.domElement) stage.classList.remove('drop'); });
+stage.addEventListener('drop', (e) => {
+  const t = e.dataTransfer.getData('application/x-p2g-type'); stage.classList.remove('drop'); if (!t) return; e.preventDefault();
+  const h = hitAt(e); let at = null, on = null;
+  if (h) { at = h.point.clone(); on = owner.get(h.object); }
+  else { const p = new THREE.Vector3(); if (rayAt(e).ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), p)) at = p; }
+  addPart(t, at, on);
+});
+function addPart(t, at, onId) {
+  const p = defPart(t); p.id = uniqueId(t);
+  let bb = new THREE.Box3(); try { bb = new THREE.Box3().setFromObject(P2G.build(THREE, { parts: [Object.assign(clone(p), { id: 'x' })], flows: {} }).root); } catch (e) {}
+  const target = at || new THREE.Vector3(ctl.target.x, 0, ctl.target.z);
+  const c = bb.isEmpty() ? new THREE.Vector3() : bb.getCenter(new THREE.Vector3()), bot = bb.isEmpty() ? 0 : bb.min.y;
+  const s = (v) => +(Math.round(v / 0.05) * 0.05).toFixed(3);   // land on the snap grid
+  applyD(p, new THREE.Matrix4().makeTranslation(s(target.x - c.x), +(target.y - bot).toFixed(4), s(target.z - c.z)));
+  const famNode = onId ? nodeOfPart(onId) : null;
+  edit(() => { S.data.parts.push(p); if (famNode) (famNode.c = famNode.c || []).push({ p: p.id }); else treeOf().push({ p: p.id }); },
+    `Added ${TNAME[t] || t}${onId ? ' on ' + nameOf(S.byId.get(onId)) : ''}. Drag the arrows to place it; Alt+click it and another part to connect them.`);
+  select([p.id]); if (!['translate', 'rotate'].includes(S.tool)) setTool('translate');
+  if (S.data.parts.length === 1) frame([p.id]);
+}
+
+/* ================= connect two parts (Alt+click A, then Alt+click B) =================
+   A is the part that moves; B stays. Attach: A moves with B. Snap: A's point goes onto B's point (then attached). Pipe: a pipe from A's point to B's. */
+function linkPick(id) {
+  if (!id) return;
+  if (!S.link || S.link.b) { closeLink(); S.link = { a: id }; select([id]); $('#linkHint').hidden = false; $('#linkTxt').textContent = `Connect ${nameOf(S.byId.get(id))} — now Alt+click the part it goes to`; return; }
+  if (id === S.link.a || subtree(S.link.a).includes(id)) return toast('Pick a different part — not one attached to the first.', true);
+  S.link.b = id; select([S.link.a, id]); $('#linkHint').hidden = true; openLink();
+}
+function portsOf(id) { try { return (S.built && S.built.portList ? S.built.portList(id) : []).filter((p) => p && p.pos); } catch (e) { return []; } }
+function bestPair(a, b) { const A = portsOf(a), B = portsOf(b); let best = [A[0] && A[0].name, B[0] && B[0].name], d = Infinity; A.forEach((x) => B.forEach((y) => { const v = x.pos.distanceTo(y.pos) - 0.01 * x.dir.dot(y.dir); if (v < d) { d = v; best = [x.name, y.name]; } })); return best; }
+function openLink(mode) {
+  const L = S.link; if (!L || !L.b) return;
+  if (!L.pa) [L.pa, L.pb] = bestPair(L.a, L.b);
+  L.mode = mode !== undefined ? mode : L.mode || null;
+  const box = $('#link'); box.textContent = ''; box.hidden = false; closeFly(); hideTip();
+  const A = S.byId.get(L.a), B = S.byId.get(L.b);
+  box.appendChild(el('div', { class: 'lt' }, [el('b', { text: nameOf(A) }), el('span', { class: 'ar', text: '→' }), el('b', { text: nameOf(B) }), el('span', { class: 'spacer' }),
+    el('button', { type: 'button', text: '⇄', title: 'Swap which part moves', onclick: () => { S.link = { a: L.b, b: L.a, mode: L.mode }; select([L.b, L.a]); openLink(); } }),
+    el('button', { type: 'button', text: '×', title: 'Close (Esc)', 'aria-label': 'Close', onclick: closeLink })]));
+  const way = (m, t, s, k) => el('button', { type: 'button', class: L.mode === m ? 'on' : '', title: 'Key ' + k, onclick: () => (m === 'attach' ? doAttach() : openLink(m)) }, [el('span', { text: t }), el('small', { text: s })]);
+  box.appendChild(el('div', { class: 'ways' }, [way('attach', 'Attach (J)', 'it moves with ' + nameOf(B), 'J'), way('snap', 'Snap (S)', 'put its point onto ' + nameOf(B) + '’s', 'S'), way('pipe', 'Pipe (P)', 'run a pipe between them', 'P')]));
+  if (L.mode === 'snap' || L.mode === 'pipe') {
+    const pa = portsOf(L.a).map((p) => p.name), pb = portsOf(L.b).map((p) => p.name);
+    box.appendChild(el('div', { class: 'two' }, [
+      el('label', { class: 'f2' }, [nameOf(A) + '’s point', sel_(pa, L.pa, (v) => { L.pa = v; showPorts(); }, 'Point on the moving part')]),
+      el('label', { class: 'f2' }, [nameOf(B) + '’s point', sel_(pb, L.pb, (v) => { L.pb = v; showPorts(); }, 'Point on the other part')])
+    ]));
+    if (L.mode === 'snap') {
+      const gap = el('input', { type: 'number', step: '0.01', value: String(L.gap || 0), 'aria-label': 'Gap (m)' }); gap.addEventListener('change', () => (L.gap = num(gap.value, 0)));
+      const turn = el('input', { type: 'checkbox', checked: L.turn !== false }); turn.addEventListener('change', () => (L.turn = turn.checked));
+      const stick = el('input', { type: 'checkbox', checked: L.stick !== false }); stick.addEventListener('change', () => (L.stick = stick.checked));
+      box.appendChild(el('div', { class: 'inl' }, [el('label', { class: 'chk' }, ['Gap m ', gap]), el('label', { class: 'chk' }, [turn, 'Turn to face']), el('label', { class: 'chk' }, [stick, 'Attach after']), el('span', { class: 'spacer' }), el('button', { type: 'button', class: 'go', text: 'Snap', onclick: doSnap })]));
+    } else {
+      const dia = el('input', { type: 'number', step: '0.01', min: '0.005', value: String(L.dia || 0.1), 'aria-label': 'Pipe diameter (m)' }); dia.addEventListener('change', () => (L.dia = num(dia.value, 0.1)));
+      box.appendChild(el('div', { class: 'inl' }, [el('label', { class: 'chk' }, ['Diameter m ', dia]), el('span', { class: 'mute', text: 'Click a dot to choose a point.' }), el('span', { class: 'spacer' }), el('button', { type: 'button', class: 'go', text: 'Add pipe', onclick: doPipe })]));
+    }
+  } else box.appendChild(el('div', { class: 'mute', text: 'Snap and Pipe show the connection points as dots — orange on the moving part, blue on the other.' }));
+  showPorts();
+}
+function closeLink() { S.link = null; $('#link').hidden = true; $('#linkHint').hidden = true; clearPorts(); }
+function clearPorts() { while (portDots.children.length) { const m = portDots.children.pop(); m.geometry.dispose(); m.material.dispose(); } }
+function showPorts() {
+  clearPorts(); const L = S.link; if (!L || !L.b || !(L.mode === 'snap' || L.mode === 'pipe')) return;
+  const r = Math.max(0.02, boxOf([L.a, L.b]).getSize(new THREE.Vector3()).length() * 0.012);
+  [[L.a, 0xff6a1a, L.pa, 'a'], [L.b, 0x1e9bff, L.pb, 'b']].forEach(([id, col, on, side]) => portsOf(id).forEach((p) => {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(p.name === on ? r * 1.7 : r, 16, 10), new THREE.MeshBasicMaterial({ color: p.name === on ? 0xffffff : col, depthTest: false, transparent: true, opacity: p.name === on ? 1 : 0.9 }));
+    m.position.copy(p.pos); m.renderOrder = 20; m.userData = { side, name: p.name }; portDots.add(m);
+    if (p.name === on) { const ring = new THREE.Mesh(new THREE.SphereGeometry(r * 2.3, 16, 10), new THREE.MeshBasicMaterial({ color: col, depthTest: false, transparent: true, opacity: 0.35 })); ring.position.copy(p.pos); ring.renderOrder = 19; ring.userData = { side, name: p.name }; portDots.add(ring); }
+  }));
+}
+function pickPort(e) {
+  const h = rayAt(e).intersectObjects(portDots.children, false)[0]; if (!h) return false;
+  const { side, name } = h.object.userData; if (side === 'a') S.link.pa = name; else S.link.pb = name; openLink(); return true;
+}
+function doAttach() { const L = S.link; if (!L) return; const a = L.a, b = L.b; closeLink(); attach([a], b); select([a]); }
+function doSnap() {
+  const L = S.link; if (!L) return; const A = portsOf(L.a).find((p) => p.name === L.pa), B = portsOf(L.b).find((p) => p.name === L.pb);
+  if (!A || !B) return toast('Choose a point on each part.', true);
+  // turn A so its point faces B's point (only about the vertical when both point sideways), then move the points together
+  const q = new THREE.Quaternion();
+  if (L.turn !== false) {
+    const want = B.dir.clone().negate();
+    if (Math.abs(A.dir.y) < 0.3 && Math.abs(want.y) < 0.3) { const a1 = Math.atan2(A.dir.x, A.dir.z), a2 = Math.atan2(want.x, want.z); q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), a2 - a1); }
+    else q.setFromUnitVectors(A.dir.clone().normalize(), want.normalize());
+  }
+  const goal = B.pos.clone().addScaledVector(B.dir.clone().normalize(), L.gap || 0);
+  const D = new THREE.Matrix4().makeTranslation(goal.x, goal.y, goal.z).multiply(new THREE.Matrix4().makeRotationFromQuaternion(q)).multiply(new THREE.Matrix4().makeTranslation(-A.pos.x, -A.pos.y, -A.pos.z));
+  const a = L.a, b = L.b, stick = L.stick !== false; closeLink();
+  edit(() => { moveParts([a], D); if (stick) { const p = S.byId.get(a); p.params = p.params || {}; p.params.parent = b; } }, `${nameOf(S.byId.get(a))} snapped onto ${nameOf(S.byId.get(b))}${stick ? ' and attached' : ''}.`);
+  select([a]);
+}
+function doPipe() {
+  const L = S.link; if (!L || !L.pa || !L.pb) return toast('Choose a point on each part.', true);
+  const a = L.a, b = L.b, id = uniqueId('pipe_' + a + '_' + b), dia = L.dia || 0.1, pa = L.pa, pb = L.pb; closeLink();
+  const fam = nodeOfPart(b);
+  edit(() => { S.data.parts.push({ id, type: 'pipe', label: 'Pipe ' + nameOf(S.byId.get(a)) + ' – ' + nameOf(S.byId.get(b)), size: [dia], pos: [0, 0, 0], params: { from: a + '.' + pa, to: b + '.' + pb } }); const par = fam && S.tpar.get(nk(fam)); (par ? par.c : treeOf()).push({ p: id }); }, 'Pipe added. It follows both parts when they move.');
+  select([id]);
+}
+$('#linkCancel').addEventListener('click', closeLink);
 
 /* ================= animation preview ================= */
 function stopClip(silent) { if (mixer) { mixer.stopAllAction(); mixer = null; } const was = S.playing; S.playing = false; $('#clip').value = ''; if (was && !silent) rebuild(); }
@@ -684,11 +1174,27 @@ $('#clip').addEventListener('change', () => {
   mixer = mixer || new THREE.AnimationMixer(S.built.root); mixer.clipAction(c).reset().play(); S.playing = true; tc.detach(); toast('Playing. Editing is paused — turn the animation off to edit again.');
 });
 
+/* ================= what is on the screen ================= */
+const SHOW_KEYS = { L: 'noL', R: 'noR', Pal: 'noPal', Cube: 'noCube', Bar: 'noBar', Anim: 'noAnim' };
+function applyShow() {
+  const sh = store.get('show', {}), app = $('#app');
+  Object.keys(SHOW_KEYS).forEach((k) => app.classList.toggle(SHOW_KEYS[k], sh[k] === false));
+  grid.visible = sh.Grid !== false;
+  $$('[data-show]').forEach((c) => (c.checked = sh[c.dataset.show] !== false));
+  requestAnimationFrame(resize);
+}
+$$('[data-show]').forEach((c) => c.addEventListener('change', () => { const sh = store.get('show', {}); sh[c.dataset.show] = c.checked; store.set('show', sh); applyShow(); }));
+function setClean(on) { $('#app').classList.toggle('clean', on); $('#cleanBar').hidden = !on; $('#cleanBtn').textContent = on ? '⤡ Back' : '⤢ Clean view'; closeFly(); hideTip(); requestAnimationFrame(resize); }
+$('#cleanBtn').addEventListener('click', () => setClean(!$('#app').classList.contains('clean')));
+$('#cleanExit').addEventListener('click', () => setClean(false));
+$('#showAll').addEventListener('click', () => { $('#showMenu').open = false; showAll(); });
+$('#hidShow').addEventListener('click', showAll);
+
 /* ================= loop ================= */
 R.setAnimationLoop(() => {
   const dt = Math.min(0.1, clock.getDelta());
   if (TW) TW.step(dt); if (mixer) mixer.update(dt);
-  ctl.update(); syncHelpers(); R.render(scene, cam); renderCube();
+  ctl.update(); syncHelpers(); R.render(scene, cam); renderCube(); if (thumbQ.length) pumpThumbs();
 });
 
 /* ================= files, examples, hand-off ================= */
@@ -708,11 +1214,15 @@ function tidy(o) {   // light clean-up of a loaded parts JSON
 }
 async function setData(d, msg, keepUndo) {
   if (!keepUndo && S.data.parts.length) pushUndo();
-  S.data = tidy(d); S.sel = []; S.hidden.clear(); S.iso = null; S.open.clear(); index();
+  closeLink(); S.data = tidy(d); S.sel = []; S.selNode = null; S.hidden.clear(); S.iso = null; S.open.clear();
+  const hadTree = Array.isArray(S.data.tree) && S.data.tree.length; index();
   try { await loadAssets(); } catch (e) { toast('Could not load an imported .glb: ' + e.message, true); }
-  rebuild(); frame(); save(); if (msg) toast(msg);
+  rebuild();
+  if (!hadTree && S.data.parts.length > 1) sortFamilies();
+  const tops = treeOf().filter((n) => n.g !== undefined); if (tops.length <= 12) tops.forEach((n) => S.open.add(nk(n)));
+  renderTree(); renderProps(); frame(); save(); if (msg) toast(msg);
 }
-/* add a model beside the current one; ids that clash get a suffix */
+/* add a model beside the current one; ids that clash get a suffix; it becomes one family */
 async function merge(nd) {
   nd = tidy(clone(nd));
   if (!S.data.parts.length) return setData(nd, 'Opened ' + (nd.meta.title || 'the model') + '.');
@@ -722,21 +1232,24 @@ async function merge(nd) {
   if (nd.flows) nd.flows = re(nd.flows);
   const amap = new Map(); (nd.assemblies || []).forEach((a) => { if ((S.data.assemblies || []).some((b) => b.id === a.id)) { const n = a.id + '_' + Date.now().toString(36); amap.set(a.id, n); a.id = n; } });
   nd.parts.forEach((p) => { if (p.asm && amap.has(p.asm)) p.asm = amap.get(p.asm); });
-  await (async () => { Object.assign(S.data.assets = S.data.assets || {}, nd.assets || {}); if (!Object.keys(S.data.assets).length) delete S.data.assets; await loadAssets(); })();
+  Object.assign(S.data.assets = S.data.assets || {}, nd.assets || {}); if (!Object.keys(S.data.assets).length) delete S.data.assets; await loadAssets();
   // place it to the right of what is there, on the floor
-  let D = new THREE.Matrix4();
+  const D = new THREE.Matrix4();
   try { const a = S.built ? new THREE.Box3().setFromObject(S.built.root) : new THREE.Box3(), b = new THREE.Box3().setFromObject(P2G.build(THREE, nd).root); if (!a.isEmpty() && !b.isEmpty()) D.makeTranslation(a.max.x + 1 - b.min.x, 0, (a.min.z + a.max.z) / 2 - (b.min.z + b.max.z) / 2); } catch (e) {}
-  const newIds = nd.parts.map((p) => p.id);
+  const newIds = nd.parts.map((p) => p.id), title = nd.meta.title || 'Added model';
   edit(() => {
     if (nd.assemblies) S.data.assemblies = (S.data.assemblies || []).concat(nd.assemblies);
     S.data.parts = S.data.parts.concat(nd.parts); index(); moveParts(newIds, D);
     const f = S.data.flows = S.data.flows || {}; Object.keys(nd.flows || {}).forEach((k) => { if (Array.isArray(f[k]) && Array.isArray(nd.flows[k])) f[k] = f[k].concat(nd.flows[k]); else if (f[k] === undefined) f[k] = nd.flows[k]; });
-  }, `Added ${nd.meta.title || 'the model'} (${nd.parts.length} parts) beside your model.`);
-  select(newIds.filter((id) => !parentOf(S.byId.get(id)))); frame();
+  }, `Added ${title} (${nd.parts.length} parts) beside your model.`);
+  // its own families, wrapped in one family named after it
+  const g = { g: title, id: newGid(), c: autoTree(newIds) }, keep = new Set(newIds);
+  S.data.tree = treeOf().filter((n) => !(n.p !== undefined && keep.has(n.p))); S.data.tree.push(g); cleanTree();
+  S.open.add('g:' + g.id); selectNode('g:' + g.id); save(); frame();
 }
 let fileMode = 'open';
 $$('[data-act]').forEach((b) => b.addEventListener('click', () => act(b.dataset.act)));
-$('#emptyEx').addEventListener('click', () => { $('#fileMenu').open = true; });
+$('#emptyEx').addEventListener('click', (e) => { e.stopPropagation(); $('#fileMenu').open = true; });
 function act(a) {
   $('#fileMenu').open = false;
   if (a === 'open' || a === 'add') { fileMode = a; $('#fileIn').click(); }
@@ -793,40 +1306,49 @@ $('#undo').addEventListener('click', doUndo); $('#redo').addEventListener('click
 $$('[data-view]').forEach((b) => b.addEventListener('click', () => view(b.dataset.view)));
 $('#proj').addEventListener('click', () => setProj(cam !== camO));
 $('#frame').addEventListener('click', () => frame(S.sel));
-$('#isoExit').addEventListener('click', () => isolate(S.iso));
+$('#isoExit').addEventListener('click', () => { S.iso = null; applyVis(); renderTree(); });
 $$('[data-tabbtn]').forEach((b) => b.addEventListener('click', () => { $$('[data-tabbtn]').forEach((x) => x.classList.toggle('on', x === b)); $$('.pane[data-tab]').forEach((p) => p.classList.toggle('on', p.dataset.tab === b.dataset.tabbtn)); }));
-document.addEventListener('click', (e) => { const m = $('#fileMenu'); if (m.open && !m.contains(e.target) && e.target.id !== 'emptyEx') m.open = false; });
+document.addEventListener('click', (e) => { ['#fileMenu', '#showMenu'].forEach((s) => { const m = $(s); if (m.open && !m.contains(e.target) && e.target.id !== 'emptyEx') m.open = false; }); if (!$('#fly').hidden && !e.target.closest('#fly,#pal')) closeFly(); });
 addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { const om = ['#fileMenu', '#showMenu'].map((x) => $(x)).filter((m) => m.open); if (om.length) { om.forEach((m) => (m.open = false)); return; } }
   if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
   const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
   if (mod && k === 'z') { e.preventDefault(); e.shiftKey ? doRedo() : doUndo(); return; }
   if (mod && k === 'y') { e.preventDefault(); doRedo(); return; }
   if (mod && k === 'd') { e.preventDefault(); duplicate(S.sel); return; }
   if (mod && k === 'a') { e.preventDefault(); select(S.data.parts.map((p) => p.id)); return; }
+  if (mod && k === 'g') { e.preventDefault(); if (e.shiftKey) { if (S.selNode && S.selNode.startsWith('g:')) ungroup(S.selNode); } else if (S.sel.length) groupSel(); return; }
+  if (S.link && S.link.b && !mod) { if (k === 'j') return doAttach(); if (k === 's') return openLink('snap'); if (k === 'p') return openLink('pipe'); if (k === 'enter' && S.link.mode) return S.link.mode === 'snap' ? doSnap() : doPipe(); }
   const code = e.code.replace(/^(Digit|Numpad)/, '');
-  if (code === '1') return view(mod ? 'back' : 'front');
-  if (code === '3') return view(mod ? 'left' : 'right');
-  if (code === '7') return view(mod ? 'bottom' : 'top');
-  if (code === '5') return setProj(cam !== camO);
-  if (code === '0') return view('iso');
-  if (mod || e.altKey && k !== 'h') return;
-  if (k === 'q') setTool('select'); else if (k === 'w' || k === 'g') setTool('translate'); else if (k === 'e' || k === 'r') setTool('rotate');
+  if (!e.altKey) {
+    if (code === '1') return view(mod ? 'back' : 'front');
+    if (code === '3') return view(mod ? 'left' : 'right');
+    if (code === '7') return view(mod ? 'bottom' : 'top');
+    if (code === '5') return setProj(cam !== camO);
+    if (code === '0') return view('iso');
+  }
+  if (e.altKey && k === 'h') { e.preventDefault(); showAll(); return; }
+  if (!mod && !e.altKey && k === 'j') { if (e.shiftKey) { if (S.sel.length) free(S.sel); } else if (S.sel.length > 1) attach(S.sel.slice(1), S.sel[0]); else toast('Pick two or more parts (Shift+click): the others are attached to the first one picked. Shift+J frees them.'); return; }
+  if (mod || e.altKey) return;
+  if (k === 'q') setTool('select'); else if (k === 'w' || k === 'g') setTool('translate'); else if (k === 'e' || k === 'r') setTool('rotate'); else if (k === 'x') setTool(S.tool === 'hide' ? 'translate' : 'hide');
+  else if (k === 'z') setClean(!$('#app').classList.contains('clean'));
   else if (k === 'f') frame(S.sel);
-  else if (k === 'h') { if (e.altKey) { S.hidden.clear(); applyVis(); renderTree(); toast('All parts shown.'); } else if (S.sel.length) setHidden(S.sel, true); }
-  else if (k === 'i') { if (S.sel.length) isolate(S.sel[0]); }
+  else if (k === 'u') pickUp();
+  else if (k === 'h') { if (S.sel.length) setHidden(S.sel, true); }
+  else if (k === 'i') { if (S.sel.length) isolate(S.sel, S.sel.length > 1 ? S.sel.length + ' parts' : nameOf(S.byId.get(S.sel[0]))); }
   else if (k === 'delete' || k === 'backspace') { if (S.sel.length) { e.preventDefault(); remove(S.sel); } }
-  else if (k === 'escape') { if (S.iso) isolate(S.iso); else select([]); }
+  else if (k === 'escape') { const om = ['#fileMenu', '#showMenu'].map((x) => $(x)).filter((m) => m.open); if (om.length) om.forEach((m) => (m.open = false)); else if (!$('#fly').hidden) closeFly(); else if (S.link) closeLink(); else if ($('#app').classList.contains('clean')) setClean(false); else if (S.iso) { S.iso = null; applyVis(); renderTree(); } else if (S.tool === 'hide') setTool('translate'); else select([]); }
 });
 
 /* ================= start ================= */
 (async function start() {
-  snapUI(); undoUI(); resize(); setTool('translate');
+  buildPalette(); applyShow(); snapUI(); undoUI(); resize(); setTool('translate');
   if (await fromMain()) return;
   let w = null; try { w = await IDB.get('ae:work'); } catch (e) {}
   if (w && Array.isArray(w.parts) && w.parts.length) await setData(w, 'Your last work is back. File → New empty model to start again.', true);
   else { index(); rebuild(); }
 })();
-window.__ae = { S, tc, pivot, get cam() { return cam; }, ctl, view, frame, select, setProj, rebuild, edit, moveParts };
+window.__ae = { S, tc, pivot, get cam() { return cam; }, ctl, view, frame, select, selectNode, setProj, rebuild, edit, moveParts, autoTree, sortFamilies, addPart, linkPick, openLink, doSnap, doPipe, thumbOf, portsOf };
 </script>
 </body>
 </html>
