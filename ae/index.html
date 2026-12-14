@@ -2724,10 +2724,15 @@ P2G.addTags = function (THREE, built, o) {
   });
   if (!items.length) return 0;
   // pack every tag into one texture sheet (one image in the file instead of one per tag)
-  const W = 2048, gap = 6; let x = 0, y = 0, rowH = 0;
-  items.forEach((t) => { const w = Math.min(t.cv.width, W - gap); if (x + w + gap > W) { x = 0; y += rowH + gap; rowH = 0; } t.ax = x; t.ay = y; x += w + gap; rowH = Math.max(rowH, t.cv.height); });
-  const atlas = mk(); atlas.width = W; atlas.height = Math.max(8, Math.pow(2, Math.ceil(Math.log2(y + rowH + gap))));
-  const ax = atlas.getContext('2d'); items.forEach((t) => ax.drawImage(t.cv, t.ax, t.ay));
+  // the sheet stays within 2048 x 2048 (phones cannot load taller images): tags shrink until they fit
+  const W = 2048, HMAX = 2048, gap = 6; let sc = 1, y = 0, rowH = 0;
+  for (let tries = 0; tries < 30; tries++) {
+    let x = 0; y = 0; rowH = 0;
+    items.forEach((t) => { t.dw = Math.min(Math.round(t.cv.width * sc), W - gap); t.dh = Math.round(t.cv.height * sc); if (x + t.dw + gap > W) { x = 0; y += rowH + gap; rowH = 0; } t.ax = x; t.ay = y; x += t.dw + gap; rowH = Math.max(rowH, t.dh); });
+    if (y + rowH + gap <= HMAX) break; sc *= 0.9;
+  }
+  const atlas = mk(); atlas.width = W; atlas.height = Math.min(HMAX, Math.max(8, Math.pow(2, Math.ceil(Math.log2(y + rowH + gap)))));
+  const ax = atlas.getContext('2d'); ax.imageSmoothingQuality = 'high'; items.forEach((t) => ax.drawImage(t.cv, t.ax, t.ay, t.dw, t.dh));
   const tex = srgb(new THREE.CanvasTexture(atlas)); tex.generateMipmaps = true;
   const tagMat = new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.85, roughness: 1, metalness: 0, alphaTest: 0.5 }); tagMat.name = 'labels';
   const AH = atlas.height;
@@ -2735,7 +2740,7 @@ P2G.addTags = function (THREE, built, o) {
     const w = h * t.cv.width / t.cv.height, g = new THREE.Group(); g.name = 'label: ' + t.text; g.userData.w = w;
     [0, Math.PI].forEach((ry, k) => {
       const geo = new THREE.PlaneGeometry(w, h), uv = geo.attributes.uv;
-      for (let i = 0; i < uv.count; i++) uv.setXY(i, (t.ax + uv.getX(i) * t.cv.width) / W, 1 - (t.ay + t.cv.height) / AH + uv.getY(i) * (t.cv.height / AH));
+      for (let i = 0; i < uv.count; i++) uv.setXY(i, (t.ax + uv.getX(i) * t.dw) / W, 1 - (t.ay + t.dh) / AH + uv.getY(i) * (t.dh / AH));
       const m = new THREE.Mesh(geo, tagMat); m.name = k ? 'label back' : 'label front'; m.rotation.y = ry; g.add(m);
     });
     return g;
