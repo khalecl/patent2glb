@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Economizer for steam boiler — US 3,910,236</title>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js"></script>
+<style>
+html,body{margin:0;height:100%;background:#1d232a;overflow:hidden;font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+model-viewer{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;background:#1d232a;--poster-color:#1d232a}
+#ar{position:absolute;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));background:#ff6a2a;color:#111;border:0;border-radius:24px;font-weight:700;padding:12px 18px;font-size:15px}
+#sw{position:fixed;left:14px;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;border:1px solid #3a4652;border-radius:24px;overflow:hidden;z-index:2}
+#sw button{font:inherit;border:0;background:#222a33cc;color:#e9edf1;padding:11px 14px}#sw button.on{background:#e9edf1;color:#111}
+#bar{position:fixed;left:0;top:0;height:3px;background:#ff6a2a;width:0;transition:width .2s;z-index:3}
+</style></head><body>
+<div id="bar"></div>
+<model-viewer id="mv" src="../../ar/eco/model.glb" ios-src="../../ar/eco/run.usdz" ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto"
+  camera-controls touch-action="none" autoplay animation-name="Running" shadow-intensity="1" exposure="1.05"
+  min-camera-orbit="auto auto 0.02m" max-camera-orbit="auto auto 4m" interaction-prompt="none" alt="Economizer for steam boiler — US 3,910,236">
+  <button slot="ar-button" id="ar">AR</button>
+</model-viewer>
+<div id="sw"><button id="r" class="on" type="button">Running</button><button id="e" type="button">Exploded</button></div>
+<script>
+const mv=document.getElementById('mv'),r=document.getElementById('r'),e=document.getElementById('e'),bar=document.getElementById('bar');
+function pick(run){mv.animationName=run?'Running':'Exploded view';mv.iosSrc='../../ar/eco/'+(run?'run':'explode')+'.usdz';r.classList.toggle('on',run);e.classList.toggle('on',!run);mv.play();}
+r.onclick=()=>pick(true);e.onclick=()=>pick(false);
+mv.addEventListener('progress',ev=>{const p=ev.detail.totalProgress;bar.style.width=(p*100)+'%';if(p>=1)setTimeout(()=>bar.style.opacity=0,300);});
+</script></body></html>

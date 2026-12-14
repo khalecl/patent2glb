@@ -73,7 +73,7 @@ ul.key i{flex:0 0 14px;height:14px;border-radius:50%;margin-top:3px;border:1px s
 </header>
 <nav class="days" id="days" aria-label="Course days"></nav>
 <main id="list"></main>
-<footer>Models are teaching models: sizes and layouts are illustrative, and each model names its sources. Full tool: <a href="../">khalecl.github.io/patent2glb</a>.</footer>
+<footer>Models are teaching models: sizes and layouts are illustrative, and each model names its sources.</footer>
 
 <section id="viewer" hidden aria-label="3D model">
   <div class="vtop"><button id="vBack" type="button" aria-label="Back to the course">‹ Back</button><div class="tt"><b id="vTitle"></b><small id="vWhere"></small></div></div>
@@ -111,8 +111,6 @@ const MODELS = {
   lp: { file: 'ladle-preheater.json', name: 'Ladle preheater with recuperator' },
   ca: { file: 'compressed-air.json', name: 'Compressed air system with leaks' },
   site: { file: 'plant-q-site.json', name: 'Plant Q site and energy meters' },
-  pm: { file: 'pumps-motors.json', name: 'Pumps, motors and a steam turbine' },
-  eco: { file: '../src/example.json', name: 'Boiler economizer (US 3,910,236)' },
   lfc: { file: 'ladle-caster.json', name: 'After the EAF: ladle furnace, degasser and caster' },
   sub: { file: 'plant-substation.json', name: 'Plant electrical system: grid, 33 kV, SVC, drives' }
 };
@@ -143,7 +141,6 @@ const COURSE = [
    { no: '2.2', title: 'Major energy-consuming equipment and systems', models: [
      m('eafd', 'power', 'The biggest load in the plant: transformer, cables, arms, electrodes and arcs.'),
      m('dri', '', 'The DR plant: reformer burners, gas compressors and fans.'),
-     m('pm', '', 'Pumps and motors: they run all over the plant, all the time.'),
      m('ca', 'supply', 'The compressor house: a utility that uses electricity everywhere.'),
      m('sub', 'bus', 'The 33 kV switchboard: one feeder for each big consumer.')] },
    { no: '2.3', title: 'Energy performance indicators (GJ/ton, CO2 emissions, energy intensity)', models: [
@@ -165,12 +162,10 @@ const COURSE = [
    { no: '3.2', title: 'Waste heat recovery systems', models: [
      m('whr', 'steam', 'The off-gas duct becomes a boiler; a steam accumulator evens out the furnace’s on–off pattern.'),
      m('lp', 'recup', 'A recuperator: hot flue gas preheats the burner air.'),
-     m('eafd', 'offgas', 'Today’s off-gas line, for comparison: the heat is cooled away.'),
-     m('eco', '', 'Optional extra: a feedwater economizer close up. Flue gas heats the boiler feedwater before it enters the boiler — the same idea as the economizer stage inside a waste heat boiler.')] },
+     m('eafd', 'offgas', 'Today’s off-gas line, for comparison: the heat is cooled away.')] },
    { no: '3.3', title: 'Cogeneration and energy reuse opportunities', models: [
      m('whr', 'steam', 'Recovered steam can feed a vacuum degasser, heating, or a steam turbine.'),
      m('whr', 'users', 'Using the steam well: a steam heater, two kinds of steam trap, and the condensate pumped back to the boiler.'),
-     m('pm', '', 'A steam turbine driving a load: how recovered steam can become shaft power.'),
      m('lfc', 'vtd', 'A big steam user in the melt shop: the vacuum degasser’s steam ejectors.')] },
    { no: '3.4', title: 'Furnace and process optimisation techniques', models: [
      m('whr', 'hotdri', 'Lever 1, charge temperature: hot DRI goes straight into the furnace.'),

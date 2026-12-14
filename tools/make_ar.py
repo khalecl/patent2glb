@@ -14,8 +14,7 @@ MV = 'https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.
 SIZE, LABELS = 0.6, 'full'
 # id -> example JSON (the steel-course set, plus pumps and motors)
 MODELS = {'eafd': 'eaf-detailed.json', 'eaf': 'eaf-operating-cycle.json', 'dri': 'dri-plant.json', 'whr': 'eaf-heat-recovery.json',
-          'lp': 'ladle-preheater.json', 'ca': 'compressed-air.json', 'site': 'plant-q-site.json', 'pm': 'pumps-motors.json',
-          'eco': '../src/example.json', 'lfc': 'ladle-caster.json', 'sub': 'plant-substation.json'}
+          'lp': 'ladle-preheater.json', 'ca': 'compressed-air.json', 'site': 'plant-q-site.json', 'lfc': 'ladle-caster.json', 'sub': 'plant-substation.json'}
 NM = os.path.join(ROOT, 'node_modules', 'three') + '/'
 # three r186 (USDZ exporter) is loaded by the page from jsDelivr; offline, point THREE186 at a local copy of the npm package
 N186 = os.environ.get('THREE186', '/home/claude/work/t186/node_modules/three') + '/'
@@ -44,8 +43,7 @@ ul.key i{{flex:0 0 14px;height:14px;border-radius:50%;margin-top:3px}}#msg{{colo
   autoplay animation-name="Exploded view" shadow-intensity="1" exposure="1.05" min-camera-orbit="auto auto 0.02m" max-camera-orbit="auto auto 4m" interaction-prompt="auto" alt="{t}">
   <button slot="ar-button" id="arBtn">View in your space (AR)</button>
 </model-viewer>
-<div class="bar"><button id="bExp" class="on" type="button">Exploded view</button><button id="bRun" type="button">Running</button><button id="bPause" type="button">Pause</button>
-<a class="btn" href="{PUBLIC}#ex={id}">Open in the full tool</a></div>
+<div class="bar"><button id="bExp" class="on" type="button">Exploded view</button><button id="bRun" type="button">Running</button><button id="bPause" type="button">Pause</button></div>
 <main>
 <p id="msg" role="status"></p>
 <p>{note}</p>
