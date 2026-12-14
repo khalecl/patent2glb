@@ -7,6 +7,7 @@ h1{font-size:22px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minm
 .qr{flex:0 0 120px;width:120px;height:120px}.qr svg{width:100%;height:100%}h2{font-size:16px;margin:0 0 6px}a{color:#0b62c4}@media print{.np{display:none}}</style></head><body><main>
 <h1>Models in AR — scan with an iPhone or Android camera</h1>
 <p class="np">All models by day and module: <a href="../course/">khalecl.github.io/patent2glb/course</a></p>
+<p class="np"><button id="saveAll" type="button" style="font:inherit;padding:10px 16px;border-radius:10px;border:0;background:#ff6a2a;color:#111;font-weight:600">Save all models on this phone</button> <span id="saveMsg"></span></p>
 <p class="np">Each code opens a page where the model can be turned and zoomed, then placed on a table with <b>View in your space</b>. Print this page to hand the codes out.</p>
 <div class="grid"><div class="card"><div class="qr" data-u="https://khalecl.github.io/patent2glb/ar/eafd"></div><div><h2>Electric arc furnace (EAF) — detailed: DRI-fed heat</h2>
 <p><a href="eafd/">khalecl.github.io/patent2glb/ar/eafd</a></p></div></div><div class="card"><div class="qr" data-u="https://khalecl.github.io/patent2glb/ar/eaf"></div><div><h2>Electric arc furnace (EAF) — tap-to-tap operating cycle</h2>
@@ -18,5 +19,11 @@ h1{font-size:22px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minm
 <p><a href="site/">khalecl.github.io/patent2glb/ar/site</a></p></div></div><div class="card"><div class="qr" data-u="https://khalecl.github.io/patent2glb/ar/lfc"></div><div><h2>After the EAF: twin ladle furnace, vacuum degasser and billet caster</h2>
 <p><a href="lfc/">khalecl.github.io/patent2glb/ar/lfc</a></p></div></div><div class="card"><div class="qr" data-u="https://khalecl.github.io/patent2glb/ar/sub"></div><div><h2>Plant electrical system: grid, 33 kV switchboard, SVC and variable-speed drives</h2>
 <p><a href="sub/">khalecl.github.io/patent2glb/ar/sub</a></p></div></div></div></main>
-<script>document.querySelectorAll('.qr').forEach(function(b){var q=qrcode(0,'M');q.addData(b.dataset.u);q.make();b.innerHTML=q.createSvgTag({cellSize:4,margin:1,scalable:true});});</script>
+<script>var V={"eafd": "aca892847b30df53", "eaf": "0b147a93823dc277", "dri": "364294578bf5c536", "whr": "56a70226fe8cee8d", "lp": "910e16d77e1c59e8", "ca": "8eb9ab5e4bed9480", "site": "65e95cfffa302d3f", "lfc": "5663709a05bc04fc", "sub": "182141f68a30b819"};if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+document.getElementById('saveAll').onclick=async function(){var m=document.getElementById('saveMsg'),ids=Object.keys(V),n=0;
+  try{await navigator.serviceWorker.ready;var c=await caches.open('p2g-ar-v1');
+  for(var i=0;i<ids.length;i++){m.textContent='Saving '+(i+1)+' of '+ids.length+'…';var u=new URL(ids[i]+'/model.glb?v='+V[ids[i]],location.href).href;
+    if(!(await c.match(u))){var r=await fetch(u);if(r.ok)await c.put(u,r);} await fetch(ids[i]+'/');n++;}
+  m.textContent='All '+n+' models are saved on this phone.';}catch(e){m.textContent='Could not save: '+e.message;}};
+document.querySelectorAll('.qr').forEach(function(b){var q=qrcode(0,'M');q.addData(b.dataset.u);q.make();b.innerHTML=q.createSvgTag({cellSize:4,margin:1,scalable:true});});</script>
 </body></html>
