@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assembly editor · Patent2GLB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Assembly editor: the same steel-night bench as Patent2GLB, laid out like a CAD workbench.
+   Left: the parts tree. Centre: the model, view cube and view bar. Right: properties of what is picked. */
+:root{color-scheme:dark;--bg:#0e1216;--pane:#13181d;--card:#1a2026;--line:#262e36;--ink:#e8ebee;--mute:#94a0ab;--stage:#161b20;--gas:#ff6a1a;--water:#1e9bff;--bad:#ff5a36;--field:#0f1316;--r:8px}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Barlow,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:600;margin:0;line-height:1.1}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:32px;padding:4px 11px;border-radius:7px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;white-space:nowrap}
+button:hover{border-color:#3a4652}
+button.go{background:var(--gas);border-color:var(--gas);color:#1b0d04}
+button.go:hover{filter:brightness(1.08)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,.row:focus-visible{outline:2px solid var(--water);outline-offset:1px}
+input,select,textarea{background:var(--field);border:1px solid var(--line);border-radius:6px;padding:4px 7px;min-height:30px;width:100%}
+input[type=checkbox]{width:16px;height:16px;min-height:0;accent-color:var(--gas)}
+input[type=color]{padding:2px;width:44px;height:30px}
+input[type=range]{accent-color:var(--gas);padding:0;border:0;background:none}
+.mute{color:var(--mute)}
+.app{height:100%;display:grid;grid-template-rows:52px 1fr}
+/* top bar */
+.top{display:flex;align-items:center;gap:14px;padding:0 12px;border-bottom:1px solid var(--line);background:var(--pane)}
+.brand{display:flex;align-items:baseline;gap:8px;text-decoration:none;color:var(--ink)}
+.brand b{font:600 17px "Barlow Semi Condensed",sans-serif;color:var(--mute)}.brand b:hover{color:var(--ink)}
+.brand h1{font-size:19px}
+.brand i{font-style:normal;color:#3a4652}
+.tools{display:flex;align-items:center;gap:8px;margin-left:12px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:transparent;min-width:58px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--gas);color:#1b0d04}
+.ic{min-width:34px;padding:4px 8px;font-size:16px}
+.chk{display:inline-flex;align-items:center;gap:6px;font-weight:600;cursor:pointer;user-select:none;padding:0 4px}
+.spacer{flex:1}
+.menu{position:relative}
+.menu summary{list-style:none;min-height:32px;padding:5px 12px;border:1px solid var(--line);border-radius:7px;background:var(--card);cursor:pointer;font-weight:600}
+.menu summary::-webkit-details-marker{display:none}
+.menu summary::after{content:" ▾";color:var(--mute)}
+.pop{position:absolute;right:0;top:calc(100% + 6px);z-index:30;width:300px;max-height:min(72vh,620px);overflow:auto;background:var(--pane);border:1px solid var(--line);border-radius:10px;box-shadow:0 18px 40px rgba(0,0,0,.45);padding:6px;display:flex;flex-direction:column}
+.pop button{border:0;background:transparent;text-align:left;font-weight:500;padding:7px 10px}
+.pop button:hover{background:var(--card)}
+.pop .sub{font-size:12px;color:var(--mute);padding:8px 10px 2px;text-transform:uppercase;letter-spacing:.06em}
+.pop hr{border:0;border-top:1px solid var(--line);margin:5px 4px}
+/* workbench */
+.wb{display:grid;grid-template-columns:280px 1fr 350px;min-height:0}
+.pane{background:var(--pane);overflow:auto;min-height:0;display:flex;flex-direction:column}
+.pane.left{border-right:1px solid var(--line)}
+.pane.right{border-left:1px solid var(--line)}
+.ph{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:12px 12px 8px}
+.ph h2{font-size:18px}
+.find{margin:0 12px 8px;width:auto}
+.tree{flex:1;padding:0 6px 10px;outline:none}
+.row{display:flex;align-items:center;gap:4px;height:30px;padding-right:4px;border-radius:6px;cursor:pointer;user-select:none;position:relative}
+.row:hover{background:var(--card)}
+.row.sel{background:rgba(255,106,26,.16);box-shadow:inset 2px 0 0 var(--gas)}
+.row.off .nm{opacity:.42}
+.row.drop{outline:1px dashed var(--gas)}
+.tw{width:20px;height:20px;flex:none;display:grid;place-items:center;color:var(--mute);border:0;background:none;min-height:0;padding:0;font-size:11px}
+.tw.leaf{visibility:hidden}
+.nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{font-size:11.5px;color:var(--mute);flex:none;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ref{font-size:11px;font-weight:600;color:#1b0d04;background:#ffcf66;border-radius:4px;padding:0 4px;flex:none}
+.rb{border:0;background:none;min-height:0;padding:2px 4px;color:var(--mute);opacity:0;font-size:13px}
+.row:hover .rb,.rb.on{opacity:1}.rb.on{color:var(--gas)}
+.rb:hover{color:var(--ink)}
+.tree .none{padding:10px 8px;color:var(--mute)}
+.hint{font-size:12px;color:var(--mute);margin:0;padding:8px 12px 12px;border-top:1px solid var(--line)}
+/* stage */
+.stage{position:relative;background:var(--stage);overflow:hidden;min-height:0}
+.stage>canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+.cube{position:absolute;top:10px;right:10px;width:104px;height:104px;cursor:pointer;z-index:4}
+.cube canvas{width:104px!important;height:104px!important;display:block}
+.vbar{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:2px;padding:4px;background:rgba(14,18,22,.86);border:1px solid var(--line);border-radius:10px;z-index:4;backdrop-filter:blur(6px);max-width:calc(100% - 24px);overflow-x:auto}
+.vbar button{border:0;background:transparent;min-height:30px;padding:3px 9px;font-weight:500}
+.vbar button:hover{background:var(--card)}
+.vbar button.on{color:var(--gas)}
+.vbar i{width:1px;background:var(--line);margin:4px 3px;flex:none}
+.anim{position:absolute;left:12px;bottom:12px;z-index:4}
+.anim select{background:rgba(14,18,22,.86);width:auto;min-height:38px;border-radius:9px}
+.modeTag{position:absolute;left:12px;top:10px;z-index:4;font-size:12px;color:var(--mute);background:rgba(14,18,22,.7);padding:3px 8px;border-radius:6px;pointer-events:none}
+.iso{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:8px;background:rgba(14,18,22,.9);border:1px solid var(--gas);border-radius:9px;padding:4px 6px 4px 12px}
+.empty{position:absolute;inset:0;display:grid;place-items:center;padding:24px;z-index:3;pointer-events:none}
+.empty>div{pointer-events:auto;max-width:520px;display:flex;flex-direction:column;gap:12px;background:rgba(19,24,29,.94);border:1px dashed #3a4652;border-radius:14px;padding:24px}
+.empty h2{font-size:24px}.empty p{margin:0;color:#b9c3cc}
+.empty .acts{display:flex;flex-wrap:wrap;gap:8px}
+.toast{position:absolute;left:50%;bottom:66px;transform:translateX(-50%);z-index:6;background:#20272e;border:1px solid var(--line);border-radius:9px;padding:7px 14px;max-width:min(640px,90%);box-shadow:0 10px 30px rgba(0,0,0,.4);opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}.toast.bad{border-color:var(--bad)}
+/* properties */
+.props{padding:4px 0 20px}
+.crumb{display:flex;flex-wrap:wrap;gap:2px 4px;padding:0 14px;font-size:12px;color:var(--mute)}
+.crumb button{border:0;background:none;padding:0;min-height:0;color:var(--water);font-weight:500}
+.crumb span{opacity:.6}
+.title{padding:4px 14px 2px;font:600 21px "Barlow Semi Condensed",sans-serif;overflow-wrap:anywhere}
+.sub2{padding:0 14px 6px;color:var(--mute);font-size:12.5px}
+.acts{display:flex;flex-wrap:wrap;gap:6px;padding:6px 14px 10px}
+.acts button{min-height:30px;padding:3px 10px;font-weight:500}
+details.sec{border-top:1px solid var(--line)}
+details.sec>summary{list-style:none;cursor:pointer;padding:10px 14px;font:600 15px "Barlow Semi Condensed",sans-serif;display:flex;justify-content:space-between;align-items:center}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::after{content:"▸";color:var(--mute);transition:transform .15s}
+details.sec[open]>summary::after{transform:rotate(90deg)}
+.fs{padding:0 14px 12px;display:flex;flex-direction:column;gap:8px}
+.f{display:grid;grid-template-columns:78px 1fr;align-items:center;gap:8px}
+.f>span{color:var(--mute);font-size:12.5px}
+.xyz{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.xyz label{position:relative}
+.xyz label b{position:absolute;left:7px;top:50%;transform:translateY(-50%);font-size:11px;pointer-events:none}
+.xyz label:nth-child(1) b{color:#ff6b6b}.xyz label:nth-child(2) b{color:#7bd88f}.xyz label:nth-child(3) b{color:#6aa8ff}
+.xyz input{padding-left:18px;padding-right:3px;font-size:13px;font-variant-numeric:tabular-nums}
+.sizes{display:flex;flex-wrap:wrap;gap:5px}.sizes input{width:68px}
+.sizes button{min-height:30px;padding:2px 9px}
+.about summary{cursor:pointer;color:var(--water);font-size:12.5px;padding:2px 0}.about .doc{margin-top:6px}
+.doc{font-size:12px;color:var(--mute);background:var(--card);border-radius:6px;padding:7px 9px;margin:0}
+.inline{display:flex;gap:6px;align-items:center}
+textarea{min-height:180px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+.keys{padding:4px 14px 0;display:grid;grid-template-columns:minmax(0,130px) 1fr;gap:5px 10px;font-size:12.5px}
+.keys kbd{font:600 11.5px ui-monospace,monospace;background:var(--card);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;white-space:nowrap;justify-self:start}
+.keys span{color:var(--mute)}
+.stat{display:flex;gap:16px;padding:6px 14px 10px}.stat div{display:flex;flex-direction:column}.stat b{font:600 22px "Barlow Semi Condensed",sans-serif}.stat span{font-size:12px;color:var(--mute)}
+.tabs{display:none}
+/* narrow screens: model on top, panels below with tabs */
+@media (max-width:900px){
+  body{overflow:auto}
+  .app{height:auto;min-height:100%;grid-template-rows:auto auto}
+  .top{flex-wrap:wrap;padding:8px 10px;gap:8px}
+  .tools{margin-left:0}
+  .wb{grid-template-columns:1fr;grid-template-rows:58vh auto auto}
+  .stage{order:-1}
+  .tabs{display:flex;gap:6px;padding:8px 10px;background:var(--pane);border-bottom:1px solid var(--line)}
+  .tabs button{flex:1}.tabs button.on{border-color:var(--gas);color:var(--gas)}
+  .pane{border:0!important;max-height:none}
+  .pane[data-tab]:not(.on){display:none}
+  button,input,select{min-height:38px}
+  .row{height:38px}
+  .rb{opacity:1}
+  .cube{width:84px;height:84px}.cube canvas{width:84px!important;height:84px!important}
+  .vbar{bottom:8px}.anim{bottom:58px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <a class="brand" href="../" title="Back to Patent2GLB"><b>Patent2GLB</b><i>/</i><h1>Assembly editor</h1></a>
+    <div class="tools">
+      <div class="seg" role="group" aria-label="Tool">
+        <button type="button" data-tool="select" title="Select only (Q)">Select</button><button type="button" data-tool="translate" class="on" title="Move (W)">Move</button><button type="button" data-tool="rotate" title="Turn (E)">Turn</button>
+      </div>
+      <label class="chk" title="Move in 0.05 m steps, turn in 15° steps"><input type="checkbox" id="snapOn" checked> Snap</label>
+      <button type="button" class="ic" id="undo" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button><button type="button" class="ic" id="redo" title="Redo (Ctrl+Y)" aria-label="Redo">↷</button>
+    </div>
+    <div class="spacer"></div>
+    <details class="menu" id="fileMenu"><summary>File</summary>
+      <div class="pop">
+        <button type="button" data-act="open">Open a parts JSON or .glb…</button>
+        <button type="button" data-act="add">Add a model beside this one…</button>
+        <div class="sub">Examples — added beside your model</div>
+        <div id="exList" style="display:flex;flex-direction:column"></div>
+        <hr>
+        <button type="button" data-act="json">Save parts JSON</button>
+        <button type="button" data-act="glb">Download .glb</button>
+        <hr>
+        <button type="button" data-act="new">New empty model</button>
+      </div>
+    </details>
+    <button type="button" class="go" id="sendBack" title="Open this design in the main Patent2GLB page (AI reader, look &amp; flows, AR files)">Send to Patent2GLB</button>
+  </header>
+  <main class="wb">
+    <div class="tabs" role="tablist"><button type="button" data-tabbtn="parts" class="on">Parts</button><button type="button" data-tabbtn="props">Properties</button></div>
+    <aside class="pane left on" data-tab="parts" aria-label="Parts">
+      <div class="ph"><h2>Parts</h2><span class="mute" id="count"></span></div>
+      <input class="find" id="find" type="search" placeholder="Find a part" aria-label="Find a part">
+      <div class="tree" id="tree" role="tree" tabindex="-1"></div>
+      <p class="hint">Drag a part onto another to put it inside (they then move together). Drop it on the empty space below to take it out.</p>
+    </aside>
+    <section class="stage" id="stage" aria-label="3D view">
+      <div class="modeTag" id="modeTag">Perspective</div>
+      <div class="cube" id="cube" title="Click a face to look from that side"></div>
+      <div class="iso" id="isoBar" hidden><span id="isoTxt">Showing one part</span><button type="button" id="isoExit">Show all (Esc)</button></div>
+      <div class="anim"><select id="clip" aria-label="Play an animation"><option value="">▶ Animation: off</option></select></div>
+      <div class="vbar" role="toolbar" aria-label="Views">
+        <button type="button" data-view="front" title="Front (1)">Front</button><button type="button" data-view="back" title="Back (Ctrl+1)">Back</button><button type="button" data-view="left" title="Left (Ctrl+3)">Left</button><button type="button" data-view="right" title="Right (3)">Right</button><button type="button" data-view="top" title="Top (7)">Top</button><button type="button" data-view="bottom" title="Bottom (Ctrl+7)">Bottom</button><button type="button" data-view="iso" title="Isometric (0)">3D</button>
+        <i></i><button type="button" id="proj" title="Flat (orthographic) or perspective (5)">Flat</button><button type="button" id="frame" title="Frame the picked parts, or all (F)">Frame</button>
+      </div>
+      <div class="empty" id="empty" hidden><div>
+        <h2>Empty model</h2>
+        <p>Make a design in Patent2GLB with the AI reader and press <b>Assembly editor</b> there, or start here from a file or an example.</p>
+        <div class="acts" style="padding:0"><button type="button" class="go" data-act="open">Open a file…</button><button type="button" id="emptyEx">Add an example</button><a href="../" style="align-self:center;color:var(--water)">Go to Patent2GLB</a></div>
+      </div></div>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </section>
+    <aside class="pane right" data-tab="props" aria-label="Properties"><div class="props" id="props"></div></aside>
+  </main>
+</div>
+<input type="file" id="fileIn" hidden accept=".json,.glb,application/json,model/gltf-binary">
+<script type="application/json" id="types-doc">/*TYPESDOC*/</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/TransformControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/exporters/GLTFExporter.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
+<script>/*MODEL*/</script>
+<script>
+'use strict';
+/* ================= helpers ================= */
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const DEG = Math.PI / 180, num = (x, d) => (x !== '' && x !== null && x !== undefined && Number.isFinite(+x) ? +x : d);
+const V = (a) => new THREE.Vector3(num(a && a[0], 0), num(a && a[1], 0), num(a && a[2], 0));
+const r4 = (v) => [v.x, v.y, v.z].map((x) => { const y = +x.toFixed(4); return Object.is(y, -0) ? 0 : y; });
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const el = (tag, props, kids) => { const e = document.createElement(tag); if (props) for (const k in props) { if (k === 'class') e.className = props[k]; else if (k === 'text') e.textContent = props[k]; else if (k.startsWith('on')) e.addEventListener(k.slice(2), props[k]); else if (k in e && typeof props[k] !== 'string') e[k] = props[k]; else e.setAttribute(k, props[k]); } (kids || []).forEach((c) => c && e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c)); return e; };
+const TYPES_DOC = (() => { const m = {}; try { String(JSON.parse($('#types-doc').textContent) || '').split('\n').forEach((l) => { const x = l.match(/^- ([a-z_0-9]+):\s*(.*)$/); if (x) m[x[1]] = x[2]; }); } catch (e) {} return m; })();
+const CLIP_NAMES = { Exploded: 'Exploded view', FlueGas: 'Running (flows, rotors)', ValveTurn: 'Moving parts', Operation: 'Operating sequence' };
+let toastT = 0;
+function toast(t, bad) { const e = $('#toast'); e.textContent = t; e.classList.toggle('bad', !!bad); e.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('show'), bad ? 6000 : 3600); }
+
+/* small key-value store shared with the main page (same site) */
+const IDB = {
+  p: null,
+  open() { return this.p || (this.p = new Promise((res, rej) => { const r = indexedDB.open('patent2glb', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); })); },
+  async get(k) { const db = await this.open(); return new Promise((res, rej) => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); },
+  async set(k, v) { const db = await this.open(); return new Promise((res, rej) => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = () => res(); t.onerror = () => rej(t.error); }); }
+};
+window.name = 'p2g-ae';
+
+/* ================= state ================= */
+const S = { data: emptyData(), sel: [], hidden: new Set(), iso: null, undo: [], redo: [], open: new Set(), built: null, byId: new Map(), kids: new Map(), tool: 'translate', playing: false };
+function emptyData() { return { meta: { title: 'New model', units: 'm' }, parts: [], flows: {} }; }
+function index() {
+  S.byId = new Map(S.data.parts.map((p) => [p.id, p])); S.kids = new Map();
+  S.data.parts.forEach((p) => { const pa = parentOf(p); if (pa) { if (!S.kids.has(pa)) S.kids.set(pa, []); S.kids.get(pa).push(p.id); } });
+}
+const parentOf = (p) => { const a = p && p.params && p.params.parent; return a && S.byId.has(a) && a !== p.id ? a : null; };
+const kidsOf = (id) => S.kids.get(id) || [];
+function subtree(id, out = []) { out.push(id); kidsOf(id).forEach((k) => { if (!out.includes(k)) subtree(k, out); }); return out; }
+function ancestors(id) { const out = []; let a = parentOf(S.byId.get(id)), g = 0; while (a && g++ < 60 && !out.includes(a)) { out.push(a); a = parentOf(S.byId.get(a)); } return out; }
+const topOnly = (ids) => ids.filter((id) => !ancestors(id).some((a) => ids.includes(a)));
+const nameOf = (p) => (p ? p.label || p.type.replace(/_/g, ' ') : '');
+const routed = (p) => p.type === 'pipe' && p.params && (p.params.from || p.params.to);
+
+/* undo / redo: snapshots of the parts JSON (imported .glb assets are kept aside, they never change) */
+const snap = () => JSON.stringify(S.data, (k, v) => (k === 'assets' ? undefined : v));
+function pushUndo() { S.undo.push(snap()); if (S.undo.length > 100) S.undo.shift(); S.redo.length = 0; undoUI(); }
+function restore(js) { const a = S.data.assets; S.data = JSON.parse(js); if (a) S.data.assets = a; index(); S.sel = S.sel.filter((id) => S.byId.has(id)); rebuild(); save(); }
+function doUndo() { if (!S.undo.length) return toast('Nothing to undo.'); S.redo.push(snap()); restore(S.undo.pop()); undoUI(); toast('Undone.'); }
+function doRedo() { if (!S.redo.length) return toast('Nothing to redo.'); S.undo.push(snap()); restore(S.redo.pop()); undoUI(); toast('Redone.'); }
+function undoUI() { $('#undo').disabled = !S.undo.length; $('#redo').disabled = !S.redo.length; }
+let saveT = 0;
+function save() { clearTimeout(saveT); saveT = setTimeout(() => IDB.set('ae:work', S.data).catch(() => {}), 400); }
+/* every edit: snapshot, change, rebuild */
+function edit(fn, msg) { pushUndo(); fn(); index(); rebuild(); save(); if (msg) toast(msg); }
+
+/* ================= 3D ================= */
+const stage = $('#stage');
+const R = new THREE.WebGLRenderer({ antialias: true }); R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.outputEncoding = THREE.sRGBEncoding; R.toneMapping = THREE.ACESFilmicToneMapping;
+R.domElement.tabIndex = 0; stage.prepend(R.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x161b20);
+scene.environment = new THREE.PMREMGenerator(R).fromScene(new THREE.RoomEnvironment(), 0.04).texture;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x2a3440, 0.55)); { const d = new THREE.DirectionalLight(0xffffff, 1); d.position.set(5, 9, 7); scene.add(d); }
+let grid = new THREE.GridHelper(40, 40, 0x3c4752, 0x222930); scene.add(grid);
+function fitGrid(root) {   // grid of 1 m squares (10 m on big sites), a little bigger than the model
+  const bb = root ? new THREE.Box3().setFromObject(root) : new THREE.Box3(), sz = bb.isEmpty() ? 0 : Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z, Math.abs(bb.min.x) * 2, Math.abs(bb.max.x) * 2, Math.abs(bb.min.z) * 2, Math.abs(bb.max.z) * 2);
+  const size = Math.min(4000, Math.max(40, Math.ceil((sz * 1.4) / 10) * 10)), div = size <= 200 ? size : size / 10;
+  if (grid.userData.size === size) return; scene.remove(grid); grid.geometry.dispose(); grid = new THREE.GridHelper(size, div, 0x3c4752, 0x222930); grid.userData.size = size; scene.add(grid);
+}
+const camP = new THREE.PerspectiveCamera(40, 1, 0.02, 3000); camP.position.set(7, 5, 10);
+const camO = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 6000); const ORTHO_BACK = 1500; let orthoH = 5;
+let cam = camP;
+const ctl = new THREE.OrbitControls(cam, R.domElement); ctl.enableDamping = true; ctl.dampingFactor = 0.12; ctl.screenSpacePanning = true;
+const tc = new THREE.TransformControls(cam, R.domElement); tc.setSize(0.85); scene.add(tc);
+const pivot = new THREE.Object3D(); scene.add(pivot);
+const helpers = new THREE.Group(); scene.add(helpers);
+let mixer = null; const clock = new THREE.Clock();
+const halfTan = () => Math.tan((camP.fov * DEG) / 2);
+function resize() {
+  const w = stage.clientWidth, h = Math.max(1, stage.clientHeight); R.setSize(w, h, false);
+  camP.aspect = w / h; camP.updateProjectionMatrix();
+  camO.left = -orthoH * camP.aspect; camO.right = orthoH * camP.aspect; camO.top = orthoH; camO.bottom = -orthoH; camO.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(stage);
+/* "distance": how far a perspective camera would be — kept the same when switching to flat views */
+const curDist = () => (cam === camP ? cam.position.distanceTo(ctl.target) : orthoH / camO.zoom / halfTan());
+function setProj(flat) {
+  if (flat === (cam === camO)) return;
+  const tg = ctl.target, dir = cam.position.clone().sub(tg).normalize(), d = curDist();
+  if (flat) { orthoH = Math.max(0.2, d * halfTan()); camO.zoom = 1; camO.position.copy(tg).addScaledVector(dir, ORTHO_BACK); cam = camO; }
+  else { camP.position.copy(tg).addScaledVector(dir, d); cam = camP; }
+  ctl.object = cam; tc.camera = cam; resize(); cam.lookAt(tg); ctl.update();
+  $('#proj').textContent = flat ? 'Perspective' : 'Flat'; $('#modeTag').textContent = flat ? 'Flat view' : 'Perspective';
+}
+function placeCam(tg, dir, d) {
+  if (cam === camP) cam.position.copy(tg).addScaledVector(dir, d);
+  else { cam.position.copy(tg).addScaledVector(dir, ORTHO_BACK); camO.zoom = orthoH / Math.max(1e-3, d * halfTan()); camO.updateProjectionMatrix(); }
+  ctl.target.copy(tg); cam.lookAt(tg);
+}
+/* smooth camera moves */
+let TW = null;
+function flyTo(o) {
+  const t0 = ctl.target.clone(), dir0 = cam.position.clone().sub(t0).normalize(), d0 = curDist();
+  const t1 = o.target || t0, dir1 = (o.dir || dir0).clone().normalize(), d1 = o.dist || d0;
+  if (o.flat === false) setProj(false);
+  const q = new THREE.Quaternion().setFromUnitVectors(dir0, dir1), I = new THREE.Quaternion();
+  TW = { t: 0, step(dt) {
+    this.t = Math.min(1, this.t + dt / 0.38); const e = 1 - Math.pow(1 - this.t, 3);
+    placeCam(t0.clone().lerp(t1, e), dir0.clone().applyQuaternion(I.clone().slerp(q, e)), d0 + (d1 - d0) * e);
+    if (this.t >= 1) { TW = null; if (o.flat === true) setProj(true); }
+  } };
+}
+const VIEWS = { front: [0, 0, 1], back: [0, 0, -1], right: [1, 0, 0], left: [-1, 0, 0], top: [0, 1, 1e-4], bottom: [0, -1, 1e-4], iso: [1, 0.8, 1] };
+function view(name) { flyTo({ dir: V(VIEWS[name]), flat: name !== 'iso' }); $$('[data-view]').forEach((b) => b.classList.toggle('on', b.dataset.view === name)); }
+function boxOf(ids) {
+  const bb = new THREE.Box3(); if (!S.built) return bb;
+  ids.forEach((id) => { const it = S.built.info[id]; if (it) { it.g.updateMatrixWorld(true); bb.expandByObject(it.g); } }); return bb;
+}
+function frame(ids) {
+  let bb = ids && ids.length ? boxOf(ids) : (S.built ? new THREE.Box3().setFromObject(S.built.root) : new THREE.Box3());
+  if (bb.isEmpty()) bb = new THREE.Box3(new THREE.Vector3(-2, 0, -2), new THREE.Vector3(2, 2, 2));
+  const c = bb.getCenter(new THREE.Vector3()), r = Math.max(0.15, bb.getSize(new THREE.Vector3()).length() / 2);
+  flyTo({ target: c, dist: (r / Math.sin((camP.fov * DEG) / 2)) * 1.08 });
+}
+
+/* view cube */
+const cubeR = new THREE.WebGLRenderer({ antialias: true, alpha: true }); cubeR.setPixelRatio(Math.min(devicePixelRatio, 2)); cubeR.setSize(104, 104); $('#cube').appendChild(cubeR.domElement);
+const cubeS = new THREE.Scene(), cubeCam = new THREE.OrthographicCamera(-1.55, 1.55, 1.55, -1.55, 0.1, 20);
+const CUBE_FACES = [['Right', 'right'], ['Left', 'left'], ['Top', 'top'], ['Bottom', 'bottom'], ['Front', 'front'], ['Back', 'back']];
+const cubeMats = CUBE_FACES.map(([t]) => {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+  g.fillStyle = '#26303a'; g.fillRect(0, 0, 128, 128); g.strokeStyle = '#4a5866'; g.lineWidth = 6; g.strokeRect(3, 3, 122, 122);
+  g.fillStyle = '#e8ebee'; g.font = '600 30px Barlow, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t.toUpperCase(), 64, 66);
+  const tx = new THREE.CanvasTexture(c); tx.encoding = THREE.sRGBEncoding; tx.anisotropy = 4; return new THREE.MeshBasicMaterial({ map: tx });
+});
+const cubeM = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.6, 1.6), cubeMats); cubeS.add(cubeM);
+cubeS.add(new THREE.LineSegments(new THREE.EdgesGeometry(cubeM.geometry), new THREE.LineBasicMaterial({ color: 0x7d8b98 })));
+{ const ax = [[0xff6b6b, [1, 0, 0]], [0x7bd88f, [0, 1, 0]], [0x6aa8ff, [0, 0, 1]]]; ax.forEach(([c, d]) => { const v = V(d); cubeS.add(new THREE.ArrowHelper(v, V([-0.8, -0.8, -0.8]).addScaledVector(v, 0), 1.25, c, 0.2, 0.12)); }); }
+let cubeHover = -1;
+function cubePick(e) { const r = cubeR.domElement.getBoundingClientRect(), m = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), rc = new THREE.Raycaster(); rc.setFromCamera(m, cubeCam); const h = rc.intersectObject(cubeM)[0]; return h ? h.face.materialIndex : -1; }
+cubeR.domElement.addEventListener('pointermove', (e) => { const i = cubePick(e); if (i === cubeHover) return; if (cubeHover >= 0) cubeMats[cubeHover].color.set(0xffffff); cubeHover = i; if (i >= 0) cubeMats[i].color.set(0xffb37a); });
+cubeR.domElement.addEventListener('pointerleave', () => { if (cubeHover >= 0) cubeMats[cubeHover].color.set(0xffffff); cubeHover = -1; });
+cubeR.domElement.addEventListener('click', (e) => { const i = cubePick(e); if (i >= 0) view(CUBE_FACES[i][1]); });
+function renderCube() { const d = cam.position.clone().sub(ctl.target).normalize(); cubeCam.position.copy(d).multiplyScalar(5); cubeCam.up.set(0, 1, 0); cubeCam.lookAt(0, 0, 0); cubeR.render(cubeS, cubeCam); }
+
+/* ================= build ================= */
+P2G.assetCache = P2G.assetCache || {};
+function parseGLB(buf) { return new Promise((res, rej) => new THREE.GLTFLoader().parse(buf, '', (g) => res({ scene: g.scene, animations: g.animations || [] }), rej)); }
+const dataURLBuf = (u) => { const b = atob(u.slice(u.indexOf(',') + 1)), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a.buffer; };
+async function loadAssets() { const c = (P2G.assetCache[THREE.REVISION] = P2G.assetCache[THREE.REVISION] || {}); for (const k of Object.keys(S.data.assets || {})) if (!c[k]) c[k] = await parseGLB(dataURLBuf(S.data.assets[k])); }
+function dispose(root) { root.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); }
+let owner = new Map();                     // mesh -> part id in the parts JSON
+function resolveId(id) { let g = 0; while (id && !S.byId.has(id) && g++ < 60) id = S.built && S.built.info[id] && S.built.info[id].parentId; return id && S.byId.has(id) ? id : null; }
+function rebuild() {
+  stopClip(true);
+  if (S.built) { scene.remove(S.built.root); dispose(S.built.root); }
+  let r = null;
+  try { r = P2G.build(THREE, S.data); } catch (e) { toast('Could not build the model: ' + e.message, true); }
+  S.built = r; owner = new Map();
+  if (r) {
+    scene.add(r.root); r.root.updateMatrixWorld(true); fitGrid(r.root);
+    r.root.traverse((o) => { if (!o.isMesh && !o.isLine && !o.isPoints) return; let a = o; while (a && !(a.userData && a.userData.id)) a = a.parent; owner.set(o, a ? resolveId(a.userData.id) : null); });
+    const sel = $('#clip'), cur = sel.value; sel.innerHTML = '<option value="">▶ Animation: off</option>';
+    r.clips.forEach((c) => sel.appendChild(el('option', { value: c.name, text: '▶ ' + (CLIP_NAMES[c.name] || c.name) }))); sel.value = '';
+    void cur;
+  }
+  applyVis(); renderTree(); renderProps(); syncGizmo();
+  const n = S.data.parts.length; $('#count').textContent = n ? n + ' part' + (n > 1 ? 's' : '') : '';
+  $('#empty').hidden = n > 0;
+}
+/* hide / isolate (editor view only — not saved in the model) */
+const hiddenEff = (id) => S.hidden.has(id) || ancestors(id).some((a) => S.hidden.has(a));
+const inIso = (id) => !S.iso || id === S.iso || ancestors(id).includes(S.iso);
+function applyVis() {
+  owner.forEach((id, o) => { o.visible = id ? !hiddenEff(id) && inIso(id) : !S.iso; });
+  $('#isoBar').hidden = !S.iso; if (S.iso) $('#isoTxt').textContent = 'Showing only: ' + nameOf(S.byId.get(S.iso));
+}
+function setHidden(ids, on) { ids.forEach((id) => (on ? S.hidden.add(id) : S.hidden.delete(id))); applyVis(); renderTree(); }
+function isolate(id) { S.iso = S.iso === id ? null : id; applyVis(); renderTree(); if (S.iso) frame([id]); }
+
+/* ================= selection ================= */
+function select(ids, add) {
+  ids = (ids || []).filter((id) => S.byId.has(id));
+  if (add) { const all = ids.every((id) => S.sel.includes(id)); S.sel = all ? S.sel.filter((id) => !ids.includes(id)) : [...new Set(S.sel.concat(ids))]; } else S.sel = ids;
+  S.sel.forEach((id) => ancestors(id).forEach((a) => S.open.add(a)));
+  renderTree(true); renderProps(); syncGizmo();
+}
+function syncHelpers() {
+  while (helpers.children.length > S.sel.length) { const h = helpers.children.pop(); helpers.remove(h); }
+  S.sel.forEach((id, i) => {
+    let h = helpers.children[i]; if (!h) { h = new THREE.Box3Helper(new THREE.Box3(), new THREE.Color(0xff6a1a)); h.material.depthTest = false; h.material.transparent = true; h.renderOrder = 10; helpers.add(h); }
+    const it = S.built && S.built.info[id]; h.visible = !!it; if (it) h.box.setFromObject(it.g);
+  });
+}
+function syncGizmo() {
+  const ids = topOnly(S.sel).filter((id) => S.built && S.built.info[id]);
+  if (S.tool === 'select' || !ids.length || S.playing) { tc.detach(); return; }
+  const bb = boxOf(ids);
+  if (ids.length === 1) { const g = S.built.info[ids[0]].g; g.getWorldPosition(pivot.position); if (routed(S.byId.get(ids[0])) || S.byId.get(ids[0]).params && S.byId.get(ids[0]).params.points) bb.getCenter(pivot.position); }
+  else bb.getCenter(pivot.position);
+  pivot.quaternion.identity(); pivot.scale.set(1, 1, 1); pivot.updateMatrixWorld(true);
+  tc.setMode(S.tool); tc.attach(pivot);
+}
+function setTool(t) { S.tool = t; $$('[data-tool]').forEach((b) => b.classList.toggle('on', b.dataset.tool === t)); syncGizmo(); }
+function snapUI() { const on = $('#snapOn').checked; tc.setTranslationSnap(on ? 0.05 : null); tc.setRotationSnap(on ? 15 * DEG : null); }
+
+/* dragging the gizmo: the picked parts (and every part inside them) follow the pivot */
+let drag = null;
+tc.addEventListener('dragging-changed', (e) => {
+  ctl.enabled = !e.value;
+  if (e.value) {
+    const ids = topOnly(S.sel).filter((id) => S.built.info[id]);
+    drag = { P0: pivot.matrixWorld.clone(), items: ids.map((id) => { const g = S.built.info[id].g; g.updateMatrixWorld(true); return { id, g, M0: g.matrixWorld.clone() }; }) };
+  } else if (drag) {
+    const D = pivot.matrixWorld.clone().multiply(drag.P0.clone().invert()), ids = drag.items.map((x) => x.id); drag = null;
+    if (isIdentity(D)) return;
+    const skip = ids.filter((id) => routed(S.byId.get(id)));
+    edit(() => moveParts(ids, D), skip.length ? 'Pipes routed between two parts follow their ends — move the parts instead.' : null);
+  }
+});
+tc.addEventListener('objectChange', () => {
+  if (!drag) return; pivot.updateMatrixWorld(true);
+  const D = pivot.matrixWorld.clone().multiply(drag.P0.clone().invert());
+  drag.items.forEach(({ g, M0 }) => { const W = D.clone().multiply(M0), L = g.parent.matrixWorld.clone().invert().multiply(W); L.decompose(g.position, g.quaternion, g.scale); });
+});
+function isIdentity(m) { const e = m.elements, I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]; return e.every((x, i) => Math.abs(x - I[i]) < 1e-7); }
+
+/* ================= moving parts in the parts JSON ================= */
+// A part's world matrix is (assembly matrix) × translate(pos) × rotate(rot°, XYZ). Parts inside it keep their own world pos, so they move too.
+function asmM(p) {
+  const m = new THREE.Matrix4(), a = p.asm && (S.data.assemblies || []).find((x) => x && x.id === p.asm); if (!a) return m;
+  const s = num(a.scale, 1); return m.compose(V(a.pos), new THREE.Quaternion().setFromEuler(eul(a.rot)), new THREE.Vector3(s, s, s));
+}
+const eul = (r) => new THREE.Euler(num(r && r[0], 0) * DEG, num(r && r[1], 0) * DEG, num(r && r[2], 0) * DEG, 'XYZ');
+const localM = (p) => new THREE.Matrix4().compose(V(p.pos), new THREE.Quaternion().setFromEuler(eul(p.rot)), new THREE.Vector3(1, 1, 1));
+function applyD(p, D) {
+  if (routed(p)) return;
+  const A = asmM(p), Ai = A.clone().invert(), q = p.params || {};
+  if (Array.isArray(q.points) && q.points.length) {
+    const M = Ai.clone().multiply(D).multiply(A); q.points = q.points.map((a) => r4(V(a).applyMatrix4(M)));
+    if (p.type === 'pipe') p.pos = q.points[0].slice(); else p.pos = r4(V(p.pos).applyMatrix4(M));
+    return;
+  }
+  const L = Ai.multiply(D.clone().multiply(A.clone().multiply(localM(p)))), ps = new THREE.Vector3(), qu = new THREE.Quaternion(), sc = new THREE.Vector3();
+  L.decompose(ps, qu, sc); p.pos = r4(ps);
+  const e = new THREE.Euler().setFromQuaternion(qu, 'XYZ'), rot = [e.x, e.y, e.z].map((x) => { let y = +(x / DEG).toFixed(2); if (Object.is(y, -0)) y = 0; return y; });
+  if (rot.some((x) => Math.abs(x) > 1e-6)) p.rot = rot; else delete p.rot;
+}
+function moveParts(ids, D) { const all = new Set(); topOnly(ids).forEach((id) => subtree(id).forEach((k) => all.add(k))); all.forEach((id) => applyD(S.byId.get(id), D)); }
+function setPlace(id, pos, rot) {   // typed position / turn: the part and everything inside it move
+  const p = S.byId.get(id), A = asmM(p), W0 = A.clone().multiply(localM(p)), W1 = A.clone().multiply(localM(Object.assign({}, p, { pos, rot })));
+  if (Array.isArray(p.params && p.params.points) && p.params.points.length) { const d = V(pos).sub(V(p.pos)); edit(() => moveParts([id], new THREE.Matrix4().makeTranslation(d.x, d.y, d.z))); return; }
+  edit(() => moveParts([id], W1.multiply(W0.invert())));
+}
+
+/* ================= part operations ================= */
+function uniqueId(base) { base = String(base).replace(/[^\w-]/g, '_') || 'part'; let id = base, n = 2; while (S.byId.has(id)) id = base + '_' + n++; return id; }
+function remove(ids) {
+  const all = new Set(); topOnly(ids).forEach((id) => subtree(id).forEach((k) => all.add(k)));
+  if (!all.size) return;
+  edit(() => { S.data.parts = S.data.parts.filter((p) => !all.has(p.id)); S.sel = []; all.forEach((id) => S.hidden.delete(id)); if (all.has(S.iso)) S.iso = null; }, `Removed ${all.size} part${all.size > 1 ? 's' : ''}. Ctrl+Z brings ${all.size > 1 ? 'them' : 'it'} back.`);
+}
+function duplicate(ids) {
+  const tops = topOnly(ids); if (!tops.length) return;
+  const bb = boxOf(tops), dx = bb.isEmpty() ? 1 : Math.max(0.3, bb.getSize(new THREE.Vector3()).x + 0.3), D = new THREE.Matrix4().makeTranslation(dx, 0, 0);
+  const newTops = [];
+  edit(() => {
+    const map = new Map(), src = []; tops.forEach((t) => subtree(t).forEach((id) => { if (!map.has(id)) { src.push(S.byId.get(id)); map.set(id, null); } }));
+    src.forEach((p) => { const n = uniqueId(p.id); map.set(p.id, n); S.byId.set(n, true); });
+    const re = (s) => { if (typeof s !== 'string') return s; const k = s.split('.')[0]; return map.has(k) ? map.get(k) + s.slice(k.length) : s; };
+    src.forEach((p) => {
+      const c = clone(p); c.id = map.get(p.id); const q = c.params || {};
+      if (q.parent) q.parent = re(q.parent); ['from', 'to'].forEach((k) => { if (q[k]) q[k] = re(q[k]); });
+      if (tops.includes(p.id)) newTops.push(c.id);
+      applyD(c, D); S.data.parts.push(c);
+    });
+  }, `Duplicated ${tops.length > 1 ? tops.length + ' parts' : nameOf(S.byId.get(tops[0]))}.`);
+  select(newTops);
+}
+function setParent(ids, pa) {
+  ids = topOnly(ids).filter((id) => id !== pa && !(pa && subtree(id).includes(pa)));
+  if (!ids.length) return toast('A part cannot go inside itself or inside one of its own parts.', true);
+  edit(() => ids.forEach((id) => { const p = S.byId.get(id); p.params = p.params || {}; if (pa) p.params.parent = pa; else delete p.params.parent; }),
+    pa ? `${ids.length > 1 ? ids.length + ' parts are' : nameOf(S.byId.get(ids[0])) + ' is'} now inside ${nameOf(S.byId.get(pa))} and move${ids.length > 1 ? '' : 's'} with it.` : 'Taken out — it now moves on its own.');
+  if (pa) S.open.add(pa); renderTree();
+}
+
+/* ================= parts tree ================= */
+let dragId = null;
+function renderTree(scroll) {
+  const box = $('#tree'), q = $('#find').value.trim().toLowerCase(); box.textContent = '';
+  if (!S.data.parts.length) { box.appendChild(el('div', { class: 'none', text: 'No parts yet.' })); return; }
+  const match = (p) => !q || (nameOf(p) + ' ' + p.id + ' ' + p.type + ' ' + (p.ref || '')).toLowerCase().includes(q);
+  const show = new Set(); if (q) S.data.parts.forEach((p) => { if (match(p)) { show.add(p.id); ancestors(p.id).forEach((a) => show.add(a)); } });
+  const roots = S.data.parts.filter((p) => !parentOf(p));
+  const add = (p, depth) => {
+    if (q && !show.has(p.id)) return;
+    const ks = kidsOf(p.id), open = q ? true : S.open.has(p.id), sel = S.sel.includes(p.id), off = hiddenEff(p.id) || !inIso(p.id);
+    const r = el('div', { class: 'row' + (sel ? ' sel' : '') + (off ? ' off' : ''), role: 'treeitem', tabindex: '-1', draggable: 'true', 'data-id': p.id, title: p.id + ' · ' + p.type });
+    if (ks.length) r.setAttribute('aria-expanded', String(open));
+    r.style.paddingLeft = 4 + depth * 14 + 'px';
+    r.appendChild(el('button', { type: 'button', class: 'tw' + (ks.length ? '' : ' leaf'), text: open ? '▾' : '▸', 'aria-label': open ? 'Collapse' : 'Expand', onclick: (e) => { e.stopPropagation(); S.open.has(p.id) ? S.open.delete(p.id) : S.open.add(p.id); renderTree(); } }));
+    r.appendChild(el('span', { class: 'nm', text: nameOf(p) }));
+    if (p.ref) r.appendChild(el('span', { class: 'ref', text: p.ref }));
+    r.appendChild(el('span', { class: 'tag', text: ks.length ? ks.length + ' inside' : p.type.replace(/_/g, ' ') }));
+    r.appendChild(el('button', { type: 'button', class: 'rb' + (S.iso === p.id ? ' on' : ''), text: '◎', title: 'Show only this part (I)', 'aria-label': 'Show only ' + nameOf(p), onclick: (e) => { e.stopPropagation(); isolate(p.id); } }));
+    r.appendChild(el('button', { type: 'button', class: 'rb' + (S.hidden.has(p.id) ? ' on' : ''), text: S.hidden.has(p.id) ? '◌' : '●', title: S.hidden.has(p.id) ? 'Show (H)' : 'Hide (H)', 'aria-label': (S.hidden.has(p.id) ? 'Show ' : 'Hide ') + nameOf(p), onclick: (e) => { e.stopPropagation(); setHidden([p.id], !S.hidden.has(p.id)); } }));
+    r.addEventListener('click', (e) => select([p.id], e.shiftKey || e.ctrlKey || e.metaKey));
+    r.addEventListener('dblclick', () => frame([p.id]));
+    r.addEventListener('dragstart', (e) => { dragId = p.id; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', p.id); });
+    r.addEventListener('dragover', (e) => { if (dragId && dragId !== p.id) { e.preventDefault(); e.stopPropagation(); r.classList.add('drop'); } });
+    r.addEventListener('dragleave', () => r.classList.remove('drop'));
+    r.addEventListener('drop', (e) => { e.preventDefault(); e.stopPropagation(); r.classList.remove('drop'); const ids = S.sel.includes(dragId) ? S.sel : [dragId]; dragId = null; setParent(ids, p.id); });
+    box.appendChild(r);
+    if (open) ks.forEach((k) => add(S.byId.get(k), depth + 1));
+  };
+  roots.forEach((p) => add(p, 0));
+  if (scroll && S.sel.length) { const r = box.querySelector(`.row[data-id="${CSS.escape(S.sel[S.sel.length - 1])}"]`); if (r) r.scrollIntoView({ block: 'nearest' }); }
+}
+$('#tree').addEventListener('dragover', (e) => { if (dragId) e.preventDefault(); });
+$('#tree').addEventListener('drop', (e) => { e.preventDefault(); if (!dragId) return; const ids = S.sel.includes(dragId) ? S.sel : [dragId]; dragId = null; setParent(ids, null); });
+$('#find').addEventListener('input', () => renderTree());
+
+/* ================= properties ================= */
+const MDEF = { rotate: { axis: 'y', turns: 1 }, pendulum: { axis: 'z', angle: 20, cycles: 1 }, reciprocate: { dir: '+y', distance: 0.3, cycles: 1 }, travel: { dir: '+x', distance: 1, cycles: 1 }, orbit: { axis: 'y', radius: 0.5, cycles: 1 }, swing: { axis: 'y', angle: 90 }, slide: { dir: '+x', distance: 0.5 }, keys: { move: '+y', keys: [[0, 0], [2, 0.5], [4, 0]] } };
+const MFIELDS = { axis: ['Axis', ['x', 'y', 'z']], dir: ['Direction', ['+x', '-x', '+y', '-y', '+z', '-z']], turns: ['Turns'], angle: ['Angle (°)'], distance: ['Distance (m)'], radius: ['Radius (m)'], cycles: ['Cycles'] };
+function field(label, ctrl, title) { const l = el('label', { class: 'f' }, [el('span', { text: label }), ctrl]); if (title) l.title = title; return l; }
+function sec(title, open, kids) { const d = el('details', { class: 'sec' }, [el('summary', { text: title })].concat(kids)); if (open) d.open = true; return d; }
+function xyz(vals, step, onset, unit) {
+  const ins = [0, 1, 2].map((k) => el('input', { type: 'number', step: String(step), value: String(+num(vals[k], 0).toFixed(3)), 'aria-label': 'xyz'[k] + (unit ? ' (' + unit + ')' : '') }));
+  ins.forEach((i) => i.addEventListener('change', () => onset(ins.map((x) => num(x.value, 0)))));
+  return el('div', { class: 'xyz' }, ins.map((i, k) => el('label', {}, [el('b', { text: 'XYZ'[k] }), i])));
+}
+function sel_(opts, val, onch, aria) { const s = el('select', { 'aria-label': aria || '' }); opts.forEach((o) => { const [v, t] = Array.isArray(o) ? o : [o, o]; s.appendChild(el('option', { value: v, text: t })); }); s.value = val; s.addEventListener('change', () => onch(s.value)); return s; }
+function txt(val, onch, aria, ph) { const i = el('input', { type: 'text', value: val || '', 'aria-label': aria || '', placeholder: ph || '' }); i.addEventListener('change', () => onch(i.value)); return i; }
+function setP(id, fn, msg) { edit(() => fn(S.byId.get(id)), msg); }
+const FINISH_OPTS = () => [['', 'Default']].concat(Object.keys(P2G.FINISHES || {}).map((k) => [k, P2G.FINISHES[k].label || k]));
+
+function renderProps() {
+  const box = $('#props'); box.textContent = '';
+  if (!S.sel.length) return renderModelProps(box);
+  if (S.sel.length > 1) return renderMultiProps(box);
+  const p = S.byId.get(S.sel[0]), id = p.id, q = p.params || {};
+  // breadcrumb: the assemblies this part sits in
+  const anc = ancestors(id).reverse();
+  if (anc.length) { const c = el('div', { class: 'crumb' }); anc.forEach((a) => { c.appendChild(el('button', { type: 'button', text: nameOf(S.byId.get(a)), onclick: () => select([a]) })); c.appendChild(el('span', { text: '›' })); }); box.appendChild(c); }
+  box.appendChild(el('div', { class: 'title', text: nameOf(p) }));
+  const nIn = subtree(id).length - 1;
+  box.appendChild(el('div', { class: 'sub2', text: `${p.type.replace(/_/g, ' ')} · id ${id}${nIn ? ` · ${nIn} part${nIn > 1 ? 's' : ''} inside` : ''}` }));
+  box.appendChild(el('div', { class: 'acts' }, [
+    el('button', { type: 'button', text: 'Frame', title: 'F', onclick: () => frame([id]) }),
+    el('button', { type: 'button', text: S.iso === id ? 'Show all' : 'Only this', title: 'I', onclick: () => isolate(id) }),
+    el('button', { type: 'button', text: 'Hide', title: 'H', onclick: () => setHidden([id], true) }),
+    el('button', { type: 'button', text: 'Duplicate', title: 'Ctrl+D', onclick: () => duplicate([id]) }),
+    el('button', { type: 'button', text: 'Remove', title: 'Delete', onclick: () => remove([id]) })
+  ]));
+  // Part
+  const types = P2G.TYPES.slice().sort();
+  const parentOpts = [['', '— nothing (free) —']].concat(S.data.parts.filter((x) => !subtree(id).includes(x.id)).map((x) => [x.id, nameOf(x) + (x.ref ? ' (' + x.ref + ')' : '') + ' · ' + x.id]));
+  const partF = [
+    field('Name', txt(p.label, (v) => setP(id, (x) => { x.label = v.trim(); }), 'Name')),
+    field('Reference', txt(p.ref, (v) => setP(id, (x) => { x.ref = v.trim(); }), 'Reference number', 'e.g. 12')),
+    field('Type', sel_(types, p.type, (v) => setP(id, (x) => { x.type = v; }, 'Type changed to ' + v.replace(/_/g, ' ') + '.'), 'Type')),
+    field('Inside', sel_(parentOpts, parentOf(p) || '', (v) => setParent([id], v || null), 'Inside which part'), 'The part it belongs to: it moves, explodes and animates with it')
+  ];
+  if (TYPES_DOC[p.type]) partF.push(el('details', { class: 'about' }, [el('summary', { text: 'What a ' + p.type.replace(/_/g, ' ') + ' takes (size and settings)' }), el('p', { class: 'doc', text: TYPES_DOC[p.type] })]));
+  box.appendChild(sec('Part', true, [el('div', { class: 'fs' }, partF)]));
+  // Place
+  const placeF = [];
+  if (routed(p)) placeF.push(el('p', { class: 'doc', text: `This pipe runs from ${q.from || '?'} to ${q.to || '?'} and follows those parts when they move.` }));
+  else {
+    placeF.push(field('Position m', xyz(p.pos || [0, 0, 0], 0.05, (v) => setPlace(id, v, p.rot), 'm')));
+    if (!(Array.isArray(q.points) && q.points.length)) placeF.push(field('Turn °', xyz(p.rot || [0, 0, 0], 15, (v) => setPlace(id, p.pos, v), '°')));
+    if (kidsOf(id).length) placeF.push(el('p', { class: 'doc', text: 'The parts inside it move and turn with it.' }));
+  }
+  box.appendChild(sec('Place', true, [el('div', { class: 'fs' }, placeF)]));
+  // Size
+  const sz = Array.isArray(p.size) ? p.size : [], sizes = el('div', { class: 'sizes' });
+  sz.forEach((v, k) => { const i = el('input', { type: 'number', step: '0.01', value: String(v), 'aria-label': 'Size ' + (k + 1) }); i.addEventListener('change', () => setP(id, (x) => { x.size[k] = num(i.value, v); })); sizes.appendChild(i); });
+  sizes.appendChild(el('button', { type: 'button', text: '+', title: 'Add a size value', onclick: () => setP(id, (x) => { x.size = (x.size || []).concat([sz.length ? sz[sz.length - 1] : 1]); }) }));
+  if (sz.length) sizes.appendChild(el('button', { type: 'button', text: '−', title: 'Remove the last size value', onclick: () => setP(id, (x) => { x.size.pop(); }) }));
+  box.appendChild(sec('Size', true, [el('div', { class: 'fs' }, [sizes, el('p', { class: 'doc', text: sz.length ? 'In metres. What each value means: Part → “What a … takes”.' : 'This type has no size values — it is sized by its settings.' })])]));
+  // Look
+  const col = el('input', { type: 'color', value: p.color || '#9aa4ae', 'aria-label': 'Colour' }); col.addEventListener('change', () => setP(id, (x) => { x.color = col.value; }));
+  const op = el('input', { type: 'range', min: '0.05', max: '1', step: '0.05', value: String(p.opacity != null ? p.opacity : 1), 'aria-label': 'Opacity' }); op.addEventListener('change', () => setP(id, (x) => { if (+op.value >= 1) delete x.opacity; else x.opacity = +op.value; }));
+  box.appendChild(sec('Look', false, [el('div', { class: 'fs' }, [
+    field('Finish', sel_(FINISH_OPTS(), p.finish || '', (v) => setP(id, (x) => { if (v) x.finish = v; else delete x.finish; }), 'Finish')),
+    field('Colour', el('div', { class: 'inline' }, [col, el('button', { type: 'button', text: p.color ? 'Clear' : 'Default', disabled: !p.color, onclick: () => setP(id, (x) => { delete x.color; }) })])),
+    field('Solid', op, 'Drag left to see through it')
+  ])]));
+  // Motion
+  const ms = Array.isArray(q.motion) ? q.motion : q.motion ? [q.motion] : [], m = ms[0] || null, motF = [];
+  if (ms.length > 1) motF.push(el('p', { class: 'doc', text: `${ms.length} motions — edit them under Advanced.` }));
+  else {
+    motF.push(field('Motion', sel_([['', 'None']].concat(P2G.MOTIONS), m ? m.type : '', (v) => setP(id, (x) => { x.params = x.params || {}; if (!v) delete x.params.motion; else x.params.motion = Object.assign({ type: v }, clone(MDEF[v] || {})); }), 'Motion')));
+    if (m && m.type === 'keys') motF.push(el('p', { class: 'doc', text: 'A timed sequence — edit its keys under Advanced.' }));
+    else if (m) Object.keys(MFIELDS).filter((k) => k in (MDEF[m.type] || {}) || k in m).forEach((k) => {
+      const [lab, opts] = MFIELDS[k], set = (v) => setP(id, (x) => { const mm = Array.isArray(x.params.motion) ? x.params.motion[0] : x.params.motion; mm[k] = v; });
+      motF.push(field(lab, opts ? sel_(opts, m[k] || opts[0], set, lab) : (() => { const i = el('input', { type: 'number', step: 'any', value: String(m[k] != null ? m[k] : ''), 'aria-label': lab }); i.addEventListener('change', () => set(num(i.value, 0))); return i; })()));
+    });
+  }
+  box.appendChild(sec('Motion', !!m, [el('div', { class: 'fs' }, motF)]));
+  // Settings (the type's own params)
+  const keys = Object.keys(q).filter((k) => !['parent', 'motion', 'points'].includes(k) && (q[k] === null || ['number', 'string', 'boolean'].includes(typeof q[k])));
+  const setF = keys.map((k) => {
+    const v = q[k], set = (nv) => setP(id, (x) => { x.params[k] = nv; });
+    let c; if (typeof v === 'boolean') { c = el('input', { type: 'checkbox', checked: v, 'aria-label': k }); c.addEventListener('change', () => set(c.checked)); c = el('div', {}, [c]); }
+    else if (typeof v === 'number') { c = el('input', { type: 'number', step: 'any', value: String(v), 'aria-label': k }); c.addEventListener('change', () => set(num(c.value, v))); }
+    else c = txt(v == null ? '' : String(v), (nv) => set(nv), k);
+    return field(k, c);
+  });
+  if (!setF.length) setF.push(el('p', { class: 'doc', text: 'No simple settings. Lists and groups of settings are under Advanced.' }));
+  box.appendChild(sec('Settings', false, [el('div', { class: 'fs' }, setF)]));
+  // Advanced: the whole part as JSON
+  const ta = el('textarea', { spellcheck: false, 'aria-label': 'Part JSON' }); ta.value = JSON.stringify(p, null, 1);
+  box.appendChild(sec('Advanced', false, [el('div', { class: 'fs' }, [ta, el('div', { class: 'inline' }, [el('button', { type: 'button', text: 'Apply', onclick: () => {
+    let o; try { o = JSON.parse(ta.value); } catch (e) { return toast('Not valid JSON: ' + e.message, true); }
+    if (!o || typeof o !== 'object' || !o.type) return toast('The part needs at least a "type".', true);
+    o.id = id; setP(id, (x) => { Object.keys(x).forEach((k) => delete x[k]); Object.assign(x, o); }, 'Part updated.');
+  } }), el('span', { class: 'mute', text: 'Edit any field, then Apply.' })])])]));
+}
+function renderMultiProps(box) {
+  const ids = S.sel;
+  box.appendChild(el('div', { class: 'title', text: ids.length + ' parts picked' }));
+  box.appendChild(el('div', { class: 'sub2', text: ids.slice(0, 6).map((i) => nameOf(S.byId.get(i))).join(', ') + (ids.length > 6 ? '…' : '') }));
+  box.appendChild(el('div', { class: 'acts' }, [
+    el('button', { type: 'button', text: 'Frame', onclick: () => frame(ids) }),
+    el('button', { type: 'button', text: 'Hide', onclick: () => setHidden(ids, true) }),
+    el('button', { type: 'button', text: 'Duplicate', onclick: () => duplicate(ids) }),
+    el('button', { type: 'button', text: 'Remove', onclick: () => remove(ids) })
+  ]));
+  const parentOpts = [['', '— nothing (free) —']].concat(S.data.parts.filter((x) => !ids.some((i) => subtree(i).includes(x.id))).map((x) => [x.id, nameOf(x) + ' · ' + x.id]));
+  const col = el('input', { type: 'color', value: '#9aa4ae', 'aria-label': 'Colour' }); col.addEventListener('change', () => edit(() => ids.forEach((i) => (S.byId.get(i).color = col.value))));
+  box.appendChild(sec('Together', true, [el('div', { class: 'fs' }, [
+    el('p', { class: 'doc', text: 'Drag the arrows or rings to move or turn them together.' }),
+    field('Put inside', sel_(parentOpts, '', (v) => setParent(ids, v || null), 'Put inside')),
+    field('Finish', sel_(FINISH_OPTS(), '', (v) => edit(() => ids.forEach((i) => { const p = S.byId.get(i); if (v) p.finish = v; else delete p.finish; })), 'Finish')),
+    field('Colour', col)
+  ])]));
+}
+function renderModelProps(box) {
+  const d = S.data, n = d.parts.length;
+  box.appendChild(el('div', { class: 'title', text: (d.meta && d.meta.title) || 'Model' }));
+  box.appendChild(el('div', { class: 'sub2', text: n ? 'Click a part in the view or the list to change it.' : 'Nothing here yet.' }));
+  if (n) {
+    let tris = 0; if (S.built) S.built.root.traverse((o) => { if (o.isMesh) tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; });
+    box.appendChild(el('div', { class: 'stat' }, [el('div', {}, [el('b', { text: String(n) }), el('span', { text: 'parts' })]), el('div', {}, [el('b', { text: Math.round(tris / 1000) + 'k' }), el('span', { text: 'triangles' })]), el('div', {}, [el('b', { text: String(S.built ? S.built.clips.length : 0) }), el('span', { text: 'animations' })])]));
+  }
+  box.appendChild(sec('Model', true, [el('div', { class: 'fs' }, [field('Title', txt(d.meta && d.meta.title, (v) => edit(() => { d.meta = d.meta || {}; d.meta.title = v.trim() || 'Model'; }), 'Title'))])]));
+  const K = [['Click', 'pick a part'], ['Shift+click', 'pick more'], ['Double-click', 'frame it'], ['W / E / Q', 'move / turn / select only'], ['F', 'frame picked or all'], ['1 3 7 · Ctrl', 'front, right, top · opposite side'], ['5 · 0', 'flat or perspective · 3D view'], ['H · Alt+H', 'hide · show all'], ['I', 'show only the picked part'], ['Ctrl+D · Del', 'duplicate · remove'], ['Ctrl+Z · Ctrl+Y', 'undo · redo'], ['Esc', 'unpick']];
+  box.appendChild(sec('Keys', true, [el('div', { class: 'keys' }, K.flatMap(([k, t]) => [el('kbd', { text: k }), el('span', { text: t })]))]));
+}
+
+/* ================= picking in the view ================= */
+let down = null;
+R.domElement.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, onGizmo: !!tc.axis }; });
+R.domElement.addEventListener('pointerup', (e) => {
+  if (!down || down.onGizmo || tc.dragging || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 5) { down = null; return; } down = null;
+  const id = pickAt(e); select(id ? [id] : [], e.shiftKey || e.ctrlKey || e.metaKey);
+});
+R.domElement.addEventListener('dblclick', (e) => { const id = pickAt(e); if (id) frame([id]); });
+function pickAt(e) {
+  if (!S.built) return null;
+  const r = R.domElement.getBoundingClientRect(), m = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), rc = new THREE.Raycaster(); rc.setFromCamera(m, cam);
+  const vis = (o) => { for (let a = o; a; a = a.parent) if (!a.visible) return false; return true; };
+  const hit = rc.intersectObject(S.built.root, true).find((h) => h.object.isMesh && owner.get(h.object) && vis(h.object));
+  return hit ? owner.get(hit.object) : null;
+}
+
+/* ================= animation preview ================= */
+function stopClip(silent) { if (mixer) { mixer.stopAllAction(); mixer = null; } const was = S.playing; S.playing = false; $('#clip').value = ''; if (was && !silent) rebuild(); }
+$('#clip').addEventListener('change', () => {
+  const name = $('#clip').value;
+  if (!name) { stopClip(); return; }
+  if (S.playing) { mixer.stopAllAction(); }
+  const c = S.built && S.built.clips.find((x) => x.name === name); if (!c) return;
+  mixer = mixer || new THREE.AnimationMixer(S.built.root); mixer.clipAction(c).reset().play(); S.playing = true; tc.detach(); toast('Playing. Editing is paused — turn the animation off to edit again.');
+});
+
+/* ================= loop ================= */
+R.setAnimationLoop(() => {
+  const dt = Math.min(0.1, clock.getDelta());
+  if (TW) TW.step(dt); if (mixer) mixer.update(dt);
+  ctl.update(); syncHelpers(); R.render(scene, cam); renderCube();
+});
+
+/* ================= files, examples, hand-off ================= */
+const EXAMPLES = [['Economizer — US 3,910,236', '../src/example.json'], ['Heat recovery — US 4,040,477', '../examples/us4040477-heat-recovery.json'], ['Gas turbine', '../examples/gas-turbine-generic.json'], ['Oil-well pump jack', '../examples/pump-jack.json'], ['Pumps, motors & steam turbine', '../examples/pumps-motors.json'], ['Electric arc furnace — cycle', '../examples/eaf-operating-cycle.json'], ['Electric arc furnace — detailed', '../examples/eaf-detailed.json'], ['DRI plant', '../examples/dri-plant.json'], ['EAF heat recovery', '../examples/eaf-heat-recovery.json'], ['Ladle preheater', '../examples/ladle-preheater.json'], ['Compressed air system', '../examples/compressed-air.json'], ['Ladle furnace & caster', '../examples/ladle-caster.json'], ['Plant electrical system', '../examples/plant-substation.json'], ['Parts library', '../examples/parts-library.json']];
+EXAMPLES.forEach(([t, u]) => $('#exList').appendChild(el('button', { type: 'button', text: t, onclick: () => addExample(t, u) })));
+async function addExample(t, u) {
+  $('#fileMenu').open = false;
+  try { const r = await fetch(u); if (!r.ok) throw new Error(r.status); const d = await r.json(); if (!d.meta) d.meta = {}; d.meta.title = d.meta.title || t; await merge(d); } catch (e) { toast('Could not load the example: ' + e.message, true); }
+}
+function tidy(o) {   // light clean-up of a loaded parts JSON
+  if (o && !Array.isArray(o.parts) && o.model && Array.isArray(o.model.parts)) o = o.model;
+  if (!o || !Array.isArray(o.parts)) throw new Error('no "parts" list');
+  const ids = new Set();
+  o.parts = o.parts.filter((p) => p && typeof p === 'object' && p.type).map((p, i) => { let id = String(p.id || p.type + '_' + (i + 1)).replace(/[^\w-]/g, '_'); while (ids.has(id)) id += '_'; ids.add(id); p.id = id; if (!Array.isArray(p.size)) p.size = p.size != null ? [num(p.size, 1)] : []; if (!Array.isArray(p.pos)) p.pos = [0, 0, 0]; return p; });
+  o.meta = Object.assign({ units: 'm' }, o.meta || {}); o.flows = o.flows || {};
+  return o;
+}
+async function setData(d, msg, keepUndo) {
+  if (!keepUndo && S.data.parts.length) pushUndo();
+  S.data = tidy(d); S.sel = []; S.hidden.clear(); S.iso = null; S.open.clear(); index();
+  try { await loadAssets(); } catch (e) { toast('Could not load an imported .glb: ' + e.message, true); }
+  rebuild(); frame(); save(); if (msg) toast(msg);
+}
+/* add a model beside the current one; ids that clash get a suffix */
+async function merge(nd) {
+  nd = tidy(clone(nd));
+  if (!S.data.parts.length) return setData(nd, 'Opened ' + (nd.meta.title || 'the model') + '.');
+  const map = new Map(); nd.parts.forEach((p) => { if (S.byId.has(p.id) || map.has(p.id)) { let n = 2, id; do { id = p.id + '_' + n++; } while (S.byId.has(id) || [...map.values()].includes(id)); map.set(p.id, id); } });
+  const re = (v) => { if (typeof v === 'string') { const k = v.split('.')[0]; return map.has(k) ? map.get(k) + v.slice(k.length) : v; } if (Array.isArray(v)) return v.map(re); if (v && typeof v === 'object') { const o = {}; for (const k in v) o[k] = re(v[k]); return o; } return v; };
+  nd.parts.forEach((p) => { if (map.has(p.id)) p.id = map.get(p.id); if (p.params) p.params = re(p.params); if (p.connections) p.connections = re(p.connections); });
+  if (nd.flows) nd.flows = re(nd.flows);
+  const amap = new Map(); (nd.assemblies || []).forEach((a) => { if ((S.data.assemblies || []).some((b) => b.id === a.id)) { const n = a.id + '_' + Date.now().toString(36); amap.set(a.id, n); a.id = n; } });
+  nd.parts.forEach((p) => { if (p.asm && amap.has(p.asm)) p.asm = amap.get(p.asm); });
+  await (async () => { Object.assign(S.data.assets = S.data.assets || {}, nd.assets || {}); if (!Object.keys(S.data.assets).length) delete S.data.assets; await loadAssets(); })();
+  // place it to the right of what is there, on the floor
+  let D = new THREE.Matrix4();
+  try { const a = S.built ? new THREE.Box3().setFromObject(S.built.root) : new THREE.Box3(), b = new THREE.Box3().setFromObject(P2G.build(THREE, nd).root); if (!a.isEmpty() && !b.isEmpty()) D.makeTranslation(a.max.x + 1 - b.min.x, 0, (a.min.z + a.max.z) / 2 - (b.min.z + b.max.z) / 2); } catch (e) {}
+  const newIds = nd.parts.map((p) => p.id);
+  edit(() => {
+    if (nd.assemblies) S.data.assemblies = (S.data.assemblies || []).concat(nd.assemblies);
+    S.data.parts = S.data.parts.concat(nd.parts); index(); moveParts(newIds, D);
+    const f = S.data.flows = S.data.flows || {}; Object.keys(nd.flows || {}).forEach((k) => { if (Array.isArray(f[k]) && Array.isArray(nd.flows[k])) f[k] = f[k].concat(nd.flows[k]); else if (f[k] === undefined) f[k] = nd.flows[k]; });
+  }, `Added ${nd.meta.title || 'the model'} (${nd.parts.length} parts) beside your model.`);
+  select(newIds.filter((id) => !parentOf(S.byId.get(id)))); frame();
+}
+let fileMode = 'open';
+$$('[data-act]').forEach((b) => b.addEventListener('click', () => act(b.dataset.act)));
+$('#emptyEx').addEventListener('click', () => { $('#fileMenu').open = true; });
+function act(a) {
+  $('#fileMenu').open = false;
+  if (a === 'open' || a === 'add') { fileMode = a; $('#fileIn').click(); }
+  else if (a === 'json') download(new Blob([JSON.stringify(S.data, null, 1)], { type: 'application/json' }), slug() + '.json');
+  else if (a === 'glb') exportGLB();
+  else if (a === 'new') { if (S.data.parts.length && !confirm('Clear the model and start an empty one? (Ctrl+Z brings it back.)')) return; setData(emptyData(), 'New empty model.'); }
+}
+$('#fileIn').addEventListener('change', async (e) => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    let d;
+    if (/\.glb$/i.test(f.name)) {
+      const url = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); });
+      const key = f.name.replace(/\.glb$/i, '').replace(/[^\w-]+/g, '_').slice(0, 40) || 'model';
+      d = { meta: { title: f.name.replace(/\.glb$/i, ''), units: 'm' }, parts: [{ id: key, type: 'glb', label: f.name.replace(/\.glb$/i, ''), size: [], pos: [0, 0, 0], params: { asset: key } }], flows: {}, assets: { [key]: url.replace(/^data:[^;]*;/, 'data:model/gltf-binary;') } };
+    } else d = JSON.parse(await f.text());
+    if (fileMode === 'add') await merge(d); else await setData(d, 'Opened ' + f.name + '.');
+  } catch (err) { toast('Could not open ' + f.name + ': ' + err.message, true); }
+});
+const slug = () => (((S.data.meta && S.data.meta.title) || 'assembly').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'assembly');
+function download(blob, name) { const a = el('a', { href: URL.createObjectURL(blob), download: name }); document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); toast('Saved ' + name + '.'); }
+async function exportGLB() {
+  if (!S.data.parts.length) return toast('The model is empty.', true);
+  try {
+    await loadAssets(); const r = P2G.build(THREE, S.data);
+    const b = await new Promise((res, rej) => new THREE.GLTFExporter().parse(r.root, res, rej, { binary: true, animations: r.clips }));
+    download(new Blob([b], { type: 'model/gltf-binary' }), slug() + '.glb');
+  } catch (e) { toast('Could not make the .glb: ' + (e.message || e), true); }
+}
+/* from the main page: it saves the design under "p2g:toAE" and opens ae/#from=main&t=… */
+async function fromMain() {
+  const h = new URLSearchParams(location.hash.slice(1)); if (h.get('from') !== 'main') return false;
+  const t = +h.get('t') || 0;
+  for (let i = 0; i < 20; i++) {
+    let o = null; try { o = await IDB.get('p2g:toAE'); } catch (e) {}
+    if (o && o.data && (o.at || 0) >= t - 5) { await setData(o.data, o.data.parts && o.data.parts.length ? 'Opened “' + ((o.data.meta && o.data.meta.title) || 'model') + '” from Patent2GLB.' : 'Patent2GLB sent an empty model.'); history.replaceState(null, '', location.pathname); return true; }
+    await new Promise((r) => setTimeout(r, 150));
+  }
+  toast('The design from Patent2GLB did not arrive. Press Assembly editor there again.', true); return false;
+}
+window.addEventListener('hashchange', fromMain);
+$('#sendBack').addEventListener('click', async () => {
+  const at = Date.now(), w = window.open('', 'p2g-main');
+  try { await IDB.set('p2g:toMain', { data: S.data, at }); } catch (e) { toast('Could not hand the design over: ' + e.message, true); return; }
+  const url = new URL('../#from=ae&t=' + at, location.href).href;
+  if (w) w.location.href = url; else location.href = url;
+  toast('Sent to Patent2GLB — it opens in the other tab.');
+});
+
+/* ================= keys and UI wiring ================= */
+$$('[data-tool]').forEach((b) => b.addEventListener('click', () => setTool(b.dataset.tool)));
+$('#snapOn').addEventListener('change', snapUI);
+$('#undo').addEventListener('click', doUndo); $('#redo').addEventListener('click', doRedo);
+$$('[data-view]').forEach((b) => b.addEventListener('click', () => view(b.dataset.view)));
+$('#proj').addEventListener('click', () => setProj(cam !== camO));
+$('#frame').addEventListener('click', () => frame(S.sel));
+$('#isoExit').addEventListener('click', () => isolate(S.iso));
+$$('[data-tabbtn]').forEach((b) => b.addEventListener('click', () => { $$('[data-tabbtn]').forEach((x) => x.classList.toggle('on', x === b)); $$('.pane[data-tab]').forEach((p) => p.classList.toggle('on', p.dataset.tab === b.dataset.tabbtn)); }));
+document.addEventListener('click', (e) => { const m = $('#fileMenu'); if (m.open && !m.contains(e.target) && e.target.id !== 'emptyEx') m.open = false; });
+addEventListener('keydown', (e) => {
+  if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
+  if (mod && k === 'z') { e.preventDefault(); e.shiftKey ? doRedo() : doUndo(); return; }
+  if (mod && k === 'y') { e.preventDefault(); doRedo(); return; }
+  if (mod && k === 'd') { e.preventDefault(); duplicate(S.sel); return; }
+  if (mod && k === 'a') { e.preventDefault(); select(S.data.parts.map((p) => p.id)); return; }
+  const code = e.code.replace(/^(Digit|Numpad)/, '');
+  if (code === '1') return view(mod ? 'back' : 'front');
+  if (code === '3') return view(mod ? 'left' : 'right');
+  if (code === '7') return view(mod ? 'bottom' : 'top');
+  if (code === '5') return setProj(cam !== camO);
+  if (code === '0') return view('iso');
+  if (mod || e.altKey && k !== 'h') return;
+  if (k === 'q') setTool('select'); else if (k === 'w' || k === 'g') setTool('translate'); else if (k === 'e' || k === 'r') setTool('rotate');
+  else if (k === 'f') frame(S.sel);
+  else if (k === 'h') { if (e.altKey) { S.hidden.clear(); applyVis(); renderTree(); toast('All parts shown.'); } else if (S.sel.length) setHidden(S.sel, true); }
+  else if (k === 'i') { if (S.sel.length) isolate(S.sel[0]); }
+  else if (k === 'delete' || k === 'backspace') { if (S.sel.length) { e.preventDefault(); remove(S.sel); } }
+  else if (k === 'escape') { if (S.iso) isolate(S.iso); else select([]); }
+});
+
+/* ================= start ================= */
+(async function start() {
+  snapUI(); undoUI(); resize(); setTool('translate');
+  if (await fromMain()) return;
+  let w = null; try { w = await IDB.get('ae:work'); } catch (e) {}
+  if (w && Array.isArray(w.parts) && w.parts.length) await setData(w, 'Your last work is back. File → New empty model to start again.', true);
+  else { index(); rebuild(); }
+})();
+window.__ae = { S, tc, pivot, get cam() { return cam; }, ctl, view, frame, select, setProj, rebuild, edit, moveParts };
+</script>
+</body>
+</html>

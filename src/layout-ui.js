@@ -172,12 +172,13 @@ $('#lCeilOn').addEventListener('change', () => { if (LY.built) LY.built.groups.c
 $('#lLabels').addEventListener('change', () => { if (lLR) lLR.domElement.style.display = $('#lLabels').checked ? '' : 'none'; });
 $('#lGlb').addEventListener('click', async () => { try { const b = await lGlb(); await save(lName() + '.glb', new Blob([b], { type: 'model/gltf-binary' })); lSt('Downloaded ' + lName() + '.glb (' + (b.byteLength / 1048576).toFixed(1) + ' MB).'); } catch (e) { lSt(e.message, true); } });
 $('#lAsm').addEventListener('click', async () => {
+  const w = window.open('', 'p2g-ae');   // inside the click, so it is not blocked; openAE() reuses it
   try {
     const b = await lGlb(); let s = ''; const u = new Uint8Array(b); for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
-    const key = lName().replace(/[^\w-]+/g, '_').slice(0, 40); AS.assets[key] = 'data:model/gltf-binary;base64,' + btoa(s);
-    closeLay(); $('#asm').hidden = false; initAsm(); snapUI(); setMode('translate');
-    await addComp({ name: lName(), kind: 'glb', asset: key }); aSt('Floor added. "Send to main view" makes it the main model, with the iPhone AR file.');
-  } catch (e) { lSt(e.message, true); }
+    const key = lName().replace(/[^\w-]+/g, '_').slice(0, 40) || 'floor';
+    await openAE({ meta: { title: lName(), units: 'm' }, parts: [{ id: key, type: 'glb', label: lName(), size: [], pos: [0, 0, 0], params: { asset: key } }], flows: {}, assets: { [key]: 'data:model/gltf-binary;base64,' + btoa(s) } }, w);
+    lSt('Opened in the Assembly editor (its own tab).');
+  } catch (e) { if (w) w.close(); lSt(e.message, true); }
 });
 $('#lSave').addEventListener('click', () => { const o = { crop: LY.crop, roles: Object.fromEntries(Object.entries(LY.roles).filter(([, v]) => v !== 'ignore')), heights: { ceiling: +$('#lCeil').value, ductBottom: +$('#lDuct').value, slabAbove: +$('#lSlab').value }, cutWalls: +$('#lCut').value, drawings: LY.drawings.map((d) => d.name) }; save(lName() + '-layout-settings.json', new Blob([JSON.stringify(o, null, 1)], { type: 'application/json' })); });
 $('#lLoad').addEventListener('change', async (e) => {

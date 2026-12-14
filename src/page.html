@@ -167,7 +167,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
   <div class="row exrow"><span class="small">Example</span><select id="exSel" aria-label="Example"><option value="eco">Economizer — US 3,910,236</option><option value="hr">Heat recovery — US 4,040,477</option><option value="gt">Gas turbine — generic (new shapes)</option><option value="pj">Oil-well pump jack — motions</option><option value="pm">Pumps, motors &amp; steam turbine</option><option value="eaf">Electric arc furnace — operating cycle (scrap bucket)</option><option value="eafd">Electric arc furnace — detailed (DRI feed, slag, cooling water, off-gas)</option><option value="dri">Direct reduction (DRI) plant — MIDREX-type</option><option value="whr">EAF off-gas heat recovery and hot DRI charging</option><option value="lp">Ladle preheater with recuperator</option><option value="ca">Compressed air system with leaks</option><option value="site">Plant Q site overview with energy meters</option><option value="lfc">After the EAF: ladle furnace, vacuum degasser, billet caster</option><option value="sub">Plant electrical system: grid, 33 kV, SVC, drives</option><option value="lib">Parts library — valves, belts, conveyors, engine, fasteners, switchgear</option><option value="floor">Office floor — HVAC &amp; lighting (walk inside)</option></select><button id="bExample" type="button">Open</button><button id="bNew" type="button" title="Clear everything and start a new, empty model">New empty</button></div>
   <div class="row modes">
     <button id="bLay" type="button" title="Building floor drawings (DWG) to an animated 3D floor">Layout → GLB</button>
-    <button id="bAsm" type="button" title="Put several models together">Assembly editor</button>
+    <button id="bAsm" type="button" title="Open this design in the Assembly editor (its own page): views, parts tree, properties">Assembly editor</button>
     <button id="bAR" type="button" title="See the model on a table through an iPhone or Android phone">AR on phone</button>
     <button class="go" id="bGlb" type="button">Download .glb</button>
   </div>
@@ -2604,7 +2604,36 @@ async function openAsm() {
   setTimeout(() => $('#aClose').focus(), 0);
 }
 function closeAsm() { $('#asm').hidden = true; $('#bAsm').focus(); }
-$('#bAsm').addEventListener('click', openAsm);
+/* The Assembly editor is its own page (ae/). The design goes there through IndexedDB (same site) and comes back the same way. */
+const IDB = {
+  p: null,
+  open() { return this.p || (this.p = new Promise((res, rej) => { const r = indexedDB.open('patent2glb', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); })); },
+  async get(k) { const db = await this.open(); return new Promise((res, rej) => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); },
+  async set(k, v) { const db = await this.open(); return new Promise((res, rej) => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = () => res(); t.onerror = () => rej(t.error); }); }
+};
+IDB.open().catch(() => {});
+if (!window.name) window.name = 'p2g-main';
+async function openAE(d, pre) {
+  const at = Date.now(), w = pre || window.open('', 'p2g-ae');            // opened inside the click, so it is not blocked as a pop-up
+  try { await IDB.set('p2g:toAE', { data: clone(stripWs(d || data)), at }); }
+  catch (e) { if (w && !w.location.href.includes('/ae/')) w.close(); setStatus('#bStatus', 'Could not open the Assembly editor: ' + e.message, true); return; }
+  const url = new URL('ae/#from=main&t=' + at, location.href).href;
+  if (w) w.location.href = url; else location.href = url;
+  setStatus('#bStatus', 'Opened in the Assembly editor (its own tab). "Send to Patent2GLB" there brings it back here.');
+}
+async function fromAE() {
+  const h = new URLSearchParams(location.hash.slice(1)); if (h.get('from') !== 'ae') return;
+  const t = +h.get('t') || 0; let o = null;
+  for (let i = 0; i < 20 && !(o && (o.at || 0) >= t - 5); i++) { try { o = await IDB.get('p2g:toMain'); } catch (e) { o = null; } if (!(o && (o.at || 0) >= t - 5)) await new Promise((r) => setTimeout(r, 150)); }
+  history.replaceState(null, '', location.pathname + location.search);
+  if (!o || !o.data) { setStatus('#bStatus', 'The design from the Assembly editor did not arrive. Press "Send to Patent2GLB" there again.', true); return; }
+  try { const n = normalize(o.data); data = Object.assign({}, o.data, n); } catch (e) { setStatus('#bStatus', 'The Assembly editor sent something that is not a model: ' + e.message, true); return; }
+  src.draws = []; src.isExample = false; renderStrip(0); $('#exThumbs').hidden = true; selId = null;
+  renderTable(); build(); resetAR();
+  setStatus('#bStatus', `Back from the Assembly editor: ${data.parts.length} parts. Download .glb or AR on iPhone make the files.`);
+}
+addEventListener('hashchange', fromAE);
+$('#bAsm').addEventListener('click', () => openAE());
 $('#aClose').addEventListener('click', closeAsm);
 $('#asm').addEventListener('keydown', (e) => { if (e.key === 'Escape' && !AS.sel.length) closeAsm(); });
 $('#aReset').addEventListener('click', () => { AS.comps.forEach((c) => c.obj && aScene.remove(c.obj)); AS.comps = []; AS.links = []; AS.sel = []; AS.n = 0; aTC.detach(); renderList(); renderSel(); aSt('Empty workspace. Add components on the left.'); });
@@ -2660,7 +2689,7 @@ $('#aApply').addEventListener('click', async () => {
 
 /* ---------- start: example, no AI call ---------- */
 showExample('eco'); renderTable(); build();
-fromHash();
+fromHash(); fromAE();
 /*LAYOUTUI*/
 window.__walk = WALK;
 window.__p2g = { exportGLB, glbSummary, get data() { return data; }, get view() { return { scene, cam, ctl }; }, zip, asm: AS };
