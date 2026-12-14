@@ -139,6 +139,13 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--card);border:1px solid
 .link label.f2{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mute)}
 .link .inl{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
 .link .inl input[type=number]{width:80px}
+/* cut card */
+.cutc{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:8;width:min(440px,calc(100% - 150px));background:rgba(19,24,29,.97);border:1px solid var(--gas);border-radius:12px;box-shadow:0 18px 40px rgba(0,0,0,.45);padding:10px 12px;display:flex;flex-direction:column;gap:9px}
+.cutc .lt{display:flex;align-items:center;gap:8px}.cutc .lt b{font:600 16px "Barlow Semi Condensed",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cutc .axes{display:flex;gap:6px;align-items:center}.cutc .axes button.on{border-color:var(--gas);background:#241a14;color:var(--gas)}
+.cutc .where{display:grid;grid-template-columns:1fr 92px;gap:8px;align-items:center}
+.cutc .inl{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}.cutc .inl input[type=number]{width:80px}
+@media (max-width:900px){.cutc{width:calc(100% - 20px);top:auto;bottom:60px}}
 /* properties */
 .props{padding:4px 0 20px}
 .crumb{display:flex;flex-wrap:wrap;gap:2px 4px;padding:0 14px;font-size:12px;color:var(--mute)}
@@ -261,6 +268,7 @@ textarea{min-height:180px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;re
         <div class="chip2 keep" id="cleanBar" hidden><span>Clean view</span><button type="button" id="cleanExit">Back (Z)</button></div>
       </div>
       <div class="link" id="link" hidden></div>
+      <div class="cutc" id="cut" hidden></div>
       <div class="anim"><select id="clip" aria-label="Play an animation"><option value="">▶ Animation: off</option></select></div>
       <div class="vbar" role="toolbar" aria-label="Views">
         <button type="button" data-view="front" title="Front (1)">Front</button><button type="button" data-view="back" title="Back (Ctrl+1)">Back</button><button type="button" data-view="left" title="Left (Ctrl+3)">Left</button><button type="button" data-view="right" title="Right (3)">Right</button><button type="button" data-view="top" title="Top (7)">Top</button><button type="button" data-view="bottom" title="Bottom (Ctrl+7)">Bottom</button><button type="button" data-view="iso" title="3D view (0)">3D</button>
@@ -2979,6 +2987,7 @@ function index() {
   S.byId = new Map(S.data.parts.map((p) => [p.id, p])); S.kids = new Map();
   S.data.parts.forEach((p) => { const pa = parentOf(p); if (pa) { if (!S.kids.has(pa)) S.kids.set(pa, []); S.kids.get(pa).push(p.id); } });
   cleanTree();
+  S.sel = S.sel.filter((id) => S.byId.has(id)); if (S.selNode && !S.tnode.has(S.selNode)) S.selNode = null;
 }
 const parentOf = (p) => { const a = p && p.params && p.params.parent; return a && S.byId.has(a) && a !== p.id ? a : null; };
 const kidsOf = (id) => S.kids.get(id) || [];
@@ -3242,7 +3251,7 @@ function rebuild() {
     const sel = $('#clip'); sel.innerHTML = '<option value="">▶ Animation: off</option>';
     r.clips.forEach((c) => sel.appendChild(el('option', { value: c.name, text: '▶ ' + (CLIP_NAMES[c.name] || c.name) })));
   }
-  applyVis(); renderTree(); renderProps(); syncGizmo(); if (S.link && S.link.b) showPorts();
+  applyVis(); renderTree(); renderProps(); syncGizmo(); if (S.link && S.link.b) showPorts(); if (CUT.id) { if (S.byId.has(CUT.id)) cutPreview(); else closeCut(); }
   const n = S.data.parts.length; $('#count').textContent = n ? n + ' part' + (n > 1 ? 's' : '') : '';
   $('#empty').hidden = n > 0; $('#regroup').hidden = n < 2;
 }
@@ -3270,6 +3279,7 @@ function select(ids, add, nodeKey) {
   else { S.sel = ids; S.selNode = nodeKey || null; }
   S.sel.forEach((id) => { ancestors(id).forEach((a) => S.open.add('p:' + a)); const n = nodeOfPart(id); if (n) tPath(nk(n)).forEach((a) => S.open.add(nk(a))); });
   if (S.selNode) tPath(S.selNode).forEach((a) => S.open.add(nk(a)));
+  if (CUT.id && !(S.sel.length === 1 && S.sel[0] === CUT.id)) closeCut();
   renderTree(true); renderProps(); syncGizmo();
 }
 function selectNode(k) { const n = S.tnode.get(k); if (n) select(partsIn(n), false, k); }
@@ -3288,7 +3298,7 @@ function syncHelpers() {
 }
 function syncGizmo() {
   const ids = topOnly(S.sel).filter((id) => S.built && S.built.info[id]);
-  if (!['translate', 'rotate'].includes(S.tool) || !ids.length || S.playing) { tc.detach(); return; }
+  if (!['translate', 'rotate'].includes(S.tool) || !ids.length || S.playing || (typeof CUT !== 'undefined' && CUT.id)) { tc.detach(); return; }
   const bb = boxOf(ids), one = ids.length === 1 && S.byId.get(ids[0]);
   if (one && !routed(one) && !(one.params && one.params.points)) S.built.info[ids[0]].g.getWorldPosition(pivot.position); else bb.getCenter(pivot.position);
   pivot.quaternion.identity(); pivot.scale.set(1, 1, 1); pivot.updateMatrixWorld(true);
@@ -3512,6 +3522,10 @@ function renderProps() {
     el('button', { type: 'button', text: 'Duplicate', title: 'Ctrl+D', onclick: () => duplicate([id]) }),
     el('button', { type: 'button', text: 'Remove', title: 'Delete', onclick: () => remove([id]) })
   ]));
+  { const ck = canCut(p), sk = splitKind(p), row = [];
+    if (sk) row.push(el('button', { type: 'button', text: sk === 'template' ? '✂ Split into parts' : '✂ Split into pieces', title: 'B — break it into the parts it is made of', onclick: () => split(id) }));
+    if (ck) row.push(el('button', { type: 'button', text: '⟋ Cut…', title: 'C — cut it in two with a plane', onclick: () => openCut(id) }));
+    if (row.length) box.appendChild(el('div', { class: 'acts', style: 'padding-top:0' }, row)); }
   // Part
   const types = P2G.TYPES.filter((t) => t !== 'glb' || p.type === 'glb').sort((a, b) => (TNAME[a] || a).localeCompare(TNAME[b] || b));
   const parentOpts = [['', '— nothing (free) —']].concat(S.data.parts.filter((x) => !subtree(id).includes(x.id)).map((x) => [x.id, nameOf(x) + (x.ref ? ' (' + x.ref + ')' : '') + ' · ' + x.id]));
@@ -3537,7 +3551,7 @@ function renderProps() {
   sz.forEach((v, k) => { const i = el('input', { type: 'number', step: '0.01', value: String(v), 'aria-label': 'Size ' + (k + 1) }); i.addEventListener('change', () => setP(id, (x) => { x.size[k] = num(i.value, v); })); sizes.appendChild(i); });
   sizes.appendChild(el('button', { type: 'button', text: '+', title: 'Add a size value', onclick: () => setP(id, (x) => { x.size = (x.size || []).concat([sz.length ? sz[sz.length - 1] : 1]); }) }));
   if (sz.length) sizes.appendChild(el('button', { type: 'button', text: '−', title: 'Remove the last size value', onclick: () => setP(id, (x) => { x.size.pop(); }) }));
-  box.appendChild(sec('Size', true, [el('div', { class: 'fs' }, [sizes, el('p', { class: 'doc', text: sz.length ? 'In metres. What each value means: Part → “What a … takes”.' : 'This type has no size values — it is sized by its settings.' })])]));
+  if (p.type !== 'glb') box.appendChild(sec('Size', true, [el('div', { class: 'fs' }, [sizes, el('p', { class: 'doc', text: sz.length ? 'In metres. What each value means: Part → “What a … takes”.' : 'This type has no size values — it is sized by its settings.' })])]));
   // Look
   const col = el('input', { type: 'color', value: p.color || '#9aa4ae', 'aria-label': 'Colour' }); col.addEventListener('change', () => setP(id, (x) => { x.color = col.value; }));
   const op = el('input', { type: 'range', min: '0.05', max: '1', step: '0.05', value: String(p.opacity != null ? p.opacity : 1), 'aria-label': 'Opacity' }); op.addEventListener('change', () => setP(id, (x) => { if (+op.value >= 1) delete x.opacity; else x.opacity = +op.value; }));
@@ -3559,7 +3573,7 @@ function renderProps() {
   }
   box.appendChild(sec('Motion', !!m, [el('div', { class: 'fs' }, motF)]));
   // Settings (the type's own params)
-  const keys = Object.keys(q).filter((k) => !['parent', 'motion', 'points'].includes(k) && (q[k] === null || ['number', 'string', 'boolean'].includes(typeof q[k])));
+  const keys = Object.keys(q).filter((k) => !['parent', 'motion', 'points', 'asset'].includes(k) && (q[k] === null || ['number', 'string', 'boolean'].includes(typeof q[k])));
   const setF = keys.map((k) => {
     const v = q[k], set = (nv) => setP(id, (x) => { x.params[k] = nv; });
     let c; if (typeof v === 'boolean') { c = el('input', { type: 'checkbox', checked: v, 'aria-label': k }); c.addEventListener('change', () => set(c.checked)); c = el('div', {}, [c]); }
@@ -3626,7 +3640,7 @@ function renderModelProps(box) {
     box.appendChild(el('div', { class: 'stat' }, [el('div', {}, [el('b', { text: String(n) }), el('span', { text: 'parts' })]), el('div', {}, [el('b', { text: String(fams) }), el('span', { text: 'families' })]), el('div', {}, [el('b', { text: Math.round(tris / 1000) + 'k' }), el('span', { text: 'triangles' })]), el('div', {}, [el('b', { text: String(S.built ? S.built.clips.length : 0) }), el('span', { text: 'animations' })])]));
   }
   box.appendChild(sec('Model', true, [el('div', { class: 'fs' }, [field('Title', txt(d.meta && d.meta.title, (v) => edit(() => { d.meta = d.meta || {}; d.meta.title = v.trim() || 'Model'; }), 'Title'))])]));
-  const K = [['Click', 'pick a part'], ['Shift+click', 'pick more'], ['U', 'pick its family (again: the next one up)'], ['Double-click', 'frame it'], ['W / E / Q', 'move / turn / select only'], ['X', 'hide tool: click parts to hide them'], ['Z', 'clean view: only the model'], ['Alt+click ×2', 'connect two parts: attach, snap or pipe'], ['J · Shift+J', 'attach the picked parts to the first one · free them'], ['Ctrl+G', 'make a family of the picked parts'], ['F', 'frame picked or all'], ['1 3 7 · Ctrl', 'front, right, top · opposite side'], ['5 · 0', 'flat or perspective · 3D view'], ['H · Alt+H', 'hide · show all'], ['I', 'show only the picked'], ['Ctrl+D · Del', 'duplicate · remove'], ['Ctrl+Z · Ctrl+Y', 'undo · redo'], ['Esc', 'cancel · unpick']];
+  const K = [['Click', 'pick a part'], ['Shift+click', 'pick more'], ['U', 'pick its family (again: the next one up)'], ['Double-click', 'frame it'], ['W / E / Q', 'move / turn / select only'], ['X', 'hide tool: click parts to hide them'], ['Z', 'clean view: only the model'], ['Alt+click ×2', 'connect two parts: attach, snap or pipe'], ['J · Shift+J', 'attach the picked parts to the first one · free them'], ['Ctrl+G', 'make a family of the picked parts'], ['B', 'split the picked part into its parts or pieces'], ['C', 'cut the picked part with a plane'], ['F', 'frame picked or all'], ['1 3 7 · Ctrl', 'front, right, top · opposite side'], ['5 · 0', 'flat or perspective · 3D view'], ['H · Alt+H', 'hide · show all'], ['I', 'show only the picked'], ['Ctrl+D · Del', 'duplicate · remove'], ['Ctrl+Z · Ctrl+Y', 'undo · redo'], ['Esc', 'cancel · unpick']];
   box.appendChild(sec('Keys', true, [el('div', { class: 'keys' }, K.flatMap(([k, t]) => [el('kbd', { text: k }), el('span', { text: t })]))]));
 }
 
@@ -3651,7 +3665,7 @@ function hitAt(e) {
 function pickAt(e) { const h = hitAt(e); return h ? owner.get(h.object) : null; }
 
 /* ================= palette ================= */
-const TNAME = { box: 'Box / block', revolve: 'Turned shape', extrude: 'Profile (extrusion)', array: 'Repeated parts', structure: 'Steel structure', casing: 'Casing', duct: 'Duct', louver: 'Louvre', arrow: 'Flow arrow', pipe: 'Pipe', header: 'Header', valve: 'Valve', valve3: 'Three-way valve', steam_trap: 'Steam trap', sensor: 'Gauge / sensor', pump: 'Pump', motor: 'Electric motor', fan: 'Fan', blower: 'Blower', turbine: 'Steam turbine', screw_compressor: 'Screw compressor', compressor_group: 'Compressor row', piston: 'Engine (pistons)', conveyor: 'Belt conveyor', belt: 'Belt / chain drive', crane: 'Overhead crane', finned_coil: 'Finned coil', heat_exchanger: 'Shell & tube exchanger', plate_hx: 'Plate heat exchanger', radiator: 'Radiator', boiler: 'Boiler drum', heat_recovery: 'Heat recovery box', flame: 'Flame', blade_row: 'Blade row', tank: 'Tank', vessel: 'Vessel / column', stack: 'Chimney', shaft_furnace: 'Shaft furnace', reformer: 'Reformer', transformer: 'Transformer', switchgear: 'Switchgear', switch: 'Switch', contactor: 'Contactor', capacitor_bank: 'Capacitor bank', spark_plug: 'Spark plug', bolt: 'Bolt', nut: 'Nut', washer: 'Washer', glb: 'Imported model' };
+const TNAME = { box: 'Box / block', revolve: 'Turned shape', extrude: 'Profile (extrusion)', array: 'Repeated parts', structure: 'Steel structure', casing: 'Casing', duct: 'Duct', louver: 'Louvre', arrow: 'Flow arrow', pipe: 'Pipe', header: 'Header', valve: 'Valve', valve3: 'Three-way valve', steam_trap: 'Steam trap', sensor: 'Gauge / sensor', pump: 'Pump', motor: 'Electric motor', fan: 'Fan', blower: 'Blower', turbine: 'Steam turbine', screw_compressor: 'Screw compressor', compressor_group: 'Compressor row', piston: 'Engine (pistons)', conveyor: 'Belt conveyor', belt: 'Belt / chain drive', crane: 'Overhead crane', finned_coil: 'Finned coil', heat_exchanger: 'Shell & tube exchanger', plate_hx: 'Plate heat exchanger', radiator: 'Radiator', boiler: 'Boiler drum', heat_recovery: 'Heat recovery box', flame: 'Flame', blade_row: 'Blade row', tank: 'Tank', vessel: 'Vessel / column', stack: 'Chimney', shaft_furnace: 'Shaft furnace', reformer: 'Reformer', transformer: 'Transformer', switchgear: 'Switchgear', switch: 'Switch', contactor: 'Contactor', capacitor_bank: 'Capacitor bank', spark_plug: 'Spark plug', bolt: 'Bolt', nut: 'Nut', washer: 'Washer', glb: 'Fixed shape' };
 const CATS = [
   ['Shapes', 'Blocks, turned and profiled shapes, frames', ['box', 'revolve', 'extrude', 'array', 'structure', 'casing', 'duct', 'louver']],
   ['Piping', 'Pipes, headers, valves and gauges', ['pipe', 'header', 'valve', 'valve3', 'steam_trap', 'sensor', 'arrow']],
@@ -3824,6 +3838,159 @@ function doPipe() {
 }
 $('#linkCancel').addEventListener('click', closeLink);
 
+/* ================= split and cut (step 3) =================
+   Split: a template part (vessel, chimney, furnace…) becomes the parts it is made of, each with its own size and settings.
+          Any other built part becomes "pieces": each named piece is saved as its own imported shape (glb), placed where it was.
+   Cut:   boxes, casings, ducts, headers and drawn pipes are cut in two with a plane; parts attached to them go to the half they are on. */
+const CUT = { id: null, kind: '', axis: 'x', f: 0.5, gap: 0 };
+const cutPlane = new THREE.Group(); scene.add(cutPlane);
+function canCut(p) {
+  if (!p) return '';
+  if (p.type === 'pipe') return !routed(p) && Array.isArray(p.params && p.params.points) && p.params.points.length > 1 ? 'path' : '';
+  return { box: 'xyz', casing: 'xyz', duct: 'len', header: 'len' }[p.type] || '';
+}
+const hasMesh = (o) => { let m = false; o.traverse((x) => { if (x.isMesh) m = true; }); return m; };
+function piecesOf(id) {
+  const it = S.built && S.built.info[id]; if (!it) return [];
+  const own = (arr) => arr.filter((c) => !(c.userData && c.userData.id) && hasMesh(c));
+  let kids = own(it.g.children), g = 0;
+  while (kids.length === 1 && !kids[0].isMesh && kids[0].children.length && g++ < 6) kids = own(kids[0].children);
+  const groups = new Map();
+  kids.forEach((c, i) => { const n = String(c.name || '').replace(/[\s_#-]*\d+$/, '').trim() || 'piece ' + (i + 1); if (!groups.has(n)) groups.set(n, []); groups.get(n).push(c); });
+  return [...groups].map(([name, objs]) => ({ name, objs }));
+}
+function splitKind(p) { if (!p) return ''; if (P2G.isTemplate && P2G.isTemplate(p)) return 'template'; return piecesOf(p.id).length > 1 ? 'pieces' : ''; }
+function split(id) {
+  const p = S.byId.get(id), k = splitKind(p);
+  if (!k) return toast((p ? nameOf(p) : 'This part') + ' is already a single piece. Use Cut (C) to cut it with a plane.', true);
+  return k === 'template' ? splitTemplate(id) : splitPieces(id);
+}
+function splitTemplate(id) {
+  const p = S.byId.get(id), ex = P2G.expand({ parts: [clone(p)], flows: {} }), parts = ex.parts || [], routes = (ex.flows && ex.flows.water) || [];
+  if (parts.length < 2) return toast('Nothing to split.', true);
+  edit(() => {
+    if (p.asm) parts.forEach((x) => (x.asm = p.asm));
+    const i = S.data.parts.indexOf(p); S.data.parts.splice(i, 1, ...parts);
+    if (routes.length) { S.data.flows = S.data.flows || {}; S.data.flows.water = (S.data.flows.water || []).concat(routes); }
+    S.open.add('p:' + id);
+  }, `${nameOf(p)} is now ${parts.length} parts — each has its own size and settings. They stay attached to it (⛓).`);
+  select([id]);
+}
+const b64 = (buf) => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+async function splitPieces(id) {
+  const p = S.byId.get(id), it = S.built.info[id], pcs = piecesOf(id);
+  if (pcs.length < 2) return toast('Nothing to split.', true);
+  const motion = p.params && p.params.motion;
+  if (!confirm(`Split “${nameOf(p)}” into ${pcs.length} pieces?\n\n${pcs.map((x) => x.name).slice(0, 12).join(', ')}${pcs.length > 12 ? '…' : ''}\n\nEach piece keeps its shape, look and place, and can be moved, hidden or removed on its own. The pieces become fixed shapes: their sizes can no longer be typed in${motion ? ', and the part’s motion is not kept' : ''}. Ctrl+Z undoes it.`)) return;
+  toast('Splitting into pieces…');
+  it.g.updateMatrixWorld(true);
+  const A = asmM(p), Ai = A.clone().invert(), q = new THREE.Quaternion(); it.g.getWorldQuaternion(q);
+  const oldPorts = portsOf(id), used = new Set(S.byId.keys()), out = [], exp = new THREE.GLTFExporter();
+  const nid = (n) => { let b = (id + '_' + n).toLowerCase().replace(/[^\w-]+/g, '_').replace(/_+$/, '').slice(0, 48), x = b, i = 2; while (used.has(x)) x = b + '_' + i++; used.add(x); return x; };
+  try {
+    for (const pc of pcs) {
+      const bb = new THREE.Box3(); pc.objs.forEach((o) => bb.expandByObject(o));
+      const c = bb.getCenter(new THREE.Vector3()), W = new THREE.Matrix4().compose(c, q, new THREE.Vector3(1, 1, 1)), Wi = W.clone().invert(), wrap = new THREE.Group();
+      pc.objs.forEach((o) => { const cl = o.clone(true), M = Wi.clone().multiply(o.matrixWorld); M.decompose(cl.position, cl.quaternion, cl.scale); wrap.add(cl); });
+      const buf = await new Promise((res, rej) => exp.parse(wrap, res, rej, { binary: true }));
+      const key = nid(pc.name), L = Ai.clone().multiply(W), ps = new THREE.Vector3(), qu = new THREE.Quaternion(), sc = new THREE.Vector3(); L.decompose(ps, qu, sc);
+      const e = new THREE.Euler().setFromQuaternion(qu, 'XYZ'), rot = [e.x, e.y, e.z].map((x) => +(x / DEG).toFixed(2) || 0);
+      const part = { id: key, type: 'glb', label: pc.name.charAt(0).toUpperCase() + pc.name.slice(1), size: [], pos: r4(ps), params: { asset: key } };
+      if (rot.some((x) => x)) part.rot = rot; if (p.asm) part.asm = p.asm; if (p.explode) part.explode = p.explode.slice();
+      S.data.assets = S.data.assets || {}; S.data.assets[key] = 'data:model/gltf-binary;base64,' + b64(buf);
+      out.push({ part, vol: bb.isEmpty() ? 0 : bb.getSize(new THREE.Vector3()).toArray().reduce((a, b) => a * Math.max(b, 1e-3), 1) });
+    }
+    await loadAssets();
+  } catch (err) { toast('Could not split: ' + (err.message || err), true); return; }
+  const main = out.slice().sort((a, b) => b.vol - a.vol)[0].part.id;
+  edit(() => {
+    const i = S.data.parts.indexOf(p); S.data.parts.splice(i, 1, ...out.map((x) => x.part));
+    S.data.parts.forEach((x) => { if (x.params && x.params.parent === id) x.params.parent = main; });
+    const k = 'p:' + id, n = S.tnode.get(k);
+    if (n) { const arr = sibs(k); arr.splice(arr.indexOf(n), 1, { g: nameOf(p), id: newGid(), c: out.map((x) => ({ p: x.part.id })).concat(n.c || []) }); }
+    if (S.hidden.delete(id)) out.forEach((x) => S.hidden.add(x.part.id));
+  }, `${nameOf(p)} is now ${out.length} pieces in its own family. Click one to move, hide or remove it.`);
+  // pipes that ran to the part now run to the nearest point on its pieces
+  let fixed = 0;
+  S.data.parts.forEach((x) => { const qq = x.params || {}; ['from', 'to'].forEach((end) => {
+    if (typeof qq[end] !== 'string' || qq[end].split('.')[0] !== id) return;
+    const op = oldPorts.find((o) => o.name === qq[end].split('.').slice(1).join('.')) || oldPorts[0]; if (!op) return;
+    let best = null, bd = Infinity; out.forEach(({ part }) => portsOf(part.id).forEach((np) => { const d = np.pos.distanceTo(op.pos); if (d < bd) { bd = d; best = part.id + '.' + np.name; } }));
+    if (best) { qq[end] = best; fixed++; }
+  }); });
+  if (fixed) { index(); rebuild(); save(); }
+  const g = S.tnode.get('p:' + out[0].part.id); const gk = g && S.tpar.get('p:' + out[0].part.id); if (gk) { S.open.add(nk(gk)); selectNode(nk(gk)); }
+}
+/* the cut: axis and length in the part's own frame */
+function cutFrame(p) {
+  const s = p.size || [], q = p.params || {};
+  if (p.type === 'header') { let ax; if (Array.isArray(q.axis)) ax = V(q.axis).normalize(); else { const m = String(q.axis || 'z').match(/^([+-]?)([xyz])$/); ax = V([0, 0, 0]); ax['xyz'.includes(m ? m[2] : 'z') ? (m ? m[2] : 'z') : 'z'] = m && m[1] === '-' ? -1 : 1; } return { k: 0, L: num(s[0], 1), dir: ax }; }
+  if (p.type === 'duct') return { k: 1, L: num(s[1], 1), dir: V([0, 1, 0]) };
+  const k = 'xyz'.indexOf(CUT.axis), def = p.type === 'box' ? [0.4, 0.3, 0.25] : [1, 1, 1];
+  return { k, L: num(s[k], def[k]), dir: V([k === 0 ? 1 : 0, k === 1 ? 1 : 0, k === 2 ? 1 : 0]) };
+}
+function pathLen(pts) { let L = 0; for (let i = 1; i < pts.length; i++) L += V(pts[i]).distanceTo(V(pts[i - 1])); return L; }
+function pathAt(pts, s) { let acc = 0; for (let i = 1; i < pts.length; i++) { const a = V(pts[i - 1]), b = V(pts[i]), d = a.distanceTo(b); if (acc + d >= s || i === pts.length - 1) { const t = d ? Math.min(1, Math.max(0, (s - acc) / d)) : 0; return { i, pt: a.clone().lerp(b, t), dir: b.clone().sub(a).normalize() }; } acc += d; } return null; }
+function openCut(id, keep) {
+  const p = S.byId.get(id), kind = canCut(p);
+  if (!kind) { const sk = splitKind(p); return toast(p ? (sk ? `${nameOf(p)} can’t be cut with a plane — split it into ${sk === 'template' ? 'parts' : 'pieces'} first (B).` : `${nameOf(p)} can’t be cut. Boxes, casings, ducts, headers and drawn pipes can.`) : 'Pick a part to cut.', true); }
+  if (CUT.id !== id || !keep) { CUT.id = id; CUT.kind = kind; CUT.f = 0.5; CUT.gap = CUT.gap || 0; if (kind === 'xyz') { const s = p.size || []; CUT.axis = 'xyz'[[0, 1, 2].reduce((m, k) => (num(s[k], 0) > num(s[m], 0) ? k : m), 0)]; } }
+  closeLink(); closeFly(); hideTip(); tc.detach();
+  const box = $('#cut'); box.textContent = ''; box.hidden = false;
+  const L = kind === 'path' ? pathLen(p.params.points) : cutFrame(p).L;
+  box.appendChild(el('div', { class: 'lt' }, [el('span', { text: '⟋' }), el('b', { text: 'Cut ' + nameOf(p) }), el('span', { class: 'spacer' }), el('button', { type: 'button', text: '×', 'aria-label': 'Close', title: 'Close (Esc)', onclick: closeCut })]));
+  if (kind === 'xyz') box.appendChild(el('div', { class: 'axes' }, [el('span', { class: 'mute', text: 'Across' })].concat(['x', 'y', 'z'].map((a) => el('button', { type: 'button', class: CUT.axis === a ? 'on' : '', text: a.toUpperCase(), title: 'Cut across the ' + a.toUpperCase() + ' direction (key ' + a.toUpperCase() + ')', onclick: () => { CUT.axis = a; openCut(id, true); } }))).concat([el('span', { class: 'mute', text: (p.size || []).map((v) => +num(v, 0).toFixed(3)).join(' × ') + ' m' })])));
+  else box.appendChild(el('div', { class: 'mute', text: 'Along its length' + (kind === 'path' ? ' (the pipe’s route)' : '') + ' — ' + L.toFixed(3) + ' m' }));
+  const rng = el('input', { type: 'range', min: '0.02', max: '0.98', step: '0.005', value: String(CUT.f), 'aria-label': 'Where to cut' });
+  const m = el('input', { type: 'number', step: '0.01', value: (CUT.f * L).toFixed(3), 'aria-label': 'Distance from the start (m)' });
+  rng.addEventListener('input', () => { CUT.f = +rng.value; m.value = (CUT.f * L).toFixed(3); cutPreview(); });
+  m.addEventListener('change', () => { CUT.f = Math.min(0.995, Math.max(0.005, num(m.value, L / 2) / L)); rng.value = String(CUT.f); cutPreview(); });
+  box.appendChild(el('div', { class: 'where' }, [rng, m]));
+  const gap = el('input', { type: 'number', step: '0.01', min: '0', value: String(CUT.gap || 0), 'aria-label': 'Gap between the halves (m)' }); gap.addEventListener('change', () => { CUT.gap = Math.max(0, num(gap.value, 0)); });
+  box.appendChild(el('div', { class: 'inl' }, [el('label', { class: 'chk' }, ['Gap m ', gap]), el('span', { class: 'mute', text: kind === 'xyz' ? 'm from its −' + CUT.axis.toUpperCase() + ' end' : 'm from its start' }), el('span', { class: 'spacer' }), el('button', { type: 'button', class: 'go', text: 'Cut (Enter)', onclick: doCut })]));
+  cutPreview();
+}
+function closeCut() { CUT.id = null; $('#cut').hidden = true; clearCutPlane(); syncGizmo(); }
+function clearCutPlane() { while (cutPlane.children.length) { const m = cutPlane.children.pop(); m.geometry.dispose(); m.material.dispose(); } }
+function cutPreview() {
+  clearCutPlane(); const p = S.byId.get(CUT.id), it = p && S.built && S.built.info[p.id]; if (!it) return;
+  const size = Math.max(0.1, boxOf([p.id]).getSize(new THREE.Vector3()).length() * 0.75);
+  let pt, n;
+  if (CUT.kind === 'path') { const pts = p.params.points, at = pathAt(pts, CUT.f * pathLen(pts)), A = asmM(p); pt = at.pt.applyMatrix4(A); n = at.dir.transformDirection(A); }
+  else { const fr = cutFrame(p); it.g.updateMatrixWorld(true); pt = fr.dir.clone().multiplyScalar(-fr.L / 2 + CUT.f * fr.L).applyMatrix4(it.g.matrixWorld); n = fr.dir.clone().transformDirection(it.g.matrixWorld); }
+  const mk = (mat) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size), mat); m.position.copy(pt); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), n); m.renderOrder = 15; cutPlane.add(m); return m; };
+  mk(new THREE.MeshBasicMaterial({ color: 0xff6a1a, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false }));
+  const e = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(size, size)), new THREE.LineBasicMaterial({ color: 0xff6a1a, depthTest: false, transparent: true })); e.position.copy(pt); e.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), n); e.renderOrder = 16; cutPlane.add(e);
+  CUT.world = { pt, n };
+}
+function doCut() {
+  const p = S.byId.get(CUT.id); if (!p) return closeCut();
+  const kind = CUT.kind, f = CUT.f, gap = CUT.gap || 0, w = CUT.world, id = p.id;
+  const b = clone(p); b.id = uniqueId(id + '_2'); b.label = nameOf(p) + ' (2)'; delete b.ref; if (b.params) { delete b.params.motion; }
+  const a = p;
+  // attached parts go with the half they are on
+  const side = new Map(); kidsOf(id).forEach((k) => { const c = boxOf([k]).getCenter(new THREE.Vector3()); side.set(k, c.sub(w.pt).dot(w.n) > 0); });
+  edit(() => {
+    if (kind === 'path') {
+      const pts = a.params.points, at = pathAt(pts, f * pathLen(pts)), cp = r4(at.pt), off = at.dir.clone().multiplyScalar(gap);
+      a.params.points = pts.slice(0, at.i).concat([cp]);
+      b.params.points = [r4(at.pt.clone().add(off))].concat(pts.slice(at.i).map((x) => r4(V(x).add(off))));
+      b.pos = b.params.points[0].slice();
+    } else {
+      const fr = cutFrame(a), L = fr.L, la = f * L, lb = L - la, R = new THREE.Quaternion().setFromEuler(eul(a.rot));
+      const offA = fr.dir.clone().multiplyScalar(-L / 2 + la / 2).applyQuaternion(R), offB = fr.dir.clone().multiplyScalar(L / 2 - lb / 2 + gap).applyQuaternion(R);
+      const s0 = (a.size || []).slice(); while (s0.length <= fr.k) s0.push(p.type === 'box' ? [0.4, 0.3, 0.25][s0.length] : 1);
+      a.size = s0.slice(); a.size[fr.k] = +la.toFixed(4); b.size = s0.slice(); b.size[fr.k] = +lb.toFixed(4);
+      b.pos = r4(V(a.pos).add(offB)); a.pos = r4(V(a.pos).add(offA));
+    }
+    const i = S.data.parts.indexOf(a); S.data.parts.splice(i + 1, 0, b);
+    side.forEach((toB, k) => { if (toB) S.byId.get(k).params.parent = b.id; });
+    const n = S.tnode.get('p:' + id); if (n) { const arr = sibs('p:' + id); arr.splice(arr.indexOf(n) + 1, 0, { p: b.id }); }
+  }, `Cut in two: ${nameOf(a)} and ${b.label}.${[...side.values()].some((x) => x) ? ' Parts attached to the far half moved to it.' : ''} Ctrl+Z joins them again.`);
+  closeCut(); select([id, b.id]);
+}
+$('#cut').addEventListener('keydown', (e) => e.stopPropagation());
+
 /* ================= animation preview ================= */
 function stopClip(silent) { if (mixer) { mixer.stopAllAction(); mixer = null; } const was = S.playing; S.playing = false; $('#clip').value = ''; if (was && !silent) rebuild(); }
 $('#clip').addEventListener('change', () => {
@@ -3978,6 +4145,7 @@ addEventListener('keydown', (e) => {
   if (mod && k === 'd') { e.preventDefault(); duplicate(S.sel); return; }
   if (mod && k === 'a') { e.preventDefault(); select(S.data.parts.map((p) => p.id)); return; }
   if (mod && k === 'g') { e.preventDefault(); if (e.shiftKey) { if (S.selNode && S.selNode.startsWith('g:')) ungroup(S.selNode); } else if (S.sel.length) groupSel(); return; }
+  if (CUT.id && !mod && !e.altKey) { if (k === 'x' || k === 'y' || k === 'z') { if (CUT.kind === 'xyz') { CUT.axis = k; openCut(CUT.id, true); } return; } if (k === 'enter') return doCut(); if (k === 'escape') return closeCut(); }
   if (S.link && S.link.b && !mod) { if (k === 'j') return doAttach(); if (k === 's') return openLink('snap'); if (k === 'p') return openLink('pipe'); if (k === 'enter' && S.link.mode) return S.link.mode === 'snap' ? doSnap() : doPipe(); }
   const code = e.code.replace(/^(Digit|Numpad)/, '');
   if (!e.altKey) {
@@ -3994,10 +4162,12 @@ addEventListener('keydown', (e) => {
   else if (k === 'z') setClean(!$('#app').classList.contains('clean'));
   else if (k === 'f') frame(S.sel);
   else if (k === 'u') pickUp();
+  else if (k === 'b') { if (S.sel.length === 1) split(S.sel[0]); }
+  else if (k === 'c') { if (S.sel.length === 1) openCut(S.sel[0]); }
   else if (k === 'h') { if (S.sel.length) setHidden(S.sel, true); }
   else if (k === 'i') { if (S.sel.length) isolate(S.sel, S.sel.length > 1 ? S.sel.length + ' parts' : nameOf(S.byId.get(S.sel[0]))); }
   else if (k === 'delete' || k === 'backspace') { if (S.sel.length) { e.preventDefault(); remove(S.sel); } }
-  else if (k === 'escape') { const om = ['#fileMenu', '#showMenu'].map((x) => $(x)).filter((m) => m.open); if (om.length) om.forEach((m) => (m.open = false)); else if (!$('#fly').hidden) closeFly(); else if (S.link) closeLink(); else if ($('#app').classList.contains('clean')) setClean(false); else if (S.iso) { S.iso = null; applyVis(); renderTree(); } else if (S.tool === 'hide') setTool('translate'); else select([]); }
+  else if (k === 'escape') { const om = ['#fileMenu', '#showMenu'].map((x) => $(x)).filter((m) => m.open); if (om.length) om.forEach((m) => (m.open = false)); else if (!$('#fly').hidden) closeFly(); else if (CUT.id) closeCut(); else if (S.link) closeLink(); else if ($('#app').classList.contains('clean')) setClean(false); else if (S.iso) { S.iso = null; applyVis(); renderTree(); } else if (S.tool === 'hide') setTool('translate'); else select([]); }
 });
 
 /* ================= start ================= */
@@ -4008,7 +4178,7 @@ addEventListener('keydown', (e) => {
   if (w && Array.isArray(w.parts) && w.parts.length) await setData(w, 'Your last work is back. File → New empty model to start again.', true);
   else { index(); rebuild(); }
 })();
-window.__ae = { S, tc, pivot, get cam() { return cam; }, ctl, view, frame, select, selectNode, setProj, rebuild, edit, moveParts, autoTree, sortFamilies, addPart, linkPick, openLink, doSnap, doPipe, thumbOf, portsOf };
+window.__ae = { S, tc, pivot, get cam() { return cam; }, ctl, view, frame, select, selectNode, setProj, rebuild, edit, moveParts, autoTree, sortFamilies, addPart, linkPick, openLink, doSnap, doPipe, thumbOf, portsOf, split, openCut, doCut, piecesOf, CUT };
 </script>
 </body>
 </html>
