@@ -988,6 +988,9 @@ function liftParts(o) {
 }
 // names the AI may use for the component types -> [type, default params]
 const TYPE_ALIAS = {
+  elbow_90: ['elbow'], bend: ['elbow'], elbow_45: ['elbow', { angle: 45 }], equal_tee: ['tee'], reducing_tee: ['tee'], concentric_reducer: ['reducer'], eccentric_reducer: ['reducer', { kind: 'eccentric' }], pipe_cap: ['cap'], end_cap: ['cap'],
+  weld_neck_flange: ['flange'], blind_flange: ['flange', { kind: 'blind' }], spectacle_blind: ['flange', { kind: 'spectacle' }], expansion_joint: ['bellows'], y_strainer: ['strainer'], basket_strainer: ['strainer', { kind: 'basket' }],
+  pipe_shoe: ['support'], pipe_support: ['support'], spring_hanger: ['support', { kind: 'spring_hanger' }], pressure_gauge: ['gauge'], thermometer: ['thermowell'], orifice_plate: ['orifice'], flow_meter: ['flowmeter'], magmeter: ['flowmeter'], coriolis_meter: ['flowmeter', { kind: 'coriolis' }], pressure_transmitter: ['transmitter'], dp_transmitter: ['transmitter', { kind: 'dp' }], level_indicator: ['level_gauge'],
   spur_gear: ['gear'], gearwheel: ['gear'], pinion: ['gear', { teeth: 14 }], drive_shaft: ['shaft'], line_shaft: ['shaft'], coupling: ['shaft', { keys: false }],
   screw: ['bolt'], cap_screw: ['bolt', { head: 'socket' }], socket_screw: ['bolt', { head: 'socket' }], hex_bolt: ['bolt'], stud: ['bolt', { head: 'none' }], stud_bolt: ['bolt', { head: 'none' }], fastener: ['bolt'],
   lock_nut: ['nut', { kind: 'nyloc' }], nyloc_nut: ['nut', { kind: 'nyloc' }], hex_nut: ['nut'], flange_nut: ['nut', { kind: 'flange' }], lock_washer: ['washer', { kind: 'spring' }], spring_washer: ['washer', { kind: 'spring' }], flat_washer: ['washer'],
@@ -1344,6 +1347,21 @@ GENERAL SHAPES for anything the types above do not cover (turbines, compressors,
 COMPONENTS — real machine and electrical parts, drawn to typical standard proportions and animated (use these instead of boxes or revolve shapes):
 - valve: in-line valve; size [bore diameter m]; params {kind:"gate"|"globe"|"ball"|"butterfly"|"check"|"control", operator:"handwheel"|"lever"|"gear"|"actuator"|"motor"|"none" (default by kind), open: 1 open | 0 closed}. Flow along x; ports in (−x), out (+x); stem up (+y). Opens and closes in the moving-parts animation. Use valve3 only for three-way valves.
 - conveyor: detailed belt conveyor (head drive pulley at +x, tail at −x, belt top at pos); size [length, belt width, height of the belt above the floor]; params {load:"boxes"|"bulk"|"none", trough (degrees, 30 for bulk), incline (degrees), speed (m/s), kw (drive)}. Ports feed, discharge. For a long plant conveyor between two far points use params {from:[x,y,z], to:[x,y,z]} instead (gallery).
+- elbow: butt-weld elbow; size [pipe OD]; params {angle:90|45|any, radius:"long" (1.5 × NPS) | "short" | metres, ends:"weld"|"flanged", insulation (m)}. Inlet at pos flowing +x, turns towards +y; ports in, out.
+- tee: butt-weld tee, run along x, branch up +y; size [run OD, branch OD (smaller = reducing tee)]; params {insulation}. Ports run1, run2, branch.
+- reducer: size [large OD, small OD, length]; params {kind:"concentric"|"eccentric", flat:"top"|"bottom" (eccentric: top flat on pump suctions)}. Large end at −x; ports large, small.
+- cap: pipe cap (ellipsoidal); size [pipe OD]; port in (−x).
+- flange: ASME B16.5 flanged joint at pos, flow along x; size [pipe OD]; params {kind:"weld_neck"|"slip_on"|"blind"|"spectacle", class:150|300|600, pair:true (mating flange, gasket, stud bolts), closed (spectacle), stub (pipe length shown each side, m)}. Ports in, out.
+- bellows: metallic expansion joint between flanges; size [pipe OD, overall length]; params {convolutions, tieRods:true}. Ports in, out.
+- strainer: size [pipe OD]; params {kind:"y"|"basket"}. Flanged; ports in, out.
+- support: pipe support, pos = pipe centre, pipe along x; size [pipe OD]; params {kind:"shoe"|"guide"|"anchor"|"u_bolt"|"spring_hanger"|"rod_hanger", height (pipe centre to the steel, m), steel:true (I-beam shown), pipe:false}.
+- gauge: Bourdon pressure gauge on a root valve; pos = process connection, dial faces +z; size [dial diameter]; params {max, unit:"bar", reading (0–1), valve:true, siphon:false (steam)}. Port process.
+- thermowell: thermowell into a pipe or vessel (well points −y); size [insertion length, OD]; params {head:"gauge"|"transmitter"|"none", connection:"flanged"|"threaded", max (°C)}. Port process.
+- orifice: orifice plate between class 300 orifice flanges with flange taps; size [pipe OD]; params {beta (0.2–0.75)}. Ports in, out, tap_high, tap_low.
+- flowmeter: in-line flow meter between flanges with transmitter head; size [pipe OD]; params {kind:"magnetic"|"vortex"|"turbine"|"coriolis"}. Ports in, out.
+- transmitter: pressure or DP transmitter; params {kind:"pressure"|"dp" (with 3-valve manifold), stand:false (2" pipe stand)}. Ports process (pressure) or high, low (dp).
+- level_gauge: magnetic level gauge (float chamber, red/white flaps) beside a vessel; size [centre-to-centre height]; params {level (0–1)}. Side connections point −z; ports nozzle_top, nozzle_bottom.
+- pipe insulation: any pipe can take params {insulation: thickness in m} (aluminium jacket).
 - gear: spur gear; size [pitch diameter, face width]; params {teeth (20), axis:"x"|"y"|"z" (shaft direction, default z), bore, offset (degrees, turns the teeth so a pair meshes), turns}. Ports hub_front, hub_back. Two gears mesh when their centres are (d1+d2)/2 apart; the driven one turns −turns×z1/z2.
 - shaft: transmission shaft with flanged couplings and keys; size [length, diameter]; params {axis:"x"|"y"|"z" (default x), coupling:true, keys:true, turns}. Ports end1, end2.
 - belt: belt or chain drive between two parallel shafts along z (driver at −x, driven at +x); size [centre distance, driver diameter, driven diameter]; params {kind:"v_belt"|"flat"|"timing"|"chain", grooves (V-belts), guard:true}. Ports driver, driven. Turns at the right speed ratio.

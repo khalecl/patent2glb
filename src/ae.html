@@ -122,6 +122,9 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--card);border:1px solid
 .pi:hover{border-color:var(--gas)}
 .pi img{width:64px;height:64px;object-fit:contain;pointer-events:none}
 .pi span{pointer-events:none}
+.pi.my{position:relative}.mydel{position:absolute;top:2px;right:4px;width:18px;height:18px;line-height:16px;border-radius:50%;background:#2a3038;color:var(--mute);font-size:13px;opacity:0;pointer-events:auto!important}
+.pi.my:hover .mydel{opacity:1}.mydel:hover{background:var(--bad);color:#fff}
+@media (hover:none){.mydel{opacity:1}}
 .tip{position:fixed;z-index:50;max-width:280px;background:#0b0e11;border:1px solid #3a4652;border-radius:9px;padding:8px 10px;font-size:12.5px;line-height:1.35;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .tip b{display:block;font:600 14px "Barlow Semi Condensed",sans-serif;margin-bottom:2px}
 .tip span{color:#b9c3cc}
@@ -318,6 +321,7 @@ textarea{min-height:180px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;re
   </main>
 </div>
 <div class="tip" id="tip" hidden></div>
+<input type="file" id="myIn" hidden accept=".json,application/json">
 <input type="file" id="fileIn" hidden accept=".json,.glb,application/json,model/gltf-binary">
 <script type="application/json" id="types-doc">/*TYPESDOC*/</script>
 <script type="application/json" id="pal-def">/*PALDEF*/</script>
@@ -465,7 +469,7 @@ function autoTree(ids) {
   });
   assign(all.filter(conn));
   // valves, traps and gauges sitting on a pipe join that pipe's family
-  const INLINE = ['valve', 'valve3', 'steam_trap', 'sensor'];
+  const INLINE = ['valve', 'valve3', 'steam_trap', 'sensor', 'elbow', 'tee', 'reducer', 'cap', 'flange', 'bellows', 'strainer', 'support', 'gauge', 'thermowell', 'orifice', 'flowmeter', 'transmitter'];
   solids.filter((id) => INLINE.includes(S.byId.get(id).type) && root(id) === id && (members.get(id) || []).length === 1).forEach((id) => {
     const b = B.get(id), pad = Math.max(0.03, b.getSize(new THREE.Vector3()).length() * 0.1);
     let host = null; extra.forEach((ids, r) => { if (!host && r !== id && ids.some((pid) => touch(b, B.get(pid), pad))) host = r; });
@@ -901,6 +905,7 @@ function renderProps() {
   { const ck = canCut(p), sk = splitKind(p), row = [];
     if (sk) row.push(el('button', { type: 'button', text: sk === 'template' ? '✂ Split into parts' : '✂ Split into pieces', title: 'B — break it into the parts it is made of', onclick: () => split(id) }));
     if (ck) row.push(el('button', { type: 'button', text: '⟋ Cut…', title: 'C — cut it in two with a plane', onclick: () => openCut(id) }));
+    row.push(el('button', { type: 'button', text: '☆ Save to My parts', title: 'Keep it (with the parts attached to it) as a palette item', onclick: () => saveToMy([id]) }));
     if (row.length) box.appendChild(el('div', { class: 'acts', style: 'padding-top:0' }, row)); }
   // Part
   const types = P2G.TYPES.filter((t) => t !== 'glb' || p.type === 'glb').sort((a, b) => (TNAME[a] || a).localeCompare(TNAME[b] || b));
@@ -987,6 +992,7 @@ function renderFamilyProps(box, k) {
     el('button', { type: 'button', text: 'Only these', onclick: () => isolate(ids, name) }),
     el('button', { type: 'button', text: 'Hide', onclick: () => setHidden(ids, true) }),
     el('button', { type: 'button', text: 'Family above', title: 'U', onclick: pickUp }),
+    el('button', { type: 'button', text: '☆ Save to My parts', onclick: () => saveToMy(ids, name) }),
     el('button', { type: 'button', text: 'Duplicate', onclick: () => duplicate(ids) }),
     el('button', { type: 'button', text: 'Remove', onclick: () => remove(ids) })
   ]));
@@ -1001,6 +1007,7 @@ function renderMultiProps(box) {
     el('button', { type: 'button', text: 'Frame', onclick: () => frame(ids) }),
     el('button', { type: 'button', text: 'Hide', onclick: () => setHidden(ids, true) }),
     el('button', { type: 'button', text: 'Make a family', title: 'Ctrl+G', onclick: groupSel }),
+    el('button', { type: 'button', text: '☆ Save to My parts', onclick: () => saveToMy(ids, ids.length + ' parts') }),
     el('button', { type: 'button', text: 'Duplicate', onclick: () => duplicate(ids) }),
     el('button', { type: 'button', text: 'Remove', onclick: () => remove(ids) })
   ]));
@@ -1043,10 +1050,11 @@ function hitAt(e) {
 function pickAt(e) { const h = hitAt(e); return h ? owner.get(h.object) : null; }
 
 /* ================= palette ================= */
-const TNAME = { box: 'Box / block', revolve: 'Turned shape', extrude: 'Profile (extrusion)', array: 'Repeated parts', structure: 'Steel structure', casing: 'Casing', duct: 'Duct', louver: 'Louvre', arrow: 'Flow arrow', pipe: 'Pipe', header: 'Header', valve: 'Valve', valve3: 'Three-way valve', steam_trap: 'Steam trap', sensor: 'Gauge / sensor', pump: 'Pump', motor: 'Electric motor', fan: 'Fan', blower: 'Blower', turbine: 'Steam turbine', screw_compressor: 'Screw compressor', compressor_group: 'Compressor row', piston: 'Engine (pistons)', conveyor: 'Belt conveyor', belt: 'Belt / chain drive', crane: 'Overhead crane', finned_coil: 'Finned coil', heat_exchanger: 'Shell & tube exchanger', plate_hx: 'Plate heat exchanger', radiator: 'Radiator', boiler: 'Boiler drum', heat_recovery: 'Heat recovery box', flame: 'Flame', blade_row: 'Blade row', tank: 'Tank', vessel: 'Vessel / column', stack: 'Chimney', shaft_furnace: 'Shaft furnace', reformer: 'Reformer', transformer: 'Transformer', switchgear: 'Switchgear', switch: 'Switch', contactor: 'Contactor', capacitor_bank: 'Capacitor bank', spark_plug: 'Spark plug', bolt: 'Bolt', nut: 'Nut', washer: 'Washer', glb: 'Fixed shape', gear: 'Spur gear', shaft: 'Shaft + couplings' };
+const TNAME = { box: 'Box / block', revolve: 'Turned shape', extrude: 'Profile (extrusion)', array: 'Repeated parts', structure: 'Steel structure', casing: 'Casing', duct: 'Duct', louver: 'Louvre', arrow: 'Flow arrow', pipe: 'Pipe', header: 'Header', valve: 'Valve', valve3: 'Three-way valve', steam_trap: 'Steam trap', sensor: 'Gauge / sensor', pump: 'Pump', motor: 'Electric motor', fan: 'Fan', blower: 'Blower', turbine: 'Steam turbine', screw_compressor: 'Screw compressor', compressor_group: 'Compressor row', piston: 'Engine (pistons)', conveyor: 'Belt conveyor', belt: 'Belt / chain drive', crane: 'Overhead crane', finned_coil: 'Finned coil', heat_exchanger: 'Shell & tube exchanger', plate_hx: 'Plate heat exchanger', radiator: 'Radiator', boiler: 'Boiler drum', heat_recovery: 'Heat recovery box', flame: 'Flame', blade_row: 'Blade row', tank: 'Tank', vessel: 'Vessel / column', stack: 'Chimney', shaft_furnace: 'Shaft furnace', reformer: 'Reformer', transformer: 'Transformer', switchgear: 'Switchgear', switch: 'Switch', contactor: 'Contactor', capacitor_bank: 'Capacitor bank', spark_plug: 'Spark plug', bolt: 'Bolt', nut: 'Nut', washer: 'Washer', glb: 'Fixed shape', gear: 'Spur gear', shaft: 'Shaft + couplings', elbow: 'Elbow', tee: 'Tee', reducer: 'Reducer', cap: 'Pipe cap', flange: 'Flanged joint', bellows: 'Expansion bellows', strainer: 'Strainer', support: 'Pipe support', gauge: 'Pressure gauge', thermowell: 'Thermowell + thermometer', orifice: 'Orifice plate', flowmeter: 'Flow meter', transmitter: 'Transmitter', level_gauge: 'Level gauge' };
 const CATS = [
   ['Shapes', 'Blocks, turned and profiled shapes, frames', ['box', 'revolve', 'extrude', 'array', 'structure', 'casing', 'duct', 'louver']],
-  ['Piping', 'Pipes, headers, valves and gauges', ['pipe', 'header', 'valve', 'valve3', 'steam_trap', 'sensor', 'arrow']],
+  ['Piping', 'Pipes, fittings, flanges, expansion joints and supports', ['pipe', 'elbow', 'tee', 'reducer', 'cap', 'flange', 'bellows', 'header', 'support']],
+  ['Valves & instruments', 'Valves, strainers, traps, gauges, meters and transmitters', ['valve', 'valve3', 'strainer', 'steam_trap', 'gauge', 'thermowell', 'orifice', 'flowmeter', 'transmitter', 'level_gauge', 'sensor', 'arrow']],
   ['Machines', 'Pumps, motors, fans, turbines and engines', ['pump', 'motor', 'fan', 'blower', 'turbine', 'screw_compressor', 'compressor_group', 'piston', 'crane', 'blade_row']],
   ['Drives', 'Gears, shafts, couplings, belts and conveyors', ['gear', 'shaft', 'belt', 'conveyor']],
   ['Heat', 'Exchangers, coils, boilers and flames', ['heat_exchanger', 'plate_hx', 'radiator', 'finned_coil', 'boiler', 'heat_recovery', 'flame']],
@@ -1054,24 +1062,27 @@ const CATS = [
   ['Electrical', 'Transformers, switchgear and controls', ['transformer', 'switchgear', 'capacitor_bank', 'switch', 'contactor', 'spark_plug']],
   ['Fasteners', 'Bolts, nuts and washers', ['bolt', 'nut', 'washer']]
 ].map(([n, d, t]) => [n, d, t.filter((x) => P2G.TYPES.includes(x))]);
-const CAT_ICON = { Shapes: 'box', Piping: 'valve', Machines: 'pump', Drives: 'gear', Heat: 'heat_exchanger', Plant: 'tank', Electrical: 'transformer', Fasteners: 'bolt' };
+const CAT_ICON = { Shapes: 'box', Piping: 'elbow', 'Valves & instruments': 'gauge', Machines: 'pump', Drives: 'gear', Heat: 'heat_exchanger', Plant: 'tank', Electrical: 'transformer', Fasteners: 'bolt' };
 const docLine = (t) => { let d = String(TYPES_DOC[t] || '').replace(/^size\s*\[[^\]]*\],?\s*/i, ''); d = (d.split(/\.\s|;\s/)[0] || d).replace(/\s*\b(params|size)\b.*$/i, '').replace(/[;:,.\s]+$/, ''); return d.length > 150 ? d.slice(0, 147) + '…' : d; };
 function defPart(t) { const d = clone(PAL_DEF[t] || { type: t, size: [1, 1, 1], params: {} }); d.type = t; d.label = TNAME[t] || t; d.pos = [0, 0, 0]; d.params = d.params || {}; delete d.rot; return d; }
 /* thumbnails: each part type built once, alone, and pictured from the 3D view direction */
 const thumbs = {}; let thumbR = null, thumbS = null, thumbC = null; const thumbQ = [];
 function thumbOf(t) {
   if (thumbs[t] !== undefined) return thumbs[t];
+  return (thumbs[t] = renderThumb({ parts: [Object.assign(defPart(t), { id: 'x' })], flows: {} }));
+}
+function renderThumb(data) {
   if (!thumbR) {
     thumbR = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); thumbR.setPixelRatio(1); thumbR.setSize(128, 128); thumbR.outputEncoding = THREE.sRGBEncoding; thumbR.toneMapping = THREE.ACESFilmicToneMapping;
     thumbS = new THREE.Scene(); thumbS.environment = new THREE.PMREMGenerator(thumbR).fromScene(new THREE.RoomEnvironment(), 0.04).texture;
     thumbS.add(new THREE.HemisphereLight(0xffffff, 0x2a3440, 0.6)); const d = new THREE.DirectionalLight(0xffffff, 1.1); d.position.set(4, 8, 6); thumbS.add(d); thumbC = new THREE.PerspectiveCamera(30, 1, 0.001, 5000);
   }
-  let r; try { r = P2G.build(THREE, { parts: [Object.assign(defPart(t), { id: 'x' })], flows: {} }); } catch (e) { return (thumbs[t] = ''); }
+  let r; try { r = P2G.build(THREE, data); } catch (e) { return ''; }
   thumbS.add(r.root); r.root.updateMatrixWorld(true);
   const bb = new THREE.Box3().setFromObject(r.root), c = bb.getCenter(new THREE.Vector3()), rad = Math.max(1e-3, bb.getSize(new THREE.Vector3()).length() / 2);
   thumbC.position.copy(c).add(new THREE.Vector3(1, 0.75, 1.2).normalize().multiplyScalar((rad / Math.sin(15 * DEG)) * 0.98)); thumbC.lookAt(c); thumbC.near = rad / 50; thumbC.far = rad * 50; thumbC.updateProjectionMatrix();
-  thumbR.render(thumbS, thumbC); thumbs[t] = thumbR.domElement.toDataURL('image/png');
-  thumbS.remove(r.root); dispose(r.root); return thumbs[t];
+  thumbR.render(thumbS, thumbC); const url = thumbR.domElement.toDataURL('image/png');
+  thumbS.remove(r.root); dispose(r.root); return url;
 }
 function queueThumb(img, t) { if (thumbs[t] !== undefined) { if (thumbs[t]) img.src = thumbs[t]; return; } thumbQ.push([img, t]); }
 function pumpThumbs() { const t0 = performance.now(); while (thumbQ.length && performance.now() - t0 < 30) { const [img, t] = thumbQ.shift(); const u = thumbOf(t); if (u) img.src = u; } }
@@ -1084,8 +1095,8 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 let flyCat = null, flyT = 0;
 function buildPalette() {
   const pal = $('#pal');
-  CATS.forEach(([name, desc]) => {
-    const img = el('img', { src: BLANK, alt: '' }); queueThumb(img, CAT_ICON[name]);
+  CATS.concat([MY_CAT]).forEach(([name, desc]) => {
+    const img = el('img', { src: name === MY_CAT[0] ? STAR : BLANK, alt: '' }); if (name !== MY_CAT[0]) queueThumb(img, CAT_ICON[name]);
     const b = el('button', { type: 'button', class: 'catb', 'aria-label': name + ': ' + desc, 'data-cat': name }, [img]);
     let openedAt = 0;
     const open = () => { clearTimeout(flyT); if (flyCat !== name || $('#fly').hidden) openedAt = performance.now(); openFly(name); showTip(b, `<b>${esc(name)}</b><span>${esc(desc)}</span>`); };
@@ -1096,7 +1107,8 @@ function buildPalette() {
   });
   const fly = $('#fly'); fly.addEventListener('mouseenter', () => clearTimeout(flyT)); fly.addEventListener('mouseleave', () => { hideTip(); flyT = setTimeout(closeFly, 350); });
 }
-function openFly(name) {
+function openFly(name, force) {
+  if (name === MY_CAT[0]) return openMyFly(force);
   const fly = $('#fly'), cat = CATS.find((c) => c[0] === name); if (!cat) return;
   if (flyCat === name && !fly.hidden) return;
   flyCat = name; $$('.catb').forEach((b) => b.classList.toggle('on', b.dataset.cat === name));
@@ -1113,11 +1125,91 @@ function openFly(name) {
   });
   fly.appendChild(g); fly.hidden = false;
 }
+/* ================= My parts =================
+   Parts and families saved from any model (for example one the AI reader made from a patent) become palette items.
+   Kept in this browser (IndexedDB "ae:myparts"); Export / Import moves them to another computer or phone as a JSON file. */
+const MY_CAT = ['My parts', 'Parts you saved from your own models and patents'];
+const STAR = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M32 8l7.1 15.2 16.6 2-12.3 11.4 3.3 16.4L32 44.8 17.3 53l3.3-16.4L8.3 25.2l16.6-2z" fill="#ffcf66" stroke="#b8862a" stroke-width="2" stroke-linejoin="round"/></svg>');
+const MY = { items: [], loaded: false };
+async function loadMy() { try { MY.items = (await IDB.get('ae:myparts')) || []; } catch (e) { MY.items = []; } MY.loaded = true; }
+function saveMy() { return IDB.set('ae:myparts', MY.items).catch(() => toast('Could not save My parts in this browser.', true)); }
+function bakeAsm(p) {   // parts placed by an assembly transform get plain world pos / rot
+  if (!p.asm) return; const A = asmM(p);
+  if (p.params && Array.isArray(p.params.points)) p.params.points = p.params.points.map((x) => r4(V(x).applyMatrix4(A)));
+  const ps = new THREE.Vector3(), qu = new THREE.Quaternion(), sc = new THREE.Vector3(); A.clone().multiply(localM(p)).decompose(ps, qu, sc); p.pos = r4(ps); const r = eulerDeg(qu); if (r.some((x) => x)) p.rot = r; else delete p.rot; delete p.asm;
+}
+function saveToMy(ids, defName) {
+  const all = new Set(); topOnly(ids).forEach((id) => subtree(id).forEach((k) => all.add(k)));
+  if (!all.size) return;
+  const name = prompt('Name for this item in My parts:', defName || nameOf(S.byId.get(topOnly(ids)[0])));
+  if (name === null) return;
+  const parts = S.data.parts.filter((p) => all.has(p.id)).map(clone);
+  S.data.parts.forEach((p) => { if (!all.has(p.id) && routed(p) && [p.params.from, p.params.to].every((x) => all.has(String(x || '').split('.')[0]))) parts.push(clone(p)); });
+  parts.forEach(bakeAsm);
+  const bb = boxOf([...all]), c = bb.isEmpty() ? new THREE.Vector3() : bb.getCenter(new THREE.Vector3()), D = new THREE.Matrix4().makeTranslation(-c.x, bb.isEmpty() ? 0 : -bb.min.y, -c.z);
+  const ids2 = new Set(parts.map((p) => p.id));
+  parts.forEach((p) => { if (p.params && p.params.parent && !ids2.has(p.params.parent)) delete p.params.parent; applyD(p, D); });
+  const assets = {}; parts.forEach((p) => { const k = p.type === 'glb' && p.params && p.params.asset; if (k && S.data.assets && S.data.assets[k]) assets[k] = S.data.assets[k]; });
+  const item = { id: 'my' + Date.now().toString(36), name: name.trim() || 'My part', parts, assets, at: Date.now() };
+  item.thumb = renderThumb({ parts: item.parts, flows: {} });
+  MY.items.unshift(item); saveMy();
+  toast(`Saved “${item.name}” (${parts.length} part${parts.length > 1 ? 's' : ''}) to My parts — the ★ at the bottom of the palette.`);
+  if (flyCat === MY_CAT[0]) openMyFly(true);
+}
+async function addMy(itemId, at, onId) {
+  const it = MY.items.find((x) => x.id === itemId); if (!it) return;
+  const used = new Set(S.byId.keys()), map = new Map();
+  it.parts.forEach((p) => { let b = p.id, n = b, i = 2; while (used.has(n)) n = b + '_' + i++; used.add(n); map.set(p.id, n); });
+  const re = (v) => { if (typeof v === 'string') { const k = v.split('.')[0]; return map.has(k) ? map.get(k) + v.slice(k.length) : v; } if (Array.isArray(v)) return v.map(re); if (v && typeof v === 'object') { const o = {}; for (const k in v) o[k] = re(v[k]); return o; } return v; };
+  const parts = it.parts.map((p) => { const c = clone(p); c.id = map.get(p.id); if (c.params) c.params = re(c.params); return c; });
+  if (Object.keys(it.assets || {}).length) { S.data.assets = Object.assign(S.data.assets || {}, it.assets); try { await loadAssets(); } catch (e) {} }
+  const target = at || new THREE.Vector3(ctl.target.x, 0, ctl.target.z), s5 = (v) => +(Math.round(v / 0.05) * 0.05).toFixed(3);
+  const D = new THREE.Matrix4().makeTranslation(s5(target.x), +target.y.toFixed(4), s5(target.z)); parts.forEach((p) => applyD(p, D));
+  const famNode = onId ? nodeOfPart(onId) : null;
+  let gk = null;
+  edit(() => {
+    const mine = new Set(parts.map((p) => p.id)), top = parts.filter((p) => !(p.params && mine.has(p.params.parent))).map((p) => ({ p: p.id }));
+    S.data.parts.push(...parts); const into = famNode ? (famNode.c = famNode.c || []) : treeOf();
+    if (top.length > 1) { const g = { g: it.name, id: newGid(), c: top }; into.push(g); gk = 'g:' + g.id; } else into.push(...top);
+  }, `Added “${it.name}” from My parts.`);
+  if (gk) { S.open.add(gk); selectNode(gk); } else select(parts.filter((p) => !parentOf(p)).map((p) => p.id));
+  if (!['translate', 'rotate'].includes(S.tool)) setTool('translate');
+}
+function openMyFly(force) {
+  const fly = $('#fly'); if (flyCat === MY_CAT[0] && !fly.hidden && !force) return;
+  flyCat = MY_CAT[0]; $$('.catb').forEach((b) => b.classList.toggle('on', b.dataset.cat === MY_CAT[0]));
+  fly.textContent = ''; fly.appendChild(el('h3', { text: '★ My parts' }));
+  fly.appendChild(el('p', { class: 'sub3', text: MY.items.length ? 'Your saved parts. Click to add, drag to place. They stay in this browser — Export to keep a copy or move them to another device.' : 'Nothing saved yet. Pick a part or a family (for example one the AI reader made from a patent) and press “☆ Save to My parts” in its properties.' }));
+  if (MY.items.length) {
+    const g = el('div', { class: 'pgrid' });
+    MY.items.forEach((it) => {
+      const img = el('img', { src: it.thumb || BLANK, alt: '' }), del = el('span', { class: 'mydel', text: '×', title: 'Remove from My parts', role: 'button', 'aria-label': 'Remove ' + it.name });
+      const b = el('button', { type: 'button', class: 'pi my', draggable: 'true', 'aria-label': 'Add ' + it.name }, [img, el('span', { text: it.name }), del]);
+      b.addEventListener('mouseenter', () => showTip(b, `<b>${esc(it.name)}</b><span>${it.parts.length} part${it.parts.length > 1 ? 's' : ''} · saved ${new Date(it.at).toLocaleDateString()}</span><br><kbd>click: add · drag: place</kbd>`));
+      b.addEventListener('mouseleave', hideTip);
+      b.addEventListener('click', (e) => { hideTip(); if (e.target === del) { if (confirm('Remove “' + it.name + '” from My parts?')) { MY.items = MY.items.filter((x) => x !== it); saveMy(); openMyFly(true); } return; } addMy(it.id, null); });
+      b.addEventListener('dragstart', (e) => { hideTip(); e.dataTransfer.setData('application/x-p2g-type', 'my:' + it.id); e.dataTransfer.effectAllowed = 'copy'; });
+      g.appendChild(b);
+    });
+    fly.appendChild(g);
+  }
+  fly.appendChild(el('div', { class: 'inline', style: 'margin-top:10px' }, [
+    el('button', { type: 'button', text: 'Export…', disabled: !MY.items.length, title: 'Save all My parts to a JSON file', onclick: () => download(new Blob([JSON.stringify({ kind: 'patent2glb-my-parts', items: MY.items })], { type: 'application/json' }), 'my-parts.json') }),
+    el('button', { type: 'button', text: 'Import…', title: 'Add My parts from a JSON file', onclick: () => $('#myIn').click() })
+  ]));
+  fly.hidden = false;
+}
+$('#myIn').addEventListener('change', async (e) => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try { const o = JSON.parse(await f.text()), items = Array.isArray(o) ? o : o.items; if (!Array.isArray(items)) throw new Error('not a My parts file'); let n = 0; items.forEach((it) => { if (it && Array.isArray(it.parts) && !MY.items.some((x) => x.id === it.id)) { MY.items.push(it); n++; } }); await saveMy(); toast(`Imported ${n} item${n === 1 ? '' : 's'} into My parts.`); openMyFly(true); }
+  catch (err) { toast('Could not import: ' + err.message, true); }
+});
 function closeFly() { $('#fly').hidden = true; flyCat = null; $$('.catb').forEach((b) => b.classList.remove('on')); }
 stage.addEventListener('dragover', (e) => { if ([...e.dataTransfer.types].includes('application/x-p2g-type')) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; stage.classList.add('drop'); closeFly(); } });
 stage.addEventListener('dragleave', (e) => { if (e.target === stage || e.target === R.domElement) stage.classList.remove('drop'); });
 stage.addEventListener('drop', (e) => {
   const t = e.dataTransfer.getData('application/x-p2g-type'); stage.classList.remove('drop'); if (!t) return; e.preventDefault();
+  if (t.startsWith('my:')) { const h = hitAt(e); let at = null; if (h) at = h.point.clone(); else { const p = new THREE.Vector3(); if (rayAt(e).ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), p)) at = p; } return addMy(t.slice(3), at, h ? owner.get(h.object) : null); }
   const h = hitAt(e); let at = null, on = null;
   if (h) { at = h.point.clone(); on = owner.get(h.object); }
   else { const p = new THREE.Vector3(); if (rayAt(e).ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), p)) at = p; }
@@ -1811,13 +1903,13 @@ addEventListener('keydown', (e) => {
 
 /* ================= start ================= */
 (async function start() {
-  buildPalette(); applyShow(); snapUI(); undoUI(); resize(); setTool('translate');
+  loadMy(); buildPalette(); applyShow(); snapUI(); undoUI(); resize(); setTool('translate');
   if (await fromMain()) return;
   let w = null; try { w = await IDB.get('ae:work'); } catch (e) {}
   if (w && Array.isArray(w.parts) && w.parts.length) await setData(w, 'Your last work is back. File → New empty model to start again.', true);
   else { index(); rebuild(); }
 })();
-window.__ae = { S, tc, pivot, get cam() { return cam; }, ctl, view, frame, select, selectNode, setProj, rebuild, edit, moveParts, autoTree, sortFamilies, addPart, linkPick, openLink, doSnap, doPipe, thumbOf, portsOf, split, openCut, doCut, piecesOf, CUT, TL, toggleTL, tlSeek, addKeyMotion, MEAS, measureClick, setTool };
+window.__ae = { S, tc, pivot, get cam() { return cam; }, ctl, view, frame, select, selectNode, setProj, rebuild, edit, moveParts, autoTree, sortFamilies, addPart, linkPick, openLink, doSnap, doPipe, thumbOf, portsOf, split, openCut, doCut, piecesOf, CUT, MY, saveToMy, addMy, openMyFly, TL, toggleTL, tlSeek, addKeyMotion, MEAS, measureClick, setTool };
 </script>
 </body>
 </html>
