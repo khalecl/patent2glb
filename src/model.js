@@ -1924,7 +1924,8 @@ P2G.build = function (THREE, data, opts) {
     Object.values(info).forEach((it) => {
       const p = it.p, fin = p.finish || (style.finishes && style.finishes[p.type]) || '', col = p.color || '';
       const op = p.opacity !== undefined && p.opacity !== null && p.opacity !== '' ? Math.max(0.05, Math.min(1, num(p.opacity, 1))) : null;
-      const xr0 = !!style.xray && XRAY.has(p.type) && op === null;
+      const xrMark = !!(opts && opts.xrayMark) && !style.xray;   // AR files: mark the x-ray shells by name so the phone page can fade them
+      const xr0 = (!!style.xray || xrMark) && XRAY.has(p.type) && op === null;
       if (!fin && !col && op === null && !xr0) return;
       const F = P2G.FINISHES[fin];
       // X-ray on a machine: the casing turns see-through, the rotor (impeller, blades, shaft) stays solid so its turning shows
@@ -1940,7 +1941,7 @@ P2G.build = function (THREE, data, opts) {
           if (F) { m.color.set(F.color); m.metalness = F.metal; m.roughness = F.rough; if (F.opacity != null) setOp(m, F.opacity); if (F.glow && m.emissive) { m.emissive.set(F.color); m.emissiveIntensity = F.glow; } }
           if (col) m.color.set(col);
           if (op !== null) { if (op < 1) setOp(m, op); else { m.transparent = false; m.opacity = 1; m.depthWrite = true; } }
-          if (xr) setOp(m, Math.min(m.transparent ? m.opacity : 1, 0.2));
+          if (xr && xrMark) { m.name += ' ~xr'; m.roughness = Math.min(1, m.roughness + 0.0013); } else if (xr) setOp(m, Math.min(m.transparent ? m.opacity : 1, 0.2));
           cache[key] = m;
         }
         o.material = m;

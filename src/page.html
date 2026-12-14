@@ -2238,7 +2238,7 @@ function arGLBWrap(T, b, size) {
   w.name = (b.root.name || 'model') + ' (AR)'; g.position.set(-c.x, -bb.min.y, -c.z); g.add(b.root); w.add(g); w.scale.setScalar(k); return w;
 }
 async function makeARGLB(size, labels) {
-  const b = P2G.build(THREE, viewData(), { finSpacing: 2 });
+  const b = P2G.build(THREE, viewData(), { finSpacing: 2, xrayMark: true });
   P2G.addTags(THREE, b, { mode: labels, title: (data.meta && data.meta.title) || '' });
   const ce = P2G.arClip(THREE, b, 'explode'), cr = P2G.arClip(THREE, b, 'run'); ce.name = 'Exploded view'; cr.name = 'Running';
   const scene = arGLBWrap(THREE, b, size);

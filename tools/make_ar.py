@@ -15,7 +15,8 @@ SIZE, LABELS = 0.6, 'full'
 GLTF = shutil.which('gltf-transform') or os.path.expanduser('~/.npm-global/bin/gltf-transform')   # npm i -g @gltf-transform/cli
 # id -> example JSON (the steel-course set, plus pumps and motors)
 MODELS = {'eafd': 'eaf-detailed.json', 'eaf': 'eaf-operating-cycle.json', 'dri': 'dri-plant.json', 'whr': 'eaf-heat-recovery.json',
-          'lp': 'ladle-preheater.json', 'ca': 'compressed-air.json', 'site': 'plant-q-site.json', 'lfc': 'ladle-caster.json', 'sub': 'plant-substation.json'}
+          'lp': 'ladle-preheater.json', 'ca': 'compressed-air.json', 'site': 'plant-q-site.json', 'lfc': 'ladle-caster.json', 'sub': 'plant-substation.json',
+          'eco': '../src/example.json'}
 NM = os.path.join(ROOT, 'node_modules', 'three') + '/'
 # three r186 (USDZ exporter) is loaded by the page from jsDelivr; offline, point THREE186 at a local copy of the npm package
 N186 = os.environ.get('THREE186', '/home/claude/work/t186/node_modules/three') + '/'
@@ -75,12 +76,12 @@ main{{padding:0 16px 24px}}p{{margin:8px 0}}.small{{font-size:13px;color:#a9b4bf
 ul.key i{{flex:0 0 14px;height:14px;border-radius:50%;margin-top:3px}}#msg{{color:#ffb38a}}details{{margin-top:10px}}
 .wrap{{position:relative}}#side{{position:absolute;top:8px;right:8px;bottom:84px;width:min(46%,300px);overflow:auto;background:#14181dd9;border:1px solid #3a4652;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.35}}#side ol{{list-style:none;margin:0;padding:0}}#side li{{margin:3px 0}}#side b{{display:inline-block;min-width:22px;color:#ffb000}}.lab{{display:flex;gap:6px;align-items:center;flex-wrap:wrap}}.lab span{{color:#a9b4bf;font-size:14px}}button.sm{{padding:6px 10px;font-size:14px}}#load{{position:absolute;left:0;right:0;top:45%;text-align:center;color:#a9b4bf;font-size:15px;pointer-events:none}}
 </style></head><body>
-<header><h1>{t}</h1><p class="sub">Turn it with one finger, zoom with two (zoom in to look inside).<span id="arHint" hidden> Tap <b>View in your space</b> to put it on a table.</span></p></header>
+<header><h1>{t}</h1><p class="sub">Turn it with one finger, zoom with two (zoom in to look inside). <b>X-ray</b> makes the outer shells see-through.<span id="arHint" hidden> Tap <b>View in your space</b> to put it on a table.</span></p></header>
 <div class="wrap"><model-viewer id="mv" src="model.glb?v={ver}" ios-src="explode.usdz" ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" camera-controls touch-action="pan-y"
   autoplay animation-name="Exploded view" shadow-intensity="1" exposure="1.05" min-camera-orbit="auto auto 0.02m" max-camera-orbit="auto auto 4m" interaction-prompt="auto" alt="{t}">
   <button slot="ar-button" id="arBtn">View in your space (AR)</button>
 </model-viewer><div id="load">Loading the model ({mb('glb')})…</div><div id="side" hidden><ol>{side}</ol></div></div>
-<div class="bar"><button id="bExp" class="on" type="button">Exploded view</button><button id="bRun" type="button">Running</button><button id="bPause" type="button">Pause</button></div>
+<div class="bar"><button id="bExp" class="on" type="button">Exploded view</button><button id="bRun" type="button">Running</button><button id="bPause" type="button">Pause</button><button id="bXray" type="button">X-ray</button></div>
 <div class="bar lab"><span>Labels:</span><button class="sm" id="lOn" type="button">On the parts</button><button class="sm" id="lSide" type="button">List at the side</button><button class="sm on" id="lOff" type="button">Off</button></div>
 <main>
 <p id="msg" role="status"></p><p class="small" id="saved"></p>
@@ -100,10 +101,14 @@ mv.addEventListener('error',()=>{{document.getElementById('load').textContent='T
 if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{{}});
 async function savedNote(){{try{{const c=await caches.open('p2g-ar-v1');const hit=await c.match(new URL('model.glb?v={ver}',location.href).href);
   document.getElementById('saved').textContent=hit?'Saved on this phone: next time it opens straight away, even without internet.':'';}}catch(e){{}}}}
-let labMats=[],orig=new Map();
+let labMats=[],orig=new Map(),xrMats=[],xrOrig=new Map(),xr=false;
 mv.addEventListener('load',()=>{{document.getElementById('load').remove();setTimeout(savedNote,1500);if(mv.canActivateAR)document.getElementById('arHint').hidden=false;
   labMats=mv.model.materials.filter(m=>m.name==='labels'||m.name==='label leader'||/^label /.test(m.name));
-  labMats.forEach(m=>orig.set(m,m.pbrMetallicRoughness.baseColorFactor.slice()));labels(cur);}});
+  labMats.forEach(m=>orig.set(m,m.pbrMetallicRoughness.baseColorFactor.slice()));labels(cur);
+  xrMats=mv.model.materials.filter(m=>/ ~xr$/.test(m.name));xrMats.forEach(m=>xrOrig.set(m,[m.getAlphaMode(),m.pbrMetallicRoughness.baseColorFactor.slice()]));
+  document.getElementById('bXray').hidden=!xrMats.length;}});
+document.getElementById('bXray').onclick=()=>{{xr=!xr;document.getElementById('bXray').classList.toggle('on',xr);
+  xrMats.forEach(m=>{{const [mode,c]=xrOrig.get(m);if(xr){{m.setAlphaMode('BLEND');m.pbrMetallicRoughness.setBaseColorFactor([c[0],c[1],c[2],Math.min(c[3],0.2)]);}}else{{m.setAlphaMode(mode);m.pbrMetallicRoughness.setBaseColorFactor(c);}}}});}};
 const lOn=document.getElementById('lOn'),lSide=document.getElementById('lSide'),lOff=document.getElementById('lOff'),side=document.getElementById('side');
 let cur='off';function labels(mode){{cur=mode;const show=mode==='on';labMats.forEach(m=>{{const c=orig.get(m);m.setAlphaMode('MASK');m.setAlphaCutoff(0.5);m.pbrMetallicRoughness.setBaseColorFactor([c[0],c[1],c[2],show?1:0]);}});
   side.hidden=mode!=='side';[[lOn,'on'],[lSide,'side'],[lOff,'off']].forEach(([b,k])=>b.classList.toggle('on',k===mode));}}

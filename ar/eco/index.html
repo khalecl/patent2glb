@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Economizer for steam boiler — US 3,910,236 — AR</title>
+<script>self.ModelViewerElement=self.ModelViewerElement||{};self.ModelViewerElement.meshoptDecoderLocation="https://cdn.jsdelivr.net/npm/meshoptimizer@0.22.0/meshopt_decoder.js";</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#14181d;color:#e9edf1}
+header{padding:14px 16px 6px}h1{font-size:19px;margin:0 0 4px}.sub{color:#a9b4bf;font-size:14px;margin:0}
+model-viewer{width:100%;height:62vh;min-height:320px;background:#1d232a;--poster-color:#1d232a}
+.bar{display:flex;gap:8px;flex-wrap:wrap;padding:10px 16px}button,.btn{font:inherit;border:1px solid #3a4652;background:#222a33;color:#e9edf1;border-radius:10px;padding:9px 14px;text-decoration:none}
+button.on{background:#ff6a2a;border-color:#ff6a2a;color:#111}#arBtn{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:#ff6a2a;color:#111;border:0;font-weight:600;padding:12px 20px;border-radius:24px;box-shadow:0 2px 10px #0008}
+main{padding:0 16px 24px}p{margin:8px 0}.small{font-size:13px;color:#a9b4bf}ul.key{list-style:none;padding:0;margin:8px 0}ul.key li{display:flex;gap:8px;align-items:flex-start;margin:4px 0;font-size:14px}
+ul.key i{flex:0 0 14px;height:14px;border-radius:50%;margin-top:3px}#msg{color:#ffb38a}details{margin-top:10px}
+.wrap{position:relative}#side{position:absolute;top:8px;right:8px;bottom:84px;width:min(46%,300px);overflow:auto;background:#14181dd9;border:1px solid #3a4652;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.35}#side ol{list-style:none;margin:0;padding:0}#side li{margin:3px 0}#side b{display:inline-block;min-width:22px;color:#ffb000}.lab{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.lab span{color:#a9b4bf;font-size:14px}button.sm{padding:6px 10px;font-size:14px}#load{position:absolute;left:0;right:0;top:45%;text-align:center;color:#a9b4bf;font-size:15px;pointer-events:none}
+</style></head><body>
+<header><h1>Economizer for steam boiler — US 3,910,236</h1><p class="sub">Turn it with one finger, zoom with two (zoom in to look inside). <b>X-ray</b> makes the outer shells see-through.<span id="arHint" hidden> Tap <b>View in your space</b> to put it on a table.</span></p></header>
+<div class="wrap"><model-viewer id="mv" src="model.glb?v=5f1a2c76ae0b86dd" ios-src="explode.usdz" ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" camera-controls touch-action="pan-y"
+  autoplay animation-name="Exploded view" shadow-intensity="1" exposure="1.05" min-camera-orbit="auto auto 0.02m" max-camera-orbit="auto auto 4m" interaction-prompt="auto" alt="Economizer for steam boiler — US 3,910,236">
+  <button slot="ar-button" id="arBtn">View in your space (AR)</button>
+</model-viewer><div id="load">Loading the model (1 MB)…</div><div id="side" hidden><ol><li><b>11</b> Economizer coil (tubes 20, fins 24)</li><li><b>14</b> Fan unit</li><li><b>15</b> Side wall 15 / passage 16</li><li><b>21</b> Inlet header</li><li><b>22</b> Exit header</li><li><b>25</b> Feedwater inlet</li><li><b>26</b> Feedwater outlet</li><li><b>28</b> Supply pipe from FS</li><li><b>30</b> Three-way by-pass valve</li><li><b>34</b> By-pass pipe</li><li><b>35</b> Outlet pipe to FC</li><li><b>40</b> Temperature sensor</li><li><b>42</b> Averaging thermocouple</li><li><b>44</b> Thermocouple controller (control unit 41)</li><li><b>45</b> Current-to-pneumatic transducer</li><li><b>B</b> Steam boiler</li><li><b>D</b> Flue gas duct (inlet)</li><li><b>FC</b> To FC</li><li><b>FS</b> Feedwater source</li></ol></div></div>
+<div class="bar"><button id="bExp" class="on" type="button">Exploded view</button><button id="bRun" type="button">Running</button><button id="bPause" type="button">Pause</button><button id="bXray" type="button">X-ray</button></div>
+<div class="bar lab"><span>Labels:</span><button class="sm" id="lOn" type="button">On the parts</button><button class="sm" id="lSide" type="button">List at the side</button><button class="sm on" id="lOff" type="button">Off</button></div>
+<main>
+<p id="msg" role="status"></p><p class="small" id="saved"></p>
+<p>Fig. 2 is schematic; depth (Z), circuit count and dimensions are inferred from the photo. Flue gas rises through duct D; feedwater enters the top header (counter-flow) and leaves at the bottom. Control unit 41 = controller 44 + I/P transducer 45.</p>
+<ul class="key"></ul>
+<p class="small">The label switch works on this screen and in Android AR. iPhone: AR opens in Apple's viewer with the labels on the parts, and plays the animation chosen above (exploded view 10 MB, running 13 MB to download). Android: AR needs Chrome and Google Play Services for AR (ARCore); file 1 MB. The model is about 60 cm long on the table; pinch to resize.</p>
+<details><summary class="small">Sources</summary><p class="small">US Patent 3,910,236 (J. H. Merritt Jr., 1975), Fig. 1 and Fig. 2, plus photo of a built unit for proportions</p></details>
+<p class="small">Short link: <a href="https://khalecl.github.io/patent2glb/ar/eco" style="color:#9ccfff">khalecl.github.io/patent2glb/ar/eco</a></p>
+</main>
+<script>
+const mv=document.getElementById('mv'),bE=document.getElementById('bExp'),bR=document.getElementById('bRun'),bP=document.getElementById('bPause'),msg=document.getElementById('msg');
+function pick(run){mv.animationName=run?'Running':'Exploded view';mv.iosSrc=run?'run.usdz':'explode.usdz';bE.classList.toggle('on',!run);bR.classList.toggle('on',run);mv.play();bP.textContent='Pause';}
+bE.onclick=()=>pick(false);bR.onclick=()=>pick(true);
+bP.onclick=()=>{if(mv.paused){mv.play();bP.textContent='Pause';}else{mv.pause();bP.textContent='Play';}};
+mv.addEventListener('ar-status',(e)=>{if(e.detail.status==='failed')msg.textContent='AR could not start on this phone. You can still turn and zoom the model here.';});
+mv.addEventListener('error',()=>{document.getElementById('load').textContent='The model could not be loaded. Check the connection and reload the page.';});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{});
+async function savedNote(){try{const c=await caches.open('p2g-ar-v1');const hit=await c.match(new URL('model.glb?v=5f1a2c76ae0b86dd',location.href).href);
+  document.getElementById('saved').textContent=hit?'Saved on this phone: next time it opens straight away, even without internet.':'';}catch(e){}}
+let labMats=[],orig=new Map(),xrMats=[],xrOrig=new Map(),xr=false;
+mv.addEventListener('load',()=>{document.getElementById('load').remove();setTimeout(savedNote,1500);if(mv.canActivateAR)document.getElementById('arHint').hidden=false;
+  labMats=mv.model.materials.filter(m=>m.name==='labels'||m.name==='label leader'||/^label /.test(m.name));
+  labMats.forEach(m=>orig.set(m,m.pbrMetallicRoughness.baseColorFactor.slice()));labels(cur);
+  xrMats=mv.model.materials.filter(m=>/ ~xr$/.test(m.name));xrMats.forEach(m=>xrOrig.set(m,[m.getAlphaMode(),m.pbrMetallicRoughness.baseColorFactor.slice()]));
+  document.getElementById('bXray').hidden=!xrMats.length;});
+document.getElementById('bXray').onclick=()=>{xr=!xr;document.getElementById('bXray').classList.toggle('on',xr);
+  xrMats.forEach(m=>{const [mode,c]=xrOrig.get(m);if(xr){m.setAlphaMode('BLEND');m.pbrMetallicRoughness.setBaseColorFactor([c[0],c[1],c[2],Math.min(c[3],0.2)]);}else{m.setAlphaMode(mode);m.pbrMetallicRoughness.setBaseColorFactor(c);}});};
+const lOn=document.getElementById('lOn'),lSide=document.getElementById('lSide'),lOff=document.getElementById('lOff'),side=document.getElementById('side');
+let cur='off';function labels(mode){cur=mode;const show=mode==='on';labMats.forEach(m=>{const c=orig.get(m);m.setAlphaMode('MASK');m.setAlphaCutoff(0.5);m.pbrMetallicRoughness.setBaseColorFactor([c[0],c[1],c[2],show?1:0]);});
+  side.hidden=mode!=='side';[[lOn,'on'],[lSide,'side'],[lOff,'off']].forEach(([b,k])=>b.classList.toggle('on',k===mode));}
+lOn.onclick=()=>labels('on');lSide.onclick=()=>labels('side');lOff.onclick=()=>labels('off');
+</script></body></html>
