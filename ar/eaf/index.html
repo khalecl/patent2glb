@@ -2,44 +2,72 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Electric arc furnace (EAF) — tap-to-tap operating cycle — AR</title>
 <script>self.ModelViewerElement=self.ModelViewerElement||{};self.ModelViewerElement.meshoptDecoderLocation="https://cdn.jsdelivr.net/npm/meshoptimizer@0.22.0/meshopt_decoder.js";</script>
-<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.1.0/dist/model-viewer.min.js"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#14181d;color:#e9edf1}
 header{padding:14px 16px 6px}h1{font-size:19px;margin:0 0 4px}.sub{color:#a9b4bf;font-size:14px;margin:0}
 model-viewer{width:100%;height:62vh;min-height:320px;background:#1d232a;--poster-color:#1d232a}
 .bar{display:flex;gap:8px;flex-wrap:wrap;padding:10px 16px}button,.btn{font:inherit;border:1px solid #3a4652;background:#222a33;color:#e9edf1;border-radius:10px;padding:9px 14px;text-decoration:none}
-button.on{background:#ff6a2a;border-color:#ff6a2a;color:#111}#arBtn{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:#ff6a2a;color:#111;border:0;font-weight:600;padding:12px 20px;border-radius:24px;box-shadow:0 2px 10px #0008}
+button.on{background:#ff6a2a;border-color:#ff6a2a;color:#111}#arBtn{position:absolute;z-index:2;left:50%;bottom:16px;transform:translateX(-50%);background:#ff6a2a;color:#111;border:0;font-weight:600;padding:12px 20px;border-radius:24px;box-shadow:0 2px 10px #0008}
 main{padding:0 16px 24px}p{margin:8px 0}.small{font-size:13px;color:#a9b4bf}ul.key{list-style:none;padding:0;margin:8px 0}ul.key li{display:flex;gap:8px;align-items:flex-start;margin:4px 0;font-size:14px}
 ul.key i{flex:0 0 14px;height:14px;border-radius:50%;margin-top:3px}#msg{color:#ffb38a}details{margin-top:10px}
-.wrap{position:relative}#side{position:absolute;top:8px;right:8px;bottom:84px;width:min(46%,300px);overflow:auto;background:#14181dd9;border:1px solid #3a4652;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.35}#side ol{list-style:none;margin:0;padding:0}#side li{margin:3px 0}#side b{display:inline-block;min-width:22px;color:#ffb000}.lab{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.lab span{color:#a9b4bf;font-size:14px}button.sm{padding:6px 10px;font-size:14px}#load{position:absolute;left:0;right:0;top:45%;text-align:center;color:#a9b4bf;font-size:15px;pointer-events:none}
+.wrap{position:relative}#side{position:absolute;top:8px;right:8px;bottom:84px;width:min(46%,300px);overflow:auto;background:#14181dd9;border:1px solid #3a4652;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.35}#side ol{list-style:none;margin:0;padding:0}#side li{margin:3px 0}#side b{display:inline-block;min-width:22px;color:#ffb000}.lab{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.lab span{color:#a9b4bf;font-size:14px}button.sm{padding:6px 10px;font-size:14px}#arSize{position:absolute;left:8px;right:8px;bottom:8px;z-index:3;background:#14181df2;border:1px solid #3a4652;border-radius:12px;padding:10px 12px;text-align:center}#arSize p{margin:4px 0 8px}#arSize div{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}#arSize button{margin:4px}#arGo{background:#ff6a2a;color:#111;border:0;font-weight:600}#arX{background:none;border:0;color:#a9b4bf}
+#load{position:absolute;left:0;right:0;top:45%;text-align:center;color:#a9b4bf;font-size:15px;pointer-events:none}
 </style></head><body>
 <header><h1>Electric arc furnace (EAF) — tap-to-tap operating cycle</h1><p class="sub">Turn it with one finger, zoom with two (zoom in to look inside). <b>X-ray</b> makes the outer shells see-through.<span id="arHint" hidden> Tap <b>View in your space</b> to put it on a table.</span></p></header>
-<div class="wrap"><model-viewer id="mv" src="model.glb?v=d5d8f0bc63dea748" ios-src="explode.usdz" ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" camera-controls touch-action="pan-y"
+<div class="wrap"><model-viewer id="mv" src="model.glb?v=1d8ac1d7e8b69b51" ios-src="explode.usdz" ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" camera-controls touch-action="pan-y"
   autoplay animation-name="Exploded view" shadow-intensity="1" exposure="1.05" min-camera-orbit="auto auto 0.02m" max-camera-orbit="auto auto 4m" interaction-prompt="auto" alt="Electric arc furnace (EAF) — tap-to-tap operating cycle">
-  <button slot="ar-button" id="arBtn">View in your space (AR)</button>
-</model-viewer><div id="load">Loading the model (2 MB)…</div><div id="side" hidden><ol><li><b>1</b> Bottom shell (steel)</li><li><b>2</b> Hearth refractory lining</li><li><b>3</b> EBT balcony (bottom tapping nose)</li><li><b>4</b> Taphole with slide gate</li><li><b>5</b> Water-cooled wall panels (upper shell)</li><li><b>6</b> Slag door (working door)</li><li><b>7</b> Oxy-fuel burner</li><li><b>9</b> Rocker (rolls on the rail when tilting)</li><li><b>10</b> Rocker rail</li><li><b>11</b> Tilt cylinder (hydraulic)</li><li><b>12</b> Roof lifting and swing column</li><li><b>13</b> Gantry head (lifts and swings)</li><li><b>14</b> Roof gantry jib arm</li><li><b>15</b> Water-cooled roof (tubular panels)</li><li><b>16</b> Refractory roof centre (delta)</li><li><b>17</b> Water-cooled off-gas elbow (4th hole)</li><li><b>18</b> Fixed off-gas duct (to gas cleaning)</li><li><b>19</b> Electrode mast</li><li><b>20</b> Current-conducting electrode arm</li><li><b>21</b> Electrode holder (clamp)</li><li><b>22</b> Graphite electrode</li><li><b>23</b> Furnace transformer (oil-immersed, LV side to the furnace)</li><li><b>24</b> Flexible secondary cables</li><li><b>25</b> Scrap charging basket (clamshell)</li><li><b>26</b> Clamshell bottom segment</li><li><b>27</b> Tap ladle (steel ladle): receives the tapped steel, then goes to the ladle furnace</li><li><b>28</b> Ladle transfer car</li><li><b>29</b> Electrode gland (roof seal ring)</li></ol></div></div>
+  <div slot="ar-button" style="display:none"></div>
+</model-viewer><button id="arBtn" type="button" hidden>View in your space (AR)</button><div id="arSize" hidden><p>How big on the table?</p><div><button type="button" data-f="0.5">30 cm</button><button type="button" data-f="1">60 cm</button><button type="button" data-f="43.9419">Real size (26.4 m)</button></div><p id="arWait" class="small"></p><button type="button" id="arGo" hidden>Start AR</button><button type="button" id="arX" class="small">Cancel</button></div><div id="load">Loading the model (2 MB)…</div><div id="side" hidden><ol><li><b>1</b> Bottom shell (steel)</li><li><b>2</b> Hearth refractory lining</li><li><b>3</b> EBT balcony (bottom tapping nose)</li><li><b>4</b> Taphole with slide gate</li><li><b>5</b> Water-cooled wall panels (upper shell)</li><li><b>6</b> Slag door (working door)</li><li><b>7</b> Oxy-fuel burner</li><li><b>9</b> Rocker (rolls on the rail when tilting)</li><li><b>10</b> Rocker rail</li><li><b>11</b> Tilt cylinder (hydraulic)</li><li><b>12</b> Roof lifting and swing column</li><li><b>13</b> Gantry head (lifts and swings)</li><li><b>14</b> Roof gantry jib arm</li><li><b>15</b> Water-cooled roof (tubular panels)</li><li><b>16</b> Refractory roof centre (delta)</li><li><b>17</b> Water-cooled off-gas elbow (4th hole)</li><li><b>18</b> Fixed off-gas duct (to gas cleaning)</li><li><b>19</b> Electrode mast</li><li><b>20</b> Current-conducting electrode arm</li><li><b>21</b> Electrode holder (clamp)</li><li><b>22</b> Graphite electrode</li><li><b>23</b> Furnace transformer (oil-immersed, LV side to the furnace)</li><li><b>24</b> Flexible secondary cables</li><li><b>25</b> Scrap charging basket (clamshell)</li><li><b>26</b> Clamshell bottom segment</li><li><b>27</b> Tap ladle (steel ladle): receives the tapped steel, then goes to the ladle furnace</li><li><b>28</b> Ladle transfer car</li><li><b>29</b> Electrode gland (roof seal ring)</li></ol></div></div>
 <div class="bar"><button id="bExp" class="on" type="button">Exploded view</button><button id="bRun" type="button">Running</button><button id="bPause" type="button">Pause</button><button id="bXray" type="button">X-ray</button></div>
 <div class="bar lab"><span>Labels:</span><button class="sm" id="lOn" type="button">On the parts</button><button class="sm" id="lSide" type="button">List at the side</button><button class="sm on" id="lOff" type="button">Off</button></div>
 <main>
 <p id="msg" role="status"></p><p class="small" id="saved"></p>
 <p>Shell about 7 m across (a typical 100–120 t class). Sizes, the electrode pitch circle and the layout are illustrative, not from a drawing. Sourced movements: roof lifted 200–400 mm and swung 80–100° for charging; basket opened about 0.5 m above the shell; EBT furnaces tilt about 15–20° (here 12°) to tap. The cycle is compressed to 42 s (a real tap-to-tap is about 35–60 min) and tilting runs faster than the real 1°/s. The flexible cables do not follow the swinging arms.</p>
 <ul class="key"></ul>
-<p class="small">The label switch works on this screen and in Android AR. iPhone: AR opens in Apple's viewer with the labels on the parts, and plays the animation chosen above (exploded view 13 MB, running 20 MB to download). Android: AR needs Chrome and Google Play Services for AR (ARCore); file 2 MB. The model is about 60 cm long on the table; pinch to resize.</p>
+<p class="small">The label switch works on this screen and in Android AR. iPhone: AR opens in Apple's viewer with the labels on the parts, and plays the animation chosen above (exploded view 13 MB, running 20 MB to download). Android: AR needs Chrome and Google Play Services for AR (ARCore); file 2 MB. Choose 30 cm, 60 cm or real size when you start AR; you can still pinch to resize.</p>
 <details><summary class="small">Sources</summary><p class="small">Generic 3-electrode AC furnace with eccentric bottom tapping (EBT). Layout and movements follow M. Karbowniczek, Electric Arc Furnace Steelmaking (CRC, 2021), ch. 3 and 9, and The Making, Shaping and Treating of Steel, 11th ed., Steelmaking and Refining Volume (AISE, 1998), ch. 10. Not a specific maker&#x27;s furnace.</p></details>
 <p class="small">Short link: <a href="https://khalecl.github.io/patent2glb/ar/eaf" style="color:#9ccfff">khalecl.github.io/patent2glb/ar/eaf</a></p>
 </main>
 <script>
 const mv=document.getElementById('mv'),bE=document.getElementById('bExp'),bR=document.getElementById('bRun'),bP=document.getElementById('bPause'),msg=document.getElementById('msg');
-function pick(run){mv.animationName=run?'Running':'Exploded view';mv.iosSrc=run?'run.usdz':'explode.usdz';bE.classList.toggle('on',!run);bR.classList.toggle('on',run);mv.play();bP.textContent='Pause';}
+function pick(run){mv.animationName=run?'Running':'Exploded view';bE.classList.toggle('on',!run);bR.classList.toggle('on',run);mv.play();bP.textContent='Pause';}
 bE.onclick=()=>pick(false);bR.onclick=()=>pick(true);
 bP.onclick=()=>{if(mv.paused){mv.play();bP.textContent='Pause';}else{mv.pause();bP.textContent='Play';}};
 mv.addEventListener('ar-status',(e)=>{if(e.detail.status==='failed')msg.textContent='AR could not start on this phone. You can still turn and zoom the model here.';});
 mv.addEventListener('error',()=>{document.getElementById('load').textContent='The model could not be loaded. Check the connection and reload the page.';});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{});
-async function savedNote(){try{const c=await caches.open('p2g-ar-v1');const hit=await c.match(new URL('model.glb?v=d5d8f0bc63dea748',location.href).href);
+async function savedNote(){try{const c=await caches.open('p2g-ar-v1');const hit=await c.match(new URL('model.glb?v=1d8ac1d7e8b69b51',location.href).href);
   document.getElementById('saved').textContent=hit?'Saved on this phone: next time it opens straight away, even without internet.':'';}catch(e){}}
+const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const arBox=document.getElementById('arSize'),arWait=document.getElementById('arWait'),arGo=document.getElementById('arGo');let usdzCache={};
+function crc32(u){let c,t=crc32.t;if(!t){t=crc32.t=new Uint32Array(256);for(let n=0;n<256;n++){c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c;}}c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=t[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function fmt9(f){return f<10?f.toFixed(7):f<100?f.toFixed(6):f<1000?f.toFixed(5):f.toFixed(4);}
+async function sizedUSDZ(url,f){   // rewrite the ARsize scale (1.0000001) in model.usda in place, then fix the zip checksums
+  const key=url+'|'+f;if(usdzCache[key])return usdzCache[key];
+  const b=new Uint8Array(await (await fetch(url)).arrayBuffer()),dv=new DataView(b.buffer);
+  const nl=dv.getUint16(26,true),el=dv.getUint16(28,true),sz=dv.getUint32(18,true),st=30+nl+el;
+  if(new TextDecoder().decode(b.subarray(30,30+nl))!=='model.usda'||dv.getUint16(8,true)!==0)throw new Error('unexpected file');
+  const enc=new TextEncoder(),find=(pat,from)=>{const p=enc.encode(pat);outer:for(let i=from;i<st+sz-p.length;i++){for(let j=0;j<p.length;j++)if(b[i+j]!==p[j])continue outer;return i;}return -1;};
+  let i=find('def Xform "ARsize"',st);if(i<0)throw new Error('no size node');const s9=enc.encode(fmt9(f));
+  for(let n=0;n<3;n++){i=find('1.0000001',i);if(i<0)throw new Error('no size value');b.set(s9,i);i+=9;}
+  const crc=crc32(b.subarray(st,st+sz));dv.setUint32(14,crc,true);
+  let e=b.length-22;while(e>0&&dv.getUint32(e,true)!==0x06054b50)e--;let c=dv.getUint32(e+16,true);const ne=dv.getUint16(e+10,true);
+  for(let k=0;k<ne;k++){const n2=dv.getUint16(c+28,true);if(new TextDecoder().decode(b.subarray(c+46,c+46+n2))==='model.usda'){dv.setUint32(c+16,crc,true);break;}c+=46+n2+dv.getUint16(c+30,true)+dv.getUint16(c+32,true);}
+  return usdzCache[key]=URL.createObjectURL(new Blob([b],{type:'model/vnd.usdz+zip'}));}
+const arB=document.getElementById('arBtn');new MutationObserver(()=>{arB.style.visibility=arBox.hidden?'':'hidden';}).observe(arBox,{attributes:true,attributeFilter:['hidden']});
+arB.onclick=()=>{arBox.hidden=false;arWait.textContent='';arGo.hidden=true;};
+document.getElementById('arX').onclick=()=>{arBox.hidden=true;};
+arBox.querySelectorAll('button[data-f]').forEach(bt=>bt.onclick=async()=>{const f=+bt.dataset.f;
+  if(!isIOS){mv.scale=f+' '+f+' '+f;arBox.hidden=true;mv.activateAR();return;}
+  const base=mv.animationName==='Running'?'run.usdz':'explode.usdz';
+  if(f===1){mv.iosSrc=base;arBox.hidden=true;mv.activateAR();return;}
+  arWait.textContent='Preparing the AR file…';arGo.hidden=true;
+  try{mv.iosSrc=await sizedUSDZ(base,f);arWait.textContent='Ready.';arGo.hidden=false;}catch(err){arWait.textContent='Could not resize ('+err.message+'). Use 60 cm and pinch to resize.';}});
+arGo.onclick=()=>{arBox.hidden=true;mv.activateAR();};
+mv.addEventListener('ar-status',(e)=>{if(e.detail.status==='not-presenting')mv.scale='1 1 1';});
 let labMats=[],orig=new Map(),xrMats=[],xrOrig=new Map(),xr=false;
-mv.addEventListener('load',()=>{document.getElementById('load').remove();setTimeout(savedNote,1500);if(mv.canActivateAR)document.getElementById('arHint').hidden=false;
+mv.addEventListener('load',()=>{document.getElementById('load').remove();document.getElementById('arBtn').hidden=!mv.canActivateAR;setTimeout(savedNote,1500);if(mv.canActivateAR)document.getElementById('arHint').hidden=false;
   labMats=mv.model.materials.filter(m=>m.name==='labels'||m.name==='label leader'||/^label /.test(m.name));
   labMats.forEach(m=>orig.set(m,m.pbrMetallicRoughness.baseColorFactor.slice()));labels(cur);
   xrMats=mv.model.materials.filter(m=>/ ~xr$/.test(m.name));xrMats.forEach(m=>xrOrig.set(m,[m.getAlphaMode(),m.pbrMetallicRoughness.baseColorFactor.slice()]));

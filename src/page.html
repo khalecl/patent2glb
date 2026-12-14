@@ -2228,7 +2228,9 @@ async function makeUSDZ(mode, size, labels) {
   const b = P2G.build(T, viewData(), { finSpacing: 2 });
   P2G.addTags(T, b, { mode: labels, title: (data.meta && data.meta.title) || '' });
   const clip = P2G.arClip(T, b, mode), scene = P2G.arWrap(T, b, size);
-  const buf = await new USDZExporter().parseAsync(scene, { quickLookCompatible: true, animations: [clip] });
+  // size node: scale written as 1.0000001 (9 characters) so a phone page can rewrite it in place to 30 cm, 60 cm or real size
+  const top = new T.Group(), sizer = new T.Group(); sizer.name = 'ARsize'; sizer.scale.setScalar(1.0000001); sizer.add(scene); top.add(sizer); top.updateMatrixWorld(true);
+  const buf = await new USDZExporter().parseAsync(top, { quickLookCompatible: true, animations: [clip] });
   return new Blob([buf], { type: 'model/vnd.usdz+zip' });
 }
 // AR .glb (Android Scene Viewer / WebXR, or any viewer): table size, baked labels, two animations
