@@ -3,7 +3,7 @@
 (function (G) {
 'use strict';
 const P2G = {};
-P2G.TYPES = ['elbow', 'tee', 'reducer', 'cap', 'flange', 'bellows', 'strainer', 'support', 'gauge', 'thermowell', 'orifice', 'flowmeter', 'transmitter', 'level_gauge', 'gear', 'shaft', 'radiator', 'duct', 'casing', 'finned_coil', 'header', 'pipe', 'valve3', 'box', 'fan', 'blower', 'louver', 'sensor', 'tank', 'boiler', 'arrow', 'revolve', 'extrude', 'blade_row', 'array', 'structure', 'flame', 'pump', 'motor', 'turbine', 'glb', 'bolt', 'nut', 'washer', 'conveyor', 'belt', 'valve', 'spark_plug', 'piston', 'switch', 'contactor', 'switchgear', 'heat_exchanger', 'plate_hx', 'screw_compressor', 'transformer', 'capacitor_bank', 'crane', 'steam_trap'];
+P2G.TYPES = ['bucket_trap', 'safety_valve', 'cooling_tower', 'tray_column', 'elbow', 'tee', 'reducer', 'cap', 'flange', 'bellows', 'strainer', 'support', 'gauge', 'thermowell', 'orifice', 'flowmeter', 'transmitter', 'level_gauge', 'gear', 'shaft', 'radiator', 'duct', 'casing', 'finned_coil', 'header', 'pipe', 'valve3', 'box', 'fan', 'blower', 'louver', 'sensor', 'tank', 'boiler', 'arrow', 'revolve', 'extrude', 'blade_row', 'array', 'structure', 'flame', 'pump', 'motor', 'turbine', 'glb', 'bolt', 'nut', 'washer', 'conveyor', 'belt', 'valve', 'spark_plug', 'piston', 'switch', 'contactor', 'switchgear', 'heat_exchanger', 'plate_hx', 'screw_compressor', 'transformer', 'capacitor_bank', 'crane', 'steam_trap'];
 P2G.MOTIONS = ['rotate', 'pendulum', 'reciprocate', 'travel', 'orbit', 'swing', 'slide', 'keys'];
 P2G.PUMP_KINDS = ['end_suction', 'ring_section', 'split_case', 'vertical_inline'];
 // IEC 60072-1 Table 1: frame H -> [A, C, D shaft, E shaft length, {S/M/L: B}] (mm). D/E for 56 and 400 not verified.
@@ -1915,6 +1915,321 @@ P2G.build = function (THREE, data, opts) {
     const turns = num(q.turns, 4); anims.push({ clip: 'run', make: (T) => [turnTrack(rot, v3(0, 0, 1), turns, T)] });
     return { g, subLabels: sub, anims, mports };
   };
+  // ---------- cut-away process parts (drawn from catalogue cut-aways K sent, 2026-12-15) ----------
+  Object.assign(MDEF, { section: [0xc8322a, 0.1, 0.6], castBlue: [0x3d6b94, 0.35, 0.5], ss: [0xc9ced3, 0.8, 0.28], spring: [0x6d747b, 0.75, 0.35], frp: [0x7d939e, 0.1, 0.6], concrete: [0xa7a49c, 0, 0.9] });
+  function matD(k) { const key = k + '|ds'; if (mats[key]) return mats[key]; const m = mat(k).clone(); m.side = THREE.DoubleSide; m.name = k; return (mats[key] = m); }
+  const CUTS = { half: [Math.PI / 2, Math.PI], quarter: [Math.PI / 2, 1.5 * Math.PI], none: [0, 2 * Math.PI] };
+  const cutOf = (v, dflt) => (v === false || v === 'none' || v === 0 ? 'none' : v === 'half' || v === 'quarter' ? v : dflt);
+  // revolve a closed (r, y) profile about y; the cut removes the +x/+z quarter (or the +z half) and shows red section faces
+  function revCut(prof, k, name, cut, seg, secK) {
+    const [a0, al] = CUTS[cut] || CUTS.none, n = Math.max(8, Math.round(((seg || 40) * al) / (2 * Math.PI))), gs = [];
+    for (let i = 0; i < prof.length; i++) {
+      const a = prof[i], b = prof[(i + 1) % prof.length];
+      if ((a[0] < 1e-7 && b[0] < 1e-7) || Math.hypot(a[0] - b[0], a[1] - b[1]) < 1e-7) continue;
+      gs.push(new THREE.LatheGeometry([new THREE.Vector2(a[0], a[1]), new THREE.Vector2(b[0], b[1])], n, a0, al));
+    }
+    const grp = new THREE.Group(); grp.name = name;
+    const m = new THREE.Mesh(merge(gs), matD(k)); m.name = name; grp.add(m);
+    if (al < 2 * Math.PI - 1e-6) {
+      const sh = new THREE.Shape(prof.map(([r, y]) => new THREE.Vector2(r, y)));
+      [a0, a0 + al].forEach((th) => { const f = new THREE.ShapeGeometry(sh); f.rotateY(th - Math.PI / 2); const fm = new THREE.Mesh(f, matD(secK || 'section')); fm.name = name + ' (cut face)'; grp.add(fm); });
+    }
+    return grp;
+  }
+  const tube = (ri, ro, a, b) => [[ri, a], [ro, a], [ro, b], [ri, b]];
+  // same, revolved about x (the cut stays on the +z side)
+  function revX(prof, k, name, cut, x, y, secK) { const g0 = revCut(prof, k, name, cut, 32, secK); g0.rotation.z = -Math.PI / 2; g0.position.set(x || 0, y || 0, 0); return g0; }
+  function fluidRev(prof, hex, op, name, cut) { const g0 = revCut(prof, 'water', name, cut, 40, 'water'); g0.traverse((o) => { if (o.isMesh) o.material = fluidMat(hex, op, 0.15, name); }); return g0; }
+  // sampled keyframes: list of {node, y:(u)=>dy, sy:(u)=>scale y, s:(u)=>uniform scale, rz:(u)=>angle about z}
+  function keyAnim(list, clip) {
+    return { clip: clip || 'run', make: (T) => {
+      const n = 96, ts = []; for (let i = 0; i <= n; i++) ts.push((i / n) * T); const out = [];
+      list.forEach((e) => {
+        const nd = e.node, p0 = nd.position.clone(), s0 = nd.scale.clone(), q0 = nd.quaternion.clone();
+        if (e.y) out.push(new THREE.VectorKeyframeTrack(nd.uuid + '.position', ts, [].concat(...ts.map((t) => [p0.x, p0.y + e.y(t / T), p0.z]))));
+        if (e.sy || e.s) out.push(new THREE.VectorKeyframeTrack(nd.uuid + '.scale', ts, [].concat(...ts.map((t) => { const u = t / T; if (e.s) { const v = Math.max(1e-3, e.s(u)); return [v, v, v]; } return [s0.x, Math.max(1e-3, e.sy(u)), s0.z]; }))));
+        if (e.rz) out.push(new THREE.QuaternionKeyframeTrack(nd.uuid + '.quaternion', ts, [].concat(...ts.map((t) => { const qq = q0.clone().multiply(new THREE.Quaternion().setFromAxisAngle(v3(0, 0, 1), e.rz(t / T))); return [qq.x, qq.y, qq.z, qq.w]; }))));
+      });
+      return out;
+    } };
+  }
+  // piecewise-linear [[u, v], ...] with smooth steps
+  const ramp = (pts) => (u) => { for (let i = 1; i < pts.length; i++) if (u <= pts[i][0]) { const [u0, v0] = pts[i - 1], [u1, v1] = pts[i]; return v0 + (v1 - v0) * ez(u1 > u0 ? (u - u0) / (u1 - u0) : 1); } return pts[pts.length - 1][1]; };
+
+  // inverted-bucket steam trap: half section; bucket sinks (valve open, condensate out) / floats on steam (valve shut)
+  B.bucket_trap = (p, s, q) => {
+    const D = Math.max(0.012, num(s[0], 0.025)), k = D / 0.025, cut = cutOf(q.cutaway, 'half');
+    const g = new THREE.Group(), S = new THREE.Group(), sub = [], anims = [], solid = [], mports = {}; S.name = 'trap (scale)'; S.scale.setScalar(k); g.add(S);
+    const L = (v, t) => lab(sub, v.clone().multiplyScalar(k), t, null);
+    S.add(revCut([[0, -0.14], [0.05, -0.14], [0.062, -0.128], [0.062, 0.05], [0.076, 0.05], [0.076, 0.064], [0.055, 0.064], [0.055, -0.122], [0.046, -0.132], [0, -0.132]], 'castBlue', 'trap body', cut));
+    S.add(revCut([[0, 0.064], [0.076, 0.064], [0.076, 0.078], [0.05, 0.078], [0.046, 0.112], [0, 0.116]], 'castBlue', 'cover (cap)', cut));
+    S.add(boltRing('y', v3(0, 0.071, 0), 0.068, 6, 0.007, 0.03, false));
+    [-1, 1].forEach((sg) => { const c0 = revX(tube(0.0135, 0.022, 0.03, 0.105), 'castBlue', sg < 0 ? 'inlet connection' : 'outlet connection', cut, 0, 0.095); c0.rotation.z = (-sg * Math.PI) / 2; S.add(c0); });
+    S.add(put(mesh(hexGeo(0.026, 0.012), 'dark', 'test / drain plug'), 0, -0.146, 0));
+    // water filling the body (condensate)
+    S.add(fluidRev([[0, -0.132], [0.054, -0.132], [0.054, 0.062], [0, 0.062]], '#1e8bff', 0.18, 'condensate in body', cut));
+    // inlet riser: down beside the bucket, across the bottom, up inside the bucket
+    S.add(mesh(sweep(roundPath([v3(-0.03, 0.095, 0), v3(-0.047, 0.095, 0), v3(-0.047, -0.118, 0), v3(0, -0.118, 0), v3(0, -0.008, 0)], 0.008), 0.0055, 12), 'ss', 'inlet riser tube'));
+    S.add(put(cyl(0.0095, 0.08, 'y', 'grating', 'built-in strainer screen', 16), -0.047, -0.03, 0));
+    S.add(put(cyl(0.0068, 0.008, 'y', 'dark', 'check valve (anti water-hammer)', 16), -0.047, 0.07, 0));
+    // valve seat at the outlet and the moving parts
+    S.add(put(cyl(0.006, 0.01, 'y', 'ss', 'valve seat (orifice)', 16), 0.03, 0.059, 0));
+    const lever = new THREE.Group(); lever.name = 'lever (moves)'; lever.position.set(0.05, 0.047, 0); S.add(lever); solid.push(lever);
+    lever.add(put(box(0.058, 0.003, 0.008, 'ss', 'lever arm'), -0.027, 0, 0)); lever.add(put(cyl(0.003, 0.012, 'z', 'dark', 'lever pivot', 10), 0, 0, 0));
+    lever.add(put(new THREE.Mesh(new THREE.SphereGeometry(0.0055, 16, 10), mat('ss')), -0.02, 0.0045, 0)); lever.children[2].name = 'valve head';
+    S.add(put(box(0.006, 0.016, 0.01, 'ss', 'lever bracket'), 0.05, 0.056, 0));
+    const bk = new THREE.Group(); bk.name = 'inverted bucket (moves)'; S.add(bk); solid.push(bk);
+    const top = 0.033, bot = top - 0.1, R = 0.042, tw = 0.0025;
+    bk.add(revCut([[0, top], [R, top], [R, bot], [R - tw, bot], [R - tw, top - tw], [0, top - tw]], 'ss', 'inverted bucket', cut, 40, 'ss'));
+    bk.add(put(cyl(0.0022, 0.012, 'y', 'ss', 'bail (hangs on lever)', 8), 0.002, top + 0.006, 0));
+    bk.add(put(cyl(0.0022, 0.004, 'y', 'dark', 'vent hole', 8), 0.016, top - 0.001, 0));
+    const steam = new THREE.Group(); steam.name = 'steam trapped in the bucket'; steam.position.y = top - tw; bk.add(steam);
+    { const sg = fluidRev([[0, -0.06], [R - tw - 0.001, -0.06], [R - tw - 0.001, 0], [0, 0]], '#f2f6fa', 0.55, 'steam', cut); steam.add(sg); }
+    const drip = new THREE.Group(); drip.name = 'condensate discharge'; drip.position.set(0.03, 0.062, 0); S.add(drip);
+    const dots = flowDots(drip, [v3(0, -0.006, 0), v3(0, 0.03, 0), v3(0.075, 0.033, 0)], '#1e8bff', '#5fd3ff', 1, 0.0035, 0.01, 'condensate', 2); anims.push(dots);
+    // cycle: I open (bucket down) → II steam arrives, bucket floats, valve shuts → III steam vents & condenses, bucket sinks
+    const lift = ramp([[0, 0], [0.34, 0], [0.42, 0.15], [0.48, 1], [0.8, 1], [0.86, 0], [1, 0]]), steamV = ramp([[0, 0.05], [0.33, 0.05], [0.44, 1], [0.6, 0.9], [0.82, 0.3], [0.88, 0.08], [1, 0.05]]);
+    anims.push(keyAnim([
+      { node: bk, y: (u) => -0.02 * (1 - lift(u)) },
+      { node: lever, rz: (u) => 0.41 * (1 - lift(u)) },
+      { node: steam, sy: (u) => steamV(u) },
+      { node: drip, s: (u) => (lift(u) > 0.6 ? 1e-3 : 1 - lift(u) / 0.6) }
+    ]));
+    L(v3(-0.03, 0.0, 0.05), 'inverted bucket: floats on steam → shuts the valve'); L(v3(0.03, 0.075, 0.02), 'valve & seat (top of the trap)'); L(v3(0.04, 0.04, 0.03), 'lever');
+    L(v3(-0.06, -0.05, 0.02), 'strainer screen on the inlet riser'); L(v3(-0.06, 0.07, 0.02), 'check valve'); L(v3(0.016, top + 0.01, 0.03), 'vent hole: steam bleeds out & condenses');
+    L(v3(-0.1, 0.12, 0), 'steam + condensate IN'); L(v3(0.1, 0.12, 0), 'condensate OUT');
+    mports.in = { pos: v3(-0.105 * k, 0.095 * k, 0), dir: v3(-1, 0, 0) }; mports.out = { pos: v3(0.105 * k, 0.095 * k, 0), dir: v3(1, 0, 0) };
+    return { g, subLabels: sub, anims, solid, mports };
+  };
+
+  // spring-loaded safety (relief) valve: half section; closed → simmer → pop to full lift → blowdown → reseat
+  B.safety_valve = (p, s, q) => {
+    const D = Math.max(0.015, num(s[0], 0.05)), k = D / 0.05, cut = cutOf(q.cutaway, 'half'), M = q.material || 'castBlue';
+    const g = new THREE.Group(), S = new THREE.Group(), sub = [], anims = [], solid = [], mports = {}; S.name = 'valve (scale)'; S.scale.setScalar(k); g.add(S);
+    const L = (v, t) => lab(sub, v.clone().multiplyScalar(k), t, null);
+    S.add(revCut([[0.025, 0], [0.0825, 0], [0.0825, 0.02], [0.03, 0.02]], M, 'inlet flange (bottom)', cut));
+    S.add(boltRing('y', v3(0, 0.01, 0), 0.064, 8, 0.012, 0.04, true));
+    S.add(revCut([[0.021, 0], [0.03, 0], [0.03, 0.094], [0.027, 0.1], [0.021, 0.1]], 'ss', 'nozzle (seat on top)', cut, 40, 'ss'));
+    S.add(revCut([[0.03, 0.02], [0.075, 0.02], [0.088, 0.06], [0.088, 0.13], [0.064, 0.165], [0.092, 0.165], [0.092, 0.182], [0.03, 0.182], [0.03, 0.168], [0.052, 0.15], [0.076, 0.125], [0.076, 0.06], [0.064, 0.032], [0.03, 0.032]], M, 'body', cut));
+    S.add(revX(tube(0.04, 0.05, 0.06, 0.165), M, 'outlet nozzle (side)', cut, 0, 0.095)); S.add(revX(tube(0.04, 0.1, 0.165, 0.183), M, 'outlet flange', cut, 0, 0.095));
+    S.add(revCut([[0.03, 0.084], [0.041, 0.084], [0.041, 0.097], [0.03, 0.097]], 'bronze', 'adjusting ring (blowdown ring)', cut, 40, 'bronze'));
+    S.add(revCut([[0.03, 0.182], [0.092, 0.182], [0.092, 0.196], [0.046, 0.196], [0.046, 0.36], [0.014, 0.36], [0.014, 0.35], [0.038, 0.35], [0.038, 0.196], [0.03, 0.196]], M, 'bonnet', cut));
+    S.add(boltRing('y', v3(0, 0.189, 0), 0.08, 8, 0.01, 0.05, true));
+    // moving parts
+    const lift = new THREE.Group(); lift.name = 'disc + spindle (lifts)'; S.add(lift); solid.push(lift);
+    lift.add(revCut([[0, 0.1], [0.033, 0.1], [0.033, 0.111], [0.026, 0.119], [0, 0.119]], 'ss', 'disc', cut, 40, 'ss'));
+    lift.add(revCut([[0, 0.119], [0.04, 0.119], [0.04, 0.137], [0.018, 0.15], [0, 0.15]], 'steel', 'disc holder', cut, 40, 'steel'));
+    lift.add(put(cyl(0.008, 0.29, 'y', 'ss', 'spindle', 16), 0, 0.15 + 0.145, 0));
+    lift.add(put(cyl(0.034, 0.007, 'y', 'steel', 'lower spring seat', 32), 0, 0.2, 0));
+    lift.add(put(mesh(hexGeo(0.022, 0.01), 'dark', 'lifting nut'), 0, 0.432, 0));
+    // spring between the seats: built hanging from the upper seat so it can shrink in y
+    const spr = new THREE.Group(); spr.name = 'spring (compresses)'; spr.position.y = 0.326; S.add(spr);
+    { const pts = [], turns = 7.5, Ls = 0.122, n = Math.round(turns * 24); for (let i = 0; i <= n; i++) { const a = (i / 24) * Math.PI * 2; pts.push(v3(0.026 * Math.cos(a), -Ls * (i / n), 0.026 * Math.sin(a))); } spr.add(mesh(sweep(pts, 0.0045, 8), 'spring', 'spring')); }
+    S.add(put(cyl(0.034, 0.006, 'y', 'steel', 'upper spring seat', 32), 0, 0.329, 0));
+    S.add(put(cyl(0.012, 0.07, 'y', 'steel', 'adjusting screw (sets the pressure)', 16), 0, 0.365, 0));
+    S.add(put(mesh(hexGeo(0.032, 0.01), 'dark', 'lock nut'), 0, 0.365, 0));
+    S.add(revCut([[0.014, 0.36], [0.026, 0.36], [0.026, 0.43], [0.02, 0.445], [0.012, 0.445], [0.012, 0.44]], M, 'cap', cut));
+    const lv = new THREE.Group(); lv.name = 'lifting lever'; lv.position.set(0.02, 0.44, 0); S.add(lv);
+    lv.add(put(box(0.11, 0.008, 0.01, 'steel', 'lever'), 0.055, 0.004, 0)); lv.add(put(cyl(0.003, 0.03, 'z', 'dark', 'lever pin', 10), 0, 0, 0));
+    // discharge
+    const dis = new THREE.Group(); dis.name = 'discharge'; dis.position.set(0, 0.106, 0); S.add(dis);
+    anims.push(flowDots(dis, [v3(0.03, 0, -0.01), v3(0.06, -0.005, -0.01), v3(0.09, -0.011, -0.01), v3(0.2, -0.011, -0.01)], '#ffffff', '#cfe8ff', 1, 0.005, 0.013, 'steam', 2));
+    const LIFT = 0.012, h = ramp([[0, 0], [0.14, 0], [0.26, 0.08], [0.3, 0.12], [0.34, 1], [0.58, 1], [0.72, 0.25], [0.76, 0], [1, 0]]);
+    anims.push(keyAnim([{ node: lift, y: (u) => LIFT * h(u) }, { node: spr, sy: (u) => (0.122 - LIFT * h(u)) / 0.122 }, { node: dis, s: (u) => (h(u) < 0.01 ? 1e-3 : 0.3 + 0.7 * h(u)) }]));
+    L(v3(0.0, 0.48, 0), 'adjusting screw + lock nut + cap'); L(v3(-0.06, 0.27, 0.04), 'spring holds the disc shut'); L(v3(-0.05, 0.11, 0.04), 'disc on the nozzle seat');
+    L(v3(-0.06, 0.09, 0.03), 'adjusting ring: sets the pop and the blowdown'); L(v3(0.2, 0.12, 0), 'outlet (discharge)'); L(v3(0, -0.03, 0), 'inlet (protected pressure)');
+    L(v3(0.12, 0.46, 0), 'lifting lever'); L(v3(-0.12, 0.2, 0), 'cycle: closed → simmer → pop (full lift) → blowdown → reseat');
+    mports.in = { pos: v3(0, 0, 0), dir: v3(0, -1, 0) }; mports.out = { pos: v3(0.183 * k, 0.095 * k, 0), dir: v3(1, 0, 0) };
+    return { g, subLabels: sub, anims, solid, mports };
+  };
+
+  // cooling-tower fill: canvas with wavy film-fill lines, hot (red, top) → cool (blue, bottom)
+  const fillCache = {};
+  const fillMat = (kind) => {
+    if (fillCache[kind]) return fillCache[kind];
+    let m;
+    if (typeof document === 'undefined') m = new THREE.MeshStandardMaterial({ color: 0xc87a6a, roughness: 0.8 });
+    else {
+      const c = document.createElement('canvas'); c.width = 256; c.height = 256; const x = c.getContext('2d');
+      const gr = x.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#d8473a'); gr.addColorStop(0.5, '#b58bb5'); gr.addColorStop(1, '#3f7fd6'); x.fillStyle = gr; x.fillRect(0, 0, 256, 256);
+      x.strokeStyle = 'rgba(255,255,255,0.55)'; x.lineWidth = 2;
+      if (kind === 'cell') { for (let r = 0; r < 18; r++) for (let cc = 0; cc < 18; cc++) { const cx = cc * 15 + (r % 2 ? 7 : 0), cy = r * 14; x.beginPath(); for (let i = 0; i <= 6; i++) { const a = (i * Math.PI) / 3; x.lineTo(cx + 6 * Math.cos(a), cy + 6 * Math.sin(a)); } x.stroke(); } }
+      else for (let i = 0; i < 26; i++) { x.beginPath(); for (let y = 0; y <= 256; y += 4) x.lineTo(i * 10 + 4 * Math.sin(y / 9 + i), y); x.stroke(); }
+      const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(kind === 'cell' ? 3 : 2, 1);
+      m = new THREE.MeshStandardMaterial({ map: t, roughness: 0.75, side: THREE.DoubleSide });
+    }
+    m.name = kind === 'cell' ? 'cellular drift eliminator' : 'film fill (hot top → cool bottom)';
+    return (fillCache[kind] = m);
+  };
+  const fillBox = (w, h, d, x, y, z, kind, name) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), fillMat(kind)); m.name = name; m.position.set(x, y, z); return m; };
+  // blade (chevron) drift eliminator pack, blades run along x, rows across z; at height y
+  function bladePack(w, d, y, x0, z0, name, cutQ) {
+    const gs = [], pitch = 0.07, hh = 0.12;
+    for (let z = -d / 2 + pitch / 2; z < d / 2; z += pitch) {
+      [-1, 1].forEach((sg) => { const b = new THREE.BoxGeometry(cutQ && z > 0 ? w / 2 : w, hh * 0.55, 0.004); b.rotateX(sg * 0.6); b.translate(cutQ && z > 0 ? -w / 4 : 0, sg * hh * 0.22, z); gs.push(b); });
+    }
+    const m = mesh(merge(gs), 'plastic', name); m.position.set(x0, y, z0); return m;
+  }
+  // mechanical-draught cooling tower: counterflow (fill under the spray) or crossflow (fill beside the plenum), induced draught
+  B.cooling_tower = (p, s, q) => {
+    const W = num(s[0], 4), Dd = num(s[1], W), H = num(s[2], 5), kind = q.kind === 'crossflow' ? 'crossflow' : 'counterflow', elim = q.eliminator === 'cellular' ? 'cell' : 'blade', open = q.cutaway !== false;
+    const g = new THREE.Group(), sub = [], anims = [], solid = [], mports = {}, L = (v, t) => lab(sub, v, t, null);
+    const yb = 0.5, yDeck = 0.82 * H, yFan = yDeck + 0.25, Rf = Math.min(W, Dd) * 0.36, cw = 0.12;
+    // basin + water
+    g.add(put(box(W + 0.2, 0.15, Dd + 0.2, 'concrete', 'basin floor'), 0, 0.075, 0));
+    g.add(put(box(W + 0.2, yb, 0.1, 'concrete', 'basin wall'), 0, yb / 2, -Dd / 2 - 0.05)); g.add(put(box(0.1, yb, Dd + 0.2, 'concrete', 'basin wall'), -W / 2 - 0.05, yb / 2, 0));
+    if (!open) { g.add(put(box(W + 0.2, yb, 0.1, 'concrete', 'basin wall'), 0, yb / 2, Dd / 2 + 0.05)); g.add(put(box(0.1, yb, Dd + 0.2, 'concrete', 'basin wall'), W / 2 + 0.05, yb / 2, 0)); }
+    else { g.add(put(box(W / 2 + 0.1, yb, 0.1, 'section', 'basin wall (cut)'), -W / 4, yb / 2, Dd / 2 + 0.05)); g.add(put(box(0.1, yb, Dd / 2 + 0.1, 'section', 'basin wall (cut)'), W / 2 + 0.05, yb / 2, -Dd / 4)); }
+    { const wm = new THREE.Mesh(new THREE.BoxGeometry(W, 0.25, Dd), fluidMat('#2f7fd8', 0.55, 0.2, 'cold water')); wm.name = 'cold-water basin'; wm.position.y = 0.27; g.add(wm); }
+    // casing: corner posts + panels on the back (−z) and left (−x); the front-right quarter is cut away
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => g.add(put(box(cw, yDeck - yb, cw, 'struct', 'corner post'), (a * (W - cw)) / 2, (yb + yDeck) / 2, (b * (Dd - cw)) / 2)));
+    const panel = (w, h, x, y, z, rotY, name, k) => { const m = put(box(w, h, 0.03, k || 'frp', name), x, y, z); m.rotation.y = rotY; g.add(m); return m; };
+    const louvres = (len, y0, y1, x, z, rotY) => { const gs = []; for (let y = y0 + 0.08; y < y1; y += 0.16) { const b = new THREE.BoxGeometry(len, 0.012, 0.16); b.rotateX(-0.6); b.translate(0, y, 0); gs.push(b); } const m = mesh(merge(gs), 'frp', 'air-inlet louvres'); m.rotation.y = rotY; m.position.set(x, 0, z); g.add(m); };
+    // which zones are louvred (air inlet) vs solid
+    const inlet0 = kind === 'counterflow' ? yb : yb + 0.1, inlet1 = kind === 'counterflow' ? 0.3 * H : 0.72 * H;
+    const sideWall = (axis, sg, half) => { // axis 'x' → wall at x = sg*W/2 (normal x); half: true → only z<0 half
+      const len = axis === 'x' ? Dd : W, wlen = half ? len / 2 : len, off = half ? -len / 4 : 0, rot = axis === 'x' ? Math.PI / 2 : 0;
+      const pos = (y) => (axis === 'x' ? [(sg * W) / 2, y, off] : [off, y, (sg * Dd) / 2]);
+      const louvred = kind === 'counterflow' || axis === 'x';
+      if (louvred) { const [x, , z] = pos(0); louvres(wlen, inlet0, inlet1, x, z, rot); }
+      const y0 = louvred ? inlet1 : yb, [x, , z] = pos(0); panel(wlen, yDeck - y0, x, (y0 + yDeck) / 2, z, rot, 'casing panel');
+      if (half) { const e = put(box(0.05, yDeck - yb, 0.05, 'section', 'cut edge'), axis === 'x' ? x : 0, (yb + yDeck) / 2, axis === 'x' ? 0 : z); g.add(e); }
+    };
+    sideWall('x', -1, false); sideWall('z', -1, false);
+    if (open) { sideWall('x', 1, true); sideWall('z', 1, true); }
+    else { sideWall('x', 1, false); sideWall('z', 1, false); }
+    // fan deck + stack + fan
+    const deck = put(box(W, 0.08, Dd, 'grating', 'fan deck'), 0, yDeck, 0); g.add(deck);
+    g.add(revCut(tube(Rf + 0.02, Rf + 0.06, yDeck, H), 'frp', 'fan stack (velocity recovery)', open ? 'quarter' : 'none', 48));
+    const fan = new THREE.Group(); fan.name = 'fan (turning)'; fan.position.y = yFan + 0.15; g.add(fan); solid.push(fan);
+    fan.add(cyl(0.12, 0.12, 'y', 'dark', 'fan hub', 20)); const nb = 6; for (let i = 0; i < nb; i++) { const b = put(box(Rf * 0.92, 0.012, 0.22, 'fanp', 'fan blade'), Math.cos((i * 2 * Math.PI) / nb) * Rf * 0.5, 0, -Math.sin((i * 2 * Math.PI) / nb) * Rf * 0.5); b.rotation.y = (i * 2 * Math.PI) / nb; b.rotateX(0.25); fan.add(b); }
+    g.add(put(cyl(0.025, 0.25, 'y', 'steel', 'fan shaft'), 0, yFan + 0.0, 0)); g.add(put(box(0.36, 0.26, 0.3, 'motor', 'right-angle gearbox'), 0, yDeck + 0.17, 0));
+    g.add(put(box(0.45, 0.28, 0.28, 'motor', 'fan motor'), -Rf - 0.5, yDeck + 0.18, 0)); g.add(put(cyl(0.03, Rf + 0.3, 'x', 'steel', 'drive shaft'), -(Rf + 0.3) / 2 - 0.15, yDeck + 0.18, 0));
+    anims.push({ clip: 'run', make: (T) => [turnTrack(fan, v3(0, 1, 0), num(q.turns, 6), T)] });
+    const hot = '#e8452f', cold = '#2f7fe8', air0 = '#bfe6ff', air1 = '#ffe3c4';
+    const fillQ = (x0, x1, y0, y1, z0, z1, kd, name) => g.add(fillBox(x1 - x0, y1 - y0, z1 - z0, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, kd, name));
+    const inW = W - 2 * cw, inD = Dd - 2 * cw;
+    if (kind === 'counterflow') {
+      const yF0 = 0.34 * H, yF1 = 0.56 * H, ySp = 0.62 * H, yE = 0.7 * H;
+      // fill pack, with the front-right quarter removed when cut away
+      if (open) { fillQ(-inW / 2, 0, yF0, yF1, -inD / 2, inD / 2, 'fill', 'film fill pack'); fillQ(0, inW / 2, yF0, yF1, -inD / 2, 0, 'fill', 'film fill pack'); }
+      else fillQ(-inW / 2, inW / 2, yF0, yF1, -inD / 2, inD / 2, 'fill', 'film fill pack');
+      g.add(put(box(inW, 0.05, 0.05, 'struct', 'fill support beam'), 0, yF0 - 0.04, -inD / 4)); g.add(put(box(inW, 0.05, 0.05, 'struct', 'fill support beam'), 0, yF0 - 0.04, inD / 4));
+      // distribution: header along x, laterals along z, nozzles
+      g.add(put(cyl(0.09, inW, 'x', 'pipe', 'hot-water header', 24), 0, ySp + 0.12, -inD / 2 + 0.25));
+      const noz = [];
+      for (let x = -inW / 2 + 0.35; x < inW / 2; x += 0.6) {
+        const zEnd = open && x > 0 ? 0 : inD / 2 - 0.1, len = zEnd - (-inD / 2 + 0.25);
+        g.add(put(cyl(0.04, len, 'z', 'pipe', 'spray lateral', 14), x, ySp + 0.12, -inD / 2 + 0.25 + len / 2));
+        for (let z = -inD / 2 + 0.45; z < zEnd; z += 0.5) { const n0 = new THREE.CylinderGeometry(0.02, 0.06, 0.1, 12); n0.translate(x, ySp + 0.04, z); noz.push(n0); }
+      }
+      g.add(mesh(merge(noz), 'dark', 'spray nozzles'));
+      if (elim === 'cell') { if (open) { fillQ(-inW / 2, 0, yE, yE + 0.15, -inD / 2, inD / 2, 'cell', 'drift eliminators (cellular)'); fillQ(0, inW / 2, yE, yE + 0.15, -inD / 2, 0, 'cell', 'drift eliminators (cellular)'); } else fillQ(-inW / 2, inW / 2, yE, yE + 0.15, -inD / 2, inD / 2, 'cell', 'drift eliminators (cellular)'); }
+      else g.add(bladePack(inW, inD, yE + 0.07, 0, 0, 'drift eliminators (blade type)', open));
+      // riser + hot water in
+      g.add(put(cyl(0.09, ySp + 0.12, 'y', 'pipe', 'hot-water riser', 20), -W / 2 - 0.25, (ySp + 0.12) / 2, -inD / 2 + 0.25)); g.add(put(cyl(0.09, 0.4, 'x', 'pipe', 'riser to header', 20), -W / 2 - 0.05, ySp + 0.12, -inD / 2 + 0.25));
+      mports.hot_in = { pos: v3(-W / 2 - 0.25, 0, -inD / 2 + 0.25), dir: v3(0, -1, 0) };
+      // water: hot spray, through the (cut) fill, rain zone, basin
+      const wz = [inD * 0.2, inD * 0.36], wx = [inW * 0.12, inW * 0.3];
+      if (open) wx.forEach((x) => wz.forEach((z) => { const dg = new THREE.Group(); dg.name = 'water falling'; g.add(dg); anims.push(flowDots(dg, [v3(x, ySp, z), v3(x, 0.4, z)], hot, cold, 5, 0.035, 0.22, 'water', 2)); }));
+      // air: in through the louvres, up through rain zone, fill, eliminators, out of the stack
+      [inD * 0.25, -inD * 0.25].forEach((z, i) => { const ag = new THREE.Group(); ag.name = 'air flow'; g.add(ag); anims.push(flowDots(ag, [v3(W / 2 + 0.6, 0.18 * H, i ? z : z), v3(W * 0.15, 0.2 * H, z), v3(W * 0.08, yF0, z * 0.8), v3(Rf * 0.4, yDeck, z * 0.4), v3(Rf * 0.3, H + 0.8, z * 0.3)], air0, air1, 4, 0.05, 0.3, 'air', 3)); });
+      L(v3(W * 0.3, (yF0 + yF1) / 2, inD * 0.5), 'fill pack: water film gives up heat (hot → cool)'); L(v3(W * 0.3, ySp, inD * 0.5), 'spray nozzles (water distribution)');
+      L(v3(W * 0.3, yE + 0.1, inD * 0.5), elim === 'cell' ? 'drift eliminators (cellular)' : 'drift eliminators (blade type)'); L(v3(W / 2 + 0.3, (inlet0 + inlet1) / 2, inD * 0.3), 'air in through louvres (rain zone)');
+    } else {
+      const fw = Math.max(0.5, W * 0.24), yF0 = yb + 0.1, yF1 = 0.72 * H, xin = W / 2 - cw - fw;
+      [-1, 1].forEach((sg) => {
+        const x0 = sg < 0 ? -inW / 2 : xin, x1 = x0 + fw;
+        if (open && sg > 0) { fillQ(x0, x1, yF0, yF1, -inD / 2, 0, 'fill', 'film fill (crossflow)'); } else fillQ(x0, x1, yF0, yF1, -inD / 2, inD / 2, 'fill', 'film fill (crossflow)');
+        const xe = sg < 0 ? x1 + 0.08 : x0 - 0.08, zl = open && sg > 0 ? inD / 2 : inD;
+        const ep = []; for (let z = -inD / 2 + 0.04; z < -inD / 2 + zl; z += 0.06) [-1, 1].forEach((a) => { const b = new THREE.BoxGeometry(0.004, yF1 - yF0, 0.09); b.rotateY(a * 0.6); b.translate(xe + a * 0.025, (yF0 + yF1) / 2, z); ep.push(b); });
+        g.add(mesh(merge(ep), 'plastic', 'drift eliminators (blade type)'));
+        const bz = open && sg > 0 ? -inD / 4 : 0, bl = open && sg > 0 ? inD / 2 : inD;
+        g.add(put(box(fw, 0.18, bl, 'frp', 'hot-water distribution basin'), (x0 + x1) / 2, yF1 + 0.1, bz));
+        { const wm = new THREE.Mesh(new THREE.BoxGeometry(fw - 0.06, 0.1, bl - 0.06), fluidMat(hot, 0.6, 0.3, 'hot water')); wm.name = 'hot water in basin'; wm.position.set((x0 + x1) / 2, yF1 + 0.14, bz); g.add(wm); }
+        if (open && sg > 0) [0.3, 0.7].forEach((f) => { const dg = new THREE.Group(); dg.name = 'water falling'; g.add(dg); const x = x0 + fw * f; anims.push(flowDots(dg, [v3(x, yF1, 0.05), v3(x, 0.4, 0.05)], hot, cold, 5, 0.035, 0.22, 'water', 2)); });
+        const az = open ? (sg > 0 ? 0.08 : -inD * 0.25) : 0, ag = new THREE.Group(); ag.name = 'air flow'; g.add(ag);
+        anims.push(flowDots(ag, [v3(sg * (W / 2 + 0.7), (yF0 + yF1) / 2, az), v3(sg * (W / 2 - cw - fw * 0.5), (yF0 + yF1) / 2, az), v3(sg * (xin - 0.2), (yF0 + yF1) / 2 + 0.3, az), v3(sg * Rf * 0.4, yDeck, az * 0.5), v3(sg * Rf * 0.3, H + 0.8, az * 0.3)], air0, air1, 4, 0.05, 0.3, 'air', 3));
+      });
+      g.add(put(cyl(0.09, W - 0.4, 'x', 'pipe', 'hot-water header', 24), 0, yF1 + 0.45, -inD / 2 + 0.2));
+      [-1, 1].forEach((sg) => g.add(put(cyl(0.07, 0.25, 'y', 'pipe', 'drop to basin', 16), sg * (W / 2 - cw - fw / 2), yF1 + 0.32, -inD / 2 + 0.2)));
+      g.add(put(cyl(0.09, yF1 + 0.45, 'y', 'pipe', 'hot-water riser', 20), -W / 2 - 0.25, (yF1 + 0.45) / 2, -inD / 2 + 0.2)); g.add(put(cyl(0.09, 0.3, 'x', 'pipe', 'riser to header', 20), -W / 2 - 0.1, yF1 + 0.45, -inD / 2 + 0.2));
+      mports.hot_in = { pos: v3(-W / 2 - 0.25, 0, -inD / 2 + 0.2), dir: v3(0, -1, 0) };
+      L(v3(W / 2 - cw - fw / 2, (yF0 + yF1) / 2, inD / 2), 'fill: air crosses the falling water film'); L(v3(0, (yF0 + yF1) / 2, 0), 'plenum'); L(v3(W / 2, yF1 + 0.3, inD / 2), 'hot-water basin (gravity distribution)');
+    }
+    // basin fittings
+    g.add(put(cyl(0.1, 0.5, 'x', 'pipe', 'cold-water outlet', 20), -W / 2 - 0.3, 0.25, inD / 4)); mports.cold_out = { pos: v3(-W / 2 - 0.55, 0.25, inD / 4), dir: v3(-1, 0, 0) };
+    g.add(put(cyl(0.03, 0.6, 'x', 'pipe', 'make-up water line', 12), -W / 2 + 0.2, 0.55, -inD / 3)); g.add(put(new THREE.Mesh(new THREE.SphereGeometry(0.08, 16, 10), mat('yellow')), -W / 2 + 0.55, 0.42, -inD / 3)); g.children[g.children.length - 1].name = 'make-up float valve';
+    mports.makeup = { pos: v3(-W / 2 - 0.1, 0.55, -inD / 3), dir: v3(-1, 0, 0) };
+    g.add(put(cyl(0.05, 0.3, 'y', 'pipe', 'basin drain', 12), W / 4, -0.1, -inD / 4)); mports.drain = { pos: v3(W / 4, -0.25, -inD / 4), dir: v3(0, -1, 0) };
+    L(v3(0, H + 0.4, 0), 'induced-draught fan'); L(v3(-W / 2, 0.3, inD / 2), 'cold-water basin'); L(v3(-W / 2 - 0.3, 0.05, -inD / 3), 'make-up float valve');
+    return { g, subLabels: sub, anims, solid, mports };
+  };
+
+  // distillation tray column: quarter cut-away; sieve / valve / fixed-valve / bubble-cap trays with downcomers, weirs, froth
+  B.tray_column = (p, s, q) => {
+    const Dm = Math.max(0.4, num(s[0], 1.2)), Hs = Math.max(Dm * 2, num(s[1], 6)), R = Dm / 2, t = Math.max(0.008, Dm * 0.01), cut = cutOf(q.cutaway, 'quarter');
+    const kinds = ['valve', 'bubble_cap', 'sieve', 'fixed_valve'], kind = kinds.includes(q.tray) ? q.tray : 'valve', nT = Math.max(2, Math.min(16, Math.round(num(q.trays, 6))));
+    const g = new THREE.Group(), sub = [], anims = [], solid = [], mports = {}, L = (v, tx) => lab(sub, v, tx, null);
+    const ySk = Math.max(1, Dm), y0 = ySk + R / 2, y1 = y0 + Hs, hd = R / 2;
+    // skirt, shell, 2:1 heads
+    g.add(revCut(tube(R - t, R, 0, ySk), 'struct', 'skirt', cut, 48)); g.add(revCut(tube(R - t, R + 0.12, 0, 0.03), 'struct', 'base ring', cut, 48));
+    g.add(revCut(tube(R - t, R, y0, y1), 'steel', 'shell', cut, 56));
+    const head = (yb, sg, name) => { const o = [], i = []; for (let j = 0; j <= 12; j++) { const a = (j / 12) * Math.PI / 2; o.push([R * Math.cos(a), yb + sg * hd * Math.sin(a)]); i.push([(R - t) * Math.cos(a), yb + sg * (hd - t) * Math.sin(a)]); } const pr = o.concat(i.reverse()); g.add(revCut(sg > 0 ? pr : pr.reverse(), 'steel', name, cut, 56)); };
+    head(y1, 1, 'top head (2:1)'); head(y0, -1, 'bottom head (2:1)');
+    // geometry helpers in plan (x, z); kept region = outside the cut quarter (x>0 & z>0) when cut
+    const A0 = (CUTS[cut] || CUTS.none)[0], AL = (CUTS[cut] || CUTS.none)[1];
+    const plan = (r) => { const pts = []; const n = 64; if (AL < 2 * Math.PI - 1e-6) pts.push([0, 0]); for (let i = 0; i <= n; i++) { const a = A0 + (i / n) * AL; pts.push([r * Math.sin(a), r * Math.cos(a)]); } return pts; };
+    const clip = (poly, f) => { const out = []; for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length], fa = f(a), fb = f(b); if (fa >= 0) out.push(a); if (fa * fb < 0) { const u = fa / (fa - fb); out.push([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]); } } return out; };
+    const slab = (poly, y, h) => { const sh = new THREE.Shape(poly.map(([x, z]) => new THREE.Vector2(x, z))); const geo = new THREE.ExtrudeGeometry(sh, { depth: h, bevelEnabled: false, curveSegments: 4 }); geo.rotateX(Math.PI / 2); geo.translate(0, y, 0); return geo; };
+    const inKept = (x, z) => !(cut !== 'none' && ((cut === 'quarter' && x > 0 && z > 0) || (cut === 'half' && z > 0)));
+    const c = R * 0.62, sp = Hs / (nT + 1), hw = Math.min(0.06, sp * 0.12), devR = Math.max(0.018, Dm * 0.02), pitch = devR * 3.6;
+    const cap = []; const froths = [];
+    for (let i = 0; i < nT; i++) {
+      const y = y1 - sp * (i + 1), sg = i % 2 ? -1 : 1, T0 = new THREE.Group(); T0.name = 'tray ' + (i + 1); g.add(T0);
+      const deckP = clip(plan(R - t), (pt) => c - sg * pt[0]);
+      T0.add(mesh(slab(deckP, y, 0.006), 'steel', 'tray deck'));
+      // downcomer wall + outlet weir along the chord x = sg*c
+      const zc = Math.sqrt(R * R - c * c), zA = -zc, zB = cut === 'none' || (cut === 'quarter' && sg < 0) ? zc : 0, zl = zB - zA;
+      T0.add(put(box(0.006, sp * 0.75, zl, 'steel', 'downcomer'), sg * c, y - sp * 0.375 + 0.003, (zA + zB) / 2));
+      T0.add(put(box(0.006, hw, zl, 'steel', 'outlet weir'), sg * (c - 0.004), y + hw / 2, (zA + zB) / 2));
+      // tray devices on the active area
+      const gs = [], mv = [];
+      for (let x = -c + pitch; x <= c - pitch * 0.8; x += pitch) for (let z = -R + pitch; z <= R - pitch; z += pitch * 0.87) {
+        const zz = z + (Math.round((x + c) / pitch) % 2 ? pitch * 0.43 : 0); if (x * x + zz * zz > (R - pitch) * (R - pitch) || !inKept(x, zz)) continue;
+        if (kind === 'sieve') { const h0 = new THREE.CylinderGeometry(devR * 0.45, devR * 0.45, 0.002, 10); h0.translate(x, y + 0.002, zz); gs.push(h0); }
+        else if (kind === 'bubble_cap') { const r0 = new THREE.CylinderGeometry(devR * 0.6, devR * 0.6, hw * 0.9, 12); r0.translate(x, y + hw * 0.45, zz); gs.push(r0); const c0 = new THREE.CylinderGeometry(devR, devR, hw * 0.8, 16); c0.translate(x, y + hw * 0.55, zz); mv.push(c0); const tp = new THREE.CylinderGeometry(devR * 1.05, devR * 1.05, 0.006, 16); tp.translate(x, y + hw * 0.95, zz); mv.push(tp); }
+        else if (kind === 'fixed_valve') { const b0 = new THREE.BoxGeometry(devR * 1.6, devR * 0.35, devR * 1.0); b0.translate(x, y + devR * 0.3, zz); gs.push(b0); }
+        else { const c0 = new THREE.CylinderGeometry(devR, devR, 0.004, 18); c0.translate(x, y + 0.008, zz); mv.push(c0); [-1, 1].forEach((a) => { const l0 = new THREE.BoxGeometry(0.003, 0.016, 0.006); l0.translate(x + a * devR * 0.7, y + 0.004, zz); gs.push(l0); }); }
+      }
+      if (gs.length) T0.add(mesh(merge(gs), kind === 'sieve' ? 'dark' : 'ss', kind === 'sieve' ? 'sieve holes' : kind === 'bubble_cap' ? 'risers' : kind === 'fixed_valve' ? 'fixed valves' : 'valve legs'));
+      if (mv.length) { const vg = new THREE.Group(); vg.name = kind === 'valve' ? 'moving valves (lift with vapour)' : 'bubble caps'; T0.add(vg); vg.add(mesh(merge(mv), 'ss', kind === 'valve' ? 'valve discs' : 'bubble caps')); if (kind === 'valve') { solid.push(vg); cap.push(vg); } }
+      // froth on the tray and clear liquid in the downcomer
+      const fr = new THREE.Group(); fr.name = 'froth on tray'; fr.position.y = y + 0.006; T0.add(fr); froths.push(fr);
+      { const fm = new THREE.Mesh(slab(deckP, hw * 1.5, hw * 1.5), fluidMat('#6fb8ff', 0.35, 0.2, 'froth')); fm.name = 'froth'; fr.add(fm); }
+      const dcP = clip(plan(R - t), (pt) => sg * pt[0] - c - 0.004); if (dcP.length > 2) { const dm = new THREE.Mesh(slab(dcP, y - sp * 0.4, sp * 0.33), fluidMat('#2f7fe8', 0.45, 0.2, 'liquid')); dm.name = 'liquid in downcomer'; T0.add(dm); }
+      if (i === 0) L(v3(-sg * R * 0.2, y + 0.15, -R * 0.2), kind === 'valve' ? 'valve tray: valves lift with the vapour' : kind === 'bubble_cap' ? 'bubble-cap tray: riser + cap' : kind === 'sieve' ? 'sieve tray: vapour up through holes' : 'fixed-valve tray');
+      if (i === 1) { L(v3(sg * (c + 0.05), y - sp * 0.4, -R * 0.4), 'downcomer'); L(v3(sg * c, y + hw + 0.04, -R * 0.3), 'outlet weir'); }
+    }
+    anims.push(keyAnim(cap.map((vg, i) => ({ node: vg, y: (u) => 0.006 + 0.004 * Math.sin(u * Math.PI * 2 * 6 + i) })).concat(froths.map((fr, i) => ({ node: fr, sy: (u) => 1 + 0.25 * Math.sin(u * Math.PI * 2 * 4 + i * 1.3) })))));
+    // vapour rising, liquid zig-zagging down
+    const zv = cut === 'none' ? R * 0.3 : -R * 0.12;
+    [-0.25, 0.2].forEach((fx) => { const vg = new THREE.Group(); vg.name = 'vapour rising'; g.add(vg); anims.push(flowDots(vg, [v3(fx * R, y0 + 0.1, zv), v3(fx * R, y1 - 0.05, zv)], '#ff9a4a', '#ffe2b0', 4, Math.max(0.012, Dm * 0.012), sp * 0.25, 'vapour', 2)); });
+    { const pts = [v3(0, y1 - sp * 0.4, zv - 0.05)]; for (let i = 0; i < nT; i++) { const y = y1 - sp * (i + 1), sg = i % 2 ? -1 : 1; pts.push(v3(-sg * c * 0.9, y + 0.03, zv - 0.05), v3(sg * (c - 0.02), y + 0.03, zv - 0.05), v3(sg * (c + 0.06), y - sp * 0.35, zv - 0.05)); } pts.push(v3(0, y0 - hd * 0.5, zv - 0.05)); const lg = new THREE.Group(); lg.name = 'liquid flowing down'; g.add(lg); anims.push(flowDots(lg, pts, '#8fd0ff', '#1e6fd8', 3, Math.max(0.01, Dm * 0.01), sp * 0.18, 'liquid', 2)); }
+    // nozzles
+    const rn = Math.max(0.04, Dm * 0.08);
+    mports.vapour_out = nozzle(g, v3(0, y1 + hd + 0.25, 0), v3(0, 1, 0), rn, 0.3, 'steel', 'vapour outlet (to condenser)');
+    mports.reflux = nozzle(g, v3(-R - 0.25, y1 - sp * 0.45, 0), v3(-1, 0, 0), rn * 0.6, 0.3, 'steel', 'reflux inlet');
+    mports.feed = nozzle(g, v3(0, y1 - sp * (Math.floor(nT / 2) + 0.45), -R - 0.25), v3(0, 0, -1), rn * 0.8, 0.3, 'steel', 'feed inlet');
+    mports.reboiler_return = nozzle(g, v3(-R - 0.25, y0 + sp * 0.35, 0), v3(-1, 0, 0), rn, 0.3, 'steel', 'reboiler vapour return');
+    g.add(put(cyl(rn * 0.7, hd + ySk * 0.5, 'y', 'steel', 'bottoms pipe', 16), 0, y0 - (hd + ySk * 0.5) / 2, 0));
+    mports.bottoms = nozzle(g, v3(-R - 0.25, y0 - hd - ySk * 0.5 + rn, 0), v3(-1, 0, 0), rn * 0.7, R + 0.25, 'steel', 'bottoms outlet');
+    { const sm = new THREE.Mesh(slab(clip(plan(R - t), () => 1), y0 + sp * 0.2, sp * 0.2 + hd * 0.6), fluidMat('#2f7fe8', 0.5, 0.2, 'bottoms liquid')); sm.name = 'bottoms liquid (sump)'; g.add(sm); }
+    L(v3(0, y1 + hd + 0.6, 0), 'vapour out (to condenser)'); L(v3(-R - 0.6, y1 - sp * 0.45, 0), 'reflux in'); L(v3(0, y1 - sp * (Math.floor(nT / 2) + 0.45), -R - 0.6), 'feed');
+    L(v3(-R - 0.6, y0 + sp * 0.35, 0), 'reboiler return'); L(v3(-R - 0.6, 0.4, 0), 'bottoms out'); L(v3(R * 0.7, y0 + Hs * 0.5, R * 0.7), 'vapour rises through the trays, liquid crosses each tray and drops down the downcomer');
+    return { g, subLabels: sub, anims, solid, mports };
+  };
+
   B.crane = (p, s, q) => {
     const S = num(s[0], 16), Hr = num(s[1], 10), Lr = num(s[2], 30), cap = num(q.capacity, 50), g = new THREE.Group(), sub = [], pieces = [], anims = [], mports = {};
     const hb = Math.max(0.6, S / 18), M = q.material || 'yellow';
@@ -1952,6 +2267,7 @@ P2G.build = function (THREE, data, opts) {
 
   // ---------- steam trap: float (default) or thermodynamic disc; flow along x ----------
   B.steam_trap = (p, s, q) => {
+    if (/bucket/.test(q.kind || '')) return B.bucket_trap(p, s, q);
     const D = Math.max(0.015, num(s[0], 0.025)), kind = q.kind === 'thermodynamic' || q.kind === 'disc' ? 'td' : 'float', g = new THREE.Group(), sub = [], anims = [], solid = [], mports = {};
     const k = D / 0.025, F = 0.16 * k + 0.02;
     if (kind === 'float') {
