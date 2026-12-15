@@ -520,6 +520,7 @@ function editTree(fn, msg) { pushUndo(); fn(); cleanTree(); renderTree(); render
 
 /* ================= 3D ================= */
 const stage = $('#stage');
+if (THREE.ColorManagement) THREE.ColorManagement.legacyMode = false;   // true colours, the same as on the main page and in the exported files
 const R = new THREE.WebGLRenderer({ antialias: true }); R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.outputEncoding = THREE.sRGBEncoding; R.toneMapping = THREE.ACESFilmicToneMapping;
 R.domElement.tabIndex = 0; stage.prepend(R.domElement);
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x161b20);
