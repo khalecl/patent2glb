@@ -3405,6 +3405,7 @@ P2G.addTags = function (THREE, built, o) {
     const it = built.info[l.id]; if (!it) return; const p = it.p;
     if (!l.sub && !p.ref && p.type !== 'arrow') return;
     if (mode === 'num' && !l.sub && !p.ref) return;                    // arrows have no number
+    if (o.onlyRefs && l.sub) return;                                  // phone number set: numbered parts only (they match the side list)
     const text = l.sub || mode === 'num' ? String(l.sub ? l.text : p.ref) : (p.ref ? p.ref + ' \u00b7 ' : '') + String(p.label || p.type).slice(0, 30);
     items.push({ l, it, text, small: !!l.sub, world: l.obj.localToWorld(l.local.clone()), cv: texCanvas(text, mode === 'num' || !!l.sub) });
   });
@@ -3446,7 +3447,7 @@ P2G.addTags = function (THREE, built, o) {
     tag.rotation.y = d.lengthSq() > 1e-6 ? Math.max(-0.52, Math.min(0.52, Math.atan2(d.x, d.z))) : 0; holder.add(tag);
     if (lift > h * 0.55) { const len = lift - h / 2, stem = new THREE.Mesh(new THREE.CylinderGeometry(H * 0.035, H * 0.035, len, 6), lineMat); stem.name = 'label leader'; stem.position.y = len / 2; holder.add(stem); }
   });
-  if (mode === 'num') {   // legend board beside the model
+  if (mode === 'num' && !o.noBoard) {   // legend board beside the model
     const rows = []; const seen = new Set();
     built.labels.forEach((l) => { const it = built.info[l.id]; if (!it) return; const ref = l.sub ? l.text : it.p.ref; if (!ref || seen.has(ref)) return; seen.add(ref); rows.push([String(ref), l.sub ? (it.p.label || it.p.type) + ' — port' : String(it.p.label || it.p.type)]); });
     rows.sort((a, b) => (parseFloat(a[0]) || 1e9) - (parseFloat(b[0]) || 1e9) || a[0].localeCompare(b[0]));

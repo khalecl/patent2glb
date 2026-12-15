@@ -6,6 +6,8 @@ A model is rebuilt only when its example JSON or src/model.js changed (ar/<id>/.
 Short link: https://khalecl.github.io/patent2glb/ar/<id>
 """
 import asyncio, base64, hashlib, html, json, os, shutil, subprocess, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import usdz_shrink   # noqa: E402
 from playwright.async_api import async_playwright
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
@@ -20,6 +22,15 @@ MODELS = {'eafd': 'eaf-detailed.json', 'eaf': 'eaf-operating-cycle.json', 'dri':
 NM = os.path.join(ROOT, 'node_modules', 'three') + '/'
 # three r186 (USDZ exporter) is loaded by the page from jsDelivr; offline, point THREE186 at a local copy of the npm package
 N186 = os.environ.get('THREE186', '/home/claude/work/t186/node_modules/three') + '/'
+
+
+def course_views():
+    """(model, topic) pairs the course page uses, read from course/index.html"""
+    js = ("const s=require('fs').readFileSync(process.argv[1],'utf8');const a=s.indexOf('const MODELS'),b=s.indexOf('function',s.indexOf('const COURSE'));"
+          "eval(s.slice(a,b).replace('const MODELS','var MODELS').replace('const m =','var m =').replace('const COURSE','var COURSE'));const u=new Set();"
+          "COURSE.forEach(d=>d.modules.forEach(mo=>mo.sections.forEach(sec=>sec.models.forEach(x=>{if(x.topic)u.add(x.ex+'/'+x.topic)}))));console.log([...u].join(' '))")
+    out = subprocess.run(['node', '-e', js, os.path.join(ROOT, 'course', 'index.html')], capture_output=True, text=True, check=True).stdout.split()
+    return [tuple(v.split('/')) for v in out]
 
 
 def real_factor(usdz):
@@ -59,7 +70,7 @@ self.addEventListener('fetch', (e) => {
 '''
 
 
-def page_html(id, meta, sizes, parts=(), ver='', real=1.0):
+def page_html(id, meta, sizes, parts=(), ver='', real=1.0, up='../'):
     t = html.escape(meta.get('title', id)); note = html.escape(meta.get('exNote') or meta.get('notes') or '')
     src = html.escape(meta.get('source', ''))
     keyrows = ''.join(f'<li><i style="background:{html.escape(c)}"></i>{html.escape(x)}</li>' for c, x in (meta.get('key') or []))
@@ -69,6 +80,8 @@ def page_html(id, meta, sizes, parts=(), ver='', real=1.0):
         if r and r not in seen and q.get('label'): seen.add(r); rows.append((r, q['label']))
     rows.sort(key=lambda r: (0, int(r[0])) if r[0].isdigit() else (1, r[0]))
     side = ''.join(f'<li><b>{html.escape(r)}</b> {html.escape(lab)}</li>' for r, lab in rows)
+    ios_note = (f", and plays the animation chosen above (exploded view {round(sizes['explode']/1e6,1)} MB, running {round(sizes['run']/1e6,1)} MB to download)" if sizes.get('run')
+                else f" and shows the exploded view ({round(sizes['explode']/1e6,1)} MB to download); Running plays here on screen")
     mb = lambda n: f'{sizes[n] / 1048576:.0f} MB' if sizes[n] >= 1048576 else '<1 MB'
     return f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -97,7 +110,7 @@ ul.key i{{flex:0 0 14px;height:14px;border-radius:50%;margin-top:3px}}#msg{{colo
 <p id="msg" role="status"></p><p class="small" id="saved"></p>
 <p>{note}</p>
 <ul class="key">{keyrows}</ul>
-<p class="small">The label switch works on this screen and in Android AR. iPhone: AR opens in Apple's viewer with the labels on the parts, and plays the animation chosen above (exploded view {mb('explode')}, running {mb('run')} to download). Android: AR needs Chrome and Google Play Services for AR (ARCore); file {mb('glb')}. Choose 30 cm, 60 cm or real size when you start AR; you can still pinch to resize.</p>
+<p class="small">The label switch works on this screen and in Android AR. iPhone: AR opens in Apple's viewer with the labels on the parts{ios_note}. Android: AR needs Chrome and Google Play Services for AR (ARCore); file {mb('glb')}. Choose 30 cm, 60 cm or real size when you start AR; you can still pinch to resize.</p>
 <details><summary class="small">Sources</summary><p class="small">{src}</p></details>
 <p class="small">Short link: <a href="{PUBLIC}ar/{id}" style="color:#9ccfff">{PUBLIC.replace('https://', '')}ar/{id}</a></p>
 </main>
@@ -108,10 +121,10 @@ bE.onclick=()=>pick(false);bR.onclick=()=>pick(true);
 bP.onclick=()=>{{if(mv.paused){{mv.play();bP.textContent='Pause';}}else{{mv.pause();bP.textContent='Play';}}}};
 mv.addEventListener('ar-status',(e)=>{{if(e.detail.status==='failed')msg.textContent='AR could not start on this phone. You can still turn and zoom the model here.';}});
 mv.addEventListener('error',()=>{{document.getElementById('load').textContent='The model could not be loaded. Check the connection and reload the page.';}});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{{}});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('{up}sw.js').catch(()=>{{}});
 async function savedNote(){{try{{const c=await caches.open('p2g-ar-v1');const hit=await c.match(new URL('model.glb?v={ver}',location.href).href);
   document.getElementById('saved').textContent=hit?'Saved on this phone: next time it opens straight away, even without internet.':'';}}catch(e){{}}}}
-const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const HASRUN={'true' if sizes.get('run') else 'false'};const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const arBox=document.getElementById('arSize'),arWait=document.getElementById('arWait'),arGo=document.getElementById('arGo');let usdzCache={{}};
 function crc32(u){{let c,t=crc32.t;if(!t){{t=crc32.t=new Uint32Array(256);for(let n=0;n<256;n++){{c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c;}}}}c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=t[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}}
 function fmt9(f){{return f<10?f.toFixed(7):f<100?f.toFixed(6):f<1000?f.toFixed(5):f.toFixed(4);}}
@@ -132,7 +145,7 @@ arB.onclick=()=>{{arBox.hidden=false;arWait.textContent='';arGo.hidden=true;}};
 document.getElementById('arX').onclick=()=>{{arBox.hidden=true;}};
 arBox.querySelectorAll('button[data-f]').forEach(bt=>bt.onclick=async()=>{{const f=+bt.dataset.f;
   if(!isIOS){{mv.scale=f+' '+f+' '+f;arBox.hidden=true;mv.activateAR();return;}}
-  const base=mv.animationName==='Running'?'run.usdz':'explode.usdz';
+  const base=mv.animationName==='Running'&&HASRUN?'run.usdz':'explode.usdz';
   if(f===1){{mv.iosSrc=base;arBox.hidden=true;mv.activateAR();return;}}
   arWait.textContent='Preparing the AR file…';arGo.hidden=true;
   try{{mv.iosSrc=await sizedUSDZ(base,f);arWait.textContent='Ready.';arGo.hidden=false;}}catch(err){{arWait.textContent='Could not resize ('+err.message+'). Use 60 cm and pinch to resize.';}}}});
@@ -140,14 +153,14 @@ arGo.onclick=()=>{{arBox.hidden=true;mv.activateAR();}};
 mv.addEventListener('ar-status',(e)=>{{if(e.detail.status==='not-presenting')mv.scale='1 1 1';}});
 let labMats=[],orig=new Map(),xrMats=[],xrOrig=new Map(),xr=false;
 mv.addEventListener('load',()=>{{document.getElementById('load').remove();document.getElementById('arBtn').hidden=!mv.canActivateAR;setTimeout(savedNote,1500);if(mv.canActivateAR)document.getElementById('arHint').hidden=false;
-  labMats=mv.model.materials.filter(m=>m.name==='labels'||m.name==='label leader'||/^label /.test(m.name));
+  labMats=mv.model.materials.filter(m=>m.name==='labels'||m.name==='label leader'||m.name==='numbers'||m.name==='number leader');
   labMats.forEach(m=>orig.set(m,m.pbrMetallicRoughness.baseColorFactor.slice()));labels(cur);
   xrMats=mv.model.materials.filter(m=>/ ~xr$/.test(m.name));xrMats.forEach(m=>xrOrig.set(m,[m.getAlphaMode(),m.pbrMetallicRoughness.baseColorFactor.slice()]));
   document.getElementById('bXray').hidden=!xrMats.length;}});
 document.getElementById('bXray').onclick=()=>{{xr=!xr;document.getElementById('bXray').classList.toggle('on',xr);
   xrMats.forEach(m=>{{const [mode,c]=xrOrig.get(m);if(xr){{m.setAlphaMode('BLEND');m.pbrMetallicRoughness.setBaseColorFactor([c[0],c[1],c[2],Math.min(c[3],0.2)]);}}else{{m.setAlphaMode(mode);m.pbrMetallicRoughness.setBaseColorFactor(c);}}}});}};
 const lOn=document.getElementById('lOn'),lSide=document.getElementById('lSide'),lOff=document.getElementById('lOff'),side=document.getElementById('side');
-let cur='off';function labels(mode){{cur=mode;const show=mode==='on';labMats.forEach(m=>{{const c=orig.get(m);m.setAlphaMode('MASK');m.setAlphaCutoff(0.5);m.pbrMetallicRoughness.setBaseColorFactor([c[0],c[1],c[2],show?1:0]);}});
+let cur='off';function labels(mode){{cur=mode;labMats.forEach(m=>{{const num=/^number/.test(m.name),show=num?mode==='side':mode==='on';const c=orig.get(m);m.setAlphaMode('MASK');m.setAlphaCutoff(0.5);m.pbrMetallicRoughness.setBaseColorFactor([c[0],c[1],c[2],show?1:0]);}});
   side.hidden=mode!=='side';[[lOn,'on'],[lSide,'side'],[lOff,'off']].forEach(([b,k])=>b.classList.toggle('on',k===mode));}}
 lOn.onclick=()=>labels('on');lSide.onclick=()=>labels('side');lOff.onclick=()=>labels('off');
 </script></body></html>'''
@@ -184,11 +197,16 @@ async def main(ids):
     pj = open(os.path.join(ROOT, 'src', 'page.html'), 'rb').read()   # the AR exporters live here
     async with async_playwright() as p:
         b = await p.chromium.launch(args=['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'])
-        for id in ids:
-            fn = MODELS[id]; raw = open(os.path.join(ROOT, 'examples', fn), 'rb').read(); meta = json.loads(raw)['meta']
-            d = os.path.join(ROOT, 'ar', id); os.makedirs(d, exist_ok=True)
-            h = hashlib.sha256(raw + mj + pj + f'{SIZE}{LABELS}'.encode()).hexdigest()[:16]; hp = os.path.join(d, '.hash')
-            if not (os.path.exists(hp) and open(hp).read() == h and all(os.path.exists(os.path.join(d, f)) for f in ('model.glb', 'explode.usdz', 'run.usdz'))):
+        jobs = [(i, '') for i in ids] + [(i, t) for i, t in course_views() if i in ids]
+        for id, topic in jobs:
+            fn = MODELS[id]; raw = open(os.path.join(ROOT, 'examples', fn), 'rb').read(); full = json.loads(raw); meta = dict(full['meta']); parts = full.get('parts', [])
+            d = os.path.join(ROOT, 'ar', id, topic) if topic else os.path.join(ROOT, 'ar', id); os.makedirs(d, exist_ok=True)
+            if topic:   # one section view ("Show only" in the tool): its own title, explanation, legend and parts
+                tp = next(t for t in full.get('topics', []) if t['id'] == topic)
+                meta['title'] = f"{meta.get('title', id)} — {tp['name']}"; meta['exNote'] = tp.get('note') or meta.get('exNote'); meta['key'] = tp.get('key') or meta.get('key')
+                keep = set(tp.get('parts', [])); parts = [q for q in parts if q['id'] in keep]
+            h = hashlib.sha256(raw + mj + pj + f'{SIZE}{LABELS}{topic}'.encode()).hexdigest()[:16]; hp = os.path.join(d, '.hash')
+            if not (os.path.exists(hp) and open(hp).read() == h and all(os.path.exists(os.path.join(d, f)) for f in (('model.glb', 'explode.usdz') if topic else ('model.glb', 'explode.usdz', 'run.usdz')))):
                 pg = await b.new_page(viewport={'width': 1200, 'height': 800}); errs = []
                 pg.on('pageerror', lambda e: errs.append(str(e)))
                 async def route(r):
@@ -202,19 +220,25 @@ async def main(ids):
                 await pg.route('**/*', route)
                 await pg.goto('file://' + ROOT + '/index.html#ex=' + id); await pg.wait_for_function('window.P2G_AR && document.querySelector("#mStats").textContent.includes("parts")', timeout=120000)
                 await pg.wait_for_timeout(1500)
-                for name, js in (('model.glb', f'P2G_AR.makeARGLB({SIZE},"{LABELS}")'), ('explode.usdz', f'P2G_AR.makeUSDZ("explode",{SIZE},"{LABELS}")'), ('run.usdz', f'P2G_AR.makeUSDZ("run",{SIZE},"{LABELS}")')):
+                if topic:
+                    await pg.evaluate(f"(()=>{{const s=document.querySelector('#topicSel');s.value='{topic}';if(s.value!=='{topic}')throw new Error('no topic {topic}');s.dispatchEvent(new Event('change'));}})()")
+                    await pg.wait_for_timeout(1500)
+                for name, js in [x for x in (('model.glb', f'P2G_AR.makeARGLB({SIZE},"both")'), ('explode.usdz', f'P2G_AR.makeUSDZ("explode",{SIZE},"{LABELS}")'), ('run.usdz', f'P2G_AR.makeUSDZ("run",{SIZE},"{LABELS}")')) if not (topic and x[0] == 'run.usdz')]:
                     b64 = await pg.evaluate(f'(async()=>{{const bl=await {js};const u=new Uint8Array(await bl.arrayBuffer());let s="";for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s);}})()')
                     open(os.path.join(d, name), 'wb').write(base64.b64decode(b64))
                 await pg.close()
-                if errs: raise SystemExit(f'{id}: page errors {errs}')
+                if errs: raise SystemExit(f'{id}/{topic}: page errors {errs}')
                 # phone-friendly file: meshopt compression, lossless keyframe dedup; materials kept (the page switches labels by material name)
                 g = os.path.join(d, 'model.glb'); tmp = g + '.tmp.glb'
                 subprocess.run([GLTF, 'optimize', g, tmp, '--compress', 'meshopt', '--texture-compress', 'false', '--simplify', 'false', '--palette', 'false',
                                 '--join', 'false', '--flatten', 'false', '--instance', 'false'], check=True, capture_output=True)
                 os.replace(tmp, g)
+                for f in ('explode.usdz', 'run.usdz'):   # iPhone files: geometry as binary, animation numbers to 5 decimals
+                    if os.path.exists(os.path.join(d, f)): usdz_shrink.shrink(os.path.join(d, f), os.path.join(d, f))
+                if topic and os.path.exists(os.path.join(d, 'run.usdz')): os.remove(os.path.join(d, 'run.usdz'))
                 open(hp, 'w').write(h)
-            sizes = {'glb': os.path.getsize(os.path.join(d, 'model.glb')), 'explode': os.path.getsize(os.path.join(d, 'explode.usdz')), 'run': os.path.getsize(os.path.join(d, 'run.usdz'))}
-            open(os.path.join(d, 'index.html'), 'w').write(page_html(id, meta, sizes, json.loads(raw).get('parts', []), h, real_factor(os.path.join(d, 'explode.usdz'))))
+            sizes = {'glb': os.path.getsize(os.path.join(d, 'model.glb')), 'explode': os.path.getsize(os.path.join(d, 'explode.usdz')), 'run': os.path.getsize(os.path.join(d, 'run.usdz')) if os.path.exists(os.path.join(d, 'run.usdz')) else 0}
+            open(os.path.join(d, 'index.html'), 'w').write(page_html(id, meta, sizes, parts, h, real_factor(os.path.join(d, 'explode.usdz')), '../../' if topic else '../'))
             print(id, {k: f'{v / 1048576:.1f} MB' for k, v in sizes.items()})
         await b.close()
     done = [i for i in MODELS if os.path.exists(os.path.join(ROOT, 'ar', i, 'model.glb'))]

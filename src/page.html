@@ -2266,7 +2266,14 @@ function arGLBWrap(T, b, size) {
 }
 async function makeARGLB(size, labels) {
   const b = P2G.build(THREE, viewData(), { finSpacing: 2, xrayMark: true });
-  P2G.addTags(THREE, b, { mode: labels, title: (data.meta && data.meta.title) || '' });
+  const ttl = (data.meta && data.meta.title) || '';
+  if (labels === 'both') {   // phone pages: name tags ('labels') plus number tags ('numbers') in one file; the page shows one set or none
+    const old = new Set(); b.root.traverse((o) => old.add(o));
+    P2G.addTags(THREE, b, { mode: 'full', title: ttl }); const mine = new Set(); b.root.traverse((o) => mine.add(o));
+    P2G.addTags(THREE, b, { mode: 'num', title: ttl, noBoard: true, onlyRefs: true });
+    const seen = new Set(); b.root.traverse((o) => { if (mine.has(o) || !o.isMesh) return; const m = o.material; if (!m || seen.has(m)) return; seen.add(m);
+      if (m.name === 'labels') m.name = 'numbers'; else if (m.name === 'label leader') m.name = 'number leader'; });
+  } else P2G.addTags(THREE, b, { mode: labels, title: ttl });
   const ce = P2G.arClip(THREE, b, 'explode'), cr = P2G.arClip(THREE, b, 'run'); ce.name = 'Exploded view'; cr.name = 'Running';
   const scene = arGLBWrap(THREE, b, size);
   return new Promise((res, rej) => new THREE.GLTFExporter().parse(scene, (buf) => res(new Blob([buf], { type: 'model/gltf-binary' })), rej, { binary: true, animations: [ce, cr] }));
