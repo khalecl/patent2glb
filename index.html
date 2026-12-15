@@ -374,6 +374,8 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
         <h3>2 · Area of the floor</h3>
         <p class="small">The orange box on the plan. Everything outside it (title block, other details) is left out. <b id="lCrop">—</b></p>
         <div class="row"><button id="lBox" type="button">Draw the area</button><button id="lAuto" type="button">Automatic</button><button id="lFitPlan" type="button">Fit plan</button></div>
+        <label class="f">Drawing unit<select id="lUnit"><option value="auto">Automatic (checked against the duct tags)</option><option value="mm">Millimetres</option><option value="cm">Centimetres</option><option value="m">Metres</option><option value="in">Inches</option><option value="ft">Feet</option></select></label>
+        <p class="small" id="lUnitNote"></p>
       </section>
       <section>
         <h3>3 · Heights (m above finished floor)</h3>
@@ -389,6 +391,8 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
       </section>
       <section>
         <div class="row"><button class="go" id="lBuild" type="button">Build 3D</button><button id="lSave" type="button">Save settings</button><label class="f" style="display:inline-flex">Load settings<input type="file" id="lLoad" accept=".json"></label></div>
+        <ul class="small" id="lWarn" hidden style="margin:8px 0;padding:8px 8px 8px 24px;border:1px solid #ff8a1e;border-radius:8px"></ul>
+        <p class="small">Air-handling units, fan coils, VAV boxes, dampers, chillers, pumps and diffusers are recognised from the block names (AHU-01, FCU, VCD, SD-600…) and drawn as the real parts of the catalogue.</p>
         <p class="small">Duct joints follow the SMACNA 500 Pa rectangular duct schedule: S-slip up to 400 mm, 35 mm slide-on flanges to 1524 mm, companion angles above, every 1.2 m.</p>
       </section>
       <p class="small" id="lStatus" role="status"></p>
@@ -407,7 +411,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
       <div class="hud b"><div class="row">
         <label class="chip"><input type="checkbox" id="lExplode"> Exploded by trade</label><label class="chip"><input type="checkbox" id="lAir" checked> Airflow</label>
         <label class="chip"><input type="checkbox" id="lCeilOn"> Ceiling</label><label class="chip"><input type="checkbox" id="lLabels" checked> Duct tags &amp; rooms</label>
-        <span class="small" id="lStats" style="color:#cfd6dc"></span></div></div>
+        <span class="small" id="lStats" style="background:rgba(14,18,22,.82);color:#dfe6ec;border-radius:8px;padding:6px 10px" style="color:#cfd6dc"></span></div></div>
     </div>
   </div>
 </div>
@@ -4365,6 +4369,23 @@ G.P2G = P2G;
   const L2G = {};
   const UNITS = { 1: 0.0254, 2: 0.3048, 4: 0.001, 5: 0.01, 6: 1, 14: 0.1 };
   L2G.unitScale = (ins) => UNITS[ins] || 0.001;
+  L2G.unitOf = (flat) => (flat && flat.u) || L2G.unitScale(flat && flat.units);   // metres per drawing unit; flat.u = checked or chosen by the user
+  const TAG = /(\d{1,4}(?:\.\d+)?)\s*["”]?\s*[xX×*]\s*(\d{1,4}(?:\.\d+)?)/;
+  /* the header unit is often wrong (inches or mm in a file drawn in metres). Check it against the duct tags (the drawn width must equal the tag) and the size of the plan */
+  L2G.detectUnits = function (flat) {
+    const hdr = L2G.unitScale(flat.units), c = L2G.autoCrop(flat), ext = Math.max(c[2] - c[0], c[3] - c[1]), cand = [hdr, 0.001, 0.01, 1, 0.0254, 0.3048].filter((v, i, a) => a.indexOf(v) === i);
+    const tags = []; for (const x of flat.txt) { const m = TAG.exec(x.t); if (m && +m[1] >= 4 && +m[2] >= 4 && x.x >= c[0] && x.x <= c[2] && x.y >= c[1] && x.y <= c[3]) { tags.push({ x: x.x, y: x.y, a: +m[1], b: +m[2] }); if (tags.length >= 30) break; } }
+    let best = null, hs = 0;
+    if (tags.length >= 2) cand.forEach((u) => {
+      const R = 1.6 / u, near = tags.map(() => []);
+      for (let i = 0, k = 0; i < flat.segL.length; i++, k += 4) { const x1 = flat.seg[k], y1 = flat.seg[k + 1], x2 = flat.seg[k + 2], y2 = flat.seg[k + 3], l = Math.hypot(x2 - x1, y2 - y1); if (l * u < 0.5) continue; tags.forEach((g, j) => { if (near[j].length > 60) return; const s = Math.max(0, Math.min(1, ((g.x - x1) * (x2 - x1) + (g.y - y1) * (y2 - y1)) / (l * l))); if (Math.hypot(x1 + (x2 - x1) * s - g.x, y1 + (y2 - y1) * s - g.y) < R) near[j].push([x1, y1, (x2 - x1) / l, (y2 - y1) / l]); }); }
+      [1, 10, 25.4].forEach((tk) => { let n = 0; tags.forEach((g, j) => { const S = near[j]; for (let a = 0; a < S.length; a++) for (let b = a + 1; b < S.length; b++) { if (Math.abs(S[a][2] * S[b][3] - S[a][3] * S[b][2]) > 0.03) continue; const w = Math.abs((S[b][0] - S[a][0]) * S[a][3] - (S[b][1] - S[a][1]) * S[a][2]) * u * 1000; if (w > 90 && (Math.abs(w - g.a * tk) < 0.04 * w || Math.abs(w - g.b * tk) < 0.04 * w)) { n++; return; } } }); if (u === hdr) hs = Math.max(hs, n); if (!best || n > best.n) best = { u, tk, n }; });
+    });
+    if (best && best.n >= 2 && (best.n > hs * 1.5 || best.u === hdr)) return { u: best.u, tagK: best.tk, changed: best.u !== hdr, why: best.n + ' duct tags match the drawn widths' };
+    const ok = (u) => ext * u >= 6 && ext * u <= 1200, d = (u) => Math.abs(Math.log((ext * u) / 45)); const tk = hdr === 0.0254 || hdr === 0.3048 ? 25.4 : 1;
+    if (ok(hdr)) return { u: hdr, tagK: tk, changed: false, why: 'from the file' };
+    const p = cand.filter(ok).sort((a, b) => d(a) - d(b))[0]; return p ? { u: p, tagK: 1, changed: true, why: 'the plan would be ' + (ext * hdr).toPrecision(2) + ' m long with the unit written in the file' } : { u: hdr, tagK: tk, changed: false, why: 'from the file' };
+  };
 
   /* ---------- 1. flatten: blocks expanded, everything as segments / inserts / texts in drawing units ---------- */
   L2G.flatten = function (db, onProgress) {
@@ -4390,7 +4411,10 @@ G.P2G = P2G;
         if (!e || e.isVisible === false) continue;
         if (++count % 20000 === 0 && onProgress) onProgress(count);
         const ln = e.layer === '0' && layer0 != null ? layer0 : e.layer; if (hidden.has(ln)) continue; const L = li(ln);
+        // mirrored objects carry an extrusion of (0,0,-1): their coordinates are written back to front (x negated)
+        const T0 = T, ocs = e.extrusionDirection && e.extrusionDirection.z < -0.5 && /^(INSERT|ARC|CIRCLE|LWPOLYLINE|POLYLINE2D|TEXT|ATTRIB)$/.test(e.type); if (ocs) T = (x, y) => T0(-x, y);
         switch (e.type) {
+          case 'ELLIPSE': { const a = e.majorAxisEndPoint || e.majorAxis, k = e.axisRatio || 1, A0 = e.startAngle || 0; let A1 = e.endAngle == null ? Math.PI * 2 : e.endAngle; if (!e.center || !a) break; if (A1 <= A0) A1 += Math.PI * 2; const v = []; for (let i = 0; i <= 24; i++) { const q = A0 + ((A1 - A0) * i) / 24, c = Math.cos(q), s = Math.sin(q); v.push({ x: e.center.x + a.x * c - a.y * k * s, y: e.center.y + a.y * c + a.x * k * s }); } poly(v, false, T, L); break; }
           case 'LINE': { const a = T(e.startPoint.x, e.startPoint.y), b = T(e.endPoint.x, e.endPoint.y); seg.push(a[0], a[1], b[0], b[1]); segL.push(L); break; }
           case 'LWPOLYLINE': poly(e.vertices, e.flag & 1 || e.closed, T, L); break;
           case 'POLYLINE2D': case 'POLYLINE3D': poly(e.vertices, e.flag & 1, T, L); break;
@@ -4404,17 +4428,24 @@ G.P2G = P2G;
           }
           case 'INSERT': {
             if (depth > 7 || !e.insertionPoint) break;
-            const b = B[e.name], ip = T(e.insertionPoint.x, e.insertionPoint.y), r = (e.rotation || 0) + rot;
-            const rec = { L, n: e.name, x: ip[0], y: ip[1], r, p: par, x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity }, me = ins.push(rec) - 1;
-            if (!b || !b.entities || !b.entities.length) break;
-            const c = Math.cos(e.rotation || 0), s = Math.sin(e.rotation || 0), bp = b.basePoint || { x: 0, y: 0 }, sx = e.xScale || 1, sy = e.yScale || 1, ix = e.insertionPoint.x, iy = e.insertionPoint.y;
-            const s0 = seg.length;
-            walk(b.entities, (x, y) => { const u = (x - bp.x) * sx, v = (y - bp.y) * sy; return T(ix + u * c - v * s, iy + u * s + v * c); }, ln, depth + 1, r, me);
-            for (let k = s0; k < seg.length; k += 2) { const x = seg[k], y = seg[k + 1]; if (x < rec.x0) rec.x0 = x; if (x > rec.x1) rec.x1 = x; if (y < rec.y0) rec.y0 = y; if (y > rec.y1) rec.y1 = y; }
+            const b = B[e.name], c = Math.cos(e.rotation || 0), s = Math.sin(e.rotation || 0), bp = (b && b.basePoint) || { x: 0, y: 0 }, sx = e.xScale || 1, sy = e.yScale || 1, nc = Math.max(1, Math.min(60, e.columnCount || 1)), nr = Math.max(1, Math.min(60, e.rowCount || 1)), Tp = T;
+            for (let ci = 0; ci < nc; ci++) for (let ri = 0; ri < nr; ri++) {
+              const du = ci * (e.columnSpacing || 0), dv = ri * (e.rowSpacing || 0), ix = e.insertionPoint.x + du * c - dv * s, iy = e.insertionPoint.y + du * s + dv * c, ip = Tp(ix, iy);
+              const Tc = (x, y) => { const p = (x - bp.x) * sx, q = (y - bp.y) * sy; return Tp(ix + p * c - q * s, iy + p * s + q * c); };
+              const o = Tc(bp.x, bp.y), ax = Tc(bp.x + 1, bp.y), r = Math.atan2(ax[1] - o[1], ax[0] - o[0]);   // the real direction of the block's own x axis on the plan
+              const rec = { L, n: e.name, x: ip[0], y: ip[1], r, p: par, x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity }, me = ins.push(rec) - 1;
+              if (!b || !b.entities || !b.entities.length) continue;
+              const s0 = seg.length; walk(b.entities, Tc, ln, depth + 1, r, me);
+              // size and centre measured along the block's own axes (right for blocks turned by any angle)
+              let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity; const cr = Math.cos(r), sr = Math.sin(r);
+              for (let k = s0; k < seg.length; k += 2) { const x = seg[k], y = seg[k + 1], uu = x * cr + y * sr, vv = -x * sr + y * cr; if (x < rec.x0) rec.x0 = x; if (x > rec.x1) rec.x1 = x; if (y < rec.y0) rec.y0 = y; if (y > rec.y1) rec.y1 = y; if (uu < u0) u0 = uu; if (uu > u1) u1 = uu; if (vv < v0) v0 = vv; if (vv > v1) v1 = vv; }
+              if (u1 >= u0) { rec.lw = u1 - u0; rec.lh = v1 - v0; const um = (u0 + u1) / 2, vm = (v0 + v1) / 2; rec.cx = um * cr - vm * sr; rec.cy = um * sr + vm * cr; }
+            }
             break;
           }
           default:
         }
+        T = T0;
       }
     }
     walk(ms, (x, y) => [x, y], null, 0, 0, -1);
@@ -4425,16 +4456,16 @@ G.P2G = P2G;
   /* several drawings of the same floor (architecture, HVAC, lighting): one set, layers tagged by drawing, all in the first drawing's units */
   L2G.merge = function (list) {
     if (list.length === 1) return list[0].flat;
-    const u0 = L2G.unitScale(list[0].flat.units), layers = [], seg = [], segL = [], ins = [], txt = [];
+    const u0 = L2G.unitOf(list[0].flat), layers = [], seg = [], segL = [], ins = [], txt = [];
     list.forEach(({ tag, flat }) => {
-      const k = L2G.unitScale(flat.units) / u0, base = layers.length, ib = ins.length;
+      const k = L2G.unitOf(flat) / u0, base = layers.length, ib = ins.length;
       flat.layers.forEach((n) => layers.push(tag + ' | ' + n));
       for (let i = 0; i < flat.seg.length; i++) seg.push(flat.seg[i] * k);
       flat.segL.forEach((L) => segL.push(L + base));
-      flat.ins.forEach((r) => ins.push(Object.assign({}, r, { L: r.L + base, p: r.p >= 0 ? r.p + ib : -1, x: r.x * k, y: r.y * k, x0: r.x0 * k, x1: r.x1 * k, y0: r.y0 * k, y1: r.y1 * k })));
+      flat.ins.forEach((r) => ins.push(Object.assign({}, r, { L: r.L + base, p: r.p >= 0 ? r.p + ib : -1, x: r.x * k, y: r.y * k, x0: r.x0 * k, x1: r.x1 * k, y0: r.y0 * k, y1: r.y1 * k, lw: r.lw * k, lh: r.lh * k, cx: r.cx * k, cy: r.cy * k })));
       flat.txt.forEach((t) => txt.push(Object.assign({}, t, { L: t.L + base, x: t.x * k, y: t.y * k })));
     });
-    return { layers, seg: Float64Array.from(seg), segL: Uint32Array.from(segL), ins, txt, units: list[0].flat.units };
+    return { layers, seg: Float64Array.from(seg), segL: Uint32Array.from(segL), ins, txt, units: list[0].flat.units, u: u0, tagK: (list.find((d) => d.flat.tagK && d.flat.tagK !== 1) || list[0]).flat.tagK };
   };
 
   /* ---------- 2. roles ---------- */
@@ -4481,6 +4512,15 @@ G.P2G = P2G;
     if (has(last, /(COLUMN|COLS?\b|S-COL|A-COLS)/) && seg) return 'column';
     if (has(last, /(IDEN|ROOM|RM-|SPACE.?NAME)/) && txt) return 'room';
     if (has(last, /(WALL|PARTITION|STUD|A-WALL|^ARCH$|BLOCKWORK|CORE)/) && seg) return 'wall';
+    // second look, by whole words: AC-SA, M-RA-DUCT, "S.A DUCT", HVAC_OUTLET …
+    const tk = new Set(last.replace(/S\.A\.?/g, 'SA').replace(/R\.A\.?/g, 'RA').split(/[^A-Z0-9]+/)), any = (...a) => a.some((x) => tk.has(x)), hv = /DUCT|HVAC|MECH|ACON|VENT/.test(n) || any('AC', 'M', 'HV', 'ME'), wet = /WATER|PIPE|CHW|DRAIN|FIRE|SUPPORT|COND|REFRIG|GAS|STAIR/.test(last);
+    if (!wet && (hv || any('SAD', 'RAD', 'EAD', 'FAD'))) {
+      if (/OUTLET|TERMINAL|REGISTER|GRILL|DIFFUS|LOUV/.test(last) && ins) return any('RA', 'RAD', 'RETURN', 'EA', 'EXHAUST') ? 'diffuser_return' : 'diffuser_supply';
+      if (any('UNIT', 'UNITS', 'EQUIPMENT', 'EQUIP', 'EQPT', 'EQPM', 'EQMT', 'FCU', 'AHU', 'DAMPER', 'DAMPERS', 'VD', 'VCD', 'FD') && ins) return 'equipment';
+      if (any('TXT', 'TEXT', 'TAG', 'TAGS', 'ANNO') && txt) return 'tag';
+      if (seg) { if (any('RA', 'RAD', 'RETURN', 'RET')) return 'duct_return'; if (any('FA', 'FAD', 'OA', 'OAD', 'FRESH', 'OUTDOOR')) return 'duct_fresh'; if (any('EA', 'EAD', 'EXH', 'EXHAUST', 'KEA', 'TEA')) return 'duct_exhaust'; if (any('SA', 'SAD', 'SUPPLY', 'SUP', 'SUPP')) return 'duct_supply'; if (/DUCT/.test(last) && !/TEXT|TAG|CL$|CENT|INSUL|FLEX|ROOM|SHAFT|OPEN/.test(last)) return 'duct_supply'; }
+    }
+    if (any('COL', 'COLS', 'COLUMN') && seg) return 'column'; if (any('WIN', 'WINDOW', 'WINDOWS', 'GLASS') && seg) return 'glazing';
     return 'ignore';
   };
   L2G.layerStats = function (flat, crop) {
@@ -4492,7 +4532,7 @@ G.P2G = P2G;
   };
   /* layers that look like double-line walls (many parallel pairs 90–450 mm apart), for drawings whose layer names say nothing */
   L2G.suggestWalls = function (flat, crop, roles) {
-    const u = L2G.unitScale(flat.units), byL = new Map(), skip = /PIPE|WATER|CHW|DRAIN|FIRE|SPRN|SPRINK|FURN|FIXT|EQUIP|KITCHEN|DUCT|HVAC|ELEC|LIGHT|CEIL|DIM|TEXT|ANNO|HATCH|PATT|TREE|PLANT|LAND|GRID|TTB|TITLE|FF-|CDR|SOIL|VENT|SUPPORT|CABLE|TRAY|DOOR|STAIR|FLOOR.?FIN|TILE|PAVING/;
+    const u = L2G.unitOf(flat), byL = new Map(), skip = /PIPE|WATER|CHW|DRAIN|FIRE|SPRN|SPRINK|FURN|FIXT|EQUIP|KITCHEN|DUCT|HVAC|ELEC|LIGHT|CEIL|DIM|TEXT|ANNO|HATCH|PATT|TREE|PLANT|LAND|GRID|TTB|TITLE|FF-|CDR|SOIL|VENT|SUPPORT|CABLE|TRAY|DOOR|STAIR|FLOOR.?FIN|TILE|PAVING/;
     for (let i = 0, k = 0; i < flat.segL.length; i++, k += 4) {
       const x1 = flat.seg[k], y1 = flat.seg[k + 1]; if (x1 < crop[0] || x1 > crop[2] || y1 < crop[1] || y1 > crop[3]) continue;
       const L = flat.segL[i], dx = (flat.seg[k + 2] - x1) * u, dz = (flat.seg[k + 3] - y1) * u, len = Math.hypot(dx, dz); if (len < 0.45) continue;
@@ -4506,6 +4546,28 @@ G.P2G = P2G;
     });
     return out;
   };
+  /* layers with nameless ducts: parallel lines whose distance equals a duct tag (900x400) written next to them */
+  L2G.suggestDucts = function (flat, crop, roles) {
+    const u = L2G.unitOf(flat), K = flat.tagK || 1, inC = (x, y) => x >= crop[0] && x <= crop[2] && y >= crop[1] && y <= crop[3], tags = [], out = {};
+    flat.txt.forEach((x) => { const m = TAG.exec(x.t); if (m && inC(x.x, x.y)) tags.push({ x: x.x * u, z: x.y * u, a: m[1] * K, b: m[2] * K, t: x.t }); }); if (tags.length < 3) return out;
+    const byL = new Map(); for (let i = 0, k = 0; i < flat.segL.length; i++, k += 4) { const L = flat.segL[i], r = roles[flat.layers[L]]; if (r && r !== 'ignore') continue; const x1 = flat.seg[k], y1 = flat.seg[k + 1]; if (!inC(x1, y1)) continue; const dx = (flat.seg[k + 2] - x1) * u, dz = (flat.seg[k + 3] - y1) * u, len = Math.hypot(dx, dz); if (len < 0.4) continue; let a = byL.get(L); if (!a) byL.set(L, (a = [])); if (a.length < 20000) a.push({ ax: x1 * u, az: y1 * u, bx: x1 * u + dx, bz: y1 * u + dz, dx, dz, len, ux: dx / len, uz: dz / len, L }); }
+    byL.forEach((S, L) => { if (S.length < 4 || /DIM|GRID|TITLE|HATCH|WALL|STAIR/i.test(flat.layers[L])) return; const hit = new Set(); let sy = { supply: 0, return: 0, fresh: 0, exhaust: 0 };
+      pairs(S, 0.1, 2.6, 0.4, { minOv: 0.3 }).forEach((p) => { const w = p.w * 1000; tags.forEach((g, j) => { const lx = p.x1 - p.x0, lz = p.z1 - p.z0, l2 = lx * lx + lz * lz, s = Math.max(0, Math.min(1, ((g.x - p.x0) * lx + (g.z - p.z0) * lz) / l2)); if (Math.hypot(p.x0 + lx * s - g.x, p.z0 + lz * s - g.z) > 1.5 + p.w || hit.has(j)) return; if (Math.abs(g.a - w) < 0.05 * w || Math.abs(g.b - w) < 0.05 * w) { hit.add(j); sy[sysOf(g.t) || 'supply']++; } }); });
+      if (hit.size >= 3 && hit.size >= 0.15 * tags.length) out[flat.layers[L]] = 'duct_' + Object.keys(sy).sort((a, b) => sy[b] - sy[a])[0]; });
+    return out;
+  };
+  const sysOf = (s) => (/\bRAD?\b|RETURN/i.test(s) ? 'return' : /\bFAD?\b|\bOAD?\b|FRESH/i.test(s) ? 'fresh' : /\bEAD?\b|EXH/i.test(s) ? 'exhaust' : /\bSAD?\b|SUPPLY/i.test(s) ? 'supply' : '');
+  /* what a block is, from its name (works whatever layer it sits on); null = the name says nothing */
+  L2G.blockKind = function (name) {
+    const n = ' ' + String(name || '').split('$0$').pop().toUpperCase().replace(/([A-Z])(\d)/g, '$1 $2').replace(/(\d)([A-Z])/g, '$1 $2').replace(/[^A-Z0-9]+/g, ' ') + ' ', w = (re) => new RegExp(' (' + re + ') ').test(n);
+    if (w('F?AHU|PAU|MAU|RTU|ERV|HRU') || /AIR ?HANDL/.test(n)) return 'ahu';
+    if (/CASSETTE/.test(n)) return 'cassette'; if (w('FCU|FC') || /FAN ?COIL/.test(n)) return 'fcu'; if (w('VAV|CAV|VAVR|FPB')) return 'vav';
+    if (w('FD|FSD|SFD|MFD|MSFD|MFSD') || /FIRE ?DAMP/.test(n)) return 'fire_damper'; if (w('M?VCD|VD|MD|MVD|NRD|BDD') || /DAMPER/.test(n)) return 'damper';
+    if (/CHILLER/.test(n)) return 'chiller'; if (/COOLING ?TOWER/.test(n)) return 'cooling_tower'; if (/BOILER/.test(n)) return 'boiler'; if (w('CHWP|CWP|HWP|PUMP')) return 'pump';
+    if (w('RG|RAG|RAR|RD|EG|EAG|EAR|ED|RAD|EAD|RSD|RLD|ELD') || /RETURN|EXHAUST ?(AIR|GRIL|DIFF)|EGG ?CRATE/.test(n)) return 'return'; if (w('LSD|LBD|LD|LBG|SLD|SSD') || /LINEAR|SLOT ?DIFF|BAR ?GRIL/.test(n)) return 'linear';
+    if (w('SWD') || /SWIRL/.test(n)) return 'swirl'; if (w('SD|SAD|SG|SAG|SAR|CD|CSD|SQD|FAG|FAD') || /DIFFUSER|SUPPLY ?(AIR|GRIL|DIFF)/.test(n)) return 'supply';
+    return null;
+  };
   /* the floor plate: the densest area of the drawing (drops title blocks, far-away details and stray points) */
   L2G.autoCrop = function (flat) {
     const n = flat.segL.length; if (!n) return [0, 0, 1, 1];
@@ -4513,7 +4575,15 @@ G.P2G = P2G;
     for (let i = 0; i < n; i += step) { xs.push(flat.seg[i * 4]); ys.push(flat.seg[i * 4 + 1]); }
     const q = (a, f) => { const s = Float64Array.from(a).sort(); return s[Math.floor(f * (s.length - 1))]; };
     let x0 = q(xs, 0.1), x1 = q(xs, 0.9), y0 = q(ys, 0.1), y1 = q(ys, 0.9); const px = (x1 - x0) * 0.35, py = (y1 - y0) * 0.35;
-    return [x0 - px, y0 - py, x1 + px, y1 + py];
+    // look a little wider (whole plan), unless far-away bits would make the box much bigger
+    let old = [x0 - px, y0 - py, x1 + px, y1 + py]; const a0 = q(xs, 0.01), a1 = q(xs, 0.99), b0 = q(ys, 0.01), b1 = q(ys, 0.99), ex = (a1 - a0) * 0.06, ey = (b1 - b0) * 0.06; if (a1 - a0 < 2.5 * (old[2] - old[0]) && b1 - b0 < 2.5 * (old[3] - old[1])) old = [Math.min(old[0], a0 - ex), Math.min(old[1], b0 - ey), Math.max(old[2], a1 + ex), Math.max(old[3], b1 + ey)];
+    const N = 90, W = old[2] - old[0], Hh = old[3] - old[1]; if (!(W > 0) || !(Hh > 0)) return old;
+    const g = new Float64Array(N * N); let tot = 0; for (let i = 0; i < n; i += step) { const k = i * 4, l = Math.hypot(flat.seg[k + 2] - flat.seg[k], flat.seg[k + 3] - flat.seg[k + 1]); if (l > 0.5 * Math.max(W, Hh)) continue; const m = Math.max(1, Math.min(60, Math.ceil(l / (Math.max(W, Hh) / N)))); for (let j = 0; j < m; j++) { const f = (j + 0.5) / m, a = Math.floor(((flat.seg[k] + (flat.seg[k + 2] - flat.seg[k]) * f - old[0]) / W) * N), b = Math.floor(((flat.seg[k + 1] + (flat.seg[k + 3] - flat.seg[k + 1]) * f - old[1]) / Hh) * N); if (a >= 0 && b >= 0 && a < N && b < N) { g[b * N + a] += 1 / m; tot += 1 / m; } } }
+    const id = new Int32Array(N * N).fill(-1), comp = []; for (let s = 0; s < N * N; s++) { if (!g[s] || id[s] >= 0) continue; const c = { w: 0, x0: N, x1: 0, y0: N, y1: 0 }, st = [s]; id[s] = comp.length; while (st.length) { const q = st.pop(), a = q % N, b = (q - a) / N; c.w += g[q]; c.x0 = Math.min(c.x0, a); c.x1 = Math.max(c.x1, a); c.y0 = Math.min(c.y0, b); c.y1 = Math.max(c.y1, b); for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const A = a + dx, Bb = b + dy; if (A < 0 || Bb < 0 || A >= N || Bb >= N) continue; const z = Bb * N + A; if (g[z] && id[z] < 0) { id[z] = comp.length; st.push(z); } } } comp.push(c); }
+    comp.sort((a, b) => b.w - a.w); const big = comp[0]; if (!big || big.w < 0.2 * tot) return old;
+    // keep everything that belongs to this plan; leave out another plan of similar size and tiny far-away bits
+    const bb = Object.assign({}, big), bw = big.x1 - big.x0 + 1, bh = big.y1 - big.y0 + 1; comp.slice(1).forEach((c) => { const cw = c.x1 - c.x0 + 1, ch = c.y1 - c.y0 + 1, rival = c.w > 0.3 * big.w && cw > 0.45 * bw && ch > 0.45 * bh, near = c.x0 < big.x1 + 0.2 * bw && c.x1 > big.x0 - 0.2 * bw && c.y0 < big.y1 + 0.2 * bh && c.y1 > big.y0 - 0.2 * bh; if (rival || (!near && c.w < 0.1 * big.w)) return; bb.x0 = Math.min(bb.x0, c.x0); bb.x1 = Math.max(bb.x1, c.x1); bb.y0 = Math.min(bb.y0, c.y0); bb.y1 = Math.max(bb.y1, c.y1); });
+    const m = 1.5; return [old[0] + ((bb.x0 - m) / N) * W, old[1] + ((bb.y0 - m) / N) * Hh, old[0] + ((bb.x1 + 1 + m) / N) * W, old[1] + ((bb.y1 + 1 + m) / N) * Hh];
   };
 
   /* ---------- 3. parallel-pair finder (double-line walls and ducts) ---------- */
@@ -4548,9 +4618,33 @@ G.P2G = P2G;
       if (opt.noStacks && sides[0] && sides[1]) return;   // a line with partners on both sides: stairs, hatching, louvres — not a wall
       const k = i < best.j ? i + ':' + best.j : best.j + ':' + i; if (done.has(k)) return; done.add(k);
       const sgn = best.d > 0 ? 1 : -1, nx = -a.uz * sgn, nz = a.ux * sgn, h = best.ad / 2;
-      out.push({ x0: a.ax + a.ux * best.lo + nx * h, z0: a.az + a.uz * best.lo + nz * h, x1: a.ax + a.ux * best.hi + nx * h, z1: a.az + a.uz * best.hi + nz * h, w: best.ad, L: a.L, i, j: best.j });
+      out.push({ x0: a.ax + a.ux * best.lo + nx * h, z0: a.az + a.uz * best.lo + nz * h, x1: a.ax + a.ux * best.hi + nx * h, z1: a.az + a.uz * best.hi + nz * h, w: best.ad, L: a.L, i, j: best.j, a, b: segs[best.j] });
     });
     return out;
+  }
+  /* duct pairs → clean runs: no "ducts" in the gap between two ducts, centre lines understood, pieces of one duct joined */
+  function tidy(P) {
+    const by = new Map(), side = (l, p) => Math.sign(l.ux * ((p.z0 + p.z1) / 2 - l.az) - l.uz * ((p.x0 + p.x1) / 2 - l.ax));
+    const ov = (p, q) => { const L = Math.hypot(p.x1 - p.x0, p.z1 - p.z0) || 1, ux = (p.x1 - p.x0) / L, uz = (p.z1 - p.z0) / L, a = (q.x0 - p.x0) * ux + (q.z0 - p.z0) * uz, b = (q.x1 - p.x0) * ux + (q.z1 - p.z0) * uz; return (Math.min(L, Math.max(a, b)) - Math.max(0, Math.min(a, b))) / L; };
+    P.forEach((p) => [p.a, p.b].forEach((l) => { if (!by.has(l)) by.set(l, []); by.get(l).push(p); }));
+    const other = (l, p) => by.get(l).filter((q) => q !== p && !q.gap && side(l, q) !== side(l, p) && ov(p, q) > 0.5);
+    P.forEach((p) => { if (other(p.a, p).length && other(p.b, p).length) p.gap = true; });
+    const out = []; P.filter((p) => !p.gap).forEach((p) => { if (p.used) return; for (const l of [p.a, p.b]) { const q = other(l, p).find((x) => !x.used && Math.abs(x.w - p.w) < 0.06 * p.w && ov(p, x) > 0.7); if (q) { const m = { w: p.w + q.w, x0: 0, z0: 0, x1: 0, z1: 0, L: p.L }; const u0 = (p.x0 - l.ax) * l.ux + (p.z0 - l.az) * l.uz, u1 = (p.x1 - l.ax) * l.ux + (p.z1 - l.az) * l.uz; m.x0 = l.ax + l.ux * u0; m.z0 = l.az + l.uz * u0; m.x1 = l.ax + l.ux * u1; m.z1 = l.az + l.uz * u1; p.used = q.used = true; out.push(m); return; } } out.push(p); });
+    const len = (p) => Math.hypot(p.x1 - p.x0, p.z1 - p.z0); let R = out;
+    for (let pass = 0; pass < 4; pass++) {
+      const src = R.slice().sort((a, b) => len(b) - len(a)), n0 = src.length; R = [];
+      src.forEach((p) => {
+        for (const q of R) {
+          const L = len(q), ux = (q.x1 - q.x0) / L, uz = (q.z1 - q.z0) / L, l = len(p) || 1; if (Math.abs(((p.x1 - p.x0) * uz - (p.z1 - p.z0) * ux) / l) > 0.035) continue;
+          const off = Math.abs(-((p.x0 + p.x1) / 2 - q.x0) * uz + ((p.z0 + p.z1) / 2 - q.z0) * ux), a = (p.x0 - q.x0) * ux + (p.z0 - q.z0) * uz, b = (p.x1 - q.x0) * ux + (p.z1 - q.z0) * uz, lo = Math.min(a, b), hi = Math.max(a, b);
+          if (off < 0.5 * q.w && p.w < q.w * 1.02 && lo > -0.05 && hi < L + 0.05) return;   // inside a duct that is already there
+          if (off < 0.12 * q.w && Math.abs(p.w - q.w) < 0.06 * q.w && lo < L + 0.08 && hi > -0.08) { const n0 = Math.min(0, lo), n1 = Math.max(L, hi), x = q.x0, z = q.z0; q.x0 = x + ux * n0; q.z0 = z + uz * n0; q.x1 = x + ux * n1; q.z1 = z + uz * n1; return; }
+        }
+        R.push(p);
+      });
+      if (R.length === n0) break;
+    }
+    return R;
   }
   L2G.pairs = pairs;
 
@@ -4568,7 +4662,7 @@ G.P2G = P2G;
   /* ---------- 4. build the 3D floor ---------- */
   L2G.DEFAULTS = { ceiling: 2.8, ductBottom: 3.05, slabAbove: 4.2, slab: 0.25, coreWall: 0.2, wallMin: 0.09, wallMax: 0.45, ductMin: 0.12, ductMax: 2.6, airSpeed: 2.5 };
   L2G.build = function (THREE, flat, cfg) {
-    const H = Object.assign({}, L2G.DEFAULTS, cfg.heights || {}), u = cfg.unit || L2G.unitScale(flat.units), crop = cfg.crop || L2G.autoCrop(flat);
+    const H = Object.assign({}, L2G.DEFAULTS, cfg.heights || {}), u = cfg.unit || L2G.unitOf(flat), crop = cfg.crop || L2G.autoCrop(flat);
     const roles = cfg.roles || {}, roleOf = (L) => roles[flat.layers[L]] || 'ignore';
     const cx = (crop[0] + crop[2]) / 2, cy = (crop[1] + crop[3]) / 2, X = (x) => (x - cx) * u, Z = (y) => -(y - cy) * u;
     const inC = (x, y) => x >= crop[0] && x <= crop[2] && y >= crop[1] && y <= crop[3];
@@ -4582,10 +4676,12 @@ G.P2G = P2G;
       const ax = X(x1), az = Z(y1), bx = X(x2), bz = Z(y2), dx = bx - ax, dz = bz - az, len = Math.hypot(dx, dz); if (len < 1e-4) continue;
       (byRole[r] = byRole[r] || []).push({ ax, az, bx, bz, dx, dz, len, ux: dx / len, uz: dz / len, L: flat.segL[i] });
     }
-    const insBy = {}; flat.ins.forEach((r) => {
-      const ro = roleOf(r.L); if (ro === 'ignore' || !inC(r.x, r.y)) return;
-      for (let p = r.p; p != null && p >= 0; p = flat.ins[p].p) if (roleOf(flat.ins[p].L) === ro) return;   // nested inside a block of the same kind
-      (insBy[ro] = insBy[ro] || []).push(r);
+    const insBy = {}, KR = { return: 'diffuser_return', supply: 'diffuser_supply', linear: 'diffuser_supply', swirl: 'diffuser_supply' }, kindOf = flat.ins.map((r) => L2G.blockKind(r.n));
+    const effRole = (i) => { const r = flat.ins[i], ro = roleOf(r.L), k = kindOf[i]; if (!k || cfg.blocks === false) return ro; if (/^(light|sprinkler|room|tag|wall|glazing|column)/.test(ro)) return ro; if ((k === 'linear' || k === 'swirl') && ro === 'diffuser_return') return ro; return KR[k] || 'equipment'; };
+    flat.ins.forEach((r, i) => {
+      const ro = effRole(i); if (ro === 'ignore' || !inC(r.x, r.y)) return;
+      for (let p = r.p; p != null && p >= 0; p = flat.ins[p].p) { const q = effRole(p); if (q === ro || (q === 'equipment' && kindOf[p])) return; }   // nested inside a block that is already used
+      r.kind = kindOf[i]; (insBy[ro] = insBy[ro] || []).push(r);
     });
     const txtBy = {}; flat.txt.forEach((t) => { const ro = roleOf(t.L); if (inC(t.x, t.y)) (txtBy[ro] = txtBy[ro] || []).push(t); });
 
@@ -4605,6 +4701,15 @@ G.P2G = P2G;
           this.quad(p(A[0], A[1], y1), p(Bq[0], Bq[1], y1), p(C[0], C[1], y1), p(D[0], D[1], y1), [0, 1, 0]);
           this.quad(p(D[0], D[1], y0), p(C[0], C[1], y0), p(Bq[0], Bq[1], y0), p(A[0], A[1], y0), [0, -1, 0]);
         },
+        // quad with its own normal
+        q4(a, b, c, d) { const e = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], f = [d[0] - a[0], d[1] - a[1], d[2] - a[2]]; let n = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]], l = Math.hypot(...n); if (l < 1e-12) { const g = [c[0] - a[0], c[1] - a[1], c[2] - a[2]]; n = [e[1] * g[2] - e[2] * g[1], e[2] * g[0] - e[0] * g[2], e[0] * g[1] - e[1] * g[0]]; l = Math.hypot(...n); if (l < 1e-12) return; } this.quad(a, b, c, d, n.map((x) => x / l)); },
+        // duct skin through sections {x, y, z, nx, nz, w, h}: (nx, nz) = width direction on the plan, height is vertical (or up: [ux, uy, uz])
+        loft(S, round, caps) {
+          const ring = (s) => { const up = s.up || [0, 1, 0], pt = (a, b) => [s.x + s.nx * a * s.w / 2 + up[0] * b * s.h / 2, s.y + (s.ny || 0) * a * s.w / 2 + up[1] * b * s.h / 2, s.z + s.nz * a * s.w / 2 + up[2] * b * s.h / 2]; if (!round) return [pt(1, 1), pt(1, -1), pt(-1, -1), pt(-1, 1)]; const o = []; for (let i = 0; i < 14; i++) { const a = -(i / 14) * Math.PI * 2; o.push(pt(Math.cos(a), Math.sin(a))); } return o; };
+          const R = S.map(ring), n = R[0].length; for (let i = 0; i + 1 < R.length; i++) for (let k = 0; k < n; k++) this.q4(R[i][k], R[i][(k + 1) % n], R[i + 1][(k + 1) % n], R[i + 1][k]);
+          if (caps !== false) [[R[0], 1], [R[R.length - 1], 0]].forEach(([q, f]) => { for (let k = 1; k + 1 < n; k += 2) { const z = q[Math.min(k + 2, n - 1)]; f ? this.q4(q[0], z, q[k + 1], q[k]) : this.q4(q[0], q[k], q[k + 1], z); } });
+          this.count++;
+        },
         mesh() {
           if (!I.length) return null;
           const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
@@ -4618,8 +4723,8 @@ G.P2G = P2G;
       slab: M({ color: 0xa8957a, roughness: 0.85 }), wall: M({ color: 0xe4dfd3, roughness: 0.9 }), core: M({ color: 0x9d988e, roughness: 0.95 }),
       glass: M({ color: 0x9fc6e8, metalness: 0.1, roughness: 0.1, transparent: true, opacity: 0.28, depthWrite: false }), column: M({ color: 0xb3ada2 }),
       ceiling: M({ color: 0xf4f3ef, transparent: (cfg.ceilingOpacity || 0.18) < 1, opacity: cfg.ceilingOpacity || 0.18, depthWrite: (cfg.ceilingOpacity || 0.18) >= 0.6, side: THREE.DoubleSide }),
-      supply: M({ color: 0x8fb4d9, metalness: 0.6, roughness: 0.4 }), return: M({ color: 0x9cc7a8, metalness: 0.55, roughness: 0.45 }), fresh: M({ color: 0x8fd0d0, metalness: 0.55, roughness: 0.45 }), exhaust: M({ color: 0xd2b98a, metalness: 0.55, roughness: 0.45 }),
-      flange: M({ color: 0x6c7680, metalness: 0.8, roughness: 0.35 }), diffS: M({ color: 0xf4f6f8, metalness: 0.3, roughness: 0.4 }), diffR: M({ color: 0xd9dde0, metalness: 0.3, roughness: 0.5 }),
+      supply: M({ color: 0x8fb4d9, metalness: 0.6, roughness: 0.4, transparent: true, opacity: 0.62, side: THREE.DoubleSide }), return: M({ color: 0x9cc7a8, metalness: 0.55, roughness: 0.45, transparent: true, opacity: 0.62, side: THREE.DoubleSide }), fresh: M({ color: 0x8fd0d0, metalness: 0.55, roughness: 0.45, transparent: true, opacity: 0.62, side: THREE.DoubleSide }), exhaust: M({ color: 0xd2b98a, metalness: 0.55, roughness: 0.45, transparent: true, opacity: 0.62, side: THREE.DoubleSide }),
+      flange: M({ color: 0x6c7680, metalness: 0.8, roughness: 0.35 }), flex: M({ color: 0x8e979f, metalness: 0.7, roughness: 0.4, side: THREE.DoubleSide }), diffS: M({ color: 0xf4f6f8, metalness: 0.3, roughness: 0.4, side: THREE.DoubleSide }), diffR: M({ color: 0xd9dde0, metalness: 0.3, roughness: 0.5, side: THREE.DoubleSide }),
       light: M({ color: 0xfff3d6, emissive: 0xffe7b0, emissiveIntensity: 1.0, roughness: 0.4 }), equip: M({ color: 0x8f98a1, metalness: 0.5, roughness: 0.5 }), sprink: M({ color: 0xc0392b, metalness: 0.4, roughness: 0.5 })
     };
     const root = new THREE.Group(); root.name = cfg.title || 'Floor layout';
@@ -4663,7 +4768,7 @@ G.P2G = P2G;
     const slabG = new THREE.ExtrudeGeometry(shape, { depth: H.slab, bevelEnabled: false }); slabG.rotateX(-Math.PI / 2); slabG.translate(0, -H.slab, 0);
     const slab = new THREE.Mesh(slabG, mats.slab); slab.name = 'Floor slab'; gShell.add(slab);
     const ceilG = new THREE.ShapeGeometry(shape); ceilG.rotateX(-Math.PI / 2); ceilG.translate(0, H.ceiling, 0);
-    const ceil = new THREE.Mesh(ceilG, mats.ceiling); ceil.name = 'Suspended ceiling'; ceil.userData.ceiling = true; gCeil.add(ceil);
+    const ceil = new THREE.Mesh(ceilG, mats.ceiling); ceil.name = 'Suspended ceiling'; ceil.userData.ceiling = true; const ceilPart = new THREE.Group(); ceilPart.name = 'Suspended ceiling and grid'; gCeil.add(ceilPart); ceilPart.add(ceil);
     add(gShell, mWall); add(gShell, mCore); add(gShell, mGlass); add(gShell, mCol);
     // 600 mm floor tiles and ceiling grid, clipped to the floor plate
     if (cfg.grids !== false) {
@@ -4675,46 +4780,52 @@ G.P2G = P2G;
       const lines = (step, fn) => { for (let x = Math.ceil(xa / step) * step; x <= xb; x += step) fn(x, za - 1, x, zb + 1); for (let z = Math.ceil(za / step) * step; z <= zb; z += step) fn(xa - 1, z, xb + 1, z); };
       lines(0.6, (a, b, c, d) => { const L = clip(a, b, c, d); if (L) mT.box(L[0], L[1], L[2], L[3], 0.012, 0.001, 0.004); });
       lines(0.6, (a, b, c, d) => { const L = clip(a, b, c, d); if (L) mG.box(L[0], L[1], L[2], L[3], 0.024, H.ceiling - 0.03, H.ceiling - 0.002); });
-      add(gShell, mT); add(gCeil, mG);
+      add(gShell, mT); add(ceilPart, mG);
     }
 
     // ducts
     const tags = [];
     (txtBy.tag || []).concat(cfg.allTextTags === false ? [] : Object.keys(txtBy).filter((r) => r !== 'tag').flatMap((r) => txtBy[r])).forEach((t) => {
-      const m = /(\d{2,4})\s*[xX×*]\s*(\d{2,4})/.exec(t.t); if (!m) return;
+      const K = flat.tagK || 1, m = TAG.exec(t.t), dm = m ? null : /(?:Ø|∅|DIA\.?|%%C|\bD\s*=)\s*(\d{1,4})|(\d{2,4})\s*(?:Ø|∅|DIA\b|MM\s*DIA)/i.exec(t.t); if (!m && !dm) return;
+      if (dm) { const D = +(dm[1] || dm[2]) * K; if (D >= 80 && D <= 1600) tags.push({ x: X(t.x), z: Z(t.y), a: D, b: D, round: true, q: null, bod: null, t: t.t, sys: sysOf(t.t) }); return; }
+      if (m[1] * K < 80 || m[2] * K < 80 || m[1] * K > 4000 || m[2] * K > 4000) return;
       const fl = /(\d{2,6})\s*L\/S/i.exec(t.t), bod = /BOD\s*\+?\s*(\d+(?:\.\d+)?)/i.exec(t.t);
-      tags.push({ x: X(t.x), z: Z(t.y), a: +m[1], b: +m[2], q: fl ? +fl[1] : null, bod: bod && +bod[1] > 1.5 && +bod[1] < 8 ? +bod[1] : null, t: t.t, sys: /\bRAD\b|RETURN|\bRA\b/i.test(t.t) ? 'return' : /\bFAD\b|FRESH|\bFA\b/i.test(t.t) ? 'fresh' : /\bEAD\b|EXH/i.test(t.t) ? 'exhaust' : /\bSAD\b|SUPPLY|\bSA\b/i.test(t.t) ? 'supply' : '' });
+      tags.push({ x: X(t.x), z: Z(t.y), a: +m[1] * K, b: +m[2] * K, q: fl ? +fl[1] : null, bod: bod && +bod[1] > 1.5 && +bod[1] < 8 ? +bod[1] : null, t: t.t, sys: /\bRAD\b|RETURN|\bRA\b/i.test(t.t) ? 'return' : /\bFAD\b|FRESH|\bFA\b/i.test(t.t) ? 'fresh' : /\bEAD\b|EXH/i.test(t.t) ? 'exhaust' : /\bSAD\b|SUPPLY|\bSA\b/i.test(t.t) ? 'supply' : '' });
     });
     const runs = []; stats.ducts = 0; stats.ductTagged = 0;
     const flanges = Mesh('Duct joints (SMACNA)', mats.flange), dMesh = {};
-    ['duct_supply', 'duct_return', 'duct_fresh', 'duct_exhaust'].forEach((role) => {
-      const sys = L2G.ROLES[role].sys, segs = byRole[role] || []; if (!segs.length) return;
-      const P = pairs(segs, H.ductMin, H.ductMax, 0.25, { minOv: 0.2 });
+    const DR = ['duct_supply', 'duct_return', 'duct_fresh', 'duct_exhaust'], drawn = {}; DR.forEach((role) => { drawn[role] = tidy(pairs(byRole[role] || [], H.ductMin, H.ductMax, 0.25, { minOv: 0.2 })); });
+    const away = (t, p) => { const l2 = (p.x1 - p.x0) ** 2 + (p.z1 - p.z0) ** 2 || 1, s = Math.max(0, Math.min(1, ((t.x - p.x0) * (p.x1 - p.x0) + (t.z - p.z0) * (p.z1 - p.z0)) / l2)); return Math.hypot(t.x - p.x0 - (p.x1 - p.x0) * s, t.z - p.z0 - (p.z1 - p.z0) * s); };
+    // a tag belongs to the system of the closest duct that has its size
+    tags.forEach((t) => { if (t.sys) { t.own = t.sys; return; } let b = 6; DR.forEach((role) => drawn[role].forEach((p) => { const w = p.w * 1000; if (Math.abs(t.a - w) > Math.max(30, 0.06 * w) && Math.abs(t.b - w) > Math.max(30, 0.06 * w)) return; const d = away(t, p); if (d < b) { b = d; t.own = L2G.ROLES[role].sys; } })); });
+    DR.forEach((role) => {
+      const sys = L2G.ROLES[role].sys, P = drawn[role]; if (!P.length) return;
       const mb = dMesh[sys] = Mesh(sys[0].toUpperCase() + sys.slice(1) + ' air ducts', mats[sys]);
       P.forEach((p) => {
         const wmm = p.w * 1000, mx = (p.x0 + p.x1) / 2, mz = (p.z0 + p.z1) / 2;
-        let tg = null, bd = 6;
-        tags.forEach((t) => { const d = Math.hypot(t.x - mx, t.z - mz); if (d > bd) return; const okA = Math.abs(t.a - wmm) <= Math.max(60, 0.15 * wmm), okB = Math.abs(t.b - wmm) <= Math.max(60, 0.15 * wmm); if (okA || okB) { bd = d; tg = Object.assign({}, t, { h: okA ? t.b : t.a }); } });
+        let tg = null, bd = 6; const L2 = (p.x1 - p.x0) ** 2 + (p.z1 - p.z0) ** 2 || 1;
+        tags.forEach((t) => { if (t.own && t.own !== sys) return; const s = Math.max(0, Math.min(1, ((t.x - p.x0) * (p.x1 - p.x0) + (t.z - p.z0) * (p.z1 - p.z0)) / L2)), d = Math.hypot(t.x - p.x0 - (p.x1 - p.x0) * s, t.z - p.z0 - (p.z1 - p.z0) * s) + 0.1 * Math.hypot(t.x - mx, t.z - mz); if (d > bd) return; const okA = Math.abs(t.a - wmm) <= Math.max(60, 0.15 * wmm), okB = Math.abs(t.b - wmm) <= Math.max(60, 0.15 * wmm); if (okA || okB) { bd = d; tg = Object.assign({}, t, { h: okA ? t.b : t.a }); } });
         const hmm = tg ? tg.h : Math.max(150, Math.min(600, Math.round(wmm * 0.5 / 50) * 50)), h = hmm / 1000;
         if (tg) stats.ductTagged++;
         const y0 = tg && tg.bod ? tg.bod : H.ductBottom, y1 = y0 + h, cls = L2G.smacna(Math.max(wmm, hmm));
         stats.ducts++;
         const len = Math.hypot(p.x1 - p.x0, p.z1 - p.z0);
-        runs.push({ sys, x0: p.x0, z0: p.z0, x1: p.x1, z1: p.z1, w: p.w, h, y0, y1, y: (y0 + y1) / 2, len, tag: tg, cls, mb });
+        runs.push({ sys, x0: p.x0, z0: p.z0, x1: p.x1, z1: p.z1, w: p.w, h, y0, y1, y: (y0 + y1) / 2, len, tag: tg, cls, mb, round: !!(tg && tg.round), g0: 0, g1: 0, gaps: [] });
       });
+    });
+    // different systems that cross at the same level (no BOD in the tags): the later one passes above
+    ['duct_return', 'duct_fresh', 'duct_exhaust'].forEach((role) => {
+      const sys = L2G.ROLES[role].sys, mine = runs.filter((q) => q.sys === sys && !(q.tag && q.tag.bod)); if (!mine.length) return; let top = 0;
+      const hit = (a, b) => { const d1x = a.x1 - a.x0, d1z = a.z1 - a.z0, d2x = b.x1 - b.x0, d2z = b.z1 - b.z0, c = d1x * d2z - d1z * d2x; if (Math.abs(c) < 1e-6) return false; const gx = b.x0 - a.x0, gz = b.z0 - a.z0, s = (gx * d2z - gz * d2x) / c, v = (gx * d1z - gz * d1x) / c; return s > 0 && s < 1 && v > 0 && v < 1; };
+      runs.forEach((b) => { if (b.sys !== sys && (b.up || b.sys === 'supply') && mine.some((a) => hit(a, b))) top = Math.max(top, b.y1); }); const up = top ? Math.min(top + 0.08, Math.max(H.ductBottom, H.slabAbove - 0.05 - Math.max(...mine.map((a) => a.h)))) - H.ductBottom : 0;
+      mine.forEach((a) => { a.y0 += up; a.y1 += up; a.y += up; a.up = true; });
     });
     stats.bod = runs.filter((r) => r.tag && r.tag.bod).length;
     orient(runs);
-    runs.forEach((r) => {
-      // run ends that meet another run are carried into the corner, so elbows and tees close up
-      const ux = (r.x1 - r.x0) / r.len, uz = (r.z1 - r.z0) / r.len, e0 = Math.min(0.6, r.c0 / 2), e1 = Math.min(0.6, r.c1 / 2);
-      r.mb.box(r.x0 - ux * e0, r.z0 - uz * e0, r.x1 + ux * e1, r.z1 + uz * e1, r.w, r.y0, r.y1);
-      const f = r.cls.flange;
-      for (let s = 1.2; s < r.len - 0.1; s += 1.2) { const x = r.x0 + ux * s, z = r.z0 + uz * s; flanges.box(x - ux * 0.012, z - uz * 0.012, x + ux * 0.012, z + uz * 0.012, r.w + 2 * f, r.y0 - f, r.y1 + f); }
-      if (r.cls.mid) for (let s = 0.6; s < r.len - 0.1; s += 1.2) { const x = r.x0 + ux * s, z = r.z0 + uz * s; flanges.box(x - ux * 0.025, z - uz * 0.025, x + ux * 0.025, z + uz * 0.025, r.w + 0.1, r.y0 - 0.05, r.y1 + 0.05); }
-    });
+    const branchPaths0 = []; const eq = equipmentList();
+    ductwork();
     Object.values(dMesh).forEach((mb) => add(gDuct, mb));
-    add(gDuct, flanges);
+    add(gDuct, flanges); const flexMesh = Mesh('Flexible ducts to the diffusers', mats.flex), branchPaths = [];
     // one label per tag, on its nearest duct
     const tagUsed = new Set();
     runs.forEach((r) => { if (!r.tag || tagUsed.has(r.tag.t + r.tag.x)) return; tagUsed.add(r.tag.t + r.tag.x); labels.push({ text: r.tag.t, title: `${r.tag.t}\nSMACNA 500 Pa: ${r.cls.t} mm sheet · joints: ${r.cls.joint} every 1.2 m · reinforcement: ${r.cls.reinf}`, pos: [(r.x0 + r.x1) / 2, r.y + r.h / 2 + 0.05, (r.z0 + r.z1) / 2], kind: 'duct' }); });
@@ -4723,10 +4834,8 @@ G.P2G = P2G;
     const bb = (r, def, max) => { let w = (r.x1 - r.x0) * u, d = (r.y1 - r.y0) * u; if (!(w > 0.05) || w > max) w = def; if (!(d > 0.05) || d > max) d = def; return [w, d]; };
     const mDS = Mesh('Supply diffusers', mats.diffS), mDR = Mesh('Return grilles', mats.diffR), mLt = Mesh('Light fittings', mats.light), mEq = Mesh('HVAC equipment', mats.equip), mSp = Mesh('Sprinklers', mats.sprink);
     const diffs = [];
-    [['diffuser_supply', mDS, 'S'], ['diffuser_return', mDR, 'R']].forEach(([ro, mb, k]) => (insBy[ro] || []).forEach((r) => {
-      const [w, d] = bb(r, 0.6, 1.25), x = X((r.x0 + r.x1) / 2 || r.x), z = Z((r.y0 + r.y1) / 2 || r.y), xx = isFinite(x) ? x : X(r.x), zz = isFinite(z) ? z : Z(r.y);
-      mb.box(xx - w / 2, zz, xx + w / 2, zz, d, H.ceiling - 0.03, H.ceiling + 0.01); diffs.push({ x: xx, z: zz, k });
-    }));
+    [['diffuser_supply', mDS, 'S'], ['diffuser_return', mDR, 'R']].forEach(([ro, mb, k]) => (insBy[ro] || []).forEach((r) => { const d = place(r, 0.6, 3.5); terminal(mb, Object.assign(d, { k, kind: k === 'R' ? (d.w / d.d > 3.5 || d.d / d.w > 3.5 ? 'linear' : 'return') : r.kind === 'swirl' ? 'swirl' : r.kind === 'linear' || d.w / d.d > 3.5 || d.d / d.w > 3.5 ? 'linear' : /ROUND|CIRC/i.test(r.n) ? 'round' : 'square' })); diffs.push(d); }));
+    connectTerminals(); add(gDuct, flexMesh);
     stats.diffusers = diffs.length;
     (insBy.light || []).forEach((r) => {
       let [w, d] = bb(r, 0.15, 3); const x = isFinite(r.x1) ? X((r.x0 + r.x1) / 2) : X(r.x), z = isFinite(r.y1) ? Z((r.y0 + r.y1) / 2) : Z(r.y);
@@ -4735,8 +4844,8 @@ G.P2G = P2G;
     });
     (byRole.light_linear || []).filter((s) => s.len > 0.3).forEach((s) => mLt.box(s.ax, s.az, s.bx, s.bz, 0.06, H.ceiling - 0.05, H.ceiling - 0.005));
     stats.lights = mLt.count;
-    (insBy.equipment || []).forEach((r) => { const [w, d] = bb(r, 1.0, 4); const x = isFinite(r.x1) ? X((r.x0 + r.x1) / 2) : X(r.x), z = isFinite(r.y1) ? Z((r.y0 + r.y1) / 2) : Z(r.y); mEq.box(x - w / 2, z, x + w / 2, z, d, H.ductBottom, H.ductBottom + 0.38); });
-    stats.equipment = mEq.count;
+    const gEq = new THREE.Group(); gEq.name = 'Equipment (real parts)'; gDuct.add(gEq); const eqTracks = [], eqParts = []; placeEquipment();
+    stats.equipment = eq.length; stats.parts = eqParts.length;
     (insBy.sprinkler || []).forEach((r) => { const x = X(r.x), z = Z(r.y); mSp.box(x - 0.025, z, x + 0.025, z, 0.05, H.ceiling - 0.06, H.ceiling + 0.15); });
     add(gCeil, mDS); add(gCeil, mDR); add(gCeil, mLt); add(gDuct, mEq); add(gCeil, mSp);
     // lighting circuits: the drawn circuit lines become cables lying just above the ceiling, linking the fittings
@@ -4761,6 +4870,7 @@ G.P2G = P2G;
       clips.push(new THREE.AnimationClip('Exploded', 6, [up(gCeil, 2.6 * e), up(gDuct, 5.2 * e)]));
     }
     // airflow: particles along each duct network, from the widest duct outwards (supply/fresh) or inwards (return/exhaust)
+    if (eqTracks.length) clips.push(new THREE.AnimationClip('Equipment', eqTracks.T, eqTracks));
     const tracks = [], flows = new THREE.Group(); flows.name = 'Airflow'; gDuct.add(flows);
     const Tf = 1.6, colors = { supply: 0x4aa3ff, return: 0x58c98b, fresh: 0x2fd3d3, exhaust: 0xe0a640 };
     const pm = {}; Object.keys(colors).forEach((k) => (pm[k] = new THREE.MeshBasicMaterial({ color: colors[k] })));
@@ -4769,6 +4879,7 @@ G.P2G = P2G;
     const budget = cfg.maxParticles || 1600, totalLen = runs.reduce((s, r) => s + r.len, 0) || 1, spacing = Math.max(0.9, totalLen / budget);
     order.forEach((r) => {
       const n = Math.max(1, Math.round(r.len / spacing)), rad = Math.max(0.035, Math.min(r.w, r.h) * 0.16);
+      if (r.hidden) return;
       const ax = r.flip ? r.x1 : r.x0, az = r.flip ? r.z1 : r.z0, bx = r.flip ? r.x0 : r.x1, bz = r.flip ? r.z0 : r.z1;
       // each particle moves one spacing per loop, so the stream repeats seamlessly
       for (let k = 0; k < n; k++) {
@@ -4778,6 +4889,9 @@ G.P2G = P2G;
         tracks.push(new THREE.VectorKeyframeTrack(m.uuid + '.position', [0, Tf], vals));
       }
     });
+    // air through the elbows, reducers, branches and flexible ducts
+    branchPaths.slice(0, 500).forEach(({ P, sys, rad }) => { const L = [0]; for (let i = 1; i < P.length; i++) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1], P[i][2] - P[i - 1][2])); const T = L[L.length - 1]; if (T < 0.15) return; const n = Math.max(1, Math.round(T / spacing)), at = (s) => { let i = 1; while (i < L.length - 1 && L[i] < s) i++; const f = (s - L[i - 1]) / Math.max(1e-6, L[i] - L[i - 1]); return [0, 1, 2].map((c) => P[i - 1][c] + (P[i][c] - P[i - 1][c]) * f); };
+      for (let k = 0; k < n; k++) { const m = new THREE.Mesh(pg, pm[sys]); m.scale.setScalar(rad); m.name = 'air'; flows.add(m); const ts = [], vs = []; for (let j = 0; j <= 6; j++) { ts.push((Tf * j) / 6); vs.push(...at((T * (k + j / 6)) / n)); } m.position.set(vs[0], vs[1], vs[2]); tracks.push(new THREE.VectorKeyframeTrack(m.uuid + '.position', ts, vs)); } });
     stats.particles = tracks.length;
     // diffuser puffs: down from supply diffusers, up into return grilles
     const puff = new THREE.SphereGeometry(1, 8, 6), pS = new THREE.MeshBasicMaterial({ color: 0x9fd0ff, transparent: true, opacity: 0.8 }), pR = new THREE.MeshBasicMaterial({ color: 0x9ee6b8, transparent: true, opacity: 0.8 });
@@ -4806,11 +4920,124 @@ G.P2G = P2G;
     Object.keys(LG).forEach((k) => { if (runs.some((r) => r.sys === k)) legend.push(LG[k]); });
     if (diffs.some((d) => d.k === 'S')) legend.push(['#9fd0ff', 'Light-blue puffs below the ceiling — air blown into the room by supply diffusers']);
     if (diffs.some((d) => d.k === 'R')) legend.push(['#9ee6b8', 'Light-green puffs rising — room air drawn into return grilles']);
+    if (stats.flex) legend.push(['#8e979f', 'Grey ribbed hoses — flexible ducts between duct and diffuser']);
     if (cab.some((c) => !c.k)) legend.push(['#f0a020', 'Orange lines above the ceiling — lighting cables; yellow sparks = current']);
     if (cab.some((c) => c.k)) legend.push(['#d63a3a', 'Red lines — emergency lighting cables']);
     if (stats.lights) legend.push(['#fff3d6', 'Glowing panels and spots — light fittings']);
     const box = new THREE.Box3().setFromObject(root);
-    return { root, clips, labels, stats, warn, runs, legend, groups: { shell: gShell, ceiling: gCeil, ducts: gDuct, flows, ceil }, box, crop, heights: H };
+    if (!stats.ducts) warn.push(tags.length ? 'No ducts were found, but the drawing has ' + tags.length + ' duct sizes in its texts. In step 4, point at the layers until the ducts light up in pink, set that layer to “Supply air duct”, and build again.' : 'No ducts were found. If this is an HVAC drawing, set its duct layer in step 4 and build again.');
+    if (!stats.walls && !stats.glazing && !stats.columns) warn.push('No walls were found. Add the architecture drawing of the same floor, or set the wall layer in step 4.');
+    if (stats.unknownUnits) warn.push(stats.unknownUnits + ' equipment blocks have names I do not know; they are shown as plain boxes.');
+    if (stats.flex) warn.push(stats.flex + ' flexible ducts were added to join the diffusers to the nearest duct (not drawn in the file).');
+    return { eqParts, root, clips, labels, stats, warn, runs, legend, groups: { shell: gShell, ceiling: gCeil, ducts: gDuct, flows, ceil: ceilPart, equipment: gEq }, box, crop, heights: H };
+
+    /* ---------- helpers of build (hoisted) ---------- */
+    // a block on the plan: centre, size along its own axes, angle (about y)
+    function place(r, def, max) { const ok = r.lw != null && isFinite(r.lw), w = ok ? r.lw * u : 0, d = ok ? r.lh * u : 0, good = w > 0.04 && d > 0.04 && w <= max && d <= max; return { x: X(good && isFinite(r.cx) ? r.cx : r.x), z: Z(good && isFinite(r.cy) ? r.cy : r.y), w: good ? w : def, d: good ? d : def, a: r.r || 0, sized: good, n: r.n, kind: r.kind }; }
+    // ceiling terminals with their real faces: louvred square, round cones, slots, egg crate; face at the ceiling, box or neck above
+    function terminal(mb, o) {
+      const y = H.ceiling, c = Math.cos(o.a), s = Math.sin(o.a), W = (px, py, pz) => [o.x + px * c + pz * s, y + py, o.z - px * s + pz * c], ring = (a, b, ya, yb, n, rot) => { const P = (r0, r1, yy, i) => { const t = (i / n) * Math.PI * 2 + rot; const k = n === 4 ? Math.SQRT2 : 1; return W(r0 * k * Math.cos(t), yy, r1 * k * Math.sin(t)); }; for (let i = 0; i < n; i++) mb.q4(P(a[0], a[1], ya, i), P(a[0], a[1], ya, i + 1), P(b[0], b[1], yb, i + 1), P(b[0], b[1], yb, i)); };
+      const bar = (x0, x1, z0, z1, y0, y1) => { const A = W(x0, 0, (z0 + z1) / 2), B = W(x1, 0, (z0 + z1) / 2); mb.box(A[0], A[2], B[0], B[2], z1 - z0, y + y0, y + y1); };
+      const hw = o.w / 2, hd = o.d / 2, q = Math.PI / 4, m = Math.min(hw, hd);
+      if (o.kind === 'linear') { const along = hw >= hd, l = along ? hw : hd, t = along ? hd : hw, n = Math.max(2, Math.min(5, Math.round((2 * t) / 0.04))); for (let i = 0; i <= n; i++) { const v = -t + (2 * t * i) / n; along ? bar(-l, l, v - 0.005, v + 0.005, -0.012, 0.04) : bar(v - 0.005, v + 0.005, -l, l, -0.012, 0.04); } [-1, 1].forEach((g) => (along ? bar(g * l - 0.006, g * l + 0.006, -t, t, -0.012, 0.04) : bar(-t, t, g * l - 0.006, g * l + 0.006, -0.012, 0.04))); along ? bar(-l, l, -Math.max(t, 0.07), Math.max(t, 0.07), 0.06, 0.26) : bar(-Math.max(t, 0.07), Math.max(t, 0.07), -l, l, 0.06, 0.26); o.neck = 0.26; }
+      else if (o.kind === 'return') { ring([hw, hd], [hw - 0.03, hd - 0.03], -0.008, -0.008, 4, q); const n = Math.max(4, Math.min(8, Math.round(o.w / 0.075))), nd = Math.max(4, Math.min(8, Math.round(o.d / 0.075))); for (let i = 1; i < n; i++) bar(-hw + (o.w * i) / n - 0.003, -hw + (o.w * i) / n + 0.003, -hd + 0.03, hd - 0.03, -0.006, 0.012); for (let i = 1; i < nd; i++) bar(-hw + 0.03, hw - 0.03, -hd + (o.d * i) / nd - 0.003, -hd + (o.d * i) / nd + 0.003, -0.006, 0.012); bar(-hw + 0.03, hw - 0.03, -hd + 0.03, hd - 0.03, 0.06, 0.16); o.neck = 0.16; }
+      else { const N = o.kind === 'round' ? 20 : 4, R0 = N === 4 ? q : 0; ring([hw, hd], [hw * 0.92, hd * 0.92], -0.008, -0.008, N, R0); if (o.kind === 'swirl') { bar(-hw * 0.92, hw * 0.92, -hd * 0.92, hd * 0.92, -0.006, 0); for (let i = 0; i < 16; i++) { const t = (i / 16) * Math.PI * 2, P = (r, v) => W(r * Math.cos(t) - v * Math.sin(t), -0.012, r * Math.sin(t) + v * Math.cos(t)); mb.q4(P(m * 0.3, -0.004), P(m * 0.82, -0.012), P(m * 0.82, 0.012), P(m * 0.3, 0.004)); } } else [0.92, 0.68, 0.44].forEach((f, i) => ring([hw * f, hd * f], [hw * (f - 0.16), hd * (f - 0.16)], -0.01 - i * 0.006, 0.045, N, R0)); if (o.kind !== 'swirl') ring([hw * 0.16, hd * 0.16], [0, 0], -0.02, -0.02, N, R0); ring([hw * 0.9, hd * 0.9], [m * 0.42, m * 0.42], 0.05, 0.1, N, R0); ring([m * 0.42, m * 0.42], [m * 0.42, m * 0.42], 0.1, 0.18, 16, 0); o.neck = 0.18; }
+    }
+    // nearest point of the duct runs of the given systems
+    function nearRun(x, z, sys, max) { let b = null; runs.forEach((r) => { if (sys && !sys.includes(r.sys)) return; const ux = (r.x1 - r.x0) / r.len, uz = (r.z1 - r.z0) / r.len, s = Math.max(0, Math.min(r.len, (x - r.x0) * ux + (z - r.z0) * uz)), px = r.x0 + ux * s, pz = r.z0 + uz * s, d = Math.hypot(x - px, z - pz); if (d < (b ? b.d : max)) b = { r, s, d, px, pz, ux, uz }; }); return b; }
+    // what each equipment block is, where it stands and which way it faces
+    function equipmentList() {
+      const out = []; (insBy.equipment || []).forEach((r) => {
+        const o = place(r, 1, 14), k = r.kind || (/UNIT|AHU/i.test(r.n) && o.sized && Math.max(o.w, o.d) > 2.4 && Math.min(o.w, o.d) > 0.7 ? 'ahu' : null); o.k = k; o.name = String(r.n || '').split('$0$').pop().replace(/^\*.*/, '');
+        if (k === 'damper' || k === 'fire_damper') { const q = nearRun(X(r.x), Z(r.y), null, 1.2); if (!q) return; if (q.r.gaps.some((g) => Math.abs(g[0] - q.s) < 0.4)) return; const L = k === 'damper' ? 0.22 : 0.36; if (q.r.len < L + 0.1) return; o.run = q; o.L = L; const s = Math.max(L / 2 + 0.02, Math.min(q.r.len - L / 2 - 0.02, q.s)); o.s = s; q.r.gaps.push([s, L]); }
+        out.push(o); });
+      return out;
+    }
+    // ducts with fittings: radius elbows, reducers and branch take-offs between the drawn runs
+    function ductwork() {
+      const E = []; runs.forEach((r) => { const ux = (r.x1 - r.x0) / r.len, uz = (r.z1 - r.z0) / r.len; r.ux = ux; r.uz = uz; E.push({ r, e: 0, x: r.x0, z: r.z0, dx: -ux, dz: -uz }, { r, e: 1, x: r.x1, z: r.z1, dx: ux, dz: uz }); });
+      const C = []; for (let i = 0; i < E.length; i++) for (let j = i + 1; j < E.length; j++) { const A = E[i], Bq = E[j]; if (A.r === Bq.r || A.r.sys !== Bq.r.sys) continue; const W = Math.max(A.r.w, Bq.r.w), gx = Bq.x - A.x, gz = Bq.z - A.z, dist = Math.hypot(gx, gz); if (dist > 2.4 * W + 2) continue; const dot = A.dx * Bq.dx + A.dz * Bq.dz, cr = A.dx * Bq.dz - A.dz * Bq.dx;
+        if (dot < -0.97) { const g = gx * A.dx + gz * A.dz, lat = Math.abs(gx * A.dz - gz * A.dx); if (g > -0.1 && g < 2 && lat < 0.55 * W) C.push({ t: 'red', A, B: Bq, c: Math.abs(g) * 0.5 + lat * 0.5 }); continue; }
+        if (Math.abs(cr) < 0.25) continue; const s = (gx * Bq.dz - gz * Bq.dx) / cr, s2 = (gx * A.dz - gz * A.dx) / cr; if (s > -0.8 * W && s2 > -0.8 * W && s < 1.7 * W + 0.4 && s2 < 1.7 * W + 0.4) C.push({ t: 'elb', A, B: Bq, s, s2, c: Math.abs(s) + Math.abs(s2) }); }
+      E.forEach((A) => runs.forEach((r) => { if (r === A.r || r.sys !== A.r.sys) return; const cr = A.dx * r.uz - A.dz * r.ux; if (Math.abs(cr) < 0.35) return; const gx = r.x0 - A.x, gz = r.z0 - A.z, s = (gx * r.uz - gz * r.ux) / cr, v = (gx * A.dz - gz * A.dx) / cr; if (v < A.r.w * 0.35 || v > r.len - A.r.w * 0.35) return; const f = s - r.w / 2 / Math.abs(cr); if (f < -0.8 * r.w || f > 1) return; C.push({ t: 'tee', A, r, v, f, c: Math.abs(f) + 0.05 }); }));
+      C.sort((a, b) => a.c - b.c); stats.fittings = 0; const fl = (x, y, z, dx, dz, w, h, rd) => { const f = rd ? 0.02 : 0.03; if (rd) flanges.loft([-0.012, 0.012].map((k) => ({ x: x + dx * k, y, z: z + dz * k, nx: -dz, nz: dx, w: w + 2 * f, h: h + 2 * f })), true); else flanges.box(x - dx * 0.012, z - dz * 0.012, x + dx * 0.012, z + dz * 0.012, w + 2 * f, y - h / 2 - f, y + h / 2 + f); };
+      const trim = (A, d) => { if (A.e) A.r.g1 = d; else A.r.g0 = d; A.x -= A.dx * d; A.z -= A.dz * d; };
+      const arrow = (A) => (A.e === 1) !== A.r.flip;   // air leaves through this end
+      C.forEach((c) => {
+        const A = c.A; if (A.done || (c.B && c.B.done)) return; const r = A.r, rd = r.round;
+        if (c.t === 'red') { const b = c.B, g = (b.x - A.x) * A.dx + (b.z - A.z) * A.dz, need = Math.max(0.12, Math.min(0.6, Math.abs(r.w - b.r.w) * 1.2)) - g; A.done = b.done = true; if (Math.abs(r.w - b.r.w) < 0.02 && Math.abs(r.h - b.r.h) < 0.02 && g < 0.1) { trim(A, -Math.max(0, g) / 2); trim(b, -Math.max(0, g) / 2); return; } if (need > 0) { const q = b.r.w < r.w ? b : A; trim(q, Math.min(need, q.r.len * 0.4)); }
+          r.mb.loft([{ x: A.x, y: r.y, z: A.z, nx: -A.dz, nz: A.dx, w: r.w, h: r.h }, { x: b.x, y: b.r.y, z: b.z, nx: -A.dz, nz: A.dx, w: b.r.w, h: b.r.h }], rd && b.r.round); fl(A.x, r.y, A.z, A.dx, A.dz, r.w, r.h, rd); fl(b.x, b.r.y, b.z, b.dx, b.dz, b.r.w, b.r.h, b.r.round); stats.fittings++; const P = [[A.x, r.y, A.z], [b.x, b.r.y, b.z]]; branchPaths0.push({ P: arrow(A) ? P : P.reverse(), sys: r.sys, rad: Math.max(0.035, Math.min(r.w, r.h) * 0.14) }); return; }
+        if (c.t === 'elb') { const b = c.B, th = Math.acos(Math.max(-1, Math.min(1, -(A.dx * b.dx + A.dz * b.dz)))), tn = Math.tan(th / 2), want = 0.8 * Math.max(r.w, b.r.w) * tn, t1 = Math.min(Math.max(0, want - c.s), r.len * 0.45), t2 = Math.min(Math.max(0, want - c.s2), b.r.len * 0.45), s = c.s + t1, s2 = c.s2 + t2, tl = Math.min(s, s2); if (tl < 0.05) return; A.done = b.done = true; trim(A, t1); trim(b, t2); const R = tl / tn, sg = Math.sign(A.dx * -b.dz - A.dz * -b.dx) || 1, n = 8, S = []; if (s - tl > 0.01) S.push({ x: A.x, z: A.z, k: 0, a: 0 }); const ox = A.x + A.dx * (s - tl), oz = A.z + A.dz * (s - tl);
+          for (let i = 0; i <= n; i++) { const a = (th * i) / n, f = R * Math.sin(a), q = R * (1 - Math.cos(a)) * sg; S.push({ x: ox + A.dx * f - A.dz * q, z: oz + A.dz * f + A.dx * q, k: i / n, a: a * sg }); } if (s2 - tl > 0.01) S.push({ x: b.x, z: b.z, k: 1, a: th * sg });
+          const Q = S.map((p) => { const cs = Math.cos(p.a), sn = Math.sin(p.a), dx = A.dx * cs - A.dz * sn, dz = A.dx * sn + A.dz * cs; return { x: p.x, z: p.z, y: r.y + (b.r.y - r.y) * p.k, nx: -dz, nz: dx, w: r.w + (b.r.w - r.w) * p.k, h: r.h + (b.r.h - r.h) * p.k }; }); r.mb.loft(Q, rd && b.r.round); fl(A.x, r.y, A.z, A.dx, A.dz, r.w, r.h, rd); fl(b.x, b.r.y, b.z, b.dx, b.dz, b.r.w, b.r.h, b.r.round); stats.fittings++; const P = Q.map((p) => [p.x, p.y, p.z]); branchPaths0.push({ P: arrow(A) ? P : P.reverse(), sys: r.sys, rad: Math.max(0.035, Math.min(r.w, r.h) * 0.14) }); return; }
+        // branch: 45° shoe against the side of the main duct
+        A.done = true; const m = c.r, sh = Math.min(0.25, r.w * 0.5), gap = c.f, back = Math.max(0, sh + 0.05 - gap); if (back < r.len * 0.6) trim(A, back); const L = gap + (back < r.len * 0.6 ? back : 0) + 0.01, hh = Math.min(r.h, m.h), y = Math.max(m.y0 + hh / 2, Math.min(m.y1 - hh / 2, r.y)), up = m.flip ? 1 : -1, along = (m.ux * -A.dz + m.uz * A.dx) * up;   // the shoe opens towards the incoming air
+        const ex = A.x + A.dx * L, ez = A.z + A.dz * L, sh2 = r.round ? 0 : Math.min(sh, L), o = (along * sh2) / 2; r.mb.loft([{ x: A.x, y: r.y, z: A.z, nx: -A.dz, nz: A.dx, w: r.w, h: r.h }, { x: ex - A.dx * sh2, y, z: ez - A.dz * sh2, nx: -A.dz, nz: A.dx, w: r.w, h: hh }, { x: ex - A.dz * o, y, z: ez + A.dx * o, nx: -A.dz, nz: A.dx, w: r.w + Math.abs(along) * sh2, h: hh }], r.round); fl(A.x, r.y, A.z, A.dx, A.dz, r.w, r.h, rd); stats.fittings++;
+      });
+      E.forEach((A) => { A.r['free' + A.e] = !A.done; });
+      joinAHU(E);
+      runs.forEach((r) => {
+        const a0 = r.g0, a1 = r.len - r.g1; r.x1 = r.x0 + r.ux * a1; r.z1 = r.z0 + r.uz * a1; r.x0 += r.ux * a0; r.z0 += r.uz * a0; r.len = Math.max(0.02, a1 - a0); const cuts = r.gaps.map(([s, L]) => [s - a0 - L / 2, s - a0 + L / 2]).sort((a, b) => a[0] - b[0]), seg = []; let p = 0; cuts.forEach(([a, b]) => { if (a > p) seg.push([p, a]); p = Math.max(p, b); }); if (p < r.len) seg.push([p, r.len]); r.off = a0;
+        const S = (s) => ({ x: r.x0 + r.ux * s, y: r.y, z: r.z0 + r.uz * s, nx: -r.uz, nz: r.ux, w: r.w, h: r.h }); seg.forEach(([a, b]) => { if (b - a < 0.02) return; r.mb.loft([S(a), S(b)], r.round); if (r.round) { for (let s = a + 3; s < b - 0.3; s += 3) fl(r.x0 + r.ux * s, r.y, r.z0 + r.uz * s, r.ux, r.uz, r.w, r.h, true); } else { const f = r.cls.flange; for (let s = a + 1.2; s < b - 0.1; s += 1.2) { const x = r.x0 + r.ux * s, z = r.z0 + r.uz * s; flanges.box(x - r.ux * 0.012, z - r.uz * 0.012, x + r.ux * 0.012, z + r.uz * 0.012, r.w + 2 * f, r.y0 - f, r.y1 + f); } if (r.cls.mid) for (let s = a + 0.6; s < b - 0.1; s += 1.2) { const x = r.x0 + r.ux * s, z = r.z0 + r.uz * s; flanges.box(x - r.ux * 0.025, z - r.uz * 0.025, x + r.ux * 0.025, z + r.uz * 0.025, r.w + 0.1, r.y0 - 0.05, r.y1 + 0.05); } } });
+      });
+    }
+    // riser from each air-handling unit on the floor to the nearest free end of its supply duct
+    function joinAHU(E) {
+      eq.filter((o) => o.k === 'ahu').forEach((o) => {
+        const L = o.sized ? Math.max(o.w, o.d) : 4, W = o.sized ? Math.max(0.6, Math.min(o.w, o.d)) : 1.4, Hc = Math.max(0.7, Math.min(2.2, W)), a0 = o.w >= o.d ? o.a : o.a + Math.PI / 2; let b = null;
+        [a0, a0 + Math.PI].forEach((a) => { const dx = Math.cos(a), dz = -Math.sin(a), x = o.x + dx * L / 2, z = o.z + dz * L / 2; E.forEach((A) => { if (A.done || (A.r.sys !== 'supply' && A.r.sys !== 'fresh') || A.dx * dx + A.dz * dz > -0.9) return; const gx = A.x - x, gz = A.z - z, f = gx * dx + gz * dz, l = Math.abs(gx * -dz + gz * dx), d = Math.abs(f) + l; if (f > -0.5 && f < 2.5 && l < Math.max(1, W / 2) && (!b || d < b.d)) b = { A, d, f, a, dx, dz, x, z }; }); });
+        if (!b) return; o.rot = b.a; const { A, dx, dz } = b, r = A.r, yA = 0.16 + Hc / 2 + (Hc - 0.1) * 0.12, yB = r.y, R = Math.max(0.3, r.h * 0.75), need = 0.2 + 2 * R + 0.05 - b.f; if (Math.abs(yB - yA) < 2 * R) return; if (need > 0) { if (need > r.len * 0.5) return; if (A.e) r.g1 += need; else r.g0 += need; A.x -= A.dx * need; A.z -= A.dz * need; } A.done = true;
+        const up = yB > yA ? 1 : -1, F = (A.x - b.x) * dx + (A.z - b.z) * dz, S = [], xm = F - R, add2 = (f, y, t) => S.push({ f, y, t }); add2(0.16, yA, 0); for (let i = 0; i <= 6; i++) { const t = (i / 6) * Math.PI / 2; add2(xm - R + R * Math.sin(t), yA + up * R * (1 - Math.cos(t)), t); } for (let i = 6; i >= 0; i--) { const t = (i / 6) * Math.PI / 2; add2(xm + R - R * Math.sin(t), yB - up * R * (1 - Math.cos(t)), t); }
+        const lat = (A.x - b.x) * -dz + (A.z - b.z) * dx, n = S.length - 1, Q = S.map((p, i) => { const k = i / n, w = W * 0.5 + (r.w - W * 0.5) * Math.min(1, k * 2), h = Math.min(0.5 * Hc, 0.6) + (r.h - Math.min(0.5 * Hc, 0.6)) * Math.min(1, k * 2); return { x: b.x + dx * p.f - dz * lat * k, z: b.z + dz * p.f + dx * lat * k, y: p.y, nx: -dz, nz: dx, w, h, up: [-Math.sin(p.t) * up * dx, Math.cos(p.t), -Math.sin(p.t) * up * dz] }; });
+        r.mb.loft(Q, false); stats.fittings++; branchPaths0.push({ P: Q.map((p) => [p.x, p.y, p.z]), sys: r.sys, rad: Math.max(0.035, Math.min(r.w, r.h) * 0.14) });
+      });
+    }
+    // flexible ducts from the diffuser necks to the nearest duct of the same air
+    function connectTerminals() {
+      stats.flex = 0; if (!runs.length) return; diffs.forEach((d) => {
+        const sy = d.k === 'S' ? ['supply', 'fresh'] : ['return', 'exhaust'], q = nearRun(d.x, d.z, sy, 3.2); if (!q) return; const r = q.r, y = H.ceiling + d.neck, D = Math.max(0.12, Math.min(0.3, 0.42 * Math.min(Math.max(d.w, 0.35), Math.max(d.d, 0.35)), r.h * 0.9)), A = [d.x, y, d.z]; let P;
+        if (q.d < r.w / 2 + 0.05) { const yb = r.y0 + 0.01; if (yb - y < 0.02) return; P = [A, [d.x, yb, d.z]]; }
+        else { const endw = (q.s < 0.02 && r.free0 && ((d.x - r.x0) * -r.ux + (d.z - r.z0) * -r.uz) > 0.1 ? -1 : q.s > r.len - 0.02 && r.free1 && ((d.x - r.x1) * r.ux + (d.z - r.z1) * r.uz) > 0.1 ? 1 : 0); let ox, oz, sx, sz; if (endw) { ox = r.ux * endw; oz = r.uz * endw; sx = q.px; sz = q.pz; } else { const g = Math.sign((d.x - q.px) * -r.uz + (d.z - q.pz) * r.ux) || 1; const s = Math.max(Math.min(D, r.len / 2), Math.min(r.len - Math.min(D, r.len / 2), q.s)); ox = -r.uz * g; oz = r.ux * g; sx = r.x0 + r.ux * s + ox * r.w / 2; sz = r.z0 + r.uz * s + oz * r.w / 2; }
+          const S = [sx, r.y, sz], L = Math.hypot(d.x - sx, d.z - sz), e = Math.max(0.12, Math.min(0.5, L * 0.5)), B1 = [sx + ox * e, r.y, sz + oz * e], B2 = [d.x, Math.max(y + Math.min(0.35, L * 0.5), Math.min(r.y, y + 0.5)), d.z]; P = []; for (let i = 0; i <= 14; i++) { const t = i / 14, v = 1 - t; P.push([0, 1, 2].map((c) => v * v * v * A[c] + 3 * v * v * t * B2[c] + 3 * v * t * t * B1[c] + t * t * t * S[c])); } }
+        const Q = []; for (let i = 0; i + 1 < P.length; i++) { const a = P[i], b = P[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), n = Math.max(1, Math.round(l / 0.07)); for (let k = 0; k < n; k++) Q.push([0, 1, 2].map((c) => a[c] + ((b[c] - a[c]) * k) / n)); } Q.push(P[P.length - 1]);
+        let N = [1, 0, 0]; const S = Q.map((p, i) => { const a = Q[Math.max(0, i - 1)], b = Q[Math.min(Q.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) || 1, T = [(b[0] - a[0]) / l, (b[1] - a[1]) / l, (b[2] - a[2]) / l], k = N[0] * T[0] + N[1] * T[1] + N[2] * T[2]; let m = N.map((v, c) => v - k * T[c]), ml = Math.hypot(...m); if (ml < 1e-3) { m = [0, 0, 1]; ml = 1; } N = m.map((v) => v / ml); const up = [T[1] * N[2] - T[2] * N[1], T[2] * N[0] - T[0] * N[2], T[0] * N[1] - T[1] * N[0]], w = D * (i % 2 ? 1 : 0.93); return { x: p[0], y: p[1], z: p[2], nx: N[0], ny: N[1], nz: N[2], up, w, h: w }; });
+        flexMesh.loft(S, true, false); stats.flex++; branchPaths.push({ P: d.k === 'S' ? P.slice().reverse() : P, sys: r.sys, rad: D * 0.18 }); });
+      branchPaths0.forEach((b) => branchPaths.push(b));
+    }
+    // real parts from the catalogue (P2G): AHU, FCU, VAV, chiller, dampers …; merged per material, fans keep turning
+    function placeEquipment() {
+      const P2G = cfg.P2G || (typeof window !== 'undefined' && window.P2G) || G.P2G, cache = {}; let anim = 0; stats.unknownUnits = 0; stats.kinds = {};
+      const face = (o, sy, ax) => { const q = nearRun(o.x, o.z, sy, 12); if (!q) return 1; return Math.sign((q.px - o.x) * Math.cos(ax) - (q.pz - o.z) * Math.sin(ax)) || 1; };
+      eq.forEach((o) => {
+        const long = Math.max(o.w, o.d), short = Math.min(o.w, o.d), aL = o.w >= o.d ? o.a : o.a + Math.PI / 2; let p = null, y = 0, rot = 0, nm = '';
+        if (o.k === 'ahu') { const W = o.sized ? Math.max(0.6, short) : 1.4, Hc = Math.max(0.7, Math.min(2.2, W)); let sec = ['mixing', 'filter', 'bag_filter', 'cooling_coil', 'fan']; if (o.sized && long < 2.6) sec = ['filter', 'cooling_coil', 'fan']; else if (long > 5.6) sec = ['mixing', 'filter', 'bag_filter', 'cooling_coil', 'heating_coil', 'humidifier', 'fan']; p = { type: 'ahu', size: [W, Hc, o.sized ? long : 4], params: { sections: sec } }; rot = o.rot !== undefined ? o.rot : face(o, ['supply', 'fresh'], aL) > 0 ? aL : aL + Math.PI; nm = 'Air-handling unit'; }
+        else if (o.k === 'fcu') { p = { type: 'fcu', size: [o.sized ? Math.max(0.5, Math.min(2.2, long)) : 1.1], params: {} }; rot = aL - Math.PI / 2; if (face(o, ['supply'], rot) < 0) rot += Math.PI; y = H.ductBottom + 0.16; nm = 'Fan-coil unit'; }
+        else if (o.k === 'cassette') { p = { type: 'fcu', size: [o.sized ? Math.min(1.2, long) : 0.95], params: { kind: 'cassette' } }; rot = o.a; y = H.ceiling - 0.005; nm = 'Cassette unit'; }
+        else if (o.k === 'vav') { const q = nearRun(o.x, o.z, ['supply'], 2), w = q ? q.r.w : 0.25; p = { type: 'vav_box', size: [Math.max(0.15, Math.min(0.4, w))], params: {} }; rot = q ? Math.atan2(-q.r.uz, q.r.ux) + (q.r.flip ? Math.PI : 0) : aL; y = q ? q.r.y : H.ductBottom + 0.2; if (q) { o.x = q.px; o.z = q.pz; } nm = 'VAV box'; }
+        else if (o.k === 'damper' || o.k === 'fire_damper') { const r = o.run.r, s = o.s - r.off; p = { type: 'damper', size: r.round ? [r.w] : [r.w, r.h], params: { kind: o.k === 'damper' ? 'volume' : 'fire', wall: false, shape: r.round ? 'round' : 'rect' } }; o.x = r.x0 + r.ux * s; o.z = r.z0 + r.uz * s; y = r.y; rot = Math.atan2(-r.uz, r.ux); nm = o.k === 'damper' ? 'Volume damper' : 'Fire damper'; }
+        else if (o.k === 'chiller') { p = { type: 'chiller', size: [o.sized ? Math.max(1.5, long) : 3.6], params: { kind: /AIR|ACC/i.test(o.n) ? 'air_cooled' : 'screw' } }; rot = aL; nm = 'Chiller'; }
+        else if (o.k === 'boiler') { p = { type: 'fire_tube_boiler', size: [Math.max(0.6, Math.min(3, short * 0.8)), Math.max(1.5, long * 0.7)], params: {} }; rot = aL; nm = 'Boiler'; }
+        else if (o.k === 'cooling_tower') { const b = o.sized ? Math.max(1.2, short) : 2.5; p = { type: 'cooling_tower', size: [o.sized ? long : b, b, b * 1.2], params: {} }; rot = aL; nm = 'Cooling tower'; }
+        else if (o.k === 'pump') { p = { type: 'pump', size: [], params: {} }; rot = aL; nm = 'Pump'; }
+        const kn = nm || 'Other unit'; stats.kinds[kn] = (stats.kinds[kn] || 0) + 1;
+        if (o.k !== 'damper' && o.k !== 'fire_damper') labels.push({ text: nm ? nm + (o.name && o.name.length < 22 ? ' · ' + o.name : '') : o.name || 'Unit', pos: [o.x, y + (o.k === 'ahu' ? p.size[1] + 0.35 : 0.6) + (p ? 0 : H.ductBottom), o.z], kind: 'duct', unit: true });
+        if (!p || !P2G || !P2G.TYPES.includes(p.type)) { if (!nm) stats.unknownUnits++; mEq.box(o.x - (o.w / 2) * Math.cos(o.a), o.z + (o.w / 2) * Math.sin(o.a), o.x + (o.w / 2) * Math.cos(o.a), o.z - (o.w / 2) * Math.sin(o.a), o.d, H.ductBottom, H.ductBottom + 0.38); return; }
+        const key = JSON.stringify([p.type, p.size.map((v) => Math.round(v * 50) / 50), p.params]); p.size = p.size.map((v) => Math.round(v * 1000) / 1000); let c = cache[key]; if (!c) c = cache[key] = bake(P2G, p); if (!c) return; const g = new THREE.Group(); g.name = nm + (o.name ? ' ' + o.name : ''); g.position.set(o.x, y, o.z); g.rotation.y = rot; c.st.forEach((m) => g.add(new THREE.Mesh(m.geometry, m.material)));
+        c.mv.forEach((q) => { const h = new THREE.Group(); q.parent.decompose(h.position, h.quaternion, h.scale); const n = new THREE.Group(); n.name = q.name; n.position.copy(q.pos); n.quaternion.copy(q.quat); n.scale.copy(q.scale); q.ms.forEach((m) => n.add(new THREE.Mesh(m.geometry, m.material))); h.add(n); g.add(h); if (anim < 40) { eqTracks.T = q.T; eqTracks.push(new THREE.QuaternionKeyframeTrack(n.uuid + '.quaternion', q.track.times, q.track.values)); } }); anim += c.mv.length; gEq.add(g);
+        eqParts.push({ type: p.type, label: g.name, size: p.size, pos: [o.x, y, o.z].map((v) => Math.round(v * 1000) / 1000), rot: [0, Math.round((rot * 1800) / Math.PI) / 10, 0], params: p.params });
+      });
+    }
+    function bake(P2G, p) {
+      let b; try { b = P2G.build(THREE, { parts: [Object.assign({ id: 'x', label: '', pos: [0, 0, 0] }, p)], flows: {} }); } catch (e) { warn.push(p.type + ': ' + e.message); return null; } b.root.updateMatrixWorld(true);
+      const clip = b.clips.find((c) => c.name === 'FlueGas'), tr = new Map(); if (clip) clip.tracks.forEach((k) => { const m = /^(.+)\.quaternion$/.exec(k.name); if (m) tr.set(m[1], k); });
+      const mv = [], dots = (n) => /( flow|^steam|drops)$/.test(n.name || ''), collect = (node, inv) => { const by = new Map(), go = (n) => { if (dots(n) || n.visible === false) return; if (n !== node && tr.has(n.uuid) && n.children.length) { movers.push(n); return; } if (n.isMesh && n.geometry && !/^fluid/.test((n.material && n.material.name) || '')) (Array.isArray(n.material) ? n.material : [n.material]).forEach((mt, i) => { if (!by.has(mt)) by.set(mt, []); by.get(mt).push([n, Array.isArray(n.material) ? i : -1]); }); n.children.forEach(go); }; go(node);
+        return Array.from(by, ([mt, L]) => { const P = [], N = [], Uv = [], v = new THREE.Vector3(), M3 = new THREE.Matrix3(); L.forEach(([n, gi]) => { const M4 = inv.clone().multiply(n.matrixWorld), ge = n.geometry, A = ge.attributes.position, B = ge.attributes.normal, U = ge.attributes.uv, ix = ge.index, fl = M4.determinant() < 0; M3.getNormalMatrix(M4); let a = 0, e = ix ? ix.count : A.count; if (gi >= 0) { const q = ge.groups.find((w) => w.materialIndex === gi); if (!q) return; a = q.start; e = q.start + q.count; } for (let i = a; i < e; i++) { let j = i; if (fl) j = i - ((i - a) % 3) + [0, 2, 1][(i - a) % 3]; const k = ix ? ix.getX(j) : j; v.fromBufferAttribute(A, k).applyMatrix4(M4); P.push(v.x, v.y, v.z); if (B) v.fromBufferAttribute(B, k).applyMatrix3(M3).normalize(); else v.set(0, 1, 0); N.push(v.x, v.y, v.z); U ? Uv.push(U.getX(k), U.getY(k)) : Uv.push(0, 0); } });
+          // weld equal corners again, so the file stays small
+          const map = new Map(), p2 = [], n2 = [], u2 = [], I = []; for (let i = 0; i < P.length / 3; i++) { const k = [P[3 * i], P[3 * i + 1], P[3 * i + 2]].map((x) => Math.round(x * 2e4)).join() + '|' + [N[3 * i], N[3 * i + 1], N[3 * i + 2]].map((x) => Math.round(x * 50)).join() + (mt.map ? '|' + Uv[2 * i].toFixed(3) + Uv[2 * i + 1].toFixed(3) : ''); let w = map.get(k); if (w === undefined) { w = p2.length / 3; map.set(k, w); p2.push(P[3 * i], P[3 * i + 1], P[3 * i + 2]); n2.push(N[3 * i], N[3 * i + 1], N[3 * i + 2]); u2.push(Uv[2 * i], Uv[2 * i + 1]); } I.push(w); }
+          const geometry = new THREE.BufferGeometry(); geometry.setAttribute('position', new THREE.Float32BufferAttribute(p2, 3)); geometry.setAttribute('normal', new THREE.Float32BufferAttribute(n2, 3)); if (mt.map) geometry.setAttribute('uv', new THREE.Float32BufferAttribute(u2, 2)); geometry.setIndex(I); return { geometry, material: mt }; }).filter((m) => m.geometry.index.count); };
+      const movers = [], st = collect(b.root, new THREE.Matrix4()); for (let i = 0; i < movers.length && i < 14; i++) { const n = movers[i]; mv.push({ name: n.name, parent: n.parent.matrixWorld.clone(), pos: n.position.clone(), quat: n.quaternion.clone(), scale: n.scale.clone(), ms: collect(n, n.matrixWorld.clone().invert()), track: tr.get(n.uuid), T: clip.duration }); }
+      return { st, mv };
+    }
   };
 
   // orient duct runs: connect run ends that touch, start from the widest run of each network
@@ -7158,12 +7385,17 @@ function readDrawing(file) {
     w.postMessage({ buf, name: file.name }, [buf]);
   });
 }
+/* units: checked against the duct tags and the plan size when a file is read; the list in step 2 can force another one */
+const LU = { mm: 0.001, cm: 0.01, m: 1, in: 0.0254, ft: 0.3048 }, unitName = (u) => Object.keys(LU).find((k) => Math.abs(LU[k] - u) < 1e-9) || '?';
+function lUnits() { const v = $('#lUnit').value; LY.drawings.forEach((d) => { if (v === 'auto') { d.det = d.det || L2G.detectUnits(d.flat); d.flat.u = d.det.u; d.flat.tagK = d.det.tagK; } else { d.flat.u = LU[v]; d.flat.tagK = v === 'in' || v === 'ft' ? 25.4 : 1; } }); const d = LY.drawings[0]; $('#lUnitNote').textContent = d ? (v === 'auto' ? `Found: ${unitName(d.flat.u)}${d.det.changed ? ' — the file says ' + unitName(L2G.unitScale(d.flat.units)) + ', but ' + d.det.why : ''}` : '') : ''; }
 function lMerge() {
+  lUnits(); if (!LY.drawings.length) { LY.crop = null; LY.roles = {}; }   // a new drawing starts clean
   LY.flat = LY.drawings.length ? L2G.merge(LY.drawings) : null; LY.paths = null; LY.built = null;
   if (!LY.flat) { renderLayers(); drawPlan(); return; }
   if (!LY.crop) LY.crop = L2G.autoCrop(LY.flat);
   LY.stats = L2G.layerStats(LY.flat, LY.crop);
   LY.flat.layers.forEach((n, i) => { if (LY.roles[n] == null) LY.roles[n] = L2G.guessRole(n, LY.stats[i]); });
+  Object.assign(LY.roles, L2G.suggestDucts(LY.flat, LY.crop, LY.roles));
   L2G.suggestWalls(LY.flat, LY.crop, LY.roles).forEach((n) => (LY.roles[n] = 'wall'));
   renderDrawings(); renderLayers(); fitPlan(); drawPlan(); showCrop();
 }
@@ -7200,7 +7432,7 @@ function planPaths() {
   if (LY.paths) return LY.paths;
   const f = LY.flat, P = f.layers.map(() => null);
   for (let i = 0, k = 0; i < f.segL.length; i++, k += 4) { const L = f.segL[i]; const p = P[L] || (P[L] = new Path2D()); p.moveTo(f.seg[k], f.seg[k + 1]); p.lineTo(f.seg[k + 2], f.seg[k + 3]); }
-  f.ins.forEach((r) => { if (r.p >= 0) return; const p = P[r.L] || (P[r.L] = new Path2D()); const s = 250 / (L2G.unitScale(f.units) * 1000) * 0.4; p.moveTo(r.x - s, r.y); p.lineTo(r.x + s, r.y); p.moveTo(r.x, r.y - s); p.lineTo(r.x, r.y + s); });
+  f.ins.forEach((r) => { if (r.p >= 0) return; const p = P[r.L] || (P[r.L] = new Path2D()); const s = 250 / (L2G.unitOf(f) * 1000) * 0.4; p.moveTo(r.x - s, r.y); p.lineTo(r.x + s, r.y); p.moveTo(r.x, r.y - s); p.lineTo(r.x, r.y + s); });
   return (LY.paths = P);
 }
 function fitPlan() {
@@ -7218,7 +7450,7 @@ function drawPlan() {
   order.forEach((i) => { const r = LY.roles[LY.flat.layers[i]]; g.strokeStyle = i === LY.hover ? '#ff5ad1' : r === 'ignore' ? 'rgba(120,135,150,.28)' : L2G.ROLES[r].color; g.lineWidth = (i === LY.hover ? 3 : r === 'ignore' ? 1 : 1.4) / v.s; g.stroke(P[i]); });
   const b = LY.crop; if (b) { g.strokeStyle = '#ff8a1e'; g.lineWidth = 2 / v.s; g.setLineDash([8 / v.s, 6 / v.s]); g.strokeRect(b[0], b[1], b[2] - b[0], b[3] - b[1]); g.setLineDash([]); }
 }
-function showCrop() { const b = LY.crop, u = LY.flat ? L2G.unitScale(LY.flat.units) : 0.001; $('#lCrop').textContent = b ? `${((b[2] - b[0]) * u).toFixed(1)} m × ${((b[3] - b[1]) * u).toFixed(1)} m` : '—'; }
+function showCrop() { const b = LY.crop, u = LY.flat ? L2G.unitOf(LY.flat) : 0.001; $('#lCrop').textContent = b ? `${((b[2] - b[0]) * u).toFixed(1)} m × ${((b[3] - b[1]) * u).toFixed(1)} m` : '—'; }
 function initPlan() {
   const c = $('#lPlan'); let drag = null;
   const toW = (e) => { const r = c.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; return [(x - LY.view.ox) / LY.view.s, (LY.view.oy - y) / LY.view.s, x, y]; };
@@ -7255,25 +7487,25 @@ function build3D() {
   r.labels.forEach((l) => { const d = document.createElement('div'); d.className = 'lbl' + (l.kind === 'room' ? ' sub' : ''); d.textContent = l.text; if (l.title) d.title = l.title; const o = new THREE.CSS2DObject(d); o.position.set(...l.pos); (l.kind === 'duct' ? r.groups.ducts : r.groups.shell).add(o); lLbl.push({ el: d, obj: o, o, pri: l.kind === 'duct' ? 1000 : 10, dy: 0 }); });
   lMixer = new THREE.AnimationMixer(r.root); lActions = {}; r.clips.forEach((c) => (lActions[c.name] = lMixer.clipAction(c)));
   lSync(); r.groups.ceil.visible = $('#lCeilOn').checked; lLR.domElement.style.display = $('#lLabels').checked ? '' : 'none';
-  const sz = r.box.getSize(new THREE.Vector3()), c = r.box.getCenter(new THREE.Vector3()), d = Math.max(sz.x, sz.z) * 0.6;
+  const sz = r.box.getSize(new THREE.Vector3()), c = r.box.getCenter(new THREE.Vector3()), d = Math.max(sz.x, sz.z * 1.3) * 0.82;
   lCam.position.set(c.x + d * 0.45, c.y + d * 0.55, c.z + d * 0.75); lCtl.target.copy(c); lCtl.update();
-  const s = r.stats;
+  const s = r.stats; $('#lWarn').innerHTML = ''; r.warn.forEach((w) => { const e = document.createElement('li'); e.textContent = w; $('#lWarn').appendChild(e); }); $('#lWarn').hidden = !r.warn.length;
   showKey('#lLegend', r.legend);
-  $('#lStats').textContent = `${s.cables ? s.cables + ' cable pieces · ' : ''}${s.walls} wall pieces · ${s.glazing} glazing · ${s.columns} columns · ${s.ducts} duct runs (${s.ductTagged} sized from their tags, ${s.bod} at their BOD level) · ${s.diffusers} diffusers and grilles · ${s.lights} light fittings · ${s.equipment} units · built in ${Math.round(performance.now() - t0)} ms`;
+  $('#lStats').textContent = `${s.cables ? s.cables + ' cable pieces · ' : ''}${s.walls} wall pieces · ${s.glazing} glazing · ${s.columns} columns · ${s.ducts} duct runs (${s.ductTagged} sized from their tags, ${s.bod} at their BOD level) · ${s.fittings || 0} elbows, reducers and branches · ${s.flex || 0} flexible ducts · ${s.diffusers} diffusers and grilles · ${s.lights} light fittings · ${Object.entries(s.kinds || {}).map(([k, n]) => n + ' × ' + k.toLowerCase()).join(', ') || 'no equipment'} · built in ${Math.round(performance.now() - t0)} ms`;
   lSt('Built. Check the model, change roles or heights and build again, then download the .glb.');
 }
 function lSync() {
   const ex = $('#lExplode').checked, air = $('#lAir').checked;
-  ['Exploded', 'FlueGas'].forEach((n) => { const a = lActions[n]; if (!a) return; const on = n === 'Exploded' ? ex : air && !ex; if (on && !a.isRunning()) { a.reset(); a.play(); } else if (!on && a.isRunning()) a.stop(); });
+  ['Exploded', 'FlueGas', 'Equipment'].forEach((n) => { const a = lActions[n]; if (!a) return; const on = n === 'Exploded' ? ex : air && !ex; if (on && !a.isRunning()) { a.reset(); a.play(); } else if (!on && a.isRunning()) a.stop(); });
   if (LY.built) LY.built.groups.flows.visible = air;
 }
 function showTab(t) { $('#lPlanWrap').hidden = t !== 'plan'; $('#lView').hidden = t !== '3d'; $('#lTabPlan').classList.toggle('on', t === 'plan'); $('#lTab3d').classList.toggle('on', t === '3d'); if (t === 'plan') requestAnimationFrame(drawPlan); }
-function lGlb() {
+function lGlb(noEq) {
   return new Promise((res, rej) => {
     const r = LY.built; if (!r) return rej(new Error('Build the 3D model first.'));
-    const keep = r.groups.flows.visible; r.groups.flows.visible = true;
+    const keep = r.groups.flows.visible, E = r.groups.equipment, par = E.parent; r.groups.flows.visible = true; if (noEq) par.remove(E);
     lMixer.stopAllAction(); r.root.updateMatrixWorld(true);
-    new THREE.GLTFExporter().parse(r.root, (b) => { r.groups.flows.visible = keep; lSync(); res(b); }, (e) => { r.groups.flows.visible = keep; lSync(); rej(e); }, { binary: true, animations: r.clips, onlyVisible: true });
+    new THREE.GLTFExporter().parse(r.root, (b) => { r.groups.flows.visible = keep; if (noEq) par.add(E); lSync(); res(b); }, (e) => { r.groups.flows.visible = keep; if (noEq) par.add(E); lSync(); rej(e); }, { binary: true, animations: noEq ? r.clips.filter((c) => c.name !== 'Equipment') : r.clips, onlyVisible: true });
   });
 }
 const lName = () => (LY.drawings[0] ? LY.drawings[0].name.replace(/\.(dwg|dxf)$/i, '') : 'floor').replace(/[^\w.-]+/g, '_').slice(0, 60);
@@ -7286,7 +7518,8 @@ async function addDrawings(files) {
   for (const f of files) {
     if (/\.pdf$/i.test(f.name)) { lSt(f.name + ': a scanned PDF has no lines to read — please use the DWG of the same sheet.', true); continue; }
     try { lSt(f.name + ': loading the DWG reader…'); $('#lEmpty').querySelector('p').textContent = 'Reading ' + f.name + '… (the status is shown at the bottom left)'; const t0 = performance.now(); const flat = await readDrawing(f); const tag = /HVA|HVAC|MECH|DUCT/i.test(f.name) ? 'HVAC' : /LIGHT|ELE|ELEC/i.test(f.name) ? 'Lighting' : /ARC|ARCH/i.test(f.name) ? 'Architecture' : 'Drawing ' + (LY.drawings.length + 1);
-      LY.drawings.push({ name: f.name, tag: LY.drawings.some((d) => d.tag === tag) ? tag + ' ' + (LY.drawings.length + 1) : tag, flat }); lMerge();
+      LY.drawings.push({ name: f.name, tag: LY.drawings.some((d) => d.tag === tag) ? tag + ' ' + (LY.drawings.length + 1) : tag, flat }); const c0 = LY.crop; lMerge(); const cN = L2G.autoCrop(flat), k = flat.u / LY.drawings[0].flat.u, apart = LY.drawings.length > 1 && c0 && (cN[0] * k > c0[2] || cN[2] * k < c0[0] || cN[1] * k > c0[3] || cN[3] * k < c0[1]);
+      if (apart) { lSt(`${f.name} lies somewhere else than the first drawing, so it is not the same floor or not the same origin. For a new floor, remove the first drawing in step 1.`, true); continue; }
       lSt(`${f.name} read in ${((performance.now() - t0) / 1000).toFixed(1)} s. Check the area (orange box) and the layer roles, then Build 3D.`);
     } catch (err) { lSt(f.name + ': ' + err.message, true); $('#lEmpty').querySelector('p').textContent = f.name + ': ' + err.message; }
   }
@@ -7305,6 +7538,7 @@ $('#lAuto').addEventListener('click', () => { if (!LY.flat) return; LY.crop = L2
 $('#lBox').addEventListener('click', () => { LY.drawBox = !LY.drawBox; $('#lBox').classList.toggle('on', LY.drawBox); showTab('plan'); lSt(LY.drawBox ? 'Drag a box around the floor on the plan (Shift+drag also works at any time).' : ''); });
 $('#lFitPlan').addEventListener('click', () => { fitPlan(); drawPlan(); });
 $('#lBuild').addEventListener('click', build3D);
+$('#lUnit').addEventListener('change', () => { lMerge(); });
 $('#lTabPlan').addEventListener('click', () => showTab('plan')); $('#lTab3d').addEventListener('click', () => { if (!LY.built) build3D(); else showTab('3d'); });
 ['#lExplode', '#lAir'].forEach((id) => $(id).addEventListener('change', lSync));
 $('#lCeilOn').addEventListener('change', () => { if (LY.built) LY.built.groups.ceil.visible = $('#lCeilOn').checked; });
@@ -7313,9 +7547,9 @@ $('#lGlb').addEventListener('click', async () => { try { const b = await lGlb();
 $('#lAsm').addEventListener('click', async () => {
   const w = window.open('', 'p2g-ae');   // inside the click, so it is not blocked; openAE() reuses it
   try {
-    const b = await lGlb(); let s = ''; const u = new Uint8Array(b); for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+    const b = await lGlb(true); let s = ''; const u = new Uint8Array(b); for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
     const key = lName().replace(/[^\w-]+/g, '_').slice(0, 40) || 'floor';
-    await openAE({ meta: { title: lName(), units: 'm' }, parts: [{ id: key, type: 'glb', label: lName(), size: [], pos: [0, 0, 0], params: { asset: key } }], flows: {}, assets: { [key]: 'data:model/gltf-binary;base64,' + btoa(s) } }, w);
+    await openAE({ meta: { title: lName(), units: 'm' }, parts: [{ id: key, type: 'glb', label: lName(), size: [], pos: [0, 0, 0], params: { asset: key } }].concat(LY.built.eqParts.map((p, i) => Object.assign({ id: p.type + '_' + (i + 1) }, p))), flows: {}, assets: { [key]: 'data:model/gltf-binary;base64,' + btoa(s) } }, w);
     lSt('Opened in the Assembly editor (its own tab).');
   } catch (e) { if (w) w.close(); lSt(e.message, true); }
 });
@@ -7326,7 +7560,7 @@ $('#lLoad').addEventListener('change', async (e) => {
     if (LY.flat) { LY.stats = L2G.layerStats(LY.flat, LY.crop); renderLayers(); fitPlan(); drawPlan(); showCrop(); } lSt('Settings loaded' + (o.drawings ? ' (made for ' + o.drawings.join(', ') + ')' : '') + '.'); } catch (err) { lSt('Settings not loaded: ' + err.message, true); }
   e.target.value = '';
 });
-window.__l2g = LY;
+window.__l2g = LY; LY.look = (c, t) => { lCam.position.set(...c); lCtl.target.set(...t); lCtl.update(); };   // tests
 
 window.__walk = WALK;
 window.__p2g = { exportGLB, glbSummary, get data() { return data; }, get view() { return { scene, cam, ctl }; }, zip, asm: AS };

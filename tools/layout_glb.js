@@ -8,7 +8,7 @@ const ROOT = path.join(__dirname, '..'), NM = path.join(ROOT, 'node_modules') + 
     FileReader: class { readAsArrayBuffer(b) { b.arrayBuffer().then((r) => { this.result = r; this.onloadend && this.onloadend(); }); } } };
   ctx.globalThis = ctx; ctx.self = ctx; ctx.window = ctx; vm.createContext(ctx);
   for (const f of ['three/build/three.min.js', 'three/examples/js/exporters/GLTFExporter.js']) vm.runInContext(fs.readFileSync(NM + f, 'utf8'), ctx);
-  vm.runInContext('THREE.ColorManagement.legacyMode=false', ctx); vm.runInContext(fs.readFileSync(ROOT + '/src/layout.js', 'utf8'), ctx);
+  vm.runInContext('THREE.ColorManagement.legacyMode=false', ctx); vm.runInContext(fs.readFileSync(ROOT + '/src/model.js', 'utf8'), ctx); vm.runInContext(fs.readFileSync(ROOT + '/src/layout.js', 'utf8'), ctx);
   const list = [];
   for (const file of src.split(',')) {
     let flat; const cache = file + '.flat.json';
@@ -23,9 +23,10 @@ const ROOT = path.join(__dirname, '..'), NM = path.join(ROOT, 'node_modules') + 
     }
     list.push({ tag: /HVA|HVAC|MECH|DUCT/i.test(file) ? 'HVAC' : /LIGHT|ELE/i.test(file) ? 'Lighting' : 'Drawing ' + (list.length + 1), flat });
   }
+  list.forEach((d) => { const q = ctx.L2G.detectUnits(d.flat); d.flat.u = q.u; d.flat.tagK = q.tagK; console.log('unit', q.u, q.why); });
   const flat = ctx.L2G.merge(list);
   const L = ctx.L2G, crop = L.autoCrop(flat), st = L.layerStats(flat, crop), set = setFile ? JSON.parse(fs.readFileSync(setFile)) : {};
-  const cr = set.crop || crop, roles = set.roles || {}; if (!set.roles) { flat.layers.forEach((n, i) => { const r = L.guessRole(n, st[i]); if (r !== 'ignore') roles[n] = r; }); L.suggestWalls(flat, cr, roles).forEach((n) => (roles[n] = 'wall')); }
+  const cr = set.crop || crop, roles = set.roles || {}; if (!set.roles) { flat.layers.forEach((n, i) => { const r = L.guessRole(n, st[i]); if (r !== 'ignore') roles[n] = r; }); Object.assign(roles, L.suggestDucts(flat, cr, roles)); L.suggestWalls(flat, cr, roles).forEach((n) => (roles[n] = 'wall')); }
   const byRole = {}; Object.entries(roles).forEach(([n, r]) => (byRole[r] = byRole[r] || []).push(n));
   console.log('layers', flat.layers.length, 'segs', flat.segL.length, 'inserts', flat.ins.length, 'texts', flat.txt.length, 'crop', crop.map(Math.round).join(','));
   Object.entries(byRole).forEach(([r, ns]) => console.log('  ', r.padEnd(16), ns.length, ns.slice(0, 5).map((s) => s.split('$0$').pop()).join(' | ')));

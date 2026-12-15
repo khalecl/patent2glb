@@ -19,12 +19,17 @@ function readDrawing(file) {
     w.postMessage({ buf, name: file.name }, [buf]);
   });
 }
+/* units: checked against the duct tags and the plan size when a file is read; the list in step 2 can force another one */
+const LU = { mm: 0.001, cm: 0.01, m: 1, in: 0.0254, ft: 0.3048 }, unitName = (u) => Object.keys(LU).find((k) => Math.abs(LU[k] - u) < 1e-9) || '?';
+function lUnits() { const v = $('#lUnit').value; LY.drawings.forEach((d) => { if (v === 'auto') { d.det = d.det || L2G.detectUnits(d.flat); d.flat.u = d.det.u; d.flat.tagK = d.det.tagK; } else { d.flat.u = LU[v]; d.flat.tagK = v === 'in' || v === 'ft' ? 25.4 : 1; } }); const d = LY.drawings[0]; $('#lUnitNote').textContent = d ? (v === 'auto' ? `Found: ${unitName(d.flat.u)}${d.det.changed ? ' — the file says ' + unitName(L2G.unitScale(d.flat.units)) + ', but ' + d.det.why : ''}` : '') : ''; }
 function lMerge() {
+  lUnits(); if (!LY.drawings.length) { LY.crop = null; LY.roles = {}; }   // a new drawing starts clean
   LY.flat = LY.drawings.length ? L2G.merge(LY.drawings) : null; LY.paths = null; LY.built = null;
   if (!LY.flat) { renderLayers(); drawPlan(); return; }
   if (!LY.crop) LY.crop = L2G.autoCrop(LY.flat);
   LY.stats = L2G.layerStats(LY.flat, LY.crop);
   LY.flat.layers.forEach((n, i) => { if (LY.roles[n] == null) LY.roles[n] = L2G.guessRole(n, LY.stats[i]); });
+  Object.assign(LY.roles, L2G.suggestDucts(LY.flat, LY.crop, LY.roles));
   L2G.suggestWalls(LY.flat, LY.crop, LY.roles).forEach((n) => (LY.roles[n] = 'wall'));
   renderDrawings(); renderLayers(); fitPlan(); drawPlan(); showCrop();
 }
@@ -61,7 +66,7 @@ function planPaths() {
   if (LY.paths) return LY.paths;
   const f = LY.flat, P = f.layers.map(() => null);
   for (let i = 0, k = 0; i < f.segL.length; i++, k += 4) { const L = f.segL[i]; const p = P[L] || (P[L] = new Path2D()); p.moveTo(f.seg[k], f.seg[k + 1]); p.lineTo(f.seg[k + 2], f.seg[k + 3]); }
-  f.ins.forEach((r) => { if (r.p >= 0) return; const p = P[r.L] || (P[r.L] = new Path2D()); const s = 250 / (L2G.unitScale(f.units) * 1000) * 0.4; p.moveTo(r.x - s, r.y); p.lineTo(r.x + s, r.y); p.moveTo(r.x, r.y - s); p.lineTo(r.x, r.y + s); });
+  f.ins.forEach((r) => { if (r.p >= 0) return; const p = P[r.L] || (P[r.L] = new Path2D()); const s = 250 / (L2G.unitOf(f) * 1000) * 0.4; p.moveTo(r.x - s, r.y); p.lineTo(r.x + s, r.y); p.moveTo(r.x, r.y - s); p.lineTo(r.x, r.y + s); });
   return (LY.paths = P);
 }
 function fitPlan() {
@@ -79,7 +84,7 @@ function drawPlan() {
   order.forEach((i) => { const r = LY.roles[LY.flat.layers[i]]; g.strokeStyle = i === LY.hover ? '#ff5ad1' : r === 'ignore' ? 'rgba(120,135,150,.28)' : L2G.ROLES[r].color; g.lineWidth = (i === LY.hover ? 3 : r === 'ignore' ? 1 : 1.4) / v.s; g.stroke(P[i]); });
   const b = LY.crop; if (b) { g.strokeStyle = '#ff8a1e'; g.lineWidth = 2 / v.s; g.setLineDash([8 / v.s, 6 / v.s]); g.strokeRect(b[0], b[1], b[2] - b[0], b[3] - b[1]); g.setLineDash([]); }
 }
-function showCrop() { const b = LY.crop, u = LY.flat ? L2G.unitScale(LY.flat.units) : 0.001; $('#lCrop').textContent = b ? `${((b[2] - b[0]) * u).toFixed(1)} m × ${((b[3] - b[1]) * u).toFixed(1)} m` : '—'; }
+function showCrop() { const b = LY.crop, u = LY.flat ? L2G.unitOf(LY.flat) : 0.001; $('#lCrop').textContent = b ? `${((b[2] - b[0]) * u).toFixed(1)} m × ${((b[3] - b[1]) * u).toFixed(1)} m` : '—'; }
 function initPlan() {
   const c = $('#lPlan'); let drag = null;
   const toW = (e) => { const r = c.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; return [(x - LY.view.ox) / LY.view.s, (LY.view.oy - y) / LY.view.s, x, y]; };
@@ -116,25 +121,25 @@ function build3D() {
   r.labels.forEach((l) => { const d = document.createElement('div'); d.className = 'lbl' + (l.kind === 'room' ? ' sub' : ''); d.textContent = l.text; if (l.title) d.title = l.title; const o = new THREE.CSS2DObject(d); o.position.set(...l.pos); (l.kind === 'duct' ? r.groups.ducts : r.groups.shell).add(o); lLbl.push({ el: d, obj: o, o, pri: l.kind === 'duct' ? 1000 : 10, dy: 0 }); });
   lMixer = new THREE.AnimationMixer(r.root); lActions = {}; r.clips.forEach((c) => (lActions[c.name] = lMixer.clipAction(c)));
   lSync(); r.groups.ceil.visible = $('#lCeilOn').checked; lLR.domElement.style.display = $('#lLabels').checked ? '' : 'none';
-  const sz = r.box.getSize(new THREE.Vector3()), c = r.box.getCenter(new THREE.Vector3()), d = Math.max(sz.x, sz.z) * 0.6;
+  const sz = r.box.getSize(new THREE.Vector3()), c = r.box.getCenter(new THREE.Vector3()), d = Math.max(sz.x, sz.z * 1.3) * 0.82;
   lCam.position.set(c.x + d * 0.45, c.y + d * 0.55, c.z + d * 0.75); lCtl.target.copy(c); lCtl.update();
-  const s = r.stats;
+  const s = r.stats; $('#lWarn').innerHTML = ''; r.warn.forEach((w) => { const e = document.createElement('li'); e.textContent = w; $('#lWarn').appendChild(e); }); $('#lWarn').hidden = !r.warn.length;
   showKey('#lLegend', r.legend);
-  $('#lStats').textContent = `${s.cables ? s.cables + ' cable pieces · ' : ''}${s.walls} wall pieces · ${s.glazing} glazing · ${s.columns} columns · ${s.ducts} duct runs (${s.ductTagged} sized from their tags, ${s.bod} at their BOD level) · ${s.diffusers} diffusers and grilles · ${s.lights} light fittings · ${s.equipment} units · built in ${Math.round(performance.now() - t0)} ms`;
+  $('#lStats').textContent = `${s.cables ? s.cables + ' cable pieces · ' : ''}${s.walls} wall pieces · ${s.glazing} glazing · ${s.columns} columns · ${s.ducts} duct runs (${s.ductTagged} sized from their tags, ${s.bod} at their BOD level) · ${s.fittings || 0} elbows, reducers and branches · ${s.flex || 0} flexible ducts · ${s.diffusers} diffusers and grilles · ${s.lights} light fittings · ${Object.entries(s.kinds || {}).map(([k, n]) => n + ' × ' + k.toLowerCase()).join(', ') || 'no equipment'} · built in ${Math.round(performance.now() - t0)} ms`;
   lSt('Built. Check the model, change roles or heights and build again, then download the .glb.');
 }
 function lSync() {
   const ex = $('#lExplode').checked, air = $('#lAir').checked;
-  ['Exploded', 'FlueGas'].forEach((n) => { const a = lActions[n]; if (!a) return; const on = n === 'Exploded' ? ex : air && !ex; if (on && !a.isRunning()) { a.reset(); a.play(); } else if (!on && a.isRunning()) a.stop(); });
+  ['Exploded', 'FlueGas', 'Equipment'].forEach((n) => { const a = lActions[n]; if (!a) return; const on = n === 'Exploded' ? ex : air && !ex; if (on && !a.isRunning()) { a.reset(); a.play(); } else if (!on && a.isRunning()) a.stop(); });
   if (LY.built) LY.built.groups.flows.visible = air;
 }
 function showTab(t) { $('#lPlanWrap').hidden = t !== 'plan'; $('#lView').hidden = t !== '3d'; $('#lTabPlan').classList.toggle('on', t === 'plan'); $('#lTab3d').classList.toggle('on', t === '3d'); if (t === 'plan') requestAnimationFrame(drawPlan); }
-function lGlb() {
+function lGlb(noEq) {
   return new Promise((res, rej) => {
     const r = LY.built; if (!r) return rej(new Error('Build the 3D model first.'));
-    const keep = r.groups.flows.visible; r.groups.flows.visible = true;
+    const keep = r.groups.flows.visible, E = r.groups.equipment, par = E.parent; r.groups.flows.visible = true; if (noEq) par.remove(E);
     lMixer.stopAllAction(); r.root.updateMatrixWorld(true);
-    new THREE.GLTFExporter().parse(r.root, (b) => { r.groups.flows.visible = keep; lSync(); res(b); }, (e) => { r.groups.flows.visible = keep; lSync(); rej(e); }, { binary: true, animations: r.clips, onlyVisible: true });
+    new THREE.GLTFExporter().parse(r.root, (b) => { r.groups.flows.visible = keep; if (noEq) par.add(E); lSync(); res(b); }, (e) => { r.groups.flows.visible = keep; if (noEq) par.add(E); lSync(); rej(e); }, { binary: true, animations: noEq ? r.clips.filter((c) => c.name !== 'Equipment') : r.clips, onlyVisible: true });
   });
 }
 const lName = () => (LY.drawings[0] ? LY.drawings[0].name.replace(/\.(dwg|dxf)$/i, '') : 'floor').replace(/[^\w.-]+/g, '_').slice(0, 60);
@@ -147,7 +152,8 @@ async function addDrawings(files) {
   for (const f of files) {
     if (/\.pdf$/i.test(f.name)) { lSt(f.name + ': a scanned PDF has no lines to read — please use the DWG of the same sheet.', true); continue; }
     try { lSt(f.name + ': loading the DWG reader…'); $('#lEmpty').querySelector('p').textContent = 'Reading ' + f.name + '… (the status is shown at the bottom left)'; const t0 = performance.now(); const flat = await readDrawing(f); const tag = /HVA|HVAC|MECH|DUCT/i.test(f.name) ? 'HVAC' : /LIGHT|ELE|ELEC/i.test(f.name) ? 'Lighting' : /ARC|ARCH/i.test(f.name) ? 'Architecture' : 'Drawing ' + (LY.drawings.length + 1);
-      LY.drawings.push({ name: f.name, tag: LY.drawings.some((d) => d.tag === tag) ? tag + ' ' + (LY.drawings.length + 1) : tag, flat }); lMerge();
+      LY.drawings.push({ name: f.name, tag: LY.drawings.some((d) => d.tag === tag) ? tag + ' ' + (LY.drawings.length + 1) : tag, flat }); const c0 = LY.crop; lMerge(); const cN = L2G.autoCrop(flat), k = flat.u / LY.drawings[0].flat.u, apart = LY.drawings.length > 1 && c0 && (cN[0] * k > c0[2] || cN[2] * k < c0[0] || cN[1] * k > c0[3] || cN[3] * k < c0[1]);
+      if (apart) { lSt(`${f.name} lies somewhere else than the first drawing, so it is not the same floor or not the same origin. For a new floor, remove the first drawing in step 1.`, true); continue; }
       lSt(`${f.name} read in ${((performance.now() - t0) / 1000).toFixed(1)} s. Check the area (orange box) and the layer roles, then Build 3D.`);
     } catch (err) { lSt(f.name + ': ' + err.message, true); $('#lEmpty').querySelector('p').textContent = f.name + ': ' + err.message; }
   }
@@ -166,6 +172,7 @@ $('#lAuto').addEventListener('click', () => { if (!LY.flat) return; LY.crop = L2
 $('#lBox').addEventListener('click', () => { LY.drawBox = !LY.drawBox; $('#lBox').classList.toggle('on', LY.drawBox); showTab('plan'); lSt(LY.drawBox ? 'Drag a box around the floor on the plan (Shift+drag also works at any time).' : ''); });
 $('#lFitPlan').addEventListener('click', () => { fitPlan(); drawPlan(); });
 $('#lBuild').addEventListener('click', build3D);
+$('#lUnit').addEventListener('change', () => { lMerge(); });
 $('#lTabPlan').addEventListener('click', () => showTab('plan')); $('#lTab3d').addEventListener('click', () => { if (!LY.built) build3D(); else showTab('3d'); });
 ['#lExplode', '#lAir'].forEach((id) => $(id).addEventListener('change', lSync));
 $('#lCeilOn').addEventListener('change', () => { if (LY.built) LY.built.groups.ceil.visible = $('#lCeilOn').checked; });
@@ -174,9 +181,9 @@ $('#lGlb').addEventListener('click', async () => { try { const b = await lGlb();
 $('#lAsm').addEventListener('click', async () => {
   const w = window.open('', 'p2g-ae');   // inside the click, so it is not blocked; openAE() reuses it
   try {
-    const b = await lGlb(); let s = ''; const u = new Uint8Array(b); for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+    const b = await lGlb(true); let s = ''; const u = new Uint8Array(b); for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
     const key = lName().replace(/[^\w-]+/g, '_').slice(0, 40) || 'floor';
-    await openAE({ meta: { title: lName(), units: 'm' }, parts: [{ id: key, type: 'glb', label: lName(), size: [], pos: [0, 0, 0], params: { asset: key } }], flows: {}, assets: { [key]: 'data:model/gltf-binary;base64,' + btoa(s) } }, w);
+    await openAE({ meta: { title: lName(), units: 'm' }, parts: [{ id: key, type: 'glb', label: lName(), size: [], pos: [0, 0, 0], params: { asset: key } }].concat(LY.built.eqParts.map((p, i) => Object.assign({ id: p.type + '_' + (i + 1) }, p))), flows: {}, assets: { [key]: 'data:model/gltf-binary;base64,' + btoa(s) } }, w);
     lSt('Opened in the Assembly editor (its own tab).');
   } catch (e) { if (w) w.close(); lSt(e.message, true); }
 });
@@ -187,4 +194,4 @@ $('#lLoad').addEventListener('change', async (e) => {
     if (LY.flat) { LY.stats = L2G.layerStats(LY.flat, LY.crop); renderLayers(); fitPlan(); drawPlan(); showCrop(); } lSt('Settings loaded' + (o.drawings ? ' (made for ' + o.drawings.join(', ') + ')' : '') + '.'); } catch (err) { lSt('Settings not loaded: ' + err.message, true); }
   e.target.value = '';
 });
-window.__l2g = LY;
+window.__l2g = LY; LY.look = (c, t) => { lCam.position.set(...c); lCtl.target.set(...t); lCtl.update(); };   // tests
