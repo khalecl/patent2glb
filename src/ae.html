@@ -112,7 +112,7 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--card);border:1px solid
 /* palette: a strip of family icons; hover one to see its parts, hover a part to read what it is */
 .pal{position:absolute;left:10px;top:10px;z-index:6;display:flex;flex-direction:column;gap:4px;padding:5px;background:rgba(14,18,22,.88);border:1px solid var(--line);border-radius:12px;backdrop-filter:blur(6px);max-height:calc(100% - 80px);overflow-y:auto;overflow-x:hidden}
 .pal .ttl{font:600 10.5px Barlow,sans-serif;letter-spacing:.08em;color:var(--mute);text-align:center;padding:1px 0 2px}
-.catb{width:46px;height:46px;min-height:0;padding:3px;border-radius:9px;background:var(--card);display:grid;place-items:center;position:relative}
+.catb{flex:0 0 auto;width:46px;height:46px;min-height:0;padding:3px;border-radius:9px;background:var(--card);display:grid;place-items:center;position:relative}
 .catb img{width:38px;height:38px;object-fit:contain;pointer-events:none}
 .catb.on{border-color:var(--gas);background:#241a14}
 .fly{position:absolute;z-index:7;left:72px;top:10px;width:min(388px,calc(100% - 84px));max-height:calc(100% - 80px);overflow:auto;background:rgba(19,24,29,.97);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 40px rgba(0,0,0,.45);padding:10px}
@@ -372,7 +372,7 @@ function subtree(id, out = []) { out.push(id); kidsOf(id).forEach((k) => { if (!
 function ancestors(id) { const out = []; let a = parentOf(S.byId.get(id)), g = 0; while (a && g++ < 60 && !out.includes(a)) { out.push(a); a = parentOf(S.byId.get(a)); } return out; }
 const rootOf = (id) => { const a = ancestors(id); return a.length ? a[a.length - 1] : id; };
 const topOnly = (ids) => ids.filter((id) => !ancestors(id).some((a) => ids.includes(a)));
-const nameOf = (p) => (p ? p.label || TNAME[p.type] || p.type.replace(/_/g, ' ') : '');
+const nameOf = (p) => (p ? p.label || TYPE_N[p.type] || p.type.replace(/_/g, ' ') : '');
 const routed = (p) => p.type === 'pipe' && p.params && (p.params.from || p.params.to);
 
 /* ================= the family tree (data.tree) =================
@@ -469,7 +469,7 @@ function autoTree(ids) {
   });
   assign(all.filter(conn));
   // valves, traps and gauges sitting on a pipe join that pipe's family
-  const INLINE = ['valve', 'valve3', 'steam_trap', 'bucket_trap', 'sensor', 'elbow', 'tee', 'reducer', 'cap', 'flange', 'bellows', 'strainer', 'support', 'gauge', 'thermowell', 'orifice', 'flowmeter', 'transmitter'];
+  const INLINE = ['valve', 'valve3', 'steam_trap', 'bucket_trap', 'sensor', 'elbow', 'tee', 'reducer', 'cap', 'flange', 'bellows', 'strainer', 'support', 'gauge', 'thermowell', 'orifice', 'flowmeter', 'transmitter', 'expansion_valve', 'filter_drier', 'sight_glass', 'air_separator'];
   solids.filter((id) => INLINE.includes(S.byId.get(id).type) && root(id) === id && (members.get(id) || []).length === 1).forEach((id) => {
     const b = B.get(id), pad = Math.max(0.03, b.getSize(new THREE.Vector3()).length() * 0.1);
     let host = null; extra.forEach((ids, r) => { if (!host && r !== id && ids.some((pid) => touch(b, B.get(pid), pad))) host = r; });
@@ -815,7 +815,7 @@ function renderTree(scroll) {
     r.appendChild(el('span', { class: 'gi' + (attached ? ' att' : ''), text: attached ? '⛓' : '', title: attached ? 'Attached: moves with ' + nameOf(S.byId.get(parentOf(p))) : '' }));
     r.appendChild(el('span', { class: 'nm', text: nameOf(p) }));
     if (p.ref) r.appendChild(el('span', { class: 'ref', text: p.ref }));
-    r.appendChild(el('span', { class: 'tag', text: (TNAME[p.type] || p.type).toLowerCase() }));
+    r.appendChild(el('span', { class: 'tag', text: (TYPE_N[p.type] || p.type).toLowerCase() }));
     r.appendChild(isoBtn([id], nameOf(p))); r.appendChild(eyeBtn([id], S.hidden.has(id), nameOf(p)));
     r.addEventListener('click', (e) => { if (e.altKey) return linkPick(id); select([id], e.shiftKey || e.ctrlKey || e.metaKey); });
     r.addEventListener('dblclick', () => frame([id]));
@@ -893,7 +893,7 @@ function renderProps() {
   if (cr) { if (rootOf(id) !== id) ancestors(id).reverse().forEach((a) => { cr.appendChild(el('button', { type: 'button', text: nameOf(S.byId.get(a)), onclick: () => select([a]) })); cr.appendChild(el('span', { text: '›' })); }); box.appendChild(cr); }
   box.appendChild(el('div', { class: 'title', text: nameOf(p) }));
   const nIn = subtree(id).length - 1;
-  box.appendChild(el('div', { class: 'sub2', text: `${(TNAME[p.type] || p.type).toLowerCase()} · id ${id}${nIn ? ` · ${nIn} part${nIn > 1 ? 's' : ''} attached` : ''}` }));
+  box.appendChild(el('div', { class: 'sub2', text: `${(TYPE_N[p.type] || p.type).toLowerCase()} · id ${id}${nIn ? ` · ${nIn} part${nIn > 1 ? 's' : ''} attached` : ''}` }));
   box.appendChild(el('div', { class: 'acts' }, [
     el('button', { type: 'button', text: 'Frame', title: 'F', onclick: () => frame([id]) }),
     el('button', { type: 'button', text: 'Only this', title: 'I', onclick: () => isolate([id], nameOf(p)) }),
@@ -908,15 +908,15 @@ function renderProps() {
     row.push(el('button', { type: 'button', text: '☆ Save to My parts', title: 'Keep it (with the parts attached to it) as a palette item', onclick: () => saveToMy([id]) }));
     if (row.length) box.appendChild(el('div', { class: 'acts', style: 'padding-top:0' }, row)); }
   // Part
-  const types = P2G.TYPES.filter((t) => t !== 'glb' || p.type === 'glb').sort((a, b) => (TNAME[a] || a).localeCompare(TNAME[b] || b));
+  const types = P2G.TYPES.filter((t) => t !== 'glb' || p.type === 'glb').sort((a, b) => (TYPE_N[a] || a).localeCompare(TYPE_N[b] || b));
   const parentOpts = [['', '— nothing (free) —']].concat(S.data.parts.filter((x) => !subtree(id).includes(x.id)).map((x) => [x.id, nameOf(x) + (x.ref ? ' (' + x.ref + ')' : '') + ' · ' + x.id]));
   const partF = [
     field('Name', txt(p.label, (v) => setP(id, (x) => { x.label = v.trim(); }), 'Name')),
     field('Reference', txt(p.ref, (v) => setP(id, (x) => { x.ref = v.trim(); }), 'Reference number', 'e.g. 12')),
-    field('Type', sel_(types.map((t) => [t, TNAME[t] || t]), p.type, (v) => setP(id, (x) => { x.type = v; }, 'Type changed to ' + (TNAME[v] || v) + '.'), 'Type')),
+    field('Type', sel_(types.map((t) => [t, TYPE_N[t] || t]), p.type, (v) => setP(id, (x) => { x.type = v; }, 'Type changed to ' + (TYPE_N[v] || v) + '.'), 'Type')),
     field('Attached to', sel_(parentOpts, parentOf(p) || '', (v) => (v ? attach([id], v) : free([id])), 'Attached to'), 'It moves, explodes and animates with that part')
   ];
-  if (TYPES_DOC[p.type]) partF.push(el('details', { class: 'about' }, [el('summary', { text: 'What a ' + (TNAME[p.type] || p.type).toLowerCase() + ' takes (size and settings)' }), el('p', { class: 'doc', text: TYPES_DOC[p.type] })]));
+  if (TYPES_DOC[p.type]) partF.push(el('details', { class: 'about' }, [el('summary', { text: 'What ' + (/^[aeiou]/i.test(TYPE_N[p.type] || p.type) ? 'an ' : 'a ') + (TYPE_N[p.type] || p.type).toLowerCase() + ' takes (size and settings)' }), el('p', { class: 'doc', text: TYPES_DOC[p.type] })]));
   box.appendChild(sec('Part', true, [el('div', { class: 'fs' }, partF)]));
   // Place
   const placeF = [];
@@ -1050,7 +1050,11 @@ function hitAt(e) {
 function pickAt(e) { const h = hitAt(e); return h ? owner.get(h.object) : null; }
 
 /* ================= palette ================= */
-const TNAME = { box: 'Box / block', revolve: 'Turned shape', extrude: 'Profile (extrusion)', array: 'Repeated parts', structure: 'Steel structure', casing: 'Casing', duct: 'Duct', louver: 'Louvre', arrow: 'Flow arrow', pipe: 'Pipe', header: 'Header', valve: 'Valve', valve3: 'Three-way valve', steam_trap: 'Steam trap', bucket_trap: 'Inverted-bucket trap', safety_valve: 'Safety valve', cooling_tower: 'Cooling tower', tray_column: 'Tray column', sensor: 'Gauge / sensor', pump: 'Pump', motor: 'Electric motor', fan: 'Fan', blower: 'Blower', turbine: 'Steam turbine', screw_compressor: 'Screw compressor', compressor_group: 'Compressor row', piston: 'Engine (pistons)', conveyor: 'Belt conveyor', belt: 'Belt / chain drive', crane: 'Overhead crane', finned_coil: 'Finned coil', heat_exchanger: 'Shell & tube exchanger', plate_hx: 'Plate heat exchanger', radiator: 'Radiator', boiler: 'Boiler drum', heat_recovery: 'Heat recovery box', flame: 'Flame', blade_row: 'Blade row', tank: 'Tank', vessel: 'Vessel / column', stack: 'Chimney', shaft_furnace: 'Shaft furnace', reformer: 'Reformer', transformer: 'Transformer', switchgear: 'Switchgear', switch: 'Switch', contactor: 'Contactor', capacitor_bank: 'Capacitor bank', spark_plug: 'Spark plug', bolt: 'Bolt', nut: 'Nut', washer: 'Washer', glb: 'Fixed shape', gear: 'Spur gear', shaft: 'Shaft + couplings', elbow: 'Elbow', tee: 'Tee', reducer: 'Reducer', cap: 'Pipe cap', flange: 'Flanged joint', bellows: 'Expansion bellows', strainer: 'Strainer', support: 'Pipe support', gauge: 'Pressure gauge', thermowell: 'Thermowell + thermometer', orifice: 'Orifice plate', flowmeter: 'Flow meter', transmitter: 'Transmitter', level_gauge: 'Level gauge' };
+const TNAME = { box: 'Box / block', revolve: 'Turned shape', extrude: 'Profile (extrusion)', array: 'Repeated parts', structure: 'Steel structure', casing: 'Casing', duct: 'Duct', louver: 'Louvre', arrow: 'Flow arrow', pipe: 'Pipe', header: 'Header', valve: 'Valve', valve3: 'Three-way valve', steam_trap: 'Steam trap', bucket_trap: 'Inverted-bucket trap', safety_valve: 'Safety valve', cooling_tower: 'Cooling tower', tray_column: 'Tray column', sensor: 'Gauge / sensor', pump: 'Pump', motor: 'Electric motor', fan: 'Fan', blower: 'Blower', turbine: 'Steam turbine', screw_compressor: 'Screw compressor', compressor_group: 'Compressor row', piston: 'Engine (pistons)', conveyor: 'Belt conveyor', belt: 'Belt / chain drive', crane: 'Overhead crane', finned_coil: 'Finned coil', heat_exchanger: 'Shell & tube exchanger', plate_hx: 'Plate heat exchanger', radiator: 'Radiator', boiler: 'Boiler drum', heat_recovery: 'Heat recovery box', flame: 'Flame', blade_row: 'Blade row', tank: 'Tank', vessel: 'Vessel / column', stack: 'Chimney', shaft_furnace: 'Shaft furnace', reformer: 'Reformer', transformer: 'Transformer', switchgear: 'Switchgear', switch: 'Switch', contactor: 'Contactor', capacitor_bank: 'Capacitor bank', spark_plug: 'Spark plug', bolt: 'Bolt', nut: 'Nut', washer: 'Washer', glb: 'Fixed shape', gear: 'Spur gear', shaft: 'Shaft + couplings', elbow: 'Elbow', tee: 'Tee', reducer: 'Reducer', cap: 'Pipe cap', flange: 'Flanged joint', bellows: 'Expansion bellows', strainer: 'Strainer', support: 'Pipe support', gauge: 'Pressure gauge', thermowell: 'Thermowell + thermometer', orifice: 'Orifice plate', flowmeter: 'Flow meter', transmitter: 'Transmitter', level_gauge: 'Level gauge',
+  ahu: 'Air-handling unit', chiller: 'Screw chiller', fcu: 'Fan-coil unit', vav_box: 'VAV box', air_terminal: 'Square diffuser', air_duct: 'Rectangular duct', duct_fitting: 'Duct elbow', damper: 'Volume damper', refrigerant_compressor: 'Scroll compressor', expansion_valve: 'Expansion valve (TXV)', receiver: 'Liquid receiver', filter_drier: 'Filter-drier', sight_glass: 'Sight glass', fire_tube_boiler: 'Fire-tube steam boiler', expansion_tank: 'Expansion tank (bladder)', air_separator: 'Air separator' };
+/* palette names of the ready-made items (PRE in tools/build.py); TYPE_N = plain type names for the properties panel */
+const TYPE_N = Object.assign({}, TNAME, { chiller: 'Chiller', air_terminal: 'Diffuser / grille', air_duct: 'Air duct', duct_fitting: 'Duct fitting', damper: 'Damper', refrigerant_compressor: 'Refrigerant compressor', fire_tube_boiler: 'Fire-tube boiler', expansion_tank: 'Expansion tank' });
+Object.keys(PAL_DEF).forEach((k) => { if (PAL_DEF[k].name) TNAME[k] = PAL_DEF[k].name; });
 const CATS = [
   ['Shapes', 'Blocks, turned and profiled shapes, frames', ['box', 'revolve', 'extrude', 'array', 'structure', 'casing', 'duct', 'louver']],
   ['Piping', 'Pipes, fittings, flanges, expansion joints and supports', ['pipe', 'elbow', 'tee', 'reducer', 'cap', 'flange', 'bellows', 'header', 'support']],
@@ -1058,20 +1062,23 @@ const CATS = [
   ['Machines', 'Pumps, motors, fans, turbines and engines', ['pump', 'motor', 'fan', 'blower', 'turbine', 'screw_compressor', 'compressor_group', 'piston', 'crane', 'blade_row']],
   ['Drives', 'Gears, shafts, couplings, belts and conveyors', ['gear', 'shaft', 'belt', 'conveyor']],
   ['Heat', 'Exchangers, coils, boilers and flames', ['heat_exchanger', 'plate_hx', 'radiator', 'finned_coil', 'boiler', 'heat_recovery', 'cooling_tower', 'flame']],
+  ['Air handling', 'Air-handling units and their sections, fan coils and VAV boxes', ['ahu', 'ahu_recovery', 'ahu_mixing', 'ahu_filter', 'ahu_bag_filter', 'ahu_cooling_coil', 'ahu_heating_coil', 'ahu_humidifier', 'ahu_heat_wheel', 'ahu_fan', 'ahu_silencer', 'fcu', 'fcu_cassette', 'vav_box']],
+  ['Ducts & air outlets', 'Ducts, fittings, dampers, diffusers and grilles', ['air_duct', 'duct_round', 'duct_flex', 'duct_fitting', 'duct_elbow_vanes', 'duct_elbow_round', 'duct_tee', 'duct_wye', 'duct_reducer', 'duct_transition', 'duct_offset', 'duct_cap', 'damper', 'damper_round', 'damper_motorized', 'damper_fire', 'damper_smoke', 'damper_backdraft', 'air_terminal', 'term_round', 'term_linear', 'term_swirl', 'term_supply_grille', 'term_return_grille', 'term_jet']],
+  ['Chillers & refrigeration', 'Chillers, refrigerant circuit, hot-water and steam boilers, water accessories', ['chiller', 'chiller_centrifugal', 'chiller_air', 'refrigerant_compressor', 'compressor_recip', 'expansion_valve', 'receiver', 'receiver_h', 'filter_drier', 'sight_glass', 'fire_tube_boiler', 'boiler_hw', 'expansion_tank', 'exp_diaphragm', 'air_separator']],
   ['Plant', 'Tanks, vessels, furnaces and chimneys', ['tank', 'vessel', 'tray_column', 'stack', 'shaft_furnace', 'reformer']],
   ['Electrical', 'Transformers, switchgear and controls', ['transformer', 'switchgear', 'capacitor_bank', 'switch', 'contactor', 'spark_plug']],
   ['Fasteners', 'Bolts, nuts and washers', ['bolt', 'nut', 'washer']]
-].map(([n, d, t]) => [n, d, t.filter((x) => P2G.TYPES.includes(x))]);
-const CAT_ICON = { Shapes: 'box', Piping: 'elbow', 'Valves & instruments': 'gauge', Machines: 'pump', Drives: 'gear', Heat: 'heat_exchanger', Plant: 'tank', Electrical: 'transformer', Fasteners: 'bolt' };
-const docLine = (t) => { let d = String(TYPES_DOC[t] || '').replace(/^size\s*\[[^\]]*\],?\s*/i, ''); d = (d.split(/\.\s|;\s/)[0] || d).replace(/\s*\b(params|size)\b.*$/i, '').replace(/[;:,.\s]+$/, ''); return d.length > 150 ? d.slice(0, 147) + '…' : d; };
-function defPart(t) { const d = clone(PAL_DEF[t] || { type: t, size: [1, 1, 1], params: {} }); d.type = t; d.label = TNAME[t] || t; d.pos = [0, 0, 0]; d.params = d.params || {}; delete d.rot; return d; }
+].map(([n, d, t]) => [n, d, t.filter((x) => P2G.TYPES.includes(PAL_DEF[x] && PAL_DEF[x].type ? PAL_DEF[x].type : x))]);
+const CAT_ICON = { Shapes: 'box', Piping: 'elbow', 'Valves & instruments': 'gauge', Machines: 'pump', Drives: 'gear', Heat: 'heat_exchanger', 'Air handling': 'ahu_fan', 'Ducts & air outlets': 'duct_fitting', 'Chillers & refrigeration': 'chiller_air', Plant: 'tank', Electrical: 'transformer', Fasteners: 'bolt' };
+const docLine = (t) => { const pd = PAL_DEF[t] || {}; if (pd.tip) return pd.tip; if (pd.name) t = pd.type; let d = String(TYPES_DOC[t] || '').replace(/^size\s*\[[^\]]*\],?\s*/i, ''); d = (d.split(/\.\s|;\s/)[0] || d).replace(/\s*\b(params|size)\b.*$/i, '').replace(/[;:,.\s]+$/, ''); return d.length > 150 ? d.slice(0, 147) + '…' : d; };
+function defPart(t) { const d = clone(PAL_DEF[t] || { type: t, size: [1, 1, 1], params: {} }); d.type = d.type || t; d.label = TNAME[t] || t; delete d.name; delete d.tip; delete d.view; d.pos = [0, 0, 0]; d.params = d.params || {}; delete d.rot; return d; }
 /* thumbnails: each part type built once, alone, and pictured from the 3D view direction */
 const thumbs = {}; let thumbR = null, thumbS = null, thumbC = null; const thumbQ = [];
 function thumbOf(t) {
   if (thumbs[t] !== undefined) return thumbs[t];
-  return (thumbs[t] = renderThumb({ parts: [Object.assign(defPart(t), { id: 'x' })], flows: {} }));
+  return (thumbs[t] = renderThumb({ parts: [Object.assign(defPart(t), { id: 'x' })], flows: {} }, (PAL_DEF[t] || {}).view));
 }
-function renderThumb(data) {
+function renderThumb(data, view) {
   if (!thumbR) {
     thumbR = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); thumbR.setPixelRatio(1); thumbR.setSize(128, 128); thumbR.outputEncoding = THREE.sRGBEncoding; thumbR.toneMapping = THREE.ACESFilmicToneMapping;
     thumbS = new THREE.Scene(); thumbS.environment = new THREE.PMREMGenerator(thumbR).fromScene(new THREE.RoomEnvironment(), 0.04).texture;
@@ -1079,8 +1086,9 @@ function renderThumb(data) {
   }
   let r; try { r = P2G.build(THREE, data); } catch (e) { return ''; }
   thumbS.add(r.root); r.root.updateMatrixWorld(true);
-  const bb = new THREE.Box3().setFromObject(r.root), c = bb.getCenter(new THREE.Vector3()), rad = Math.max(1e-3, bb.getSize(new THREE.Vector3()).length() / 2);
-  thumbC.position.copy(c).add(new THREE.Vector3(1, 0.75, 1.2).normalize().multiplyScalar((rad / Math.sin(15 * DEG)) * 0.98)); thumbC.lookAt(c); thumbC.near = rad / 50; thumbC.far = rad * 50; thumbC.updateProjectionMatrix();
+  const bb = new THREE.Box3(); r.root.traverse((o) => { if (o.isMesh && !/^fluid/.test((o.material && o.material.name) || '')) bb.expandByObject(o); }); if (bb.isEmpty()) bb.setFromObject(r.root);   // running dots do not count for the framing
+  const c = bb.getCenter(new THREE.Vector3()), rad = Math.max(1e-3, bb.getSize(new THREE.Vector3()).length() / 2);
+  thumbC.position.copy(c).add(new THREE.Vector3(...(view || [1, 0.75, 1.2])).normalize().multiplyScalar((rad / Math.sin(15 * DEG)) * 0.98)); thumbC.lookAt(c); thumbC.near = rad / 50; thumbC.far = rad * 50; thumbC.updateProjectionMatrix();
   thumbR.render(thumbS, thumbC); const url = thumbR.domElement.toDataURL('image/png');
   thumbS.remove(r.root); dispose(r.root); return url;
 }
@@ -1098,21 +1106,22 @@ function buildPalette() {
   CATS.concat([MY_CAT]).forEach(([name, desc]) => {
     const img = el('img', { src: name === MY_CAT[0] ? STAR : BLANK, alt: '' }); if (name !== MY_CAT[0]) queueThumb(img, CAT_ICON[name]);
     const b = el('button', { type: 'button', class: 'catb', 'aria-label': name + ': ' + desc, 'data-cat': name }, [img]);
-    let openedAt = 0;
-    const open = () => { clearTimeout(flyT); if (flyCat !== name || $('#fly').hidden) openedAt = performance.now(); openFly(name); showTip(b, `<b>${esc(name)}</b><span>${esc(desc)}</span>`); };
+    let openedAt = 0, was = false;   // was: the list was already open when the button was pressed (so a tap on a phone opens it, a second tap closes it)
+    b.addEventListener('pointerdown', () => { was = flyCat === name && !$('#fly').hidden; });
+    const open = () => { clearTimeout(flyT); if (flyCat !== name || $('#fly').hidden) openedAt = performance.now(); openFly(name); };
     b.addEventListener('mouseenter', open); b.addEventListener('focus', open);
-    b.addEventListener('click', () => { if (flyCat === name && !$('#fly').hidden && performance.now() - openedAt > 500) { closeFly(); hideTip(); } else open(); });
-    b.addEventListener('mouseleave', () => { hideTip(); flyT = setTimeout(closeFly, 350); });
+    b.addEventListener('click', () => { if (was && flyCat === name && !$('#fly').hidden && performance.now() - openedAt > 500) { closeFly(); hideTip(); } else open(); });
+    b.addEventListener('mouseleave', () => { hideTip(); if (canHover) flyT = setTimeout(closeFly, 350); });
     pal.appendChild(b);
   });
-  const fly = $('#fly'); fly.addEventListener('mouseenter', () => clearTimeout(flyT)); fly.addEventListener('mouseleave', () => { hideTip(); flyT = setTimeout(closeFly, 350); });
+  const fly = $('#fly'); fly.addEventListener('mouseenter', () => clearTimeout(flyT)); fly.addEventListener('mouseleave', () => { hideTip(); if (canHover) flyT = setTimeout(closeFly, 350); });
 }
 function openFly(name, force) {
   if (name === MY_CAT[0]) return openMyFly(force);
   const fly = $('#fly'), cat = CATS.find((c) => c[0] === name); if (!cat) return;
   if (flyCat === name && !fly.hidden) return;
   flyCat = name; $$('.catb').forEach((b) => b.classList.toggle('on', b.dataset.cat === name));
-  fly.textContent = ''; fly.appendChild(el('h3', { text: name })); fly.appendChild(el('p', { class: 'sub3', text: 'Click to add at the centre, or drag into the view — onto a part to put it in that part’s family.' }));
+  fly.textContent = ''; fly.appendChild(el('h3', { text: name })); fly.appendChild(el('p', { class: 'sub3', text: cat[1] + '. Click to add, or drag into the view — onto a part to put it in that part’s family.' }));
   const g = el('div', { class: 'pgrid' });
   cat[2].forEach((t) => {
     const img = el('img', { src: BLANK, alt: '' }); queueThumb(img, t);
@@ -1216,7 +1225,7 @@ stage.addEventListener('drop', (e) => {
   addPart(t, at, on);
 });
 function addPart(t, at, onId) {
-  const p = defPart(t); p.id = uniqueId(t);
+  const p = defPart(t); p.id = uniqueId(p.type);
   let bb = new THREE.Box3(); try { bb = new THREE.Box3().setFromObject(P2G.build(THREE, { parts: [Object.assign(clone(p), { id: 'x' })], flows: {} }).root); } catch (e) {}
   const target = at || new THREE.Vector3(ctl.target.x, 0, ctl.target.z);
   const c = bb.isEmpty() ? new THREE.Vector3() : bb.getCenter(new THREE.Vector3()), bot = bb.isEmpty() ? 0 : bb.min.y;

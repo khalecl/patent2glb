@@ -1,0 +1,12 @@
+<!doctype html><html><body style="margin:0;background:#eef1f4"><script src="/nm/three/build/three.min.js"></script><script src="/nm/three/examples/js/environments/RoomEnvironment.js"></script><script src="/p2g/src/model.js"></script><script>
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;const S=new THREE.Scene();S.background=new THREE.Color(0xeef1f4);S.environment=new THREE.PMREMGenerator(R).fromScene(new THREE.RoomEnvironment(),.04).texture;
+S.add(new THREE.HemisphereLight(0xffffff,0x2a3440,.6));const d=new THREE.DirectionalLight(0xffffff,1.1);d.position.set(4,8,6);S.add(d);const C=new THREE.PerspectiveCamera(30,1,.001,5000);
+// jobs [{name,part,dir,u,pad,off,labels}]
+window.sheet=(jobs,w,h,cols)=>{R.setSize(w,h);const c=document.createElement('canvas');c.width=w*cols;c.height=h*Math.ceil(jobs.length/cols);const x=c.getContext('2d');const log=[];
+jobs.forEach((j,i)=>{const b=P2G.build(THREE,{parts:j.parts||[Object.assign({id:'x'},j.part)],flows:{}});S.add(b.root);if(b.warnings.length)log.push(j.name+': '+b.warnings.map(q=>q.msg).join('|'));
+let bb=new THREE.Box3();b.root.updateMatrixWorld(true);const cl=b.clips.find(k=>k.name==='FlueGas');if(cl&&j.u!==undefined){const m=new THREE.AnimationMixer(b.root);m.clipAction(cl).play();m.setTime(cl.duration*j.u);b.root.updateMatrixWorld(true);}
+b.root.traverse(o=>{if(o.isMesh&&!/^fluid/.test(o.material.name||''))bb.expandByObject(o)});const ce=bb.getCenter(new THREE.Vector3()),r=bb.getSize(new THREE.Vector3()).length()/2*(j.pad||1);if(j.off)ce.add(new THREE.Vector3(...j.off).multiplyScalar(r));
+C.aspect=w/h;C.position.copy(ce).add(new THREE.Vector3(...(j.dir||[1,.75,1.2])).normalize().multiplyScalar(r/Math.sin(15*Math.PI/180)));C.lookAt(ce);C.near=r/50;C.far=r*50;C.updateProjectionMatrix();R.render(S,C);const X=(i%cols)*w,Y=Math.floor(i/cols)*h;x.drawImage(R.domElement,X,Y);x.font='13px Arial';x.fillStyle='#111';x.fillText(j.name,X+6,Y+16);
+if(j.labels)b.labels.filter(l=>l.sub).forEach(l=>{const p=l.obj.localToWorld(l.local.clone()).project(C);const a=X+(p.x+1)/2*w,e=Y+(1-p.y)/2*h;x.fillStyle='rgba(20,24,28,.8)';const tw=x.measureText(l.text).width;x.fillRect(a-tw/2-3,e-9,tw+6,17);x.fillStyle='#fff';x.fillText(l.text,a-tw/2,e+4)});
+S.remove(b.root);b.root.traverse(o=>{o.geometry&&o.geometry.dispose()})});window._log=log;return c.toDataURL('image/jpeg',.88)};
+</script></body></html>

@@ -1,0 +1,17 @@
+import json
+V=[]
+def a(n,t,size,**q): V.append([n,{'type':t,'size':size,'params':q}])
+a('ahu default','ahu',[1.5,1.5]); a('ahu heat wheel','ahu',[1.6,1.2],sections=['filter','bag_filter','heat_wheel','heating_coil','cooling_coil','fan']); a('ahu closed','ahu',[1.5,1.5],cutaway=False)
+for x in ['mixing','filter','bag_filter','cooling_coil','heating_coil','humidifier','heat_wheel','fan','silencer']: a('sec '+x,'ahu',[1.2,1.2],sections=[x])
+a('chiller screw','chiller',[3.6]); a('chiller centrifugal','chiller',[4.4],kind='centrifugal'); a('chiller air','chiller',[4.8],kind='air_cooled')
+a('fcu','fcu',[1.1]); a('fcu cassette','fcu',[0.95],kind='cassette'); a('vav','vav_box',[0.25])
+for x in ['square','round','linear','swirl','supply_grille','return_grille','jet']: a('term '+x,'air_terminal',[],kind=x)
+a('duct rect','air_duct',[0.6,0.35,1.6]); a('duct round','air_duct',[0.3,1.6],shape='round'); a('duct flex','air_duct',[0.25,1.4],shape='flex'); a('duct insulated','air_duct',[0.6,0.35,1.6],insulation=0.03)
+for x in ['elbow','tee','wye','reducer','transition','offset','cap']: a('fit '+x,'duct_fitting',[0.5,0.3],kind=x)
+a('fit vanes','duct_fitting',[0.5,0.4],vanes=True)
+for x in ['elbow','tee','wye','reducer','transition']: a('fit R '+x,'duct_fitting',[0.3],kind=x,shape='round')
+for x in ['volume','motorized','fire','smoke','backdraft']: a('damp '+x,'damper',[0.5,0.45],kind=x)
+a('damp round','damper',[0.25],shape='round')
+a('scroll','refrigerant_compressor',[0.17]); a('recip','refrigerant_compressor',[0.6],kind='reciprocating'); a('txv','expansion_valve',[0.012]); a('receiver','receiver',[0.2,0.7]); a('receiver hz','receiver',[0.25,1],horizontal=True); a('drier','filter_drier',[0.016]); a('sight','sight_glass',[0.016])
+a('boiler','fire_tube_boiler',[2,4.2]); a('boiler hw','fire_tube_boiler',[1.6,3.4],medium='hot_water'); a('exp bladder','expansion_tank',[0.6,1.2]); a('exp diaphragm','expansion_tank',[0.5,1],kind='diaphragm'); a('air sep','air_separator',[0.1143])
+json.dump(V,open('/home/claude/work/variants.json','w'))
