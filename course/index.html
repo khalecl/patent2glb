@@ -398,7 +398,7 @@ async function openViewer(ex, topic, secNo, idx) {
   $('#vTitle').textContent = MODELS[ex] ? MODELS[ex].name : ex;
   $('#vWhere').textContent = sec ? `Day ${sec.d.day} / Module ${sec.mo.no} / Section ${sec.s.no}` : '';
   $('#vWhy').hidden = !item; $('#vWhy').innerHTML = item ? `<b>Why look at this:</b> ${esc(item.why)}` : '';
-  $('#bAR').href = '../ar/' + ex + '/'; $('#bAR').textContent = topic ? 'AR on your phone (whole model)' : 'AR on your phone';
+  $('#bAR').href = '../ar/' + ex + '/' + (topic ? topic + '/' : ''); $('#bAR').textContent = 'AR on your phone';   // the same part of the model as on this slide
   try {
     initViewer();
     const data = await loadModel(ex);

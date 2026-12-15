@@ -24,6 +24,14 @@ NM = os.path.join(ROOT, 'node_modules', 'three') + '/'
 N186 = os.environ.get('THREE186', '/home/claude/work/t186/node_modules/three') + '/'
 
 
+def course_entries():
+    """every model button on the course page, in teaching order: day, section, model, topic"""
+    js = ("const s=require('fs').readFileSync(process.argv[1],'utf8');const a=s.indexOf('const MODELS'),b=s.indexOf('function',s.indexOf('const COURSE'));"
+          "eval(s.slice(a,b).replace('const MODELS','var MODELS').replace('const m =','var m =').replace('const COURSE','var COURSE'));const o=[];"
+          "COURSE.forEach(d=>d.modules.forEach(mo=>mo.sections.forEach(sec=>sec.models.forEach(x=>o.push({day:d.day,dayTitle:d.title,sec:sec.no,ex:x.ex,topic:x.topic||''})))));console.log(JSON.stringify(o))")
+    return json.loads(subprocess.run(['node', '-e', js, os.path.join(ROOT, 'course', 'index.html')], capture_output=True, text=True, check=True).stdout)
+
+
 def course_views():
     """(model, topic) pairs the course page uses, read from course/index.html"""
     js = ("const s=require('fs').readFileSync(process.argv[1],'utf8');const a=s.indexOf('const MODELS'),b=s.indexOf('function',s.indexOf('const COURSE'));"
@@ -167,21 +175,27 @@ lOn.onclick=()=>labels('on');lSide.onclick=()=>labels('side');lOff.onclick=()=>l
 
 
 def index_html(entries, vers=None):
-    vers = vers or {}
-    cards = ''.join(f'''<div class="card"><div class="qr" data-u="{PUBLIC}ar/{id}"></div><div><h2>{html.escape(t)}</h2>
-<p><a href="{id}/">{PUBLIC.replace('https://', '')}ar/{id}</a></p></div></div>''' for id, t in entries)
+    """entries: (path, title, day, dayTitle, [sections]) in teaching order"""
+    vers = vers or {}; cards = ''; day = None
+    for path, t, d, dt, secs in entries:
+        if d != day: day = d; cards += f'<h2 class="day">Day {d} — {html.escape(dt)}</h2>'
+        where = 'Section ' + secs[0] + (' (also ' + ', '.join(secs[1:]) + ')' if len(secs) > 1 else '')
+        cards += f'''<div class="card"><div class="qr" data-u="{PUBLIC}ar/{path}/"></div><div><h3>{html.escape(t)}</h3><p class="w">{where}</p>
+<p><a href="{path}/">{PUBLIC.replace('https://', '')}ar/{path}/</a></p></div></div>'''
+    cards = cards.replace('<h2 class="day">', '</div><h2 class="day">').replace('</h2>', '</h2><div class="grid">') + '</div>'
+    cards = cards[len('</div>'):] if cards.startswith('</div>') else cards
     return f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Patent2GLB — models in AR (iPhone and Android)</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <style>body{{margin:0;font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1d232a;background:#fff}}main{{max-width:900px;margin:auto;padding:20px}}
 h1{{font-size:22px}}.grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:14px}}.card{{display:flex;gap:14px;align-items:center;border:1px solid #d5dbe1;border-radius:12px;padding:12px;break-inside:avoid}}
-.qr{{flex:0 0 120px;width:120px;height:120px}}.qr svg{{width:100%;height:100%}}h2{{font-size:16px;margin:0 0 6px}}a{{color:#0b62c4}}@media print{{.np{{display:none}}}}</style></head><body><main>
+.qr{{flex:0 0 120px;width:120px;height:120px}}.qr svg{{width:100%;height:100%}}h3{{font-size:16px;margin:0 0 4px}}.w{{margin:0 0 4px;color:#5a6570;font-size:14px}}h2.day{{font-size:18px;margin:26px 0 10px;border-bottom:2px solid #ff6a2a;padding-bottom:4px}}a{{color:#0b62c4}}@media print{{.np{{display:none}}}}</style></head><body><main>
 <h1>Models in AR — scan with an iPhone or Android camera</h1>
 <p class="np">All models by day and module: <a href="../course/">khalecl.github.io/patent2glb/course</a></p>
 <p class="np"><button id="saveAll" type="button" style="font:inherit;padding:10px 16px;border-radius:10px;border:0;background:#ff6a2a;color:#111;font-weight:600">Save all models on this phone</button> <span id="saveMsg"></span></p>
-<p class="np">Each code opens a page where the model can be turned and zoomed, then placed on a table with <b>View in your space</b>. Print this page to hand the codes out.</p>
-<div class="grid">{cards}</div></main>
+<p class="np">Each code opens the part of a model used in that section: turn and zoom it, then placed on a table with <b>View in your space</b>. Print this page to hand the codes out.</p>
+{cards}</main>
 <script>var V={json.dumps(vers)};if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 document.getElementById('saveAll').onclick=async function(){{var m=document.getElementById('saveMsg'),ids=Object.keys(V),n=0;
   try{{await navigator.serviceWorker.ready;var c=await caches.open('p2g-ar-v1');
@@ -242,8 +256,15 @@ async def main(ids):
             print(id, {k: f'{v / 1048576:.1f} MB' for k, v in sizes.items()})
         await b.close()
     done = [i for i in MODELS if os.path.exists(os.path.join(ROOT, 'ar', i, 'model.glb'))]
-    open(os.path.join(ROOT, 'ar', 'index.html'), 'w').write(index_html([(i, json.load(open(os.path.join(ROOT, 'examples', MODELS[i])))['meta'].get('title', i)) for i in done],
-                                                                     {i: open(os.path.join(ROOT, 'ar', i, '.hash')).read().strip() for i in done}))
+    seen, ents = {}, []
+    for e in course_entries():
+        path = e['ex'] + ('/' + e['topic'] if e['topic'] else '')
+        if not os.path.exists(os.path.join(ROOT, 'ar', path, 'model.glb')): continue
+        if path in seen: seen[path][4].append(e['sec']); continue
+        full = json.load(open(os.path.join(ROOT, 'examples', MODELS[e['ex']]))); t = full['meta'].get('title', e['ex'])
+        if e['topic']: t += ' — ' + next(x['name'] for x in full['topics'] if x['id'] == e['topic'])
+        seen[path] = (path, t, e['day'], e['dayTitle'], [e['sec']]); ents.append(seen[path])
+    open(os.path.join(ROOT, 'ar', 'index.html'), 'w').write(index_html(ents, {p[0]: open(os.path.join(ROOT, 'ar', p[0], '.hash')).read().strip() for p in ents}))
     open(os.path.join(ROOT, 'ar', 'sw.js'), 'w').write(SW_JS)
 
 
