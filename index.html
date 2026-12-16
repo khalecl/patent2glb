@@ -360,7 +360,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
 <div id="lay" class="asm" hidden role="dialog" aria-modal="true" aria-labelledby="layTitle">
   <div class="asm-bar">
     <h2 id="layTitle">Layout → GLB</h2>
-    <span class="small">Building floor drawings (DWG) to a 3D floor: walls, ducts sized from their tags, diffusers, lights, airflow. Add the HVAC, lighting and architecture drawings of the same floor together.</span>
+    <span class="small">Building floor drawings (DWG) to a 3D floor: walls, ducts and water pipes sized from their tags, diffusers, lights, flow. Add the HVAC, lighting and architecture drawings of the same floor together.</span>
     <div class="row"><button id="lAsm" type="button">Open in Assembly editor</button><button class="go" id="lGlb" type="button">Download .glb</button><button id="lClose" type="button">Close</button></div>
   </div>
   <div class="asm-body">
@@ -392,7 +392,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
       <section>
         <div class="row"><button class="go" id="lBuild" type="button">Build 3D</button><button id="lSave" type="button">Save settings</button><label class="f" style="display:inline-flex">Load settings<input type="file" id="lLoad" accept=".json"></label></div>
         <ul class="small" id="lWarn" hidden style="margin:8px 0;padding:8px 8px 8px 24px;border:1px solid #ff8a1e;border-radius:8px"></ul>
-        <p class="small">Air-handling units, fan coils, VAV boxes, dampers, chillers, pumps and diffusers are recognised from the block names (AHU-01, FCU, VCD, SD-600…) and drawn as the real parts of the catalogue.</p>
+        <p class="small">Air-handling units, fan coils, VAV boxes, dampers, chillers, pumps and diffusers are recognised from the block names, the layer or the tag next to them (AHU-01, FCU, VCD, SD-600…) and drawn as the real parts of the catalogue.</p>
         <p class="small">Duct joints follow the SMACNA 500 Pa rectangular duct schedule: S-slip up to 400 mm, 35 mm slide-on flanges to 1524 mm, companion angles above, every 1.2 m.</p>
       </section>
       <p class="small" id="lStatus" role="status"></p>
@@ -409,8 +409,8 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
       <div class="legend" id="lLegend" hidden></div>
       <div class="hud t"><div class="row"><span class="seg"><button id="lTabPlan" type="button" class="on">Plan</button><button id="lTab3d" type="button">3D</button></span></div></div>
       <div class="hud b"><div class="row">
-        <label class="chip"><input type="checkbox" id="lExplode"> Exploded by trade</label><label class="chip"><input type="checkbox" id="lAir" checked> Airflow</label>
-        <label class="chip"><input type="checkbox" id="lCeilOn"> Ceiling</label><label class="chip"><input type="checkbox" id="lLabels" checked> Duct tags &amp; rooms</label>
+        <label class="chip"><input type="checkbox" id="lExplode"> Exploded by trade</label><label class="chip"><input type="checkbox" id="lAir" checked> Flow</label>
+        <label class="chip"><input type="checkbox" id="lCeilOn"> Ceiling</label><label class="chip"><input type="checkbox" id="lLabels" checked> Tags &amp; rooms</label>
         <span class="small" id="lStats" style="background:rgba(14,18,22,.82);color:#dfe6ec;border-radius:8px;padding:6px 10px" style="color:#cfd6dc"></span></div></div>
     </div>
   </div>
@@ -4482,7 +4482,7 @@ G.P2G = P2G;
               const o = Tc(bp.x, bp.y), ax = Tc(bp.x + 1, bp.y), r = Math.atan2(ax[1] - o[1], ax[0] - o[0]);   // the real direction of the block's own x axis on the plan
               const rec = { L, n: e.name, x: ip[0], y: ip[1], r, p: par, x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity }, me = ins.push(rec) - 1;
               if (!b || !b.entities || !b.entities.length) continue;
-              const s0 = seg.length; walk(b.entities, Tc, ln, depth + 1, r, me);
+              const s0 = seg.length; rec.s0 = s0 / 4; walk(b.entities, Tc, ln, depth + 1, r, me); rec.s1 = seg.length / 4;
               // size and centre measured along the block's own axes (right for blocks turned by any angle)
               let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity; const cr = Math.cos(r), sr = Math.sin(r);
               for (let k = s0; k < seg.length; k += 2) { const x = seg[k], y = seg[k + 1], uu = x * cr + y * sr, vv = -x * sr + y * cr; if (x < rec.x0) rec.x0 = x; if (x > rec.x1) rec.x1 = x; if (y < rec.y0) rec.y0 = y; if (y > rec.y1) rec.y1 = y; if (uu < u0) u0 = uu; if (uu > u1) u1 = uu; if (vv < v0) v0 = vv; if (vv > v1) v1 = vv; }
@@ -4505,11 +4505,12 @@ G.P2G = P2G;
     if (list.length === 1) return list[0].flat;
     const u0 = L2G.unitOf(list[0].flat), layers = [], seg = [], segL = [], ins = [], txt = [];
     list.forEach(({ tag, flat }) => {
+      const sb = segL.length;
       const k = L2G.unitOf(flat) / u0, base = layers.length, ib = ins.length;
       flat.layers.forEach((n) => layers.push(tag + ' | ' + n));
       for (let i = 0; i < flat.seg.length; i++) seg.push(flat.seg[i] * k);
       flat.segL.forEach((L) => segL.push(L + base));
-      flat.ins.forEach((r) => ins.push(Object.assign({}, r, { L: r.L + base, p: r.p >= 0 ? r.p + ib : -1, x: r.x * k, y: r.y * k, x0: r.x0 * k, x1: r.x1 * k, y0: r.y0 * k, y1: r.y1 * k, lw: r.lw * k, lh: r.lh * k, cx: r.cx * k, cy: r.cy * k })));
+      flat.ins.forEach((r) => ins.push(Object.assign({}, r, { L: r.L + base, p: r.p >= 0 ? r.p + ib : -1, x: r.x * k, y: r.y * k, x0: r.x0 * k, x1: r.x1 * k, y0: r.y0 * k, y1: r.y1 * k, lw: r.lw * k, lh: r.lh * k, cx: r.cx * k, cy: r.cy * k, s0: r.s0 + sb, s1: r.s1 + sb })));
       flat.txt.forEach((t) => txt.push(Object.assign({}, t, { L: t.L + base, x: t.x * k, y: t.y * k })));
     });
     return { layers, seg: Float64Array.from(seg), segL: Uint32Array.from(segL), ins, txt, units: list[0].flat.units, u: u0, tagK: (list.find((d) => d.flat.tagK && d.flat.tagK !== 1) || list[0]).flat.tagK };
@@ -4525,6 +4526,13 @@ G.P2G = P2G;
     duct_return: { label: 'Return air duct', color: '#58c98b', sys: 'return' },
     duct_fresh: { label: 'Fresh air duct', color: '#2fd3d3', sys: 'fresh' },
     duct_exhaust: { label: 'Exhaust air duct', color: '#c9a24a', sys: 'exhaust' },
+    duct_mixed: { label: 'Ducts, several systems (read from the tags)', color: '#8fb4ff' },
+    flex: { label: 'Flexible ducts', color: '#b9c2ca' },
+    damper: { label: 'Dampers (blocks)', color: '#ff7a7a' },
+    pipe_chws: { label: 'Chilled water supply pipe', color: '#2f8fff', sys: 'chws' },
+    pipe_chwr: { label: 'Chilled water return pipe', color: '#ff7d5c', sys: 'chwr' },
+    pipe_drain: { label: 'Condensate drain pipe', color: '#5fd35f', sys: 'drain' },
+    pipe_other: { label: 'Other water pipe', color: '#d8c65a', sys: 'water' },
     diffuser_supply: { label: 'Supply diffusers (blocks)', color: '#9fd0ff' },
     diffuser_return: { label: 'Return / exhaust grilles (blocks)', color: '#9ee6b8' },
     light: { label: 'Light fittings (blocks)', color: '#ffd36b' },
@@ -4541,16 +4549,25 @@ G.P2G = P2G;
     const n = String(name).toUpperCase().split(' | ').pop(), last = n.split('$0$').pop();
     const st = stats || {}, seg = st.seg || 0, ins = st.ins || 0, txt = st.txt || 0;
     if (has(last, /DIM|DEFPOINT|TTB|TLBLK|TITLE|BORDER|VIEWPORT|CLOUD|REV|HATCH|PATT|LEGEND|LEGN|KEY|NOTE|GRID|AXIS|CENTER|LEADER|SYMBOL/)) return has(last, /TEXT|TAG/) && /DUCT|HVAC/.test(n) ? 'tag' : 'ignore';
+    if (/CL(?:E|G)?I?NG\b|CEIL|CENT(?:ER|RE) ?LINE|FURN|BEAM|CHANNEL/.test(last)) return 'ignore';
+    if (seg && !/TEXT|TXT|ANNO|ARROW|INSU|SUPPORT|FIRE|VALVE|DUCT|TAG/.test(last)) {
+      if (/CDR|CONDENSATE|CONP|COND.*(DRAIN|PIPE)|DRAIN.*AC\b/.test(last)) return 'pipe_drain';
+      if (/CHILL|CHW|CWTR|\bCWS|\bCWR|\bCHS|\bCHR/.test(last)) return /RET|CHWR|CWR|CHR|RPIP/.test(last) ? 'pipe_chwr' : /SUP|CHWS|CWS|CHS|SPIP/.test(last) ? 'pipe_chws' : 'pipe_other';
+      if (/HEAT.*WATER|HOT.*WATER|\bHW[SR]|\bLPHW|\bLTHW/.test(last)) return 'pipe_other';
+    }
+    if (/FLEX/.test(last) && seg) return 'flex'; if (/DMPR|DAMPER/.test(last) && ins) return 'damper';
+    if (/HVAC|DUCT|MECH/.test(n) && /EXST|EXIST/.test(last) && seg && !/TEXT|TXT/.test(last)) return 'duct_mixed';
+    if (/\bSLSD|SLSD|\bSAO\b|-SAO-/.test(last)) return 'diffuser_supply'; if (/RLSD|\bRAO\b|-RAO-|-EAO-/.test(last)) return 'diffuser_return'; if (/^VAV$|-VAV\b/.test(last) && seg) return 'equipment';
     if (/OTHER|EXIST/.test(last) && /DUCT/.test(last)) return 'ignore';
     if (has(last, /DUCT.*TEXT|DUCT.*TAG|ACON-.*TEXT|HVAC.*TEXT|DUCT-ANNO/)) return 'tag';
-    if (has(last, /(SDFF|SUP-G|SUPPLY.?DIFF|-SAD\b|SA-DIFF|DIFFUSER)/)) return ins ? 'diffuser_supply' : 'ignore';
-    if (has(last, /(RDFF|EDFF|RET.*GRILL|RAG|RETURN.?DIFF|EXH.*GRILL|-RAD\b)/)) return ins ? 'diffuser_return' : 'ignore';
+    if (has(last, /(SDFF|SUP-G|SUPPLY.?DIFF|SA-DIFF|DIFFUSER)/)) return ins ? 'diffuser_supply' : 'ignore';
+    if (has(last, /(RDFF|EDFF|RET.*GRILL|RAG|RETURN.?DIFF|EXH.*GRILL)/)) return ins ? 'diffuser_return' : 'ignore';
     if (has(last, /(FRSH|FRESH|-FA\b|FA-DUCT|FAD)/) && seg) return 'duct_fresh';
     if (has(last, /(EXHS|EXHAUST|EXH-|-EAD\b|KEX)/) && seg) return 'duct_exhaust';
     if (has(last, /(GRILL|DIFF)/)) return ins ? (/RET|EXH|RA/.test(last) ? 'diffuser_return' : 'diffuser_supply') : 'ignore';
     if (has(last, /(RETURN|RET-DUCT|-RA\b|RA-DUCT)/) && !/WATER|PIPE|CHW/.test(last) && seg && /DUCT|HVAC/.test(n)) return 'duct_return';
     if (has(last, /(SUPP|SUPPLY)/) && !/WATER|PIPE|CHW|FIRE|SUPPORT/.test(last) && /DUCT|HVAC/.test(n) && seg) return 'duct_supply';
-    if (has(last, /(FCU|AHU|FAHU|EQPM|EQUIP|VAV)/) && /HVAC|MECH|ACON|M-/.test(n) && ins) return 'equipment';
+    if (has(last, /(FCU|AHU|FAHU|EQPM|EQUIP|VAV)/) && /HVAC|MECH|ACON|M-/.test(n) && (ins || seg)) return 'equipment';
     if (has(last, /(CIRC|HOME.?RUN|CABLE|WIRING)/) && /E-|ELEC|POWR|POWER|LIGHT|EL/.test(last) && seg && !/TAG|TEXT|TRAY|LADDER/.test(last)) return /EMG|EMERG|EM-|ESS/.test(last) ? 'cable_emergency' : 'cable';
     if (has(last, /(STRIP|LINEAR)/) && /LIGHT|EL/.test(n)) return seg ? 'light_linear' : ins ? 'light' : 'ignore';
     if (has(last, /(LIGHT|LIHGT|LUMIN|C-ELEC|EXIT|DOWNL|SPOT)/) && ins) return 'light';
@@ -4579,7 +4596,7 @@ G.P2G = P2G;
   };
   /* layers that look like double-line walls (many parallel pairs 90–450 mm apart), for drawings whose layer names say nothing */
   L2G.suggestWalls = function (flat, crop, roles) {
-    const u = L2G.unitOf(flat), byL = new Map(), skip = /PIPE|WATER|CHW|DRAIN|FIRE|SPRN|SPRINK|FURN|FIXT|EQUIP|KITCHEN|DUCT|HVAC|ELEC|LIGHT|CEIL|DIM|TEXT|ANNO|HATCH|PATT|TREE|PLANT|LAND|GRID|TTB|TITLE|FF-|CDR|SOIL|VENT|SUPPORT|CABLE|TRAY|DOOR|STAIR|FLOOR.?FIN|TILE|PAVING/;
+    const u = L2G.unitOf(flat), byL = new Map(), skip = /CENT(?:ER|RE)|CL(?:E|G)?I?NG|CHANNEL|BEAM|CHILL|GRID|AXIS|SKIN|SCREEN|FUR\b|FURNITURE|PIPE|WATER|CHW|DRAIN|FIRE|SPRN|SPRINK|FURN|FIXT|EQUIP|KITCHEN|DUCT|HVAC|ELEC|LIGHT|CEIL|DIM|TEXT|ANNO|HATCH|PATT|TREE|PLANT|LAND|GRID|TTB|TITLE|FF-|CDR|SOIL|VENT|SUPPORT|CABLE|TRAY|DOOR|STAIR|FLOOR.?FIN|TILE|PAVING/;
     for (let i = 0, k = 0; i < flat.segL.length; i++, k += 4) {
       const x1 = flat.seg[k], y1 = flat.seg[k + 1]; if (x1 < crop[0] || x1 > crop[2] || y1 < crop[1] || y1 > crop[3]) continue;
       const L = flat.segL[i], dx = (flat.seg[k + 2] - x1) * u, dz = (flat.seg[k + 3] - y1) * u, len = Math.hypot(dx, dz); if (len < 0.45) continue;
@@ -4596,11 +4613,11 @@ G.P2G = P2G;
   /* layers with nameless ducts: parallel lines whose distance equals a duct tag (900x400) written next to them */
   L2G.suggestDucts = function (flat, crop, roles) {
     const u = L2G.unitOf(flat), K = flat.tagK || 1, inC = (x, y) => x >= crop[0] && x <= crop[2] && y >= crop[1] && y <= crop[3], tags = [], out = {};
-    flat.txt.forEach((x) => { const m = TAG.exec(x.t); if (m && inC(x.x, x.y)) tags.push({ x: x.x * u, z: x.y * u, a: m[1] * K, b: m[2] * K, t: x.t }); }); if (tags.length < 3) return out;
+    flat.txt.forEach((x) => { const m = TAG.exec(x.t); if (m && inC(x.x, x.y)) tags.push({ x: x.x * u, z: x.y * u, a: m[1] * K, b: m[2] * K, t: x.t }); }); if (tags.length < 3) return out; if (Object.values(roles).some((r) => /^duct_/.test(r))) return out;   // the layer names already tell which are the ducts
     const byL = new Map(); for (let i = 0, k = 0; i < flat.segL.length; i++, k += 4) { const L = flat.segL[i], r = roles[flat.layers[L]]; if (r && r !== 'ignore') continue; const x1 = flat.seg[k], y1 = flat.seg[k + 1]; if (!inC(x1, y1)) continue; const dx = (flat.seg[k + 2] - x1) * u, dz = (flat.seg[k + 3] - y1) * u, len = Math.hypot(dx, dz); if (len < 0.4) continue; let a = byL.get(L); if (!a) byL.set(L, (a = [])); if (a.length < 20000) a.push({ ax: x1 * u, az: y1 * u, bx: x1 * u + dx, bz: y1 * u + dz, dx, dz, len, ux: dx / len, uz: dz / len, L }); }
-    byL.forEach((S, L) => { if (S.length < 4 || /DIM|GRID|TITLE|HATCH|WALL|STAIR/i.test(flat.layers[L])) return; const hit = new Set(); let sy = { supply: 0, return: 0, fresh: 0, exhaust: 0 };
+    byL.forEach((S, L) => { if (S.length < 4 || S.length > 6000 || /DIM|GRID|TITLE|HATCH|WALL|STAIR|ARCH|FUR|C(?:E|G)?I?LI?NG|PIPE|WATER|CHILL|DRAIN|CDR|GLAZ|DOOR/i.test(flat.layers[L].split('$0$').pop())) return; const hit = new Set(); let sy = { supply: 0, return: 0, fresh: 0, exhaust: 0 };
       pairs(S, 0.1, 2.6, 0.4, { minOv: 0.3 }).forEach((p) => { const w = p.w * 1000; tags.forEach((g, j) => { const lx = p.x1 - p.x0, lz = p.z1 - p.z0, l2 = lx * lx + lz * lz, s = Math.max(0, Math.min(1, ((g.x - p.x0) * lx + (g.z - p.z0) * lz) / l2)); if (Math.hypot(p.x0 + lx * s - g.x, p.z0 + lz * s - g.z) > 1.5 + p.w || hit.has(j)) return; if (Math.abs(g.a - w) < 0.05 * w || Math.abs(g.b - w) < 0.05 * w) { hit.add(j); sy[sysOf(g.t) || 'supply']++; } }); });
-      if (hit.size >= 3 && hit.size >= 0.15 * tags.length) out[flat.layers[L]] = 'duct_' + Object.keys(sy).sort((a, b) => sy[b] - sy[a])[0]; });
+      if (hit.size >= 3 && hit.size >= 0.15 * tags.length && hit.size >= 0.04 * S.length) out[flat.layers[L]] = 'duct_' + Object.keys(sy).sort((a, b) => sy[b] - sy[a])[0]; });
     return out;
   };
   const sysOf = (s) => (/\bRAD?\b|RETURN/i.test(s) ? 'return' : /\bFAD?\b|\bOAD?\b|FRESH/i.test(s) ? 'fresh' : /\bEAD?\b|EXH/i.test(s) ? 'exhaust' : /\bSAD?\b|SUPPLY/i.test(s) ? 'supply' : '');
@@ -4629,8 +4646,19 @@ G.P2G = P2G;
     const id = new Int32Array(N * N).fill(-1), comp = []; for (let s = 0; s < N * N; s++) { if (!g[s] || id[s] >= 0) continue; const c = { w: 0, x0: N, x1: 0, y0: N, y1: 0 }, st = [s]; id[s] = comp.length; while (st.length) { const q = st.pop(), a = q % N, b = (q - a) / N; c.w += g[q]; c.x0 = Math.min(c.x0, a); c.x1 = Math.max(c.x1, a); c.y0 = Math.min(c.y0, b); c.y1 = Math.max(c.y1, b); for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const A = a + dx, Bb = b + dy; if (A < 0 || Bb < 0 || A >= N || Bb >= N) continue; const z = Bb * N + A; if (g[z] && id[z] < 0) { id[z] = comp.length; st.push(z); } } } comp.push(c); }
     comp.sort((a, b) => b.w - a.w); const big = comp[0]; if (!big || big.w < 0.2 * tot) return old;
     // keep everything that belongs to this plan; leave out another plan of similar size and tiny far-away bits
-    const bb = Object.assign({}, big), bw = big.x1 - big.x0 + 1, bh = big.y1 - big.y0 + 1; comp.slice(1).forEach((c) => { const cw = c.x1 - c.x0 + 1, ch = c.y1 - c.y0 + 1, rival = c.w > 0.3 * big.w && cw > 0.45 * bw && ch > 0.45 * bh, near = c.x0 < big.x1 + 0.2 * bw && c.x1 > big.x0 - 0.2 * bw && c.y0 < big.y1 + 0.2 * bh && c.y1 > big.y0 - 0.2 * bh; if (rival || (!near && c.w < 0.1 * big.w)) return; bb.x0 = Math.min(bb.x0, c.x0); bb.x1 = Math.max(bb.x1, c.x1); bb.y0 = Math.min(bb.y0, c.y0); bb.y1 = Math.max(bb.y1, c.y1); });
+    const bb = Object.assign({}, big), bw = big.x1 - big.x0 + 1, bh = big.y1 - big.y0 + 1; comp.slice(1).forEach((c) => { const cw = c.x1 - c.x0 + 1, ch = c.y1 - c.y0 + 1, rival = c.w > 0.3 * big.w && cw > 0.45 * bw && ch > 0.45 * bh, near = c.x0 < big.x1 + 0.05 * bw && c.x1 > big.x0 - 0.05 * bw && c.y0 < big.y1 + 0.05 * bh && c.y1 > big.y0 - 0.05 * bh; if (rival || c.w < (near ? 0.004 : 0.1) * big.w) return; bb.x0 = Math.min(bb.x0, c.x0); bb.x1 = Math.max(bb.x1, c.x1); bb.y0 = Math.min(bb.y0, c.y0); bb.y1 = Math.max(bb.y1, c.y1); });
     const m = 1.5; return [old[0] + ((bb.x0 - m) / N) * W, old[1] + ((bb.y0 - m) / N) * Hh, old[0] + ((bb.x1 + 1 + m) / N) * W, old[1] + ((bb.y1 + 1 + m) / N) * Hh];
+  };
+
+  /* second look once the layers are known: the sheet often also holds details, a legend and a key plan. Keep the area around the main cluster of ducts / pipes */
+  L2G.refineCrop = function (flat, crop, roles) {
+    const u = L2G.unitOf(flat), c = 2 / u, on = flat.layers.map((n) => /^(duct|pipe|flex)/.test(roles[n] || '')), g = new Map();
+    for (let i = 0, k = 0; i < flat.segL.length; i++, k += 4) { if (!on[flat.segL[i]]) continue; const x = (flat.seg[k] + flat.seg[k + 2]) / 2, y = (flat.seg[k + 1] + flat.seg[k + 3]) / 2; if (x < crop[0] || x > crop[2] || y < crop[1] || y > crop[3]) continue; const l = Math.min(20, Math.hypot(flat.seg[k + 2] - flat.seg[k], flat.seg[k + 3] - flat.seg[k + 1]) * u), q = Math.floor(x / c) + ',' + Math.floor(y / c); g.set(q, (g.get(q) || 0) + l); }
+    const seen = new Set(), comp = []; let tot = 0; g.forEach((w, s) => { tot += w; if (seen.has(s)) return; const o = { w: 0, b: [1e9, 1e9, -1e9, -1e9] }, st = [s]; seen.add(s); while (st.length) { const q = st.pop(), [a, b] = q.split(',').map(Number); o.w += g.get(q); o.b = [Math.min(o.b[0], a), Math.min(o.b[1], b), Math.max(o.b[2], a + 1), Math.max(o.b[3], b + 1)]; for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) { const z = (a + i) + ',' + (b + j); if (g.has(z) && !seen.has(z)) { seen.add(z); st.push(z); } } } comp.push(o); });
+    comp.sort((a, b) => b.w - a.w); if (!comp.length || tot < 60 || comp[0].w < 0.4 * tot) return crop; const B = comp[0].b.slice(), m = 14 / u;
+    comp.slice(1).forEach((o) => { if (o.w < 0.01 * tot) return; const gap = Math.max(o.b[0] - B[2], B[0] - o.b[2], o.b[1] - B[3], B[1] - o.b[3]); if (gap > 5) return; B[0] = Math.min(B[0], o.b[0]); B[1] = Math.min(B[1], o.b[1]); B[2] = Math.max(B[2], o.b[2]); B[3] = Math.max(B[3], o.b[3]); });
+    const N = [Math.max(crop[0], B[0] * c - m), Math.max(crop[1], B[1] * c - m), Math.min(crop[2], B[2] * c + m), Math.min(crop[3], B[3] * c + m)], A = (q) => (q[2] - q[0]) * (q[3] - q[1]);
+    return A(N) < 0.8 * A(crop) ? N : crop;
   };
 
   /* ---------- 3. parallel-pair finder (double-line walls and ducts) ---------- */
@@ -4693,6 +4721,47 @@ G.P2G = P2G;
     }
     return R;
   }
+  /* bundles of parallel lines drawn close together (a pipe with its insulation and centre line, a slot diffuser): one centre line + total width. gap = largest step between two lines of one bundle */
+  function bundles(S, gap, minLen, maxW) {
+    const segs = S.filter((s) => s.len >= Math.min(0.12, minLen)).sort((a, b) => b.len - a.len), cell = 1, grid = new Map(), K = (x, z) => Math.floor(x / cell) + ',' + Math.floor(z / cell);
+    segs.forEach((s, i) => { const n = Math.ceil(s.len / 0.5); let last = ''; for (let k = 0; k <= n; k++) { const q = K(s.ax + (s.dx * k) / n, s.az + (s.dz * k) / n); if (q === last) continue; last = q; let c = grid.get(q); if (!c) grid.set(q, (c = new Set())); c.add(i); } });
+    const used = new Uint8Array(segs.length), out = [];
+    segs.forEach((s, i) => {
+      if (used[i] || s.len < minLen) return; used[i] = 1; const cand = new Set(), n = Math.ceil(s.len / 0.5);
+      for (let k = 0; k <= n; k++) { const x = s.ax + (s.dx * k) / n, z = s.az + (s.dz * k) / n; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const c = grid.get(K(x + a * 0.5, z + b * 0.5)); if (c) c.forEach((j) => { if (!used[j]) cand.add(j); }); } }
+      const L = []; cand.forEach((j) => { const q = segs[j]; if (Math.abs(s.ux * q.uz - s.uz * q.ux) > 0.03) return; const d = s.ux * ((q.az + q.bz) / 2 - s.az) - s.uz * ((q.ax + q.bx) / 2 - s.ax), a = (q.ax - s.ax) * s.ux + (q.az - s.az) * s.uz, b = (q.bx - s.ax) * s.ux + (q.bz - s.az) * s.uz, lo = Math.min(a, b), hi = Math.max(a, b); if (Math.min(hi, s.len) - Math.max(lo, 0) < 0.5 * q.len || Math.abs(d) > maxW) return; L.push({ j, d, lo, hi }); });
+      L.sort((a, b) => Math.abs(a.d) - Math.abs(b.d)); // only lines that run along a good part of the pipe count for its width; hangers, valves and marks do not
+      const cov = (d) => L.reduce((a, q) => a + (Math.abs(q.d - d) < 0.008 ? Math.min(q.hi, s.len) - Math.max(q.lo, 0) : 0), 0) > 0.3 * s.len;
+      let d0 = 0, d1 = 0, lo = 0, hi = s.len, m = 1; L.forEach((q) => { if ((q.d > d1 + gap || q.d < d0 - gap) || Math.max(d1, q.d) - Math.min(d0, q.d) > maxW) return; used[q.j] = 1; if (!cov(q.d)) return; m++; d0 = Math.min(d0, q.d); d1 = Math.max(d1, q.d); lo = Math.min(lo, q.lo); hi = Math.max(hi, q.hi); });
+      const c = (d0 + d1) / 2, nx = -s.uz * c, nz = s.ux * c; out.push({ x0: s.ax + s.ux * lo + nx, z0: s.az + s.uz * lo + nz, x1: s.ax + s.ux * hi + nx, z1: s.az + s.uz * hi + nz, w: d1 - d0, n: m, L: s.L });
+    });
+    return out;
+  }
+  /* groups of touching lines → box turned along its longest line */
+  function clusters(S, tol) {
+    const P = S.map((_, i) => i), f = (i) => { while (P[i] !== i) i = P[i] = P[P[i]]; return i; }, grid = new Map();
+    S.forEach((s, i) => { const n = Math.ceil(s.len / tol); for (let k = 0; k <= n; k++) { const gx = Math.round((s.ax + (s.dx * k) / Math.max(1, n)) / tol), gz = Math.round((s.az + (s.dz * k) / Math.max(1, n)) / tol); for (let a = 0; a <= 1; a++) for (let b = 0; b <= 1; b++) { const q = (gx + a) + ',' + (gz + b), j = grid.get(q); if (j === undefined) grid.set(q, i); else { const x = f(i), y = f(j); if (x !== y) P[x] = y; } } } });
+    const M = new Map(); S.forEach((s, i) => { const q = f(i); if (!M.has(q)) M.set(q, []); M.get(q).push(s); });
+    return Array.from(M.values(), (G) => { const l = G.reduce((a, b) => (b.len > a.len ? b : a)), ux = l.ux, uz = l.uz; let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9; G.forEach((s) => [[s.ax, s.az], [s.bx, s.bz]].forEach(([x, z]) => { const a = x * ux + z * uz, b = -x * uz + z * ux; a0 = Math.min(a0, a); a1 = Math.max(a1, a); b0 = Math.min(b0, b); b1 = Math.max(b1, b); })); const a = (a0 + a1) / 2, b = (b0 + b1) / 2; return { x: a * ux - b * uz, z: a * uz + b * ux, w: a1 - a0, d: b1 - b0, ux, uz, n: G.length, G }; });
+  }
+  /* outline of the building from its wall lines: cells within reach of walls, gaps up to ~6 m closed, holes filled */
+  function outline(W) {
+    const c = 0.5, R = 6; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; W.forEach((p) => { x0 = Math.min(x0, p.x0, p.x1); x1 = Math.max(x1, p.x0, p.x1); z0 = Math.min(z0, p.z0, p.z1); z1 = Math.max(z1, p.z0, p.z1); });
+    const o = (R + 2) * c; x0 -= o; z0 -= o; const nx = Math.ceil((x1 + o - x0) / c), nz = Math.ceil((z1 + o - z0) / c); if (nx * nz > 4e6) return null; let g = new Uint8Array(nx * nz);
+    W.forEach((p) => { const l = Math.hypot(p.x1 - p.x0, p.z1 - p.z0), n = Math.ceil(l / (c / 2)); for (let k = 0; k <= n; k++) g[Math.floor((p.z0 + ((p.z1 - p.z0) * k) / n - z0) / c) * nx + Math.floor((p.x0 + ((p.x1 - p.x0) * k) / n - x0) / c)] = 1; });
+    // distance to the nearest set cell (two-pass, near-Euclidean)
+    const dist = (h, v) => { const D = new Float32Array(nx * nz).fill(1e6); for (let i = 0; i < D.length; i++) if (h[i] === v) D[i] = 0; const q = Math.SQRT2; for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const k = j * nx + i; if (i) D[k] = Math.min(D[k], D[k - 1] + 1); if (j) { D[k] = Math.min(D[k], D[k - nx] + 1); if (i) D[k] = Math.min(D[k], D[k - nx - 1] + q); if (i < nx - 1) D[k] = Math.min(D[k], D[k - nx + 1] + q); } } for (let j = nz - 1; j >= 0; j--) for (let i = nx - 1; i >= 0; i--) { const k = j * nx + i; if (i < nx - 1) D[k] = Math.min(D[k], D[k + 1] + 1); if (j < nz - 1) { D[k] = Math.min(D[k], D[k + nx] + 1); if (i) D[k] = Math.min(D[k], D[k + nx - 1] + q); if (i < nx - 1) D[k] = Math.min(D[k], D[k + nx + 1] + q); } } return D; };
+    const flood = (h) => { const st = [0], out = new Uint8Array(nx * nz); out[0] = 1; while (st.length) { const k = st.pop(), i = k % nx; [[i > 0, k - 1], [i < nx - 1, k + 1], [k >= nx, k - nx], [k < nx * (nz - 1), k + nx]].forEach(([ok, q]) => { if (ok && !out[q] && !h[q]) { out[q] = 1; st.push(q); } }); } return out; };
+    let D = dist(g, 1); g = Uint8Array.from(D, (v) => (v <= R ? 1 : 0)); let ou = flood(g); g = Uint8Array.from(ou, (v) => 1 - v); D = dist(g, 0); g = Uint8Array.from(D, (v) => (v > R - 0.5 ? 1 : 0));
+    // keep the main parts
+    const id = new Int32Array(nx * nz).fill(-1), A = []; for (let s = 0; s < g.length; s++) { if (!g[s] || id[s] >= 0) continue; const st = [s]; let n = 0; id[s] = A.length; while (st.length) { const k = st.pop(); n++; [k - 1, k + 1, k - nx, k + nx].forEach((q) => { if (g[q] && id[q] < 0) { id[q] = A.length; st.push(q); } }); } A.push(n); }
+    const mx = Math.max(0, ...A); if (mx * c * c < 30) return null; for (let i = 0; i < g.length; i++) if (g[i] && A[id[i]] < 0.12 * mx) g[i] = 0;
+    // trace the cell borders, then straighten
+    const nxt = new Map(), P = (i, j) => j * (nx + 1) + i, put = (a, b) => { if (!nxt.has(a)) nxt.set(a, []); nxt.get(a).push(b); }; for (let j = 1; j < nz - 1; j++) for (let i = 1; i < nx - 1; i++) { if (!g[j * nx + i]) continue; if (!g[(j - 1) * nx + i]) put(P(i, j), P(i + 1, j)); if (!g[j * nx + i + 1]) put(P(i + 1, j), P(i + 1, j + 1)); if (!g[(j + 1) * nx + i]) put(P(i + 1, j + 1), P(i, j + 1)); if (!g[j * nx + i - 1]) put(P(i, j + 1), P(i, j)); }
+    const simp = (Q, e) => { if (Q.length < 3) return Q; const [a, b] = [Q[0], Q[Q.length - 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]); let m = 0, k = 0; for (let i = 1; i < Q.length - 1; i++) { const d = l < 1e-6 ? Math.hypot(Q[i][0] - a[0], Q[i][1] - a[1]) : Math.abs((b[0] - a[0]) * (Q[i][1] - a[1]) - (b[1] - a[1]) * (Q[i][0] - a[0])) / l; if (d > m) { m = d; k = i; } } return m <= e ? [a, b] : simp(Q.slice(0, k + 1), e).slice(0, -1).concat(simp(Q.slice(k), e)); };
+    const polys = []; while (nxt.size) { const s = nxt.keys().next().value, Q = []; let k = s; do { Q.push([x0 + (k % (nx + 1)) * c, z0 + Math.floor(k / (nx + 1)) * c]); const l = nxt.get(k); if (!l) break; const q = l.pop(); if (!l.length) nxt.delete(k); k = q; } while (k !== s); if (Q.length < 8) continue; let ar = 0; Q.forEach((p, i) => { const q = Q[(i + 1) % Q.length]; ar += p[0] * q[1] - q[0] * p[1]; }); if (ar <= 0) continue; const h = Q.length >> 1, S = simp(Q.slice(0, h + 1), 0.55).slice(0, -1).concat(simp(Q.slice(h).concat([Q[0]]), 0.55).slice(0, -1)); if (S.length >= 3) polys.push(S); }
+    return polys.length ? { polys, has: (x, z) => { const i = Math.floor((x - x0) / c), j = Math.floor((z - z0) / c); return i >= 0 && j >= 0 && i < nx && j < nz && !!g[j * nx + i]; } } : null;
+  }
   L2G.pairs = pairs;
 
   /* ---------- SMACNA rectangular duct schedule, 500 Pa (2 in.) pressure class (K's schedule) ---------- */
@@ -4721,14 +4790,15 @@ G.P2G = P2G;
       const x1 = flat.seg[k], y1 = flat.seg[k + 1], x2 = flat.seg[k + 2], y2 = flat.seg[k + 3];
       if (!inC(x1, y1) && !inC(x2, y2)) continue;
       const ax = X(x1), az = Z(y1), bx = X(x2), bz = Z(y2), dx = bx - ax, dz = bz - az, len = Math.hypot(dx, dz); if (len < 1e-4) continue;
-      (byRole[r] = byRole[r] || []).push({ ax, az, bx, bz, dx, dz, len, ux: dx / len, uz: dz / len, L: flat.segL[i] });
+      (byRole[r] = byRole[r] || []).push({ i, ax, az, bx, bz, dx, dz, len, ux: dx / len, uz: dz / len, L: flat.segL[i] });
     }
+    const near = (x, y, R, re) => { let b = null, bd = R / u; flat.txt.forEach((q) => { const d = Math.hypot(q.x - x, q.y - y); if (d < bd && re.test(q.t)) { bd = d; b = q; } }); return b; };
     const insBy = {}, KR = { return: 'diffuser_return', supply: 'diffuser_supply', linear: 'diffuser_supply', swirl: 'diffuser_supply' }, kindOf = flat.ins.map((r) => L2G.blockKind(r.n));
-    const effRole = (i) => { const r = flat.ins[i], ro = roleOf(r.L), k = kindOf[i]; if (!k || cfg.blocks === false) return ro; if (/^(light|sprinkler|room|tag|wall|glazing|column)/.test(ro)) return ro; if ((k === 'linear' || k === 'swirl') && ro === 'diffuser_return') return ro; return KR[k] || 'equipment'; };
+    const effRole = (i) => { const r = flat.ins[i], ro = roleOf(r.L), k = kindOf[i]; if (!k || cfg.blocks === false) return ro; if (/^(light|sprinkler|room|tag|wall|glazing|column|pipe|flex)/.test(ro)) return ro; if (ro === 'damper') return 'equipment'; if ((k === 'linear' || k === 'swirl') && ro === 'diffuser_return') return ro; return KR[k] || 'equipment'; };
     flat.ins.forEach((r, i) => {
       const ro = effRole(i); if (ro === 'ignore' || !inC(r.x, r.y)) return;
       for (let p = r.p; p != null && p >= 0; p = flat.ins[p].p) { const q = effRole(p); if (q === ro || (q === 'equipment' && kindOf[p])) return; }   // nested inside a block that is already used
-      r.kind = kindOf[i]; (insBy[ro] = insBy[ro] || []).push(r);
+      r.kind = kindOf[i] || (ro === 'equipment' ? (roleOf(r.L) === 'damper' ? 'damper' : L2G.blockKind(flat.layers[r.L])) : null); if (roleOf(r.L) === 'damper' && r.lw * u > 0.7) return; r.role = ro; (insBy[ro] = insBy[ro] || []).push(r);
     });
     const txtBy = {}; flat.txt.forEach((t) => { const ro = roleOf(t.L); if (inC(t.x, t.y)) (txtBy[ro] = txtBy[ro] || []).push(t); });
 
@@ -4783,7 +4853,7 @@ G.P2G = P2G;
 
     // walls
     const wallSegs = byRole.wall || [];
-    const W = pairs(wallSegs, H.wallMin, H.wallMax, 0.45, { noStacks: true, minOv: 0.4 });
+    const W = pairs(wallSegs, H.wallMin, H.wallMax, 0.45, { noStacks: true, minOv: 0.4 }), wallLines = W.slice();
     const mWall = Mesh('Partitions', mats.wall), mCore = Mesh('Core and thick walls', mats.core), pts = [];
     const cut = cfg.cutWalls > 0 ? cfg.cutWalls : Infinity;
     W.forEach((p) => { const thick = p.w >= H.coreWall; (thick ? mCore : mWall).box(p.x0, p.z0, p.x1, p.z1, p.w, 0, Math.min(cut, thick ? H.slabAbove : H.ceiling)); pts.push([p.x0, p.z0], [p.x1, p.z1]); });
@@ -4811,7 +4881,7 @@ G.P2G = P2G;
     // slab and ceiling: convex hull of the building lines (falls back to the area box)
     if (pts.length < 6) Object.keys(byRole).forEach((r) => { const a = byRole[r], st = Math.max(1, Math.floor(a.length / 4000)); for (let i = 0; i < a.length; i += st) pts.push([a[i].ax, a[i].az]); });
     let hull = hull2(pts); if (hull.length < 3) hull = [[X(crop[0]), Z(crop[1])], [X(crop[2]), Z(crop[1])], [X(crop[2]), Z(crop[3])], [X(crop[0]), Z(crop[3])]];
-    const shape = new THREE.Shape(hull.map((p) => new THREE.Vector2(p[0], -p[1])));
+    const plate = wallLines.length >= 12 ? outline(wallLines) : null, shape = (plate ? plate.polys : [hull]).map((P) => new THREE.Shape(P.map((p) => new THREE.Vector2(p[0], -p[1]))));
     const slabG = new THREE.ExtrudeGeometry(shape, { depth: H.slab, bevelEnabled: false }); slabG.rotateX(-Math.PI / 2); slabG.translate(0, -H.slab, 0);
     const slab = new THREE.Mesh(slabG, mats.slab); slab.name = 'Floor slab'; gShell.add(slab);
     const ceilG = new THREE.ShapeGeometry(shape); ceilG.rotateX(-Math.PI / 2); ceilG.translate(0, H.ceiling, 0);
@@ -4824,20 +4894,25 @@ G.P2G = P2G;
       // clip a line to the convex floor plate (Cyrus–Beck)
       const clip = (ax, az, bx, bz) => { let t0 = 0, t1 = 1; const dx = bx - ax, dz = bz - az; for (let i = 0; i < hull.length; i++) { const p = hull[i], q = hull[(i + 1) % hull.length], nx = q[1] - p[1], nz = p[0] - q[0], den = (nx * dx + nz * dz) * orientS, num = (nx * (ax - p[0]) + nz * (az - p[1])) * orientS; if (Math.abs(den) < 1e-12) { if (num > 0) return null; continue; } const t = -num / den; if (den < 0) t0 = Math.max(t0, t); else t1 = Math.min(t1, t); if (t0 >= t1) return null; } return [ax + dx * t0, az + dz * t0, ax + dx * t1, az + dz * t1]; };
       let ar = 0; for (let i = 0; i < hull.length; i++) { const p = hull[i], q = hull[(i + 1) % hull.length]; ar += p[0] * q[1] - q[0] * p[1]; } const orientS = ar > 0 ? 1 : -1;
+      const inside = (L, fn) => { if (!plate) return fn(L); const l = Math.hypot(L[2] - L[0], L[3] - L[1]), n = Math.max(1, Math.ceil(l / 0.5)), at = (i) => [L[0] + ((L[2] - L[0]) * i) / n, L[1] + ((L[3] - L[1]) * i) / n]; let s = -1; for (let i = 0; i <= n; i++) { const ok = i < n && plate.has(...at(i + 0.5)); if (ok && s < 0) s = i; if (!ok && s >= 0) { fn([...at(s), ...at(i)]); s = -1; } } };
       const lines = (step, fn) => { for (let x = Math.ceil(xa / step) * step; x <= xb; x += step) fn(x, za - 1, x, zb + 1); for (let z = Math.ceil(za / step) * step; z <= zb; z += step) fn(xa - 1, z, xb + 1, z); };
-      lines(0.6, (a, b, c, d) => { const L = clip(a, b, c, d); if (L) mT.box(L[0], L[1], L[2], L[3], 0.012, 0.001, 0.004); });
-      lines(0.6, (a, b, c, d) => { const L = clip(a, b, c, d); if (L) mG.box(L[0], L[1], L[2], L[3], 0.024, H.ceiling - 0.03, H.ceiling - 0.002); });
+      lines(0.6, (a, b, c, d) => { const L = clip(a, b, c, d); if (L) inside(L, (q) => mT.box(q[0], q[1], q[2], q[3], 0.012, 0.001, 0.004)); });
+      lines(0.6, (a, b, c, d) => { const L = clip(a, b, c, d); if (L) inside(L, (q) => mG.box(q[0], q[1], q[2], q[3], 0.024, H.ceiling - 0.03, H.ceiling - 0.002)); });
       add(gShell, mT); add(ceilPart, mG);
     }
 
     // ducts
+    // a level text → metres above the floor: +3.28 = from the floor, -650 = below the slab above
+    const level = (m) => { if (!m) return null; let v = +m[2]; if (m[1] === '-' || v === 0) { v = v > 20 ? v / 1000 : v; return v < 2.5 ? H.slabAbove - Math.max(0.05, v) : null; } if (v > 1000) v /= 1000; return v > 1.5 && v < 8 ? v : null; };
     const tags = [];
     (txtBy.tag || []).concat(cfg.allTextTags === false ? [] : Object.keys(txtBy).filter((r) => r !== 'tag').flatMap((r) => txtBy[r])).forEach((t) => {
+      if (/\bA\.?T\.?G\b|\bTG\b|\bSAT\b|ATTEN|LXWXH|FLEX|CHW|CHS|CDR|CWS|\bSL-|FDR/i.test(t.t)) return;   // transfer grilles, silencers, pipes and schedules are not duct sizes
       const K = flat.tagK || 1, m = TAG.exec(t.t), dm = m ? null : /(?:Ø|∅|DIA\.?|%%C|\bD\s*=)\s*(\d{1,4})|(\d{2,4})\s*(?:Ø|∅|DIA\b|MM\s*DIA)/i.exec(t.t); if (!m && !dm) return;
       if (dm) { const D = +(dm[1] || dm[2]) * K; if (D >= 80 && D <= 1600) tags.push({ x: X(t.x), z: Z(t.y), a: D, b: D, round: true, q: null, bod: null, t: t.t, sys: sysOf(t.t) }); return; }
       if (m[1] * K < 80 || m[2] * K < 80 || m[1] * K > 4000 || m[2] * K > 4000) return;
-      const fl = /(\d{2,6})\s*L\/S/i.exec(t.t), bod = /BOD\s*\+?\s*(\d+(?:\.\d+)?)/i.exec(t.t);
-      tags.push({ x: X(t.x), z: Z(t.y), a: +m[1] * K, b: +m[2] * K, q: fl ? +fl[1] : null, bod: bod && +bod[1] > 1.5 && +bod[1] < 8 ? +bod[1] : null, t: t.t, sys: /\bRAD\b|RETURN|\bRA\b/i.test(t.t) ? 'return' : /\bFAD\b|FRESH|\bFA\b/i.test(t.t) ? 'fresh' : /\bEAD\b|EXH/i.test(t.t) ? 'exhaust' : /\bSAD\b|SUPPLY|\bSA\b/i.test(t.t) ? 'supply' : '' });
+      // the flow and the level are often on their own text lines under the size
+      const nb = flat.txt.filter((q) => q !== t && Math.abs(q.x - t.x) * u < 1.1 && (t.y - q.y) * u > -0.05 && (t.y - q.y) * u < 0.95 && /L\/S|B\.?O\.?D/i.test(q.t)).sort((a, b) => b.y - a.y), all = t.t + ' ' + nb.map((q) => q.t).join(' '), fl = /(\d{2,6})\s*L\/S/i.exec(all), bod = level(/B\.?O\.?D\.?\s*=?\s*([-+]?)\s*(\d+(?:\.\d+)?)/i.exec(all));
+      tags.push({ x: X(t.x), z: Z(t.y), a: +m[1] * K, b: +m[2] * K, q: fl ? +fl[1] : null, bod, t: t.t, sys: /\bRAD\b|RETURN|\bRA\b/i.test(t.t) ? 'return' : /\bFAD\b|FRESH|\bFA\b/i.test(t.t) ? 'fresh' : /\bS?EAD\b|EXH/i.test(t.t) ? 'exhaust' : /\bSAD\b|SUPPLY|\bSA\b/i.test(t.t) ? 'supply' : '' });
     });
     const runs = []; stats.ducts = 0; stats.ductTagged = 0;
     const flanges = Mesh('Duct joints (SMACNA)', mats.flange), dMesh = {};
@@ -4845,6 +4920,13 @@ G.P2G = P2G;
     const away = (t, p) => { const l2 = (p.x1 - p.x0) ** 2 + (p.z1 - p.z0) ** 2 || 1, s = Math.max(0, Math.min(1, ((t.x - p.x0) * (p.x1 - p.x0) + (t.z - p.z0) * (p.z1 - p.z0)) / l2)); return Math.hypot(t.x - p.x0 - (p.x1 - p.x0) * s, t.z - p.z0 - (p.z1 - p.z0) * s); };
     // a tag belongs to the system of the closest duct that has its size
     tags.forEach((t) => { if (t.sys) { t.own = t.sys; return; } let b = 6; DR.forEach((role) => drawn[role].forEach((p) => { const w = p.w * 1000; if (Math.abs(t.a - w) > Math.max(30, 0.06 * w) && Math.abs(t.b - w) > Math.max(30, 0.06 * w)) return; const d = away(t, p); if (d < b) { b = d; t.own = L2G.ROLES[role].sys; } })); });
+    { // a layer with several systems: each duct takes the system of its tag, then of the duct it touches
+      const mix = tidy(pairs(byRole.duct_mixed || [], H.ductMin, H.ductMax, 0.25, { minOv: 0.2 })), of = Object.fromEntries(DR.map((q) => [L2G.ROLES[q].sys, q])), end = (a, b) => Math.min(away({ x: a.x0, z: a.z0 }, b) - b.w / 2, away({ x: a.x1, z: a.z1 }, b) - b.w / 2, away({ x: b.x0, z: b.z0 }, a) - a.w / 2, away({ x: b.x1, z: b.z1 }, a) - a.w / 2);
+      mix.forEach((p) => { let b = 3, w = p.w * 1000; tags.forEach((g) => { if (!g.sys || (Math.abs(g.a - w) > 0.06 * w + 10 && Math.abs(g.b - w) > 0.06 * w + 10)) return; const d = away(g, p); if (d < b) { b = d; p.sys = g.sys; } }); });
+      for (let n = 0; n < 12; n++) { let ch = false; mix.forEach((p) => { if (p.sys) return; let b = 0.6, s = null; mix.forEach((q) => { if (q === p || !q.sys) return; const d = end(p, q); if (d < b) { b = d; s = q.sys; } }); if (s) { p.sys = s; ch = true; } }); if (!ch) break; }
+      mix.forEach((p) => { if (!p.sys) { let b = 0.5; DR.forEach((q) => drawn[q].forEach((z) => { const d = end(p, z); if (d < b) { b = d; p.sys = L2G.ROLES[q].sys; } })); } (p.sys ? drawn[of[p.sys]] : drawn.duct_exhaust).push(p); });
+      DR.forEach((q) => { drawn[q] = drawn[q].filter((p) => p.w <= 2 * Math.hypot(p.x1 - p.x0, p.z1 - p.z0) || p.w < 0.5); });
+    }
     DR.forEach((role) => {
       const sys = L2G.ROLES[role].sys, P = drawn[role]; if (!P.length) return;
       const mb = dMesh[sys] = Mesh(sys[0].toUpperCase() + sys.slice(1) + ' air ducts', mats[sys]);
@@ -4860,17 +4942,24 @@ G.P2G = P2G;
         runs.push({ sys, x0: p.x0, z0: p.z0, x1: p.x1, z1: p.z1, w: p.w, h, y0, y1, y: (y0 + y1) / 2, len, tag: tg, cls, mb, round: !!(tg && tg.round), g0: 0, g1: 0, gaps: [] });
       });
     });
+    { // a duct without its own tag keeps the height and level of the duct it continues
+      const E = runs.map((q) => [[q.x0, q.z0], [q.x1, q.z1]]), touch = (a, b) => { const R = 0.6 * Math.max(runs[a].w, runs[b].w) + 0.5; return E[a].some((p) => away({ x: p[0], z: p[1] }, runs[b]) < R) || E[b].some((p) => away({ x: p[0], z: p[1] }, runs[a]) < R); };
+      const nb = runs.map(() => []); for (let a = 0; a < runs.length; a++) for (let b = a + 1; b < runs.length; b++) if (runs[a].sys === runs[b].sys && touch(a, b)) { nb[a].push(b); nb[b].push(a); }
+      const lev = runs.map((q) => (q.tag && q.tag.bod ? q.y0 : null)), hh = runs.map((q) => (q.tag ? q.h : null)); for (let n = 0; n < 40; n++) { let ch = false; runs.forEach((q, i) => { if (lev[i] == null) { const j = nb[i].filter((k) => lev[k] != null).sort((a, b) => runs[b].w - runs[a].w)[0]; if (j != null) { lev[i] = lev[j]; ch = true; } } if (hh[i] == null) { const j = nb[i].filter((k) => hh[k] != null).sort((a, b) => Math.abs(runs[a].w - q.w) - Math.abs(runs[b].w - q.w))[0]; if (j != null) { hh[i] = Math.min(hh[j], Math.max(0.15, q.w * 1.3)); ch = true; } } }); if (!ch) break; }
+      runs.forEach((q, i) => { if (hh[i] != null) q.h = hh[i]; if (lev[i] != null) { q.y0 = Math.max(H.ceiling + 0.06, Math.min(lev[i], H.slabAbove - 0.05 - q.h)); q.lev = true; } q.y1 = q.y0 + q.h; q.y = (q.y0 + q.y1) / 2; });
+    }
     // different systems that cross at the same level (no BOD in the tags): the later one passes above
     ['duct_return', 'duct_fresh', 'duct_exhaust'].forEach((role) => {
-      const sys = L2G.ROLES[role].sys, mine = runs.filter((q) => q.sys === sys && !(q.tag && q.tag.bod)); if (!mine.length) return; let top = 0;
+      const sys = L2G.ROLES[role].sys, mine = runs.filter((q) => q.sys === sys && !q.lev); if (!mine.length) return; let top = 0;
       const hit = (a, b) => { const d1x = a.x1 - a.x0, d1z = a.z1 - a.z0, d2x = b.x1 - b.x0, d2z = b.z1 - b.z0, c = d1x * d2z - d1z * d2x; if (Math.abs(c) < 1e-6) return false; const gx = b.x0 - a.x0, gz = b.z0 - a.z0, s = (gx * d2z - gz * d2x) / c, v = (gx * d1z - gz * d1x) / c; return s > 0 && s < 1 && v > 0 && v < 1; };
       runs.forEach((b) => { if (b.sys !== sys && (b.up || b.sys === 'supply') && mine.some((a) => hit(a, b))) top = Math.max(top, b.y1); }); const up = top ? Math.min(top + 0.08, Math.max(H.ductBottom, H.slabAbove - 0.05 - Math.max(...mine.map((a) => a.h)))) - H.ductBottom : 0;
       mine.forEach((a) => { a.y0 += up; a.y1 += up; a.y += up; a.up = true; });
     });
-    stats.bod = runs.filter((r) => r.tag && r.tag.bod).length;
+    stats.bod = runs.filter((r) => r.lev).length;
     orient(runs);
     const branchPaths0 = []; const eq = equipmentList();
-    ductwork();
+    ductwork(runs);
+    const pipes = pipework();
     Object.values(dMesh).forEach((mb) => add(gDuct, mb));
     add(gDuct, flanges); const flexMesh = Mesh('Flexible ducts to the diffusers', mats.flex), branchPaths = [];
     // one label per tag, on its nearest duct
@@ -4880,9 +4969,9 @@ G.P2G = P2G;
     // blocks: diffusers, lights, equipment, sprinklers
     const bb = (r, def, max) => { let w = (r.x1 - r.x0) * u, d = (r.y1 - r.y0) * u; if (!(w > 0.05) || w > max) w = def; if (!(d > 0.05) || d > max) d = def; return [w, d]; };
     const mDS = Mesh('Supply diffusers', mats.diffS), mDR = Mesh('Return grilles', mats.diffR), mLt = Mesh('Light fittings', mats.light), mEq = Mesh('HVAC equipment', mats.equip), mSp = Mesh('Sprinklers', mats.sprink);
-    const diffs = [];
-    [['diffuser_supply', mDS, 'S'], ['diffuser_return', mDR, 'R']].forEach(([ro, mb, k]) => (insBy[ro] || []).forEach((r) => { const d = place(r, 0.6, 3.5); terminal(mb, Object.assign(d, { k, kind: k === 'R' ? (d.w / d.d > 3.5 || d.d / d.w > 3.5 ? 'linear' : 'return') : r.kind === 'swirl' ? 'swirl' : r.kind === 'linear' || d.w / d.d > 3.5 || d.d / d.w > 3.5 ? 'linear' : /ROUND|CIRC/i.test(r.n) ? 'round' : 'square' })); diffs.push(d); }));
-    connectTerminals(); add(gDuct, flexMesh);
+    const diffs = [], owned = new Set();
+    [['diffuser_supply', mDS, 'S'], ['diffuser_return', mDR, 'R']].forEach(([ro, mb, k]) => (insBy[ro] || []).forEach((r) => { if (!r.kind && (!(r.lw > 0) || Math.max(r.lw, r.lh) * u < 0.28 || Math.min(r.lw, r.lh) * u < 0.14 || Math.max(r.lw, r.lh) > 1.6 * Math.min(r.lw, r.lh))) return; for (let q = r.s0; q < r.s1; q++) owned.add(q); const d = place(r, 0.6, 3.5); terminal(mb, Object.assign(d, { k, kind: k === 'R' ? (d.w / d.d > 3.5 || d.d / d.w > 3.5 ? 'linear' : 'return') : r.kind === 'swirl' ? 'swirl' : r.kind === 'linear' || d.w / d.d > 3.5 || d.d / d.w > 3.5 ? 'linear' : /ROUND|CIRC/i.test(r.n) ? 'round' : 'square' })); diffs.push(d); }));
+    lineTerminals(); flexDrawn(); connectTerminals(); add(gDuct, flexMesh);
     stats.diffusers = diffs.length;
     (insBy.light || []).forEach((r) => {
       let [w, d] = bb(r, 0.15, 3); const x = isFinite(r.x1) ? X((r.x0 + r.x1) / 2) : X(r.x), z = isFinite(r.y1) ? Z((r.y0 + r.y1) / 2) : Z(r.y);
@@ -4905,7 +4994,7 @@ G.P2G = P2G;
     });
     stats.cables = cab.length;
     // room names
-    const rooms = (txtBy.room || []).filter((t) => t.t.length >= 3 && /[A-Za-z]{3}/.test(t.t)).slice(0, 400);
+    const rooms = (txtBy.room || []).filter((t) => t.t.length >= 3 && /[A-Za-z]{3}/.test(t.t) && !/\b(FFL|SSL|FCL|SFL)\b/i.test(t.t)).slice(0, 400);
     rooms.forEach((t) => labels.push({ text: t.t, pos: [X(t.x), 1.2, Z(t.y)], kind: 'room' }));
 
     /* ---------- animations ---------- */
@@ -4919,13 +5008,13 @@ G.P2G = P2G;
     // airflow: particles along each duct network, from the widest duct outwards (supply/fresh) or inwards (return/exhaust)
     if (eqTracks.length) clips.push(new THREE.AnimationClip('Equipment', eqTracks.T, eqTracks));
     const tracks = [], flows = new THREE.Group(); flows.name = 'Airflow'; gDuct.add(flows);
-    const Tf = 1.6, colors = { supply: 0x4aa3ff, return: 0x58c98b, fresh: 0x2fd3d3, exhaust: 0xe0a640 };
+    const Tf = 1.6, colors = { chws: 0x9fd0ff, chwr: 0xffc2a8, drain: 0xb6f5b0, water: 0xfff0a0, supply: 0x4aa3ff, return: 0x58c98b, fresh: 0x2fd3d3, exhaust: 0xe0a640 };
     const pm = {}; Object.keys(colors).forEach((k) => (pm[k] = new THREE.MeshBasicMaterial({ color: colors[k] })));
     const pg = new THREE.SphereGeometry(1, 8, 6);
-    const order = runs;
-    const budget = cfg.maxParticles || 1600, totalLen = runs.reduce((s, r) => s + r.len, 0) || 1, spacing = Math.max(0.9, totalLen / budget);
+    const order = runs.concat(pipes);
+    const budget = cfg.maxParticles || 1600, totalLen = order.reduce((s, r) => s + r.len, 0) || 1, spacing = Math.max(0.9, totalLen / budget);
     order.forEach((r) => {
-      const n = Math.max(1, Math.round(r.len / spacing)), rad = Math.max(0.035, Math.min(r.w, r.h) * 0.16);
+      const n = Math.max(1, Math.round(r.len / spacing)), rad = r.round ? Math.max(0.04, r.w * 0.72) : Math.max(0.035, Math.min(r.w, r.h) * 0.16);
       if (r.hidden) return;
       const ax = r.flip ? r.x1 : r.x0, az = r.flip ? r.z1 : r.z0, bx = r.flip ? r.x0 : r.x1, bz = r.flip ? r.z0 : r.z1;
       // each particle moves one spacing per loop, so the stream repeats seamlessly
@@ -4963,6 +5052,7 @@ G.P2G = P2G;
     if (tracks.length) clips.push(new THREE.AnimationClip('FlueGas', Tf, tracks));
 
     const legend = [];
+    if (stats.pipes) { const has = (s) => pipes.some((q) => q.sys === s); if (has('chws')) legend.push(['#2f8fff', 'Blue pipes — chilled water supply (cold, to the fan coils)']); if (has('chwr')) legend.push(['#ff7d5c', 'Orange pipes — chilled water return (warmer, back to the chiller)']); if (has('drain')) legend.push(['#5fd35f', 'Green pipes — condensate drain from the fan coils']); if (has('water')) legend.push(['#d8c65a', 'Yellow pipes — other or existing water pipes']); }
     const LG = { supply: ['#4aa3ff', 'Blue balls in ducts — supply air (cooled air going to the rooms)'], return: ['#58c98b', 'Green balls in ducts — return air (room air going back to the fan coil)'], fresh: ['#2fd3d3', 'Cyan balls — fresh outdoor air'], exhaust: ['#e0a640', 'Brown balls — exhaust air (toilets, pantry) going out'] };
     Object.keys(LG).forEach((k) => { if (runs.some((r) => r.sys === k)) legend.push(LG[k]); });
     if (diffs.some((d) => d.k === 'S')) legend.push(['#9fd0ff', 'Light-blue puffs below the ceiling — air blown into the room by supply diffusers']);
@@ -4972,13 +5062,62 @@ G.P2G = P2G;
     if (cab.some((c) => c.k)) legend.push(['#d63a3a', 'Red lines — emergency lighting cables']);
     if (stats.lights) legend.push(['#fff3d6', 'Glowing panels and spots — light fittings']);
     const box = new THREE.Box3().setFromObject(root);
-    if (!stats.ducts) warn.push(tags.length ? 'No ducts were found, but the drawing has ' + tags.length + ' duct sizes in its texts. In step 4, point at the layers until the ducts light up in pink, set that layer to “Supply air duct”, and build again.' : 'No ducts were found. If this is an HVAC drawing, set its duct layer in step 4 and build again.');
+    if (!stats.ducts && !stats.pipes) warn.push(tags.length ? 'No ducts were found, but the drawing has ' + tags.length + ' duct sizes in its texts. In step 4, point at the layers until the ducts light up in pink, set that layer to “Supply air duct”, and build again.' : 'No ducts were found. If this is an HVAC drawing, set its duct layer in step 4 and build again.');
     if (!stats.walls && !stats.glazing && !stats.columns) warn.push('No walls were found. Add the architecture drawing of the same floor, or set the wall layer in step 4.');
     if (stats.unknownUnits) warn.push(stats.unknownUnits + ' equipment blocks have names I do not know; they are shown as plain boxes.');
-    if (stats.flex) warn.push(stats.flex + ' flexible ducts were added to join the diffusers to the nearest duct (not drawn in the file).');
+    if (stats.flex) warn.push(stats.flex + ' short flexible ducts were added to join diffusers to the nearest duct (not drawn in the file).');
     return { eqParts, root, clips, labels, stats, warn, runs, legend, groups: { shell: gShell, ceiling: gCeil, ducts: gDuct, flows, ceil: ceilPart, equipment: gEq }, box, crop, heights: H };
 
     /* ---------- helpers of build (hoisted) ---------- */
+    // equipment drawn with plain lines (no block): touching lines on an equipment layer, named by the layer or the text inside
+    function lineEquipment() {
+      const own = new Set(); flat.ins.forEach((r) => { if (r.role === 'equipment' && r.p < 0) for (let q = r.s0; q < r.s1; q++) own.add(q); });
+      const S = (byRole.equipment || []).filter((s) => !own.has(s.i)), out = []; if (!S.length) return out;
+      const by = new Map(); S.forEach((s) => { if (!by.has(s.L)) by.set(s.L, []); by.get(s.L).push(s); });
+      by.forEach((G, L) => { const lk = L2G.blockKind(flat.layers[L]); clusters(G, 0.12).forEach((c) => { const a = Math.max(c.w, c.d), b = Math.min(c.w, c.d); if (c.n < 4 || a < 0.45 || b < 0.2 || a > 12) return; const x = c.x / u + cx, y = cy - c.z / u, inT = flat.txt.find((q) => { const dx = X(q.x) - c.x, dz = Z(q.y) - c.z; return Math.abs(dx * c.ux + dz * c.uz) < c.w / 2 + 0.2 && Math.abs(-dx * c.uz + dz * c.ux) < c.d / 2 + 0.2 && /AHU|FCU|VAV|CAV|BCU/i.test(q.t); }), k = (inT && (L2G.blockKind(inT.t) || (/BCU/i.test(inT.t) && 'fcu'))) || lk; if (k === 'ahu' && a < 1.5) return; if (k === 'vav' && a > 4) return; out.push({ n: '', L, x, y, cx: x, cy: y, lw: c.w / u, lh: c.d / u, r: Math.atan2(-c.uz, c.ux), kind: k, label: inT && inT.t, drawn: true }); }); });
+      return out;
+    }
+    // slot diffusers and grilles drawn as long parallel lines (flow arrows around them are skipped)
+    function lineTerminals() {
+      [['diffuser_supply', mDS, 'S'], ['diffuser_return', mDR, 'R']].forEach(([ro, mb, k]) => {
+        bundles((byRole[ro] || []).filter((s) => !owned.has(s.i)), 0.09, 0.45, 0.4).forEach((b) => { const l = Math.hypot(b.x1 - b.x0, b.z1 - b.z0); if (b.n < 3 || b.w < 0.03 || l < 0.45 || l > 8 || l < 2 * b.w) return; const x = (b.x0 + b.x1) / 2, z = (b.z0 + b.z1) / 2, ux = (b.x1 - b.x0) / l, uz = (b.z1 - b.z0) / l; if (diffs.some((d) => { const dx = d.x - x, dz = d.z - z; return Math.abs(dx * ux + dz * uz) < 0.5 * Math.max(l, d.w) && Math.abs(-dx * uz + dz * ux) < 0.15; })) return; const d = { x, z, w: l, d: Math.max(0.05, b.w), a: Math.atan2(-uz, ux), k, kind: 'linear' }; terminal(mb, d); diffs.push(d); }); });
+    }
+    // flexible ducts as drawn: from the duct to the diffuser
+    function flexDrawn() {
+      stats.flex = 0; stats.flexDrawn = 0; const S = byRole.flex || []; if (!S.length) return;
+      const sect = (P, D) => { const Q = []; for (let i = 0; i + 1 < P.length; i++) { const a = P[i], b = P[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), n = Math.max(1, Math.round(l / 0.07)); for (let k = 0; k < n; k++) Q.push([0, 1, 2].map((c) => a[c] + ((b[c] - a[c]) * k) / n)); } Q.push(P[P.length - 1]); return Q.map((p, i) => { const a = Q[Math.max(0, i - 1)], b = Q[Math.min(Q.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) || 1, T = [(b[0] - a[0]) / l, (b[1] - a[1]) / l, (b[2] - a[2]) / l], h = Math.hypot(T[0], T[2]) || 1, N = [-T[2] / h, 0, T[0] / h], up = [T[1] * N[2], T[2] * N[0] - T[0] * N[2], -T[1] * N[0]], w = D * (i % 2 ? 1 : 0.93), s = up[1] < 0 ? -1 : 1; return { x: p[0], y: p[1], z: p[2], nx: N[0], nz: N[2], up: up.map((v) => v * s), w, h: w }; }); };
+      clusters(S, 0.05).forEach((c) => {
+        let L = c.w, D = c.d, ux = c.ux, uz = c.uz; if (D > L) { [L, D] = [D, L]; [ux, uz] = [-uz, ux]; } if (c.n < 6 || L < 0.15 || D < 0.08 || D > 0.55) return;
+        const E = [1, -1].map((g) => ({ x: c.x + (ux * g * L) / 2, z: c.z + (uz * g * L) / 2, dx: ux * g, dz: uz * g })), toDiff = (e) => { let b = null, bd = 0.7; diffs.forEach((d) => { const ax = Math.cos(d.a), az = -Math.sin(d.a), dx = e.x - d.x, dz = e.z - d.z, s = Math.max(-d.w / 2, Math.min(d.w / 2, dx * ax + dz * az)), q = Math.hypot(dx - ax * s, dz - az * s); if (q < bd) { bd = q; b = { d, x: d.x + ax * s, z: d.z + az * s, q }; } }); return b; };
+        const a = toDiff(E[0]), b = toDiff(E[1]), i = !a ? (b ? 1 : 0) : !b ? 0 : a.q <= b.q ? 0 : 1, T = i ? b : a, e1 = E[i], e0 = E[1 - i], q = nearRun(e0.x, e0.z, null, 1.0), y0 = q ? q.r.y : H.ductBottom + 0.2, sys = q ? q.r.sys : 'supply', P = [];
+        if (q && q.d > q.r.w / 2) P.push([e0.x + e0.dx * Math.min(0.6, Math.max(0, q.d - q.r.w / 2 + 0.02)), y0, e0.z + e0.dz * Math.min(0.6, Math.max(0, q.d - q.r.w / 2 + 0.02))]); P.push([e0.x, y0, e0.z]); const y1 = T ? H.ceiling + 0.06 + Math.max(D / 2, 0.1) : y0, n = 8; for (let k = 1; k <= n; k++) { const f = k / n, g = f * f * (3 - 2 * f); P.push([e0.x + (e1.x - e0.x) * f, y0 + (y1 - y0) * g, e0.z + (e1.z - e0.z) * f]); } if (T) { T.d.fed = true; const m = T.q; if (m > 0.03) P.push([e1.x + e1.dx * m, y1, e1.z + e1.dz * m]); }
+        flexMesh.loft(sect(P, D), true, false); stats.flexDrawn++; branchPaths.push({ P: sys === 'return' || sys === 'exhaust' ? P.slice().reverse() : P, sys, rad: D * 0.18 });
+      });
+    }
+    // water pipes: 1–5 parallel lines = one pipe; size from the drawing or the tag, level from +3.70 or BOP=-720 (below the slab)
+    function pipework() {
+      const PR = ['pipe_chws', 'pipe_chwr', 'pipe_drain', 'pipe_other'], all = []; stats.pipes = 0; stats.pipeFittings = 0; stats.valves = 0; if (!PR.some((q) => byRole[q])) return all;
+      const col = { chws: 0x2f7fe0, chwr: 0xe8704a, drain: 0x4fb84f, water: 0xc9b450 }, nm = { chws: 'Chilled water supply pipes', chwr: 'Chilled water return pipes', drain: 'Condensate drain pipes', water: 'Other water pipes' };
+      const T = []; flat.txt.forEach((q) => { if (!inC(q.x, q.y)) return; const s = q.t, dia = /(?:Ø|∅|%%C)\s*(\d{1,3})(?!\d)\s*("|”|MM)?/i.exec(s), lv = level(/B\.?O\.?P\.?\s*=?\s*([-+]?)\s*(\d+(?:\.\d+)?)/i.exec(s) || /^\s*([+])(\d\.\d+)\s*$/.exec(s)), kind = /CDR|DRAIN/i.test(s) ? 'drain' : /CW|CH/i.test(s) ? 'cold' : ''; if ((dia && kind) || lv != null) T.push({ x: X(q.x), z: Z(q.y), D: dia && kind ? (dia[2] && dia[2] !== 'mm' && !/MM/i.test(dia[2]) ? dia[1] * 0.0254 : dia[1] / 1000) : null, lv, kind, t: s }); });
+      const away2 = (g, p) => { const l2 = (p.x1 - p.x0) ** 2 + (p.z1 - p.z0) ** 2 || 1, s = Math.max(0, Math.min(1, ((g.x - p.x0) * (p.x1 - p.x0) + (g.z - p.z0) * (p.z1 - p.z0)) / l2)); return Math.hypot(g.x - p.x0 - (p.x1 - p.x0) * s, g.z - p.z0 - (p.z1 - p.z0) * s); };
+      PR.forEach((role) => {
+        const sys = L2G.ROLES[role].sys; if (!byRole[role]) return; let B = bundles(byRole[role], 0.065, 0.3, 0.42).filter((b) => b.w < 0.4);
+        // join the pieces of one straight pipe (valves, arrows and tags interrupt the lines)
+        const ln = (p) => Math.hypot(p.x1 - p.x0, p.z1 - p.z0); for (let n = 0; n < 4; n++) { B.sort((a, b) => ln(b) - ln(a)); const R = []; let ch = false; B.forEach((p) => { for (const q of R) { const L = ln(q), ux = (q.x1 - q.x0) / L, uz = (q.z1 - q.z0) / L, l = ln(p) || 1; if (Math.abs(((p.x1 - p.x0) * uz - (p.z1 - p.z0) * ux) / l) > 0.05) continue; const o = Math.abs(-((p.x0 + p.x1) / 2 - q.x0) * uz + ((p.z0 + p.z1) / 2 - q.z0) * ux), a = (p.x0 - q.x0) * ux + (p.z0 - q.z0) * uz, b = (p.x1 - q.x0) * ux + (p.z1 - q.z0) * uz, lo = Math.min(a, b), hi = Math.max(a, b); if (o > Math.max(0.05, 0.5 * q.w) || lo > L + 0.75 || hi < -0.75) continue; const n0 = Math.min(0, lo), n1 = Math.max(L, hi), x = q.x0, z = q.z0; q.x0 = x + ux * n0; q.z0 = z + uz * n0; q.x1 = x + ux * n1; q.z1 = z + uz * n1; ch = true; return; } R.push(p); }); B = R; if (!ch) break; }
+        B = B.filter((p) => ln(p) > 0.35); if (!B.length) return; const mb = Mesh(nm[sys], M({ color: col[sys], metalness: 0.35, roughness: 0.45 })), list = B.map((p) => {
+          let D = p.w > 0.015 ? p.w : 0, bd = 2.2; if (!D) T.forEach((g) => { if (!g.D || (g.kind === 'drain') !== (sys === 'drain')) return; const d = away2(g, p); if (d < bd) { bd = d; D = g.D; } }); D = Math.max(0.025, Math.min(0.4, D || 0.032)); return { sys, x0: p.x0, z0: p.z0, x1: p.x1, z1: p.z1, len: ln(p), w: D, h: D, y: 0, y0: 0, y1: 0, round: true, mb, cls: {}, g0: 0, g1: 0, gaps: [], tag: null }; });
+        // one level per connected network: the middle value of its level texts
+        const g = list.map((_, i) => i), f = (i) => { while (g[i] !== i) i = g[i]; return i; }; list.forEach((a, i) => list.forEach((b, j) => { if (j <= i) return; const R = 0.45; if (away2({ x: a.x0, z: a.z0 }, b) < R || away2({ x: a.x1, z: a.z1 }, b) < R || away2({ x: b.x0, z: b.z0 }, a) < R || away2({ x: b.x1, z: b.z1 }, a) < R) g[f(i)] = f(j); }));
+        const lv = new Map(); T.forEach((q) => { if (q.lv == null || (q.kind && (q.kind === 'drain') !== (sys === 'drain'))) return; let b = null, bd = 1.8; list.forEach((p, i) => { const d = away2(q, p); if (d < bd) { bd = d; b = i; } }); if (b != null) { const k = f(b); if (!lv.has(k)) lv.set(k, []); lv.get(k).push(q.lv); } });
+        list.forEach((p, i) => { const v = (lv.get(f(i)) || []).sort((a, b) => a - b), y = v.length ? v[v.length >> 1] : sys === 'drain' ? H.ductBottom + 0.05 : H.ductBottom + 0.45; p.y = Math.max(H.ceiling + 0.08, Math.min(H.slabAbove - 0.1, y + p.w / 2)); p.y0 = p.y - p.h / 2; p.y1 = p.y + p.h / 2; });
+        orient(list); if (sys === 'chwr') list.forEach((p) => (p.flip = !p.flip)); const k0 = branchPaths0.length; ductwork(list, true); branchPaths0.splice(k0); add(gDuct, mb); all.push(...list); stats.pipes += list.length;
+      });
+      // valves: body, bonnet and hand wheel at the valve blocks
+      const mv = Mesh('Valves and strainers', M({ color: 0xb08d3c, metalness: 0.7, roughness: 0.35 })), mw = Mesh('Valve hand wheels', M({ color: 0xc0392b, metalness: 0.3, roughness: 0.5 }));
+      flat.ins.forEach((r) => { const n = ' ' + String(r.n).split('$0$').pop().toUpperCase().replace(/[^A-Z0-9]+/g, ' ') + ' ', v = / (GV|BFV|BV|DRV|GATE|GLOBE|VALVE|2WV|MV) /.test(n), st = / (STRAINER|STR) /.test(n); if ((!v && !st) || !inC(r.x, r.y)) return; const x = X(isFinite(r.cx) ? r.cx : r.x), z = Z(isFinite(r.cy) ? r.cy : r.y); let b = null, bd = 0.25; all.forEach((p) => { const d = away2({ x, z }, p); if (d < bd) { bd = d; b = p; } }); if (!b) return; const s = Math.max(0.04, b.w * 1.5), S = (k, w) => ({ x: x + b.ux * k, y: b.y, z: z + b.uz * k, nx: -b.uz, nz: b.ux, w, h: w }); mv.loft([S(-s * 1.1, s * 1.25), S(-s * 0.75, s * 0.9), S(0, s * 1.35), S(s * 0.75, s * 0.9), S(s * 1.1, s * 1.25)], true); if (v) { mv.box(x - s * 0.15, z, x + s * 0.15, z, s * 0.3, b.y, b.y + s * 1.7); mw.loft([{ x, y: b.y + s * 1.7, z, nx: 1, nz: 0, up: [0, 0, 1], w: s * 1.5, h: s * 1.5 }, { x, y: b.y + s * 1.85, z, nx: 1, nz: 0, up: [0, 0, 1], w: s * 1.5, h: s * 1.5 }], true); } stats.valves++; });
+      add(gDuct, mv); add(gDuct, mw); const seen = new Set(); T.filter((q) => q.D && q.t.length < 44).forEach((q) => { let b = null, bd = 2.2; all.forEach((p) => { if ((p.sys === 'drain') !== (q.kind === 'drain')) return; const d = away2(q, p); if (d < bd) { bd = d; b = p; } }); if (!b || seen.has(b)) return; seen.add(b); labels.push({ text: (/^.*?(?:CWS&?\/?R|CHW?S&?\/?R|CDR|CWS|CWR|CHWS|CHWR)/i.exec(q.t) || [q.t])[0], title: q.t, pos: [(b.x0 + b.x1) / 2, b.y + b.w / 2 + 0.08, (b.z0 + b.z1) / 2], kind: 'duct' }); });
+      return all;
+    }
     // a block on the plan: centre, size along its own axes, angle (about y)
     function place(r, def, max) { const ok = r.lw != null && isFinite(r.lw), w = ok ? r.lw * u : 0, d = ok ? r.lh * u : 0, good = w > 0.04 && d > 0.04 && w <= max && d <= max; return { x: X(good && isFinite(r.cx) ? r.cx : r.x), z: Z(good && isFinite(r.cy) ? r.cy : r.y), w: good ? w : def, d: good ? d : def, a: r.r || 0, sized: good, n: r.n, kind: r.kind }; }
     // ceiling terminals with their real faces: louvred square, round cones, slots, egg crate; face at the ceiling, box or neck above
@@ -4994,35 +5133,36 @@ G.P2G = P2G;
     function nearRun(x, z, sys, max) { let b = null; runs.forEach((r) => { if (sys && !sys.includes(r.sys)) return; const ux = (r.x1 - r.x0) / r.len, uz = (r.z1 - r.z0) / r.len, s = Math.max(0, Math.min(r.len, (x - r.x0) * ux + (z - r.z0) * uz)), px = r.x0 + ux * s, pz = r.z0 + uz * s, d = Math.hypot(x - px, z - pz); if (d < (b ? b.d : max)) b = { r, s, d, px, pz, ux, uz }; }); return b; }
     // what each equipment block is, where it stands and which way it faces
     function equipmentList() {
-      const out = []; (insBy.equipment || []).forEach((r) => {
-        const o = place(r, 1, 14), k = r.kind || (/UNIT|AHU/i.test(r.n) && o.sized && Math.max(o.w, o.d) > 2.4 && Math.min(o.w, o.d) > 0.7 ? 'ahu' : null); o.k = k; o.name = String(r.n || '').split('$0$').pop().replace(/^\*.*/, '');
+      const out = []; (insBy.equipment || []).concat(lineEquipment()).forEach((r) => {
+        if (!r.kind) { const q = near(isFinite(r.cx) ? r.cx : r.x, isFinite(r.cy) ? r.cy : r.y, 1, /\b(AHU|FCU|VAV|CAV|FAHU|BCU|ACCU|PUMP)\b/i); if (q) { r.kind = L2G.blockKind(q.t); r.label = q.t; } else if (r.drawn) return; else if (r.lw > 0 && Math.min(r.lw, r.lh) * u < 0.16 && Math.max(r.lw, r.lh) * u < 1.6 && nearRun(X(isFinite(r.cx) ? r.cx : r.x), Z(isFinite(r.cy) ? r.cy : r.y), null, 0.4)) r.kind = 'damper'; }   // a thin mark across a duct
+        const o = place(r, 1, 14), k = r.kind || (/UNIT|AHU/i.test(r.n) && o.sized && Math.max(o.w, o.d) > 2.4 && Math.min(o.w, o.d) > 0.7 ? 'ahu' : null); o.k = k; { const q = r.label ? { t: r.label } : k && !/damper/.test(k) ? near(isFinite(r.cx) ? r.cx : r.x, isFinite(r.cy) ? r.cy : r.y, 1.4, new RegExp('\\b' + k.toUpperCase() + '[- ]?\\w*\\d', 'i')) : null, w = q && /[A-Z.\d-]*(?:AHU|FCU|VAV|CAV)[- ]?[\w-]+/i.exec(q.t); o.name = w ? w[0] : String(r.n || '').split('$0$').pop().replace(/^(\*|A\$C).*/, ''); }
         if (k === 'damper' || k === 'fire_damper') { const q = nearRun(X(r.x), Z(r.y), null, 1.2); if (!q) return; if (q.r.gaps.some((g) => Math.abs(g[0] - q.s) < 0.4)) return; const L = k === 'damper' ? 0.22 : 0.36; if (q.r.len < L + 0.1) return; o.run = q; o.L = L; const s = Math.max(L / 2 + 0.02, Math.min(q.r.len - L / 2 - 0.02, q.s)); o.s = s; q.r.gaps.push([s, L]); }
         out.push(o); });
       return out;
     }
     // ducts with fittings: radius elbows, reducers and branch take-offs between the drawn runs
-    function ductwork() {
+    function ductwork(runs, PIPE) {
       const E = []; runs.forEach((r) => { const ux = (r.x1 - r.x0) / r.len, uz = (r.z1 - r.z0) / r.len; r.ux = ux; r.uz = uz; E.push({ r, e: 0, x: r.x0, z: r.z0, dx: -ux, dz: -uz }, { r, e: 1, x: r.x1, z: r.z1, dx: ux, dz: uz }); });
-      const C = []; for (let i = 0; i < E.length; i++) for (let j = i + 1; j < E.length; j++) { const A = E[i], Bq = E[j]; if (A.r === Bq.r || A.r.sys !== Bq.r.sys) continue; const W = Math.max(A.r.w, Bq.r.w), gx = Bq.x - A.x, gz = Bq.z - A.z, dist = Math.hypot(gx, gz); if (dist > 2.4 * W + 2) continue; const dot = A.dx * Bq.dx + A.dz * Bq.dz, cr = A.dx * Bq.dz - A.dz * Bq.dx;
-        if (dot < -0.97) { const g = gx * A.dx + gz * A.dz, lat = Math.abs(gx * A.dz - gz * A.dx); if (g > -0.1 && g < 2 && lat < 0.55 * W) C.push({ t: 'red', A, B: Bq, c: Math.abs(g) * 0.5 + lat * 0.5 }); continue; }
+      const C = []; for (let i = 0; i < E.length; i++) for (let j = i + 1; j < E.length; j++) { const A = E[i], Bq = E[j]; if (A.r === Bq.r || A.r.sys !== Bq.r.sys) continue; const W = Math.max(A.r.w, Bq.r.w), gx = Bq.x - A.x, gz = Bq.z - A.z, dist = Math.hypot(gx, gz); if (dist > (PIPE ? 1.2 : 2.4 * W + 2)) continue; const dot = A.dx * Bq.dx + A.dz * Bq.dz, cr = A.dx * Bq.dz - A.dz * Bq.dx;
+        if (dot < -0.97) { const g = gx * A.dx + gz * A.dz, lat = Math.abs(gx * A.dz - gz * A.dx); if (g > -0.1 && g < (PIPE ? 1.2 : 2) && lat < 0.55 * W) C.push({ t: 'red', A, B: Bq, c: Math.abs(g) * 0.5 + lat * 0.5 }); continue; }
         if (Math.abs(cr) < 0.25) continue; const s = (gx * Bq.dz - gz * Bq.dx) / cr, s2 = (gx * A.dz - gz * A.dx) / cr; if (s > -0.8 * W && s2 > -0.8 * W && s < 1.7 * W + 0.4 && s2 < 1.7 * W + 0.4) C.push({ t: 'elb', A, B: Bq, s, s2, c: Math.abs(s) + Math.abs(s2) }); }
       E.forEach((A) => runs.forEach((r) => { if (r === A.r || r.sys !== A.r.sys) return; const cr = A.dx * r.uz - A.dz * r.ux; if (Math.abs(cr) < 0.35) return; const gx = r.x0 - A.x, gz = r.z0 - A.z, s = (gx * r.uz - gz * r.ux) / cr, v = (gx * A.dz - gz * A.dx) / cr; if (v < A.r.w * 0.35 || v > r.len - A.r.w * 0.35) return; const f = s - r.w / 2 / Math.abs(cr); if (f < -0.8 * r.w || f > 1) return; C.push({ t: 'tee', A, r, v, f, c: Math.abs(f) + 0.05 }); }));
-      C.sort((a, b) => a.c - b.c); stats.fittings = 0; const fl = (x, y, z, dx, dz, w, h, rd) => { const f = rd ? 0.02 : 0.03; if (rd) flanges.loft([-0.012, 0.012].map((k) => ({ x: x + dx * k, y, z: z + dz * k, nx: -dz, nz: dx, w: w + 2 * f, h: h + 2 * f })), true); else flanges.box(x - dx * 0.012, z - dz * 0.012, x + dx * 0.012, z + dz * 0.012, w + 2 * f, y - h / 2 - f, y + h / 2 + f); };
+      C.sort((a, b) => a.c - b.c); if (!PIPE) stats.fittings = 0; const fl = (x, y, z, dx, dz, w, h, rd) => { if (PIPE) return; const f = rd ? 0.02 : 0.03; if (rd) flanges.loft([-0.012, 0.012].map((k) => ({ x: x + dx * k, y, z: z + dz * k, nx: -dz, nz: dx, w: w + 2 * f, h: h + 2 * f })), true); else flanges.box(x - dx * 0.012, z - dz * 0.012, x + dx * 0.012, z + dz * 0.012, w + 2 * f, y - h / 2 - f, y + h / 2 + f); };
       const trim = (A, d) => { if (A.e) A.r.g1 = d; else A.r.g0 = d; A.x -= A.dx * d; A.z -= A.dz * d; };
       const arrow = (A) => (A.e === 1) !== A.r.flip;   // air leaves through this end
       C.forEach((c) => {
         const A = c.A; if (A.done || (c.B && c.B.done)) return; const r = A.r, rd = r.round;
         if (c.t === 'red') { const b = c.B, g = (b.x - A.x) * A.dx + (b.z - A.z) * A.dz, need = Math.max(0.12, Math.min(0.6, Math.abs(r.w - b.r.w) * 1.2)) - g; A.done = b.done = true; if (Math.abs(r.w - b.r.w) < 0.02 && Math.abs(r.h - b.r.h) < 0.02 && g < 0.1) { trim(A, -Math.max(0, g) / 2); trim(b, -Math.max(0, g) / 2); return; } if (need > 0) { const q = b.r.w < r.w ? b : A; trim(q, Math.min(need, q.r.len * 0.4)); }
-          r.mb.loft([{ x: A.x, y: r.y, z: A.z, nx: -A.dz, nz: A.dx, w: r.w, h: r.h }, { x: b.x, y: b.r.y, z: b.z, nx: -A.dz, nz: A.dx, w: b.r.w, h: b.r.h }], rd && b.r.round); fl(A.x, r.y, A.z, A.dx, A.dz, r.w, r.h, rd); fl(b.x, b.r.y, b.z, b.dx, b.dz, b.r.w, b.r.h, b.r.round); stats.fittings++; const P = [[A.x, r.y, A.z], [b.x, b.r.y, b.z]]; branchPaths0.push({ P: arrow(A) ? P : P.reverse(), sys: r.sys, rad: Math.max(0.035, Math.min(r.w, r.h) * 0.14) }); return; }
-        if (c.t === 'elb') { const b = c.B, th = Math.acos(Math.max(-1, Math.min(1, -(A.dx * b.dx + A.dz * b.dz)))), tn = Math.tan(th / 2), want = 0.8 * Math.max(r.w, b.r.w) * tn, t1 = Math.min(Math.max(0, want - c.s), r.len * 0.45), t2 = Math.min(Math.max(0, want - c.s2), b.r.len * 0.45), s = c.s + t1, s2 = c.s2 + t2, tl = Math.min(s, s2); if (tl < 0.05) return; A.done = b.done = true; trim(A, t1); trim(b, t2); const R = tl / tn, sg = Math.sign(A.dx * -b.dz - A.dz * -b.dx) || 1, n = 8, S = []; if (s - tl > 0.01) S.push({ x: A.x, z: A.z, k: 0, a: 0 }); const ox = A.x + A.dx * (s - tl), oz = A.z + A.dz * (s - tl);
+          r.mb.loft([{ x: A.x, y: r.y, z: A.z, nx: -A.dz, nz: A.dx, w: r.w, h: r.h }, { x: b.x, y: b.r.y, z: b.z, nx: -A.dz, nz: A.dx, w: b.r.w, h: b.r.h }], rd && b.r.round); fl(A.x, r.y, A.z, A.dx, A.dz, r.w, r.h, rd); fl(b.x, b.r.y, b.z, b.dx, b.dz, b.r.w, b.r.h, b.r.round); stats[PIPE ? 'pipeFittings' : 'fittings']++; const P = [[A.x, r.y, A.z], [b.x, b.r.y, b.z]]; branchPaths0.push({ P: arrow(A) ? P : P.reverse(), sys: r.sys, rad: Math.max(0.035, Math.min(r.w, r.h) * 0.14) }); return; }
+        if (c.t === 'elb') { const b = c.B, th = Math.acos(Math.max(-1, Math.min(1, -(A.dx * b.dx + A.dz * b.dz)))), tn = Math.tan(th / 2), want = (PIPE ? 1.5 : 0.8) * Math.max(r.w, b.r.w) * tn, t1 = Math.min(Math.max(0, want - c.s), r.len * 0.45), t2 = Math.min(Math.max(0, want - c.s2), b.r.len * 0.45), s = c.s + t1, s2 = c.s2 + t2, tl = Math.min(s, s2); if (tl < 0.05) return; A.done = b.done = true; trim(A, t1); trim(b, t2); const R = tl / tn, sg = Math.sign(A.dx * -b.dz - A.dz * -b.dx) || 1, n = 8, S = []; if (s - tl > 0.01) S.push({ x: A.x, z: A.z, k: 0, a: 0 }); const ox = A.x + A.dx * (s - tl), oz = A.z + A.dz * (s - tl);
           for (let i = 0; i <= n; i++) { const a = (th * i) / n, f = R * Math.sin(a), q = R * (1 - Math.cos(a)) * sg; S.push({ x: ox + A.dx * f - A.dz * q, z: oz + A.dz * f + A.dx * q, k: i / n, a: a * sg }); } if (s2 - tl > 0.01) S.push({ x: b.x, z: b.z, k: 1, a: th * sg });
-          const Q = S.map((p) => { const cs = Math.cos(p.a), sn = Math.sin(p.a), dx = A.dx * cs - A.dz * sn, dz = A.dx * sn + A.dz * cs; return { x: p.x, z: p.z, y: r.y + (b.r.y - r.y) * p.k, nx: -dz, nz: dx, w: r.w + (b.r.w - r.w) * p.k, h: r.h + (b.r.h - r.h) * p.k }; }); r.mb.loft(Q, rd && b.r.round); fl(A.x, r.y, A.z, A.dx, A.dz, r.w, r.h, rd); fl(b.x, b.r.y, b.z, b.dx, b.dz, b.r.w, b.r.h, b.r.round); stats.fittings++; const P = Q.map((p) => [p.x, p.y, p.z]); branchPaths0.push({ P: arrow(A) ? P : P.reverse(), sys: r.sys, rad: Math.max(0.035, Math.min(r.w, r.h) * 0.14) }); return; }
+          const Q = S.map((p) => { const cs = Math.cos(p.a), sn = Math.sin(p.a), dx = A.dx * cs - A.dz * sn, dz = A.dx * sn + A.dz * cs; return { x: p.x, z: p.z, y: r.y + (b.r.y - r.y) * p.k, nx: -dz, nz: dx, w: r.w + (b.r.w - r.w) * p.k, h: r.h + (b.r.h - r.h) * p.k }; }); r.mb.loft(Q, rd && b.r.round); fl(A.x, r.y, A.z, A.dx, A.dz, r.w, r.h, rd); fl(b.x, b.r.y, b.z, b.dx, b.dz, b.r.w, b.r.h, b.r.round); stats[PIPE ? 'pipeFittings' : 'fittings']++; const P = Q.map((p) => [p.x, p.y, p.z]); branchPaths0.push({ P: arrow(A) ? P : P.reverse(), sys: r.sys, rad: Math.max(0.035, Math.min(r.w, r.h) * 0.14) }); return; }
         // branch: 45° shoe against the side of the main duct
         A.done = true; const m = c.r, sh = Math.min(0.25, r.w * 0.5), gap = c.f, back = Math.max(0, sh + 0.05 - gap); if (back < r.len * 0.6) trim(A, back); const L = gap + (back < r.len * 0.6 ? back : 0) + 0.01, hh = Math.min(r.h, m.h), y = Math.max(m.y0 + hh / 2, Math.min(m.y1 - hh / 2, r.y)), up = m.flip ? 1 : -1, along = (m.ux * -A.dz + m.uz * A.dx) * up;   // the shoe opens towards the incoming air
-        const ex = A.x + A.dx * L, ez = A.z + A.dz * L, sh2 = r.round ? 0 : Math.min(sh, L), o = (along * sh2) / 2; r.mb.loft([{ x: A.x, y: r.y, z: A.z, nx: -A.dz, nz: A.dx, w: r.w, h: r.h }, { x: ex - A.dx * sh2, y, z: ez - A.dz * sh2, nx: -A.dz, nz: A.dx, w: r.w, h: hh }, { x: ex - A.dz * o, y, z: ez + A.dx * o, nx: -A.dz, nz: A.dx, w: r.w + Math.abs(along) * sh2, h: hh }], r.round); fl(A.x, r.y, A.z, A.dx, A.dz, r.w, r.h, rd); stats.fittings++;
+        const ex = A.x + A.dx * L, ez = A.z + A.dz * L, sh2 = r.round ? 0 : Math.min(sh, L), o = (along * sh2) / 2; r.mb.loft([{ x: A.x, y: r.y, z: A.z, nx: -A.dz, nz: A.dx, w: r.w, h: r.h }, { x: ex - A.dx * sh2, y, z: ez - A.dz * sh2, nx: -A.dz, nz: A.dx, w: r.w, h: hh }, { x: ex - A.dz * o, y, z: ez + A.dx * o, nx: -A.dz, nz: A.dx, w: r.w + Math.abs(along) * sh2, h: hh }], r.round); fl(A.x, r.y, A.z, A.dx, A.dz, r.w, r.h, rd); stats[PIPE ? 'pipeFittings' : 'fittings']++;
       });
       E.forEach((A) => { A.r['free' + A.e] = !A.done; });
-      joinAHU(E);
+      if (!PIPE) joinAHU(E);
       runs.forEach((r) => {
         const a0 = r.g0, a1 = r.len - r.g1; r.x1 = r.x0 + r.ux * a1; r.z1 = r.z0 + r.uz * a1; r.x0 += r.ux * a0; r.z0 += r.uz * a0; r.len = Math.max(0.02, a1 - a0); const cuts = r.gaps.map(([s, L]) => [s - a0 - L / 2, s - a0 + L / 2]).sort((a, b) => a[0] - b[0]), seg = []; let p = 0; cuts.forEach(([a, b]) => { if (a > p) seg.push([p, a]); p = Math.max(p, b); }); if (p < r.len) seg.push([p, r.len]); r.off = a0;
         const S = (s) => ({ x: r.x0 + r.ux * s, y: r.y, z: r.z0 + r.uz * s, nx: -r.uz, nz: r.ux, w: r.w, h: r.h }); seg.forEach(([a, b]) => { if (b - a < 0.02) return; r.mb.loft([S(a), S(b)], r.round); if (r.round) { for (let s = a + 3; s < b - 0.3; s += 3) fl(r.x0 + r.ux * s, r.y, r.z0 + r.uz * s, r.ux, r.uz, r.w, r.h, true); } else { const f = r.cls.flange; for (let s = a + 1.2; s < b - 0.1; s += 1.2) { const x = r.x0 + r.ux * s, z = r.z0 + r.uz * s; flanges.box(x - r.ux * 0.012, z - r.uz * 0.012, x + r.ux * 0.012, z + r.uz * 0.012, r.w + 2 * f, r.y0 - f, r.y1 + f); } if (r.cls.mid) for (let s = a + 0.6; s < b - 0.1; s += 1.2) { const x = r.x0 + r.ux * s, z = r.z0 + r.uz * s; flanges.box(x - r.ux * 0.025, z - r.uz * 0.025, x + r.ux * 0.025, z + r.uz * 0.025, r.w + 0.1, r.y0 - 0.05, r.y1 + 0.05); } } });
@@ -5041,8 +5181,9 @@ G.P2G = P2G;
     }
     // flexible ducts from the diffuser necks to the nearest duct of the same air
     function connectTerminals() {
-      stats.flex = 0; if (!runs.length) return; diffs.forEach((d) => {
-        const sy = d.k === 'S' ? ['supply', 'fresh'] : ['return', 'exhaust'], q = nearRun(d.x, d.z, sy, 3.2); if (!q) return; const r = q.r, y = H.ceiling + d.neck, D = Math.max(0.12, Math.min(0.3, 0.42 * Math.min(Math.max(d.w, 0.35), Math.max(d.d, 0.35)), r.h * 0.9)), A = [d.x, y, d.z]; let P;
+      if (!runs.length) return; const lim = stats.flexDrawn ? 0.9 : 3.2; diffs.forEach((d) => {
+        if (d.fed) return;
+        const sy = d.k === 'S' ? ['supply', 'fresh'] : ['return', 'exhaust'], q = nearRun(d.x, d.z, sy, lim); if (!q) return; const r = q.r, y = H.ceiling + d.neck, D = Math.max(0.12, Math.min(0.3, 0.42 * Math.min(Math.max(d.w, 0.35), Math.max(d.d, 0.35)), r.h * 0.9)), A = [d.x, y, d.z]; let P;
         if (q.d < r.w / 2 + 0.05) { const yb = r.y0 + 0.01; if (yb - y < 0.02) return; P = [A, [d.x, yb, d.z]]; }
         else { const endw = (q.s < 0.02 && r.free0 && ((d.x - r.x0) * -r.ux + (d.z - r.z0) * -r.uz) > 0.1 ? -1 : q.s > r.len - 0.02 && r.free1 && ((d.x - r.x1) * r.ux + (d.z - r.z1) * r.uz) > 0.1 ? 1 : 0); let ox, oz, sx, sz; if (endw) { ox = r.ux * endw; oz = r.uz * endw; sx = q.px; sz = q.pz; } else { const g = Math.sign((d.x - q.px) * -r.uz + (d.z - q.pz) * r.ux) || 1; const s = Math.max(Math.min(D, r.len / 2), Math.min(r.len - Math.min(D, r.len / 2), q.s)); ox = -r.uz * g; oz = r.ux * g; sx = r.x0 + r.ux * s + ox * r.w / 2; sz = r.z0 + r.uz * s + oz * r.w / 2; }
           const S = [sx, r.y, sz], L = Math.hypot(d.x - sx, d.z - sz), e = Math.max(0.12, Math.min(0.5, L * 0.5)), B1 = [sx + ox * e, r.y, sz + oz * e], B2 = [d.x, Math.max(y + Math.min(0.35, L * 0.5), Math.min(r.y, y + 0.5)), d.z]; P = []; for (let i = 0; i <= 14; i++) { const t = i / 14, v = 1 - t; P.push([0, 1, 2].map((c) => v * v * v * A[c] + 3 * v * v * t * B2[c] + 3 * v * t * t * B1[c] + t * t * t * S[c])); } }
@@ -5067,7 +5208,7 @@ G.P2G = P2G;
         else if (o.k === 'cooling_tower') { const b = o.sized ? Math.max(1.2, short) : 2.5; p = { type: 'cooling_tower', size: [o.sized ? long : b, b, b * 1.2], params: {} }; rot = aL; nm = 'Cooling tower'; }
         else if (o.k === 'pump') { p = { type: 'pump', size: [], params: {} }; rot = aL; nm = 'Pump'; }
         const kn = nm || 'Other unit'; stats.kinds[kn] = (stats.kinds[kn] || 0) + 1;
-        if (o.k !== 'damper' && o.k !== 'fire_damper') labels.push({ text: nm ? nm + (o.name && o.name.length < 22 ? ' · ' + o.name : '') : o.name || 'Unit', pos: [o.x, y + (o.k === 'ahu' ? p.size[1] + 0.35 : 0.6) + (p ? 0 : H.ductBottom), o.z], kind: 'duct', unit: true });
+        if (o.k !== 'damper' && o.k !== 'fire_damper') labels.push({ text: nm ? nm + (o.name && o.name.length < 22 ? (new RegExp('FCU|AHU|VAV').test(o.name) ? ' ' : ' · ') + o.name : '') : o.name || 'Unit', pos: [o.x, y + (o.k === 'ahu' ? p.size[1] + 0.35 : 0.6) + (p ? 0 : H.ductBottom), o.z], kind: 'duct', unit: true });
         if (!p || !P2G || !P2G.TYPES.includes(p.type)) { if (!nm) stats.unknownUnits++; mEq.box(o.x - (o.w / 2) * Math.cos(o.a), o.z + (o.w / 2) * Math.sin(o.a), o.x + (o.w / 2) * Math.cos(o.a), o.z - (o.w / 2) * Math.sin(o.a), o.d, H.ductBottom, H.ductBottom + 0.38); return; }
         const key = JSON.stringify([p.type, p.size.map((v) => Math.round(v * 50) / 50), p.params]); p.size = p.size.map((v) => Math.round(v * 1000) / 1000); let c = cache[key]; if (!c) c = cache[key] = bake(P2G, p); if (!c) return; const g = new THREE.Group(); g.name = nm + (o.name ? ' ' + o.name : ''); g.position.set(o.x, y, o.z); g.rotation.y = rot; c.st.forEach((m) => g.add(new THREE.Mesh(m.geometry, m.material)));
         c.mv.forEach((q) => { const h = new THREE.Group(); q.parent.decompose(h.position, h.quaternion, h.scale); const n = new THREE.Group(); n.name = q.name; n.position.copy(q.pos); n.quaternion.copy(q.quat); n.scale.copy(q.scale); q.ms.forEach((m) => n.add(new THREE.Mesh(m.geometry, m.material))); h.add(n); g.add(h); if (anim < 40) { eqTracks.T = q.T; eqTracks.push(new THREE.QuaternionKeyframeTrack(n.uuid + '.quaternion', q.track.times, q.track.values)); } }); anim += c.mv.length; gEq.add(g);
@@ -7439,10 +7580,11 @@ function lMerge() {
   lUnits(); if (!LY.drawings.length) { LY.crop = null; LY.roles = {}; }   // a new drawing starts clean
   LY.flat = LY.drawings.length ? L2G.merge(LY.drawings) : null; LY.paths = null; LY.built = null;
   if (!LY.flat) { renderLayers(); drawPlan(); return; }
-  if (!LY.crop) LY.crop = L2G.autoCrop(LY.flat);
+  const auto = !LY.crop; if (auto) LY.crop = L2G.autoCrop(LY.flat);
   LY.stats = L2G.layerStats(LY.flat, LY.crop);
   LY.flat.layers.forEach((n, i) => { if (LY.roles[n] == null) LY.roles[n] = L2G.guessRole(n, LY.stats[i]); });
   Object.assign(LY.roles, L2G.suggestDucts(LY.flat, LY.crop, LY.roles));
+  if (auto) { LY.crop = L2G.refineCrop(LY.flat, LY.crop, LY.roles); LY.stats = L2G.layerStats(LY.flat, LY.crop); }
   L2G.suggestWalls(LY.flat, LY.crop, LY.roles).forEach((n) => (LY.roles[n] = 'wall'));
   renderDrawings(); renderLayers(); fitPlan(); drawPlan(); showCrop();
 }
@@ -7534,11 +7676,15 @@ function build3D() {
   r.labels.forEach((l) => { const d = document.createElement('div'); d.className = 'lbl' + (l.kind === 'room' ? ' sub' : ''); d.textContent = l.text; if (l.title) d.title = l.title; const o = new THREE.CSS2DObject(d); o.position.set(...l.pos); (l.kind === 'duct' ? r.groups.ducts : r.groups.shell).add(o); lLbl.push({ el: d, obj: o, o, pri: l.kind === 'duct' ? 1000 : 10, dy: 0 }); });
   lMixer = new THREE.AnimationMixer(r.root); lActions = {}; r.clips.forEach((c) => (lActions[c.name] = lMixer.clipAction(c)));
   lSync(); r.groups.ceil.visible = $('#lCeilOn').checked; lLR.domElement.style.display = $('#lLabels').checked ? '' : 'none';
-  const sz = r.box.getSize(new THREE.Vector3()), c = r.box.getCenter(new THREE.Vector3()), d = Math.max(sz.x, sz.z * 1.3) * 0.82;
-  lCam.position.set(c.x + d * 0.45, c.y + d * 0.55, c.z + d * 0.75); lCtl.target.copy(c); lCtl.update();
+  const sz = r.box.getSize(new THREE.Vector3()), c = r.box.getCenter(new THREE.Vector3()), dir = new THREE.Vector3(0.3, 0.8, 0.75).normalize();
+  // the whole floor fits the window: step back until all corners of the box are inside
+  lCam.aspect = $('#lView').clientWidth / Math.max(1, $('#lView').clientHeight); lCam.updateProjectionMatrix();
+  let d = 5; for (; d < 2500; d *= 1.04) { lCam.position.copy(c).addScaledVector(dir, d); lCam.lookAt(c); lCam.updateMatrixWorld(); let ok = true; for (let i = 0; i < 4 && ok; i++) { const q = new THREE.Vector3(c.x + (i & 1 ? 0.5 : -0.5) * sz.x, c.y, c.z + (i & 2 ? 0.5 : -0.5) * sz.z).project(lCam); ok = Math.abs(q.x) < 0.96 && Math.abs(q.y) < 0.9 && q.z < 1; } if (ok) break; }
+  lCam.near = Math.max(0.1, d / 800); lCam.updateProjectionMatrix(); lCtl.target.copy(c); lCtl.update();
   const s = r.stats; $('#lWarn').innerHTML = ''; r.warn.forEach((w) => { const e = document.createElement('li'); e.textContent = w; $('#lWarn').appendChild(e); }); $('#lWarn').hidden = !r.warn.length;
   showKey('#lLegend', r.legend);
-  $('#lStats').textContent = `${s.cables ? s.cables + ' cable pieces · ' : ''}${s.walls} wall pieces · ${s.glazing} glazing · ${s.columns} columns · ${s.ducts} duct runs (${s.ductTagged} sized from their tags, ${s.bod} at their BOD level) · ${s.fittings || 0} elbows, reducers and branches · ${s.flex || 0} flexible ducts · ${s.diffusers} diffusers and grilles · ${s.lights} light fittings · ${Object.entries(s.kinds || {}).map(([k, n]) => n + ' × ' + k.toLowerCase()).join(', ') || 'no equipment'} · built in ${Math.round(performance.now() - t0)} ms`;
+  const pl = (n, one, many) => (n ? [n + ' ' + (n === 1 ? one : many)] : []);
+  $('#lStats').textContent = [...pl(s.walls, 'wall piece', 'wall pieces'), ...pl(s.glazing, 'glazing panel', 'glazing panels'), ...pl(s.columns, 'column', 'columns'), ...(s.ducts ? [`${s.ducts} duct runs (${s.ductTagged} sized from their tags, ${s.bod} at their BOD level)`] : []), ...pl(s.fittings, 'duct fitting', 'elbows, reducers and branches'), ...pl((s.flex || 0) + (s.flexDrawn || 0), 'flexible duct', 'flexible ducts'), ...pl(s.pipes, 'pipe run', 'pipe runs'), ...pl(s.pipeFittings, 'pipe fitting', 'pipe elbows and tees'), ...pl(s.valves, 'valve', 'valves and strainers'), ...pl(s.diffusers, 'diffuser or grille', 'diffusers and grilles'), ...pl(s.lights, 'light fitting', 'light fittings'), ...pl(s.cables, 'cable piece', 'cable pieces'), ...Object.entries(s.kinds || {}).map(([k, n]) => n + ' × ' + k.replace(/^[A-Z](?=[a-z])/, (q) => q.toLowerCase())), `built in ${((performance.now() - t0) / 1000).toFixed(1)} s`].join(' · ');
   lSt('Built. Check the model, change roles or heights and build again, then download the .glb.');
 }
 function lSync() {
@@ -7581,7 +7727,7 @@ $('#lFile2').addEventListener('change', async (e) => { await addDrawings(Array.f
 })();
 $('#lSample').addEventListener('click', () => { closeLay(); loadFloor(); });
 $('#lFilter').addEventListener('input', renderLayers); $('#lUsed').addEventListener('change', renderLayers);
-$('#lAuto').addEventListener('click', () => { if (!LY.flat) return; LY.crop = L2G.autoCrop(LY.flat); LY.stats = L2G.layerStats(LY.flat, LY.crop); fitPlan(); drawPlan(); showCrop(); renderLayers(); });
+$('#lAuto').addEventListener('click', () => { if (!LY.flat) return; LY.crop = L2G.refineCrop(LY.flat, L2G.autoCrop(LY.flat), LY.roles); LY.stats = L2G.layerStats(LY.flat, LY.crop); fitPlan(); drawPlan(); showCrop(); renderLayers(); });
 $('#lBox').addEventListener('click', () => { LY.drawBox = !LY.drawBox; $('#lBox').classList.toggle('on', LY.drawBox); showTab('plan'); lSt(LY.drawBox ? 'Drag a box around the floor on the plan (Shift+drag also works at any time).' : ''); });
 $('#lFitPlan').addEventListener('click', () => { fitPlan(); drawPlan(); });
 $('#lBuild').addEventListener('click', build3D);

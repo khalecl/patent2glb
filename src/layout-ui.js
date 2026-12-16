@@ -26,10 +26,11 @@ function lMerge() {
   lUnits(); if (!LY.drawings.length) { LY.crop = null; LY.roles = {}; }   // a new drawing starts clean
   LY.flat = LY.drawings.length ? L2G.merge(LY.drawings) : null; LY.paths = null; LY.built = null;
   if (!LY.flat) { renderLayers(); drawPlan(); return; }
-  if (!LY.crop) LY.crop = L2G.autoCrop(LY.flat);
+  const auto = !LY.crop; if (auto) LY.crop = L2G.autoCrop(LY.flat);
   LY.stats = L2G.layerStats(LY.flat, LY.crop);
   LY.flat.layers.forEach((n, i) => { if (LY.roles[n] == null) LY.roles[n] = L2G.guessRole(n, LY.stats[i]); });
   Object.assign(LY.roles, L2G.suggestDucts(LY.flat, LY.crop, LY.roles));
+  if (auto) { LY.crop = L2G.refineCrop(LY.flat, LY.crop, LY.roles); LY.stats = L2G.layerStats(LY.flat, LY.crop); }
   L2G.suggestWalls(LY.flat, LY.crop, LY.roles).forEach((n) => (LY.roles[n] = 'wall'));
   renderDrawings(); renderLayers(); fitPlan(); drawPlan(); showCrop();
 }
@@ -121,11 +122,15 @@ function build3D() {
   r.labels.forEach((l) => { const d = document.createElement('div'); d.className = 'lbl' + (l.kind === 'room' ? ' sub' : ''); d.textContent = l.text; if (l.title) d.title = l.title; const o = new THREE.CSS2DObject(d); o.position.set(...l.pos); (l.kind === 'duct' ? r.groups.ducts : r.groups.shell).add(o); lLbl.push({ el: d, obj: o, o, pri: l.kind === 'duct' ? 1000 : 10, dy: 0 }); });
   lMixer = new THREE.AnimationMixer(r.root); lActions = {}; r.clips.forEach((c) => (lActions[c.name] = lMixer.clipAction(c)));
   lSync(); r.groups.ceil.visible = $('#lCeilOn').checked; lLR.domElement.style.display = $('#lLabels').checked ? '' : 'none';
-  const sz = r.box.getSize(new THREE.Vector3()), c = r.box.getCenter(new THREE.Vector3()), d = Math.max(sz.x, sz.z * 1.3) * 0.82;
-  lCam.position.set(c.x + d * 0.45, c.y + d * 0.55, c.z + d * 0.75); lCtl.target.copy(c); lCtl.update();
+  const sz = r.box.getSize(new THREE.Vector3()), c = r.box.getCenter(new THREE.Vector3()), dir = new THREE.Vector3(0.3, 0.8, 0.75).normalize();
+  // the whole floor fits the window: step back until all corners of the box are inside
+  lCam.aspect = $('#lView').clientWidth / Math.max(1, $('#lView').clientHeight); lCam.updateProjectionMatrix();
+  let d = 5; for (; d < 2500; d *= 1.04) { lCam.position.copy(c).addScaledVector(dir, d); lCam.lookAt(c); lCam.updateMatrixWorld(); let ok = true; for (let i = 0; i < 4 && ok; i++) { const q = new THREE.Vector3(c.x + (i & 1 ? 0.5 : -0.5) * sz.x, c.y, c.z + (i & 2 ? 0.5 : -0.5) * sz.z).project(lCam); ok = Math.abs(q.x) < 0.96 && Math.abs(q.y) < 0.9 && q.z < 1; } if (ok) break; }
+  lCam.near = Math.max(0.1, d / 800); lCam.updateProjectionMatrix(); lCtl.target.copy(c); lCtl.update();
   const s = r.stats; $('#lWarn').innerHTML = ''; r.warn.forEach((w) => { const e = document.createElement('li'); e.textContent = w; $('#lWarn').appendChild(e); }); $('#lWarn').hidden = !r.warn.length;
   showKey('#lLegend', r.legend);
-  $('#lStats').textContent = `${s.cables ? s.cables + ' cable pieces · ' : ''}${s.walls} wall pieces · ${s.glazing} glazing · ${s.columns} columns · ${s.ducts} duct runs (${s.ductTagged} sized from their tags, ${s.bod} at their BOD level) · ${s.fittings || 0} elbows, reducers and branches · ${s.flex || 0} flexible ducts · ${s.diffusers} diffusers and grilles · ${s.lights} light fittings · ${Object.entries(s.kinds || {}).map(([k, n]) => n + ' × ' + k.toLowerCase()).join(', ') || 'no equipment'} · built in ${Math.round(performance.now() - t0)} ms`;
+  const pl = (n, one, many) => (n ? [n + ' ' + (n === 1 ? one : many)] : []);
+  $('#lStats').textContent = [...pl(s.walls, 'wall piece', 'wall pieces'), ...pl(s.glazing, 'glazing panel', 'glazing panels'), ...pl(s.columns, 'column', 'columns'), ...(s.ducts ? [`${s.ducts} duct runs (${s.ductTagged} sized from their tags, ${s.bod} at their BOD level)`] : []), ...pl(s.fittings, 'duct fitting', 'elbows, reducers and branches'), ...pl((s.flex || 0) + (s.flexDrawn || 0), 'flexible duct', 'flexible ducts'), ...pl(s.pipes, 'pipe run', 'pipe runs'), ...pl(s.pipeFittings, 'pipe fitting', 'pipe elbows and tees'), ...pl(s.valves, 'valve', 'valves and strainers'), ...pl(s.diffusers, 'diffuser or grille', 'diffusers and grilles'), ...pl(s.lights, 'light fitting', 'light fittings'), ...pl(s.cables, 'cable piece', 'cable pieces'), ...Object.entries(s.kinds || {}).map(([k, n]) => n + ' × ' + k.replace(/^[A-Z](?=[a-z])/, (q) => q.toLowerCase())), `built in ${((performance.now() - t0) / 1000).toFixed(1)} s`].join(' · ');
   lSt('Built. Check the model, change roles or heights and build again, then download the .glb.');
 }
 function lSync() {
@@ -168,7 +173,7 @@ $('#lFile2').addEventListener('change', async (e) => { await addDrawings(Array.f
 })();
 $('#lSample').addEventListener('click', () => { closeLay(); loadFloor(); });
 $('#lFilter').addEventListener('input', renderLayers); $('#lUsed').addEventListener('change', renderLayers);
-$('#lAuto').addEventListener('click', () => { if (!LY.flat) return; LY.crop = L2G.autoCrop(LY.flat); LY.stats = L2G.layerStats(LY.flat, LY.crop); fitPlan(); drawPlan(); showCrop(); renderLayers(); });
+$('#lAuto').addEventListener('click', () => { if (!LY.flat) return; LY.crop = L2G.refineCrop(LY.flat, L2G.autoCrop(LY.flat), LY.roles); LY.stats = L2G.layerStats(LY.flat, LY.crop); fitPlan(); drawPlan(); showCrop(); renderLayers(); });
 $('#lBox').addEventListener('click', () => { LY.drawBox = !LY.drawBox; $('#lBox').classList.toggle('on', LY.drawBox); showTab('plan'); lSt(LY.drawBox ? 'Drag a box around the floor on the plan (Shift+drag also works at any time).' : ''); });
 $('#lFitPlan').addEventListener('click', () => { fitPlan(); drawPlan(); });
 $('#lBuild').addEventListener('click', build3D);

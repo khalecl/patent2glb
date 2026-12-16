@@ -360,7 +360,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
 <div id="lay" class="asm" hidden role="dialog" aria-modal="true" aria-labelledby="layTitle">
   <div class="asm-bar">
     <h2 id="layTitle">Layout → GLB</h2>
-    <span class="small">Building floor drawings (DWG) to a 3D floor: walls, ducts sized from their tags, diffusers, lights, airflow. Add the HVAC, lighting and architecture drawings of the same floor together.</span>
+    <span class="small">Building floor drawings (DWG) to a 3D floor: walls, ducts and water pipes sized from their tags, diffusers, lights, flow. Add the HVAC, lighting and architecture drawings of the same floor together.</span>
     <div class="row"><button id="lAsm" type="button">Open in Assembly editor</button><button class="go" id="lGlb" type="button">Download .glb</button><button id="lClose" type="button">Close</button></div>
   </div>
   <div class="asm-body">
@@ -392,7 +392,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
       <section>
         <div class="row"><button class="go" id="lBuild" type="button">Build 3D</button><button id="lSave" type="button">Save settings</button><label class="f" style="display:inline-flex">Load settings<input type="file" id="lLoad" accept=".json"></label></div>
         <ul class="small" id="lWarn" hidden style="margin:8px 0;padding:8px 8px 8px 24px;border:1px solid #ff8a1e;border-radius:8px"></ul>
-        <p class="small">Air-handling units, fan coils, VAV boxes, dampers, chillers, pumps and diffusers are recognised from the block names (AHU-01, FCU, VCD, SD-600…) and drawn as the real parts of the catalogue.</p>
+        <p class="small">Air-handling units, fan coils, VAV boxes, dampers, chillers, pumps and diffusers are recognised from the block names, the layer or the tag next to them (AHU-01, FCU, VCD, SD-600…) and drawn as the real parts of the catalogue.</p>
         <p class="small">Duct joints follow the SMACNA 500 Pa rectangular duct schedule: S-slip up to 400 mm, 35 mm slide-on flanges to 1524 mm, companion angles above, every 1.2 m.</p>
       </section>
       <p class="small" id="lStatus" role="status"></p>
@@ -409,8 +409,8 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
       <div class="legend" id="lLegend" hidden></div>
       <div class="hud t"><div class="row"><span class="seg"><button id="lTabPlan" type="button" class="on">Plan</button><button id="lTab3d" type="button">3D</button></span></div></div>
       <div class="hud b"><div class="row">
-        <label class="chip"><input type="checkbox" id="lExplode"> Exploded by trade</label><label class="chip"><input type="checkbox" id="lAir" checked> Airflow</label>
-        <label class="chip"><input type="checkbox" id="lCeilOn"> Ceiling</label><label class="chip"><input type="checkbox" id="lLabels" checked> Duct tags &amp; rooms</label>
+        <label class="chip"><input type="checkbox" id="lExplode"> Exploded by trade</label><label class="chip"><input type="checkbox" id="lAir" checked> Flow</label>
+        <label class="chip"><input type="checkbox" id="lCeilOn"> Ceiling</label><label class="chip"><input type="checkbox" id="lLabels" checked> Tags &amp; rooms</label>
         <span class="small" id="lStats" style="background:rgba(14,18,22,.82);color:#dfe6ec;border-radius:8px;padding:6px 10px" style="color:#cfd6dc"></span></div></div>
     </div>
   </div>
