@@ -21,47 +21,97 @@ function readDrawing(file) {
 }
 /* units: checked against the duct tags and the plan size when a file is read; the list in step 2 can force another one */
 const LU = { mm: 0.001, cm: 0.01, m: 1, in: 0.0254, ft: 0.3048 }, unitName = (u) => Object.keys(LU).find((k) => Math.abs(LU[k] - u) < 1e-9) || '?';
-function lUnits() { const v = $('#lUnit').value; LY.drawings.forEach((d) => { if (v === 'auto') { d.det = d.det || L2G.detectUnits(d.flat); d.flat.u = d.det.u; d.flat.tagK = d.det.tagK; } else { d.flat.u = LU[v]; d.flat.tagK = v === 'in' || v === 'ft' ? 25.4 : 1; } }); const d = LY.drawings[0]; $('#lUnitNote').textContent = d ? (v === 'auto' ? `Found: ${unitName(d.flat.u)}${d.det.changed ? ' — the file says ' + unitName(L2G.unitScale(d.flat.units)) + ', but ' + d.det.why : ''}` : '') : ''; }
+function lUnits() { const v = $('#lUnit').value; LY.drawings.forEach((d) => { if (v === 'auto') { d.det = d.det || L2G.detectUnits(d.flat); d.flat.u = d.det.u; d.flat.tagK = d.det.tagK; } else { d.flat.u = LU[v]; d.flat.tagK = v === 'in' || v === 'ft' ? 25.4 : 1; } }); const d = lOn()[0]; $('#lUnitNote').textContent = d ? (v === 'auto' ? `Found: ${unitName(d.flat.u)}${d.det.changed ? ' — the file says ' + unitName(L2G.unitScale(d.flat.units)) + ', but ' + d.det.why : ''}` : '') : ''; }
+const L_MARK = ['#ff6a1a', '#1e9bff', '#2fb36a', '#b36bff', '#e0b21a', '#ef5da8', '#19b8b8', '#8a94a0'], lOn = () => LY.drawings.filter((d) => !d.off);
+function lKeep() { if (!LY.flat || !LY.own) return; LY.flat.layers.forEach((n, i) => { const o = LY.own[i]; if (o && LY.roles[n] != null) o.d.roles[o.n] = LY.roles[n]; }); }
 function lMerge() {
-  lUnits(); if (!LY.drawings.length) { LY.crop = null; LY.roles = {}; }   // a new drawing starts clean
-  LY.flat = LY.drawings.length ? L2G.merge(LY.drawings) : null; LY.paths = null; LY.built = null;
-  if (!LY.flat) { renderLayers(); drawPlan(); return; }
+  lKeep(); lUnits(); const on = lOn(); LY.drawings.forEach((d) => { d.roles = d.roles || {}; d.mark = d.mark || L_MARK.find((c) => !LY.drawings.some((o) => o.mark === c)) || L_MARK[0]; });
+  if (!LY.drawings.length) LY.crop = null;   // a new drawing starts clean
+  LY.roles = {}; LY.flat = on.length ? L2G.merge(on.map((d, i) => ({ tag: 'D' + (i + 1), flat: d.flat }))) : null; LY.paths = null; LY.hover = -1; lDrop3D();
+  if (!LY.flat) { LY.own = null; renderDrawings(); renderLayers(); drawPlan(); showCrop(); return; }
+  LY.own = on.flatMap((d) => d.flat.layers.map((n) => ({ d, n }))); const u = L2G.unitOf(LY.flat); if (LY.crop && LY.cropU && Math.abs(LY.cropU / u - 1) > 1e-6) LY.crop = LY.crop.map((v) => (v * LY.cropU) / u); LY.cropU = u;
   const auto = !LY.crop; if (auto) LY.crop = L2G.autoCrop(LY.flat);
-  LY.stats = L2G.layerStats(LY.flat, LY.crop);
-  LY.flat.layers.forEach((n, i) => { if (LY.roles[n] == null) LY.roles[n] = L2G.guessRole(n, LY.stats[i]); });
-  Object.assign(LY.roles, L2G.suggestDucts(LY.flat, LY.crop, LY.roles));
+  LY.stats = L2G.layerStats(LY.flat, LY.crop); const known = {}; LY.flat.layers.forEach((n, i) => { const q = LY.own[i], v = q.d.roles[q.n]; if (v != null) known[n] = v; });
+  LY.flat.layers.forEach((n, i) => { LY.roles[n] = known[n] || L2G.guessRole(n, LY.stats[i]); });
+  Object.assign(LY.roles, L2G.suggestDucts(LY.flat, LY.crop, LY.roles), known);
   if (auto) { LY.crop = L2G.refineCrop(LY.flat, LY.crop, LY.roles); LY.stats = L2G.layerStats(LY.flat, LY.crop); }
-  L2G.suggestWalls(LY.flat, LY.crop, LY.roles).forEach((n) => (LY.roles[n] = 'wall'));
-  renderDrawings(); renderLayers(); fitPlan(); drawPlan(); showCrop();
+  L2G.suggestWalls(LY.flat, LY.crop, LY.roles).forEach((n) => { if (!known[n]) LY.roles[n] = 'wall'; });
+  lKeep(); renderDrawings(); renderLayers(); fitPlan(); drawPlan(); showCrop();
 }
+function lDrop3D() { if (LY.built) { lScene.remove(LY.built.root); LY.built.root.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); lLbl.forEach((l) => l.obj.remove(l.o)); lLbl = []; LY.built = null; } $('#lStats').textContent = ''; $('#lWarn').hidden = true; $('#lLegend').hidden = true; if (!$('#lView').hidden) showTab('plan'); }
 function renderDrawings() {
   const box = $('#lDrawings'); box.innerHTML = '';
   LY.drawings.forEach((d, i) => {
-    const r = document.createElement('div'); r.className = 'arow';
-    const t = document.createElement('span'); t.textContent = `${d.tag} — ${d.name} (${d.flat.layers.length} layers, ${(d.flat.segL.length / 1000).toFixed(0)}k lines, ${d.flat.ins.length} blocks)`;
-    const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Remove'; b.addEventListener('click', () => { LY.drawings.splice(i, 1); lMerge(); });
-    r.append(t, b); box.appendChild(r);
+    const r = document.createElement('div'); r.className = 'arow ldraw' + (d.off ? ' off' : '');
+    const c = document.createElement('input'); c.type = 'checkbox'; c.checked = !d.off; c.setAttribute('aria-label', 'Use ' + d.tag); c.title = 'Use this drawing'; c.addEventListener('change', () => { lKeep(); d.off = !c.checked; lMerge(); lTouch(); });
+    const m = document.createElement('i'); m.className = 'lmark'; m.style.background = d.mark;
+    const t = document.createElement('input'); t.type = 'text'; t.value = d.tag; t.setAttribute('aria-label', 'Name of drawing ' + (i + 1)); t.addEventListener('change', () => { d.tag = t.value.trim() || 'Drawing ' + (i + 1); t.value = d.tag; renderLayers(); lTouch(); });
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Remove'; b.setAttribute('aria-label', 'Remove ' + d.tag); b.addEventListener('click', () => { lKeep(); LY.drawings.splice(i, 1); lMerge(); lTouch(); });
+    const s = document.createElement('span'); s.className = 'small'; s.textContent = d.name; s.title = `${d.flat.layers.length} layers, ${d.flat.segL.length.toLocaleString()} lines, ${d.flat.ins.length.toLocaleString()} blocks`;
+    r.append(c, m, t, b, s); box.appendChild(r);
   });
 }
+/* layers, one group for each thing they are; what is not used stays folded at the end */
 function renderLayers() {
-  const box = $('#lLayers'); box.innerHTML = ''; if (!LY.flat) return;
-  const q = $('#lFilter').value.trim().toUpperCase(), only = $('#lUsed').checked;
-  const rows = LY.flat.layers.map((n, i) => ({ n, i, st: LY.stats[i], tot: LY.stats[i].seg + LY.stats[i].ins + LY.stats[i].txt }))
-    .filter((r) => r.tot && (!q || r.n.toUpperCase().includes(q)) && (!only || LY.roles[r.n] !== 'ignore'))
-    .sort((a, b) => (LY.roles[b.n] !== 'ignore') - (LY.roles[a.n] !== 'ignore') || b.tot - a.tot).slice(0, 400);
-  $('#lLayerNote').textContent = `${rows.length} of ${LY.flat.layers.length} layers shown · ${Object.values(LY.roles).filter((r) => r !== 'ignore').length} in use`;
-  rows.forEach((r) => {
-    const d = document.createElement('div'); d.className = 'lrow';
-    const sw = document.createElement('i'); sw.style.background = L2G.ROLES[LY.roles[r.n]].color;
-    const nm = document.createElement('span'); nm.className = 'ln'; nm.textContent = r.n.split('$0$').pop(); nm.title = r.n;
-    const ct = document.createElement('span'); ct.className = 'small'; ct.textContent = [r.st.seg && r.st.seg + ' lines', r.st.ins && r.st.ins + ' blocks', r.st.txt && r.st.txt + ' texts'].filter(Boolean).join(' · ');
-    const sel = document.createElement('select'); sel.setAttribute('aria-label', 'Role of layer ' + r.n);
-    Object.entries(L2G.ROLES).forEach(([k, v]) => { const o = document.createElement('option'); o.value = k; o.textContent = v.label; sel.appendChild(o); });
-    sel.value = LY.roles[r.n]; sel.addEventListener('change', () => { LY.roles[r.n] = sel.value; sw.style.background = L2G.ROLES[sel.value].color; drawPlan(); });
-    d.addEventListener('mouseenter', () => { LY.hover = r.i; drawPlan(); }); d.addEventListener('mouseleave', () => { LY.hover = -1; drawPlan(); });
-    const top = document.createElement('div'); top.className = 'lt'; top.append(sw, nm); d.append(top, ct, sel); box.appendChild(d);
+  const box = $('#lLayers'), open = new Set(Array.from(box.querySelectorAll('details[open]'), (d) => d.dataset.k)); box.innerHTML = ''; if (!LY.flat) { $('#lLayerNote').textContent = 'Add a drawing first.'; return; }
+  const q = $('#lFilter').value.trim().toUpperCase(), many = LY.drawings.length > 1, rows = LY.flat.layers.map((n, i) => ({ n, i, o: LY.own[i], st: LY.stats[i], tot: LY.stats[i].seg + LY.stats[i].ins + LY.stats[i].txt })).filter((r) => r.tot), used = rows.filter((r) => LY.roles[r.n] !== 'ignore').length;
+  $('#lLayerNote').textContent = `${used} layers are used in the 3D model. The other ${rows.length - used} (furniture, text, dimensions…) are left out. Open a group to change a layer.`;
+  Object.entries(L2G.ROLES).filter(([k]) => k !== 'ignore').concat([['ignore', L2G.ROLES.ignore]]).forEach(([k, R]) => {
+    const G = rows.filter((r) => LY.roles[r.n] === k && (!q || r.o.n.toUpperCase().includes(q))).sort((a, b) => b.tot - a.tot); if (!G.length) return;
+    const D = document.createElement('details'); D.className = 'lgrp'; D.dataset.k = k; const S = document.createElement('summary'), sw = document.createElement('i'), ct = document.createElement('span'); sw.style.background = R.color; ct.textContent = G.length; S.append(sw, k === 'ignore' ? 'Not used' : R.label, ct); const B = document.createElement('div'); D.append(S, B);
+    let filled = false; const fill = () => { if (filled) return; filled = true; G.slice(0, 300).forEach((r) => B.appendChild(layerRow(r, many, G))); }; D.addEventListener('toggle', () => { if (D.open) fill(); }); if (q || open.has(k)) { D.open = true; fill(); }
+    S.addEventListener('mouseenter', () => { LY.hover = G.map((r) => r.i); drawPlan(); }); S.addEventListener('mouseleave', () => { LY.hover = -1; drawPlan(); }); box.appendChild(D);
   });
 }
+function layerRow(r, many, G) {
+  const d = document.createElement('div'); d.className = 'lrow'; const last = (n) => n.split('$0$').pop(), twin = G.some((g) => g !== r && last(g.o.n) === last(r.o.n) && g.o.d === r.o.d);
+  const nm = document.createElement('span'); nm.className = 'ln'; nm.textContent = last(r.o.n); nm.title = r.o.n;
+  const ct = document.createElement('span'); ct.className = 'small'; ct.textContent = [many && r.o.d.tag, twin && r.o.n.includes('$0$') && 'from ' + r.o.n.split('$0$').slice(0, -1).pop(), r.st.seg && r.st.seg.toLocaleString() + ' lines', r.st.ins && r.st.ins + ' blocks', r.st.txt && r.st.txt + ' texts'].filter(Boolean).join(' · ');
+  const sel = document.createElement('select'); sel.setAttribute('aria-label', 'What layer ' + last(r.o.n) + ' is');
+  Object.entries(L2G.ROLES).forEach(([k, v]) => { const o = document.createElement('option'); o.value = k; o.textContent = k === 'ignore' ? 'Not used' : v.label; sel.appendChild(o); });
+  sel.value = LY.roles[r.n]; sel.addEventListener('change', () => { LY.roles[r.n] = sel.value; lKeep(); lTouch(); renderLayers(); drawPlan(); });
+  d.addEventListener('mouseenter', () => { LY.hover = [r.i]; drawPlan(); }); d.addEventListener('mouseleave', () => { LY.hover = -1; drawPlan(); });
+  const top = document.createElement('div'); top.className = 'lt'; if (many) { const m = document.createElement('i'); m.className = 'lmark'; m.style.background = r.o.d.mark; top.append(m); } top.append(nm); d.append(top, ct, sel); return d;
+}
+/* ---- projects: kept in this browser (IndexedDB), or as a file ---- */
+const LP = {
+  db: null, id: null, dirty: false,
+  open() { return this.db || (this.db = new Promise((res, rej) => { const q = indexedDB.open('p2g-layout', 1); q.onupgradeneeded = () => { q.result.createObjectStore('list', { keyPath: 'id' }); q.result.createObjectStore('data', { keyPath: 'id' }); }; q.onsuccess = () => res(q.result); q.onerror = () => { this.db = null; rej(q.error); }; })); },
+  async tx(mode, fn) { const db = await this.open(); return new Promise((res, rej) => { const t = db.transaction(['list', 'data'], mode), o = fn(t.objectStore('list'), t.objectStore('data')); t.oncomplete = () => res(o && o.result); t.onerror = t.onabort = () => rej(t.error || new Error('not enough space in this browser')); }); },
+  state() { lKeep(); return { v: 1, name: $('#lProj').value.trim() || 'Floor', crop: LY.crop, cropU: LY.cropU, unit: $('#lUnit').value, heights: ['#lCeil', '#lDuct', '#lSlab', '#lCut'].map((i) => +$(i).value), drawings: LY.drawings.map((d) => ({ name: d.name, tag: d.tag, off: !!d.off, mark: d.mark, roles: d.roles, flat: d.flat })) }; }
+};
+function lTouch(v = true) { LP.dirty = v; $('#lDirty').textContent = LY.drawings.length ? (v ? 'Not saved yet' : 'Saved') : ''; }
+function lAsk(title, text, name, btns) {
+  return new Promise((res) => { const D = $('#lAsk'), B = $('#lAskB'); $('#lAskT').textContent = title; $('#lAskP').textContent = text; $('#lAskP').hidden = !text; $('#lAskN').hidden = name == null; $('#lAskI').value = name || ''; B.innerHTML = ''; let out = null;
+    btns.forEach(([k, t, go]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; if (go) b.className = 'go'; b.addEventListener('click', () => { out = k; D.close(); }); B.appendChild(b); });
+    $('#lAskI').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); out = btns[0][0]; D.close(); } }; D.onclose = () => res(out && { k: out, name: $('#lAskI').value.trim() }); D.showModal(); if (name != null) $('#lAskI').select(); });
+}
+async function lSaveProject(as) {
+  if (!LY.drawings.length) { lSt('Add a drawing first, then save the project.', true); return false; }
+  const cur = $('#lProj').value.trim() || lName().replace(/_/g, ' '); if (as || !LP.id) { const a = await lAsk(as ? 'Save as a new project' : 'Save project', 'The drawings, the layers, the area and the heights are saved together.', as && LP.id ? cur + ' (copy)' : cur, [['save', 'Save', true], ['no', 'Cancel']]); if (!a || a.k !== 'save') return false; $('#lProj').value = a.name || cur; LP.id = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  const s = LP.state(), id = LP.id; try { await LP.tx('readwrite', (l, d) => { l.put({ id, name: s.name, when: Date.now(), drawings: s.drawings.map((q) => q.tag) }); d.put(Object.assign({ id }, s)); }); lTouch(false); lSt(`Project “${s.name}” saved in this browser.`); return true; } catch (e) { lSt('Not saved: ' + ((e && e.message) || e) + '. Download the project file instead (My projects).', true); return false; }
+}
+async function lLeave() { if (!LY.drawings.length || !LP.dirty) return true; const a = await lAsk('Save this project first?', 'The drawings and settings on screen are not saved yet.', null, [['save', 'Save', true], ['drop', 'Don’t save'], ['no', 'Cancel']]); if (!a || a.k === 'no') return false; return a.k === 'drop' || lSaveProject(); }
+function lClear() { LY.drawings = []; LY.flat = null; LY.own = null; LY.crop = null; LY.cropU = null; LP.id = null; $('#lProj').value = ''; $('#lUnit').value = 'auto'; ['2.8', '3.05', '4.2', '1.2'].forEach((v, i) => ($(['#lCeil', '#lDuct', '#lSlab', '#lCut'][i]).value = v)); $('#lFilter').value = ''; lMerge(); lTouch(false); showTab('plan'); }
+function lRestore(s, id) { lClear(); LP.id = id || null; LY.drawings = s.drawings.map((d) => Object.assign({}, d)); LY.crop = s.crop; LY.cropU = s.cropU; $('#lProj').value = s.name; $('#lUnit').value = s.unit || 'auto'; (s.heights || []).forEach((v, i) => ($(['#lCeil', '#lDuct', '#lSlab', '#lCut'][i]).value = v)); lMerge(); lTouch(!id); lSt(`Project “${s.name}” opened. Press Build 3D.`); }
+const b64 = (a) => { const u = new Uint8Array(a.buffer, a.byteOffset, a.byteLength); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }, un64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)).buffer;
+async function lToFile(s) { const j = JSON.stringify(Object.assign({}, s, { p2g: 'floor', drawings: s.drawings.map((d) => Object.assign({}, d, { flat: Object.assign({}, d.flat, { seg: b64(d.flat.seg), segL: b64(d.flat.segL) }) })) })); await save(s.name.replace(/[^\w.-]+/g, '_').slice(0, 60) + '.p2gfloor', await new Response(new Blob([j]).stream().pipeThrough(new CompressionStream('gzip'))).blob()); }
+async function lFromFile(f) { const s = JSON.parse(await new Response(f.stream().pipeThrough(new DecompressionStream('gzip'))).text()); if (s.p2g !== 'floor' || !Array.isArray(s.drawings)) throw new Error('this is not a floor project file'); s.drawings.forEach((d) => { d.flat.seg = new Float64Array(un64(d.flat.seg)); d.flat.segL = new Uint32Array(un64(d.flat.segL)); }); return s; }
+async function lListProjects() {
+  const box = $('#lPrjL'); let L = []; try { L = (await LP.tx('readonly', (l) => l.getAll())) || []; } catch (e) { $('#lPrjS').textContent = 'This browser does not allow saved projects; use project files.'; } box.innerHTML = ''; if (!L.length) { const p = document.createElement('p'); p.textContent = 'No saved projects yet. Press Save after adding your drawings.'; box.appendChild(p); }
+  L.sort((a, b) => b.when - a.when).forEach((p) => {
+    const r = document.createElement('div'); r.className = 'arow' + (p.id === LP.id ? ' on' : ''); r.style.cursor = 'default'; r.style.flexWrap = 'wrap'; const t = document.createElement('div'); t.style.cssText = 'flex:1;min-width:12em'; const n = document.createElement('b'); n.textContent = p.name; const i = document.createElement('div'); i.className = 'small'; i.textContent = new Date(p.when).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) + ' · ' + p.drawings.join(', '); t.append(n, i); r.append(t);
+    const B = (x, fn, go) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = x; if (go) b.className = 'go'; b.setAttribute('aria-label', x + ' ' + p.name); b.addEventListener('click', () => fn(b).catch((e) => ($('#lPrjS').textContent = String((e && e.message) || e)))); r.append(b); }, get = () => LP.tx('readonly', (l, d) => d.get(p.id));
+    B('Open', async () => { $('#lPrj').close(); if (!(await lLeave())) return; lRestore(await get(), p.id); }, true); B('Download', async () => { await lToFile(await get()); $('#lPrjS').textContent = 'Project file downloaded.'; });
+    B('Delete', async (b) => { if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Delete for good?'; return; } b.textContent = 'Deleting…'; b.disabled = true; await LP.tx('readwrite', (l, d) => { l.delete(p.id); d.delete(p.id); }); if (LP.id === p.id) { LP.id = null; lTouch(); } lListProjects(); }); box.appendChild(r);
+  });
+}
+$('#lNew').addEventListener('click', async () => { if (!LY.drawings.length) { lClear(); return; } if (!(await lLeave())) return; lClear(); lSt('New project. Add the drawings of the floor.'); });
+$('#lSaveP').addEventListener('click', () => lSaveProject()); $('#lSaveAs').addEventListener('click', () => lSaveProject(true));
+$('#lOpenP').addEventListener('click', () => { $('#lPrjS').textContent = ''; lListProjects(); $('#lPrj').showModal(); }); $('#lPrjX').addEventListener('click', () => $('#lPrj').close());
+$('#lPrjF').addEventListener('change', async (e) => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const s = await lFromFile(f); $('#lPrj').close(); if (await lLeave()) lRestore(s); } catch (err) { $('#lPrjS').textContent = 'Not opened: ' + err.message; } });
+$('#lProj').addEventListener('input', () => lTouch()); ['#lCeil', '#lDuct', '#lSlab', '#lCut'].forEach((i) => $(i).addEventListener('change', () => lTouch()));
+window.addEventListener('beforeunload', (e) => { if (LY.drawings.length && LP.dirty) { e.preventDefault(); e.returnValue = ''; } });
 /* plan view */
 function planPaths() {
   if (LY.paths) return LY.paths;
@@ -82,7 +132,7 @@ function drawPlan() {
   const v = LY.view, P = planPaths();
   g.setTransform(dpr * v.s, 0, 0, -dpr * v.s, dpr * v.ox, dpr * v.oy); g.lineWidth = 1 / v.s;
   const order = P.map((p, i) => i).filter((i) => P[i]).sort((a, b) => (LY.roles[LY.flat.layers[a]] !== 'ignore') - (LY.roles[LY.flat.layers[b]] !== 'ignore'));
-  order.forEach((i) => { const r = LY.roles[LY.flat.layers[i]]; g.strokeStyle = i === LY.hover ? '#ff5ad1' : r === 'ignore' ? 'rgba(120,135,150,.28)' : L2G.ROLES[r].color; g.lineWidth = (i === LY.hover ? 3 : r === 'ignore' ? 1 : 1.4) / v.s; g.stroke(P[i]); });
+  const hv = (i) => Array.isArray(LY.hover) && LY.hover.includes(i); order.forEach((i) => { const r = LY.roles[LY.flat.layers[i]]; g.strokeStyle = hv(i) ? '#ff5ad1' : r === 'ignore' ? 'rgba(120,135,150,.28)' : L2G.ROLES[r].color; g.lineWidth = (hv(i) ? 3 : r === 'ignore' ? 1 : 1.4) / v.s; g.stroke(P[i]); });
   const b = LY.crop; if (b) { g.strokeStyle = '#ff8a1e'; g.lineWidth = 2 / v.s; g.setLineDash([8 / v.s, 6 / v.s]); g.strokeRect(b[0], b[1], b[2] - b[0], b[3] - b[1]); g.setLineDash([]); }
 }
 function showCrop() { const b = LY.crop, u = LY.flat ? L2G.unitOf(LY.flat) : 0.001; $('#lCrop').textContent = b ? `${((b[2] - b[0]) * u).toFixed(1)} m × ${((b[3] - b[1]) * u).toFixed(1)} m` : '—'; }
@@ -96,7 +146,7 @@ function initPlan() {
     if (drag.box) { LY.crop = [Math.min(drag.p[0], p[0]), Math.min(drag.p[1], p[1]), Math.max(drag.p[0], p[0]), Math.max(drag.p[1], p[1])]; drawPlan(); showCrop(); }
     else { LY.view.ox = drag.ox + (p[2] - drag.p[2]); LY.view.oy = drag.oy + (p[3] - drag.p[3]); drawPlan(); }
   });
-  c.addEventListener('pointerup', () => { if (drag && drag.box) { LY.drawBox = false; $('#lBox').classList.remove('on'); LY.stats = L2G.layerStats(LY.flat, LY.crop); renderLayers(); lSt('Area set. Build the 3D model when the layers look right.'); } drag = null; });
+  c.addEventListener('pointerup', () => { if (drag && drag.box) { LY.drawBox = false; $('#lBox').classList.remove('on'); LY.stats = L2G.layerStats(LY.flat, LY.crop); renderLayers(); lTouch(); lSt('Area set. Build the 3D model when the layers look right.'); } drag = null; });
   new ResizeObserver(() => { if (!LY.view.s || LY.view.s === 1) fitPlan(); drawPlan(); }).observe(c);
 }
 /* 3D view */
@@ -130,7 +180,7 @@ function build3D() {
   const s = r.stats; $('#lWarn').innerHTML = ''; r.warn.forEach((w) => { const e = document.createElement('li'); e.textContent = w; $('#lWarn').appendChild(e); }); $('#lWarn').hidden = !r.warn.length;
   showKey('#lLegend', r.legend);
   const pl = (n, one, many) => (n ? [n + ' ' + (n === 1 ? one : many)] : []);
-  $('#lStats').textContent = [...pl(s.walls, 'wall piece', 'wall pieces'), ...pl(s.glazing, 'glazing panel', 'glazing panels'), ...pl(s.columns, 'column', 'columns'), ...(s.ducts ? [`${s.ducts} duct runs (${s.ductTagged} sized from their tags, ${s.bod} at their BOD level)`] : []), ...pl(s.fittings, 'duct fitting', 'elbows, reducers and branches'), ...pl((s.flex || 0) + (s.flexDrawn || 0), 'flexible duct', 'flexible ducts'), ...pl(s.pipes, 'pipe run', 'pipe runs'), ...pl(s.pipeFittings, 'pipe fitting', 'pipe elbows and tees'), ...pl(s.valves, 'valve', 'valves and strainers'), ...pl(s.diffusers, 'diffuser or grille', 'diffusers and grilles'), ...pl(s.lights, 'light fitting', 'light fittings'), ...pl(s.cables, 'cable piece', 'cable pieces'), ...Object.entries(s.kinds || {}).map(([k, n]) => n + ' × ' + k.replace(/^[A-Z](?=[a-z])/, (q) => q.toLowerCase())), `built in ${((performance.now() - t0) / 1000).toFixed(1)} s`].join(' · ');
+  $('#lStats').textContent = [...pl(s.walls, 'wall piece', 'wall pieces'), ...pl(s.glazing, 'glazing panel', 'glazing panels'), ...pl(s.columns, 'column', 'columns'), ...(s.ducts ? [`${s.ducts} duct runs (${s.ductTagged} sized from their tags, ${s.bod} at their BOD level)`] : []), ...pl(s.fittings, 'duct fitting', 'elbows, reducers and branches'), ...pl((s.flex || 0) + (s.flexDrawn || 0), 'flexible duct', 'flexible ducts'), ...(s.pipes ? [`${s.pipeLen} m of pipe in ${s.pipes} runs`] : []), ...pl(s.pipeFittings, 'pipe fitting', 'pipe elbows and tees'), ...pl(s.risers, 'riser', 'risers'), ...pl(s.valves, 'valve', 'valves and strainers'), ...pl(s.diffusers, 'diffuser or grille', 'diffusers and grilles'), ...pl(s.lights, 'light fitting', 'light fittings'), ...pl(s.cables, 'cable piece', 'cable pieces'), ...Object.entries(s.kinds || {}).map(([k, n]) => n + ' × ' + k.replace(/^[A-Z](?=[a-z])/, (q) => q.toLowerCase())), `built in ${((performance.now() - t0) / 1000).toFixed(1)} s`].join(' · ');
   lSt('Built. Check the model, change roles or heights and build again, then download the .glb.');
 }
 function lSync() {
@@ -147,7 +197,7 @@ function lGlb(noEq) {
     new THREE.GLTFExporter().parse(r.root, (b) => { r.groups.flows.visible = keep; if (noEq) par.add(E); lSync(); res(b); }, (e) => { r.groups.flows.visible = keep; if (noEq) par.add(E); lSync(); rej(e); }, { binary: true, animations: noEq ? r.clips.filter((c) => c.name !== 'Equipment') : r.clips, onlyVisible: true });
   });
 }
-const lName = () => (LY.drawings[0] ? LY.drawings[0].name.replace(/\.(dwg|dxf)$/i, '') : 'floor').replace(/[^\w.-]+/g, '_').slice(0, 60);
+const lName = () => ($('#lProj').value.trim() ? $('#lProj').value.trim() : LY.drawings[0] ? LY.drawings[0].name.replace(/\.(dwg|dxf)$/i, '') : 'floor').replace(/[^\w.-]+/g, '_').slice(0, 60);
 function openLay() { $('#lay').hidden = false; if (!LY.inited) { LY.inited = true; initPlan(); } showTab(LY.built ? '3d' : 'plan'); setTimeout(() => $('#lClose').focus(), 0); }
 function closeLay() { $('#lay').hidden = true; $('#bLay').focus(); }
 $('#bLay').addEventListener('click', openLay);
@@ -156,9 +206,9 @@ $('#lay').addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLay(
 async function addDrawings(files) {
   for (const f of files) {
     if (/\.pdf$/i.test(f.name)) { lSt(f.name + ': a scanned PDF has no lines to read — please use the DWG of the same sheet.', true); continue; }
-    try { lSt(f.name + ': loading the DWG reader…'); $('#lEmpty').querySelector('p').textContent = 'Reading ' + f.name + '… (the status is shown at the bottom left)'; const t0 = performance.now(); const flat = await readDrawing(f); const tag = /HVA|HVAC|MECH|DUCT/i.test(f.name) ? 'HVAC' : /LIGHT|ELE|ELEC/i.test(f.name) ? 'Lighting' : /ARC|ARCH/i.test(f.name) ? 'Architecture' : 'Drawing ' + (LY.drawings.length + 1);
-      LY.drawings.push({ name: f.name, tag: LY.drawings.some((d) => d.tag === tag) ? tag + ' ' + (LY.drawings.length + 1) : tag, flat }); const c0 = LY.crop; lMerge(); const cN = L2G.autoCrop(flat), k = flat.u / LY.drawings[0].flat.u, apart = LY.drawings.length > 1 && c0 && (cN[0] * k > c0[2] || cN[2] * k < c0[0] || cN[1] * k > c0[3] || cN[3] * k < c0[1]);
-      if (apart) { lSt(`${f.name} lies somewhere else than the first drawing, so it is not the same floor or not the same origin. For a new floor, remove the first drawing in step 1.`, true); continue; }
+    try { lSt(f.name + ': loading the DWG reader…'); $('#lEmpty').querySelector('p').textContent = 'Reading ' + f.name + '… (the status is shown at the bottom left)'; const t0 = performance.now(); const flat = await readDrawing(f); const tag = /CHW|CHILL|PIPE|PIPING|PLUMB/i.test(f.name) ? 'Piping' : /FIRE|SPRINK/i.test(f.name) ? 'Firefighting' : /HVA|HVAC|MECH|DUCT/i.test(f.name) ? 'HVAC' : /LIGHT|ELE|ELEC/i.test(f.name) ? 'Lighting' : /ARC|ARCH/i.test(f.name) ? 'Architecture' : 'Drawing ' + (LY.drawings.length + 1);
+      LY.drawings.push({ name: f.name, tag: LY.drawings.some((d) => d.tag === tag) ? tag + ' ' + (LY.drawings.length + 1) : tag, flat }); const c0 = LY.crop; lMerge(); lTouch(); const D = LY.drawings[LY.drawings.length - 1]; if (/^Drawing/.test(D.tag)) { const sum = (re) => LY.own.reduce((s, q, i) => s + (q.d === D && re.test(D.roles[q.n] || '') ? LY.stats[i].seg + 20 * LY.stats[i].ins : 0), 0), mep = [['Ducts', sum(/^(duct|flex)/)], ['Piping', sum(/^pipe/)], ['Lighting', sum(/^(light|cable)/)], ['Firefighting', sum(/^sprinkler/)]].sort((x, y) => y[1] - x[1])[0], g = mep[1] > 60 ? mep[0] : sum(/^(wall|glazing|column)/) ? 'Architecture' : ''; if (g) { D.tag = LY.drawings.some((d) => d !== D && d.tag === g) ? g + ' ' + LY.drawings.length : g; renderDrawings(); renderLayers(); } } const cN = L2G.autoCrop(flat), k = flat.u / LY.drawings[0].flat.u, apart = lOn().length > 1 && c0 && (cN[0] * k > c0[2] || cN[2] * k < c0[0] || cN[1] * k > c0[3] || cN[3] * k < c0[1]);
+      if (apart) { lSt(`${f.name} lies somewhere else than the first drawing, so it is not the same floor or not the same origin. For another floor, press New / clear at the top.`, true); continue; }
       lSt(`${f.name} read in ${((performance.now() - t0) / 1000).toFixed(1)} s. Check the area (orange box) and the layer roles, then Build 3D.`);
     } catch (err) { lSt(f.name + ': ' + err.message, true); $('#lEmpty').querySelector('p').textContent = f.name + ': ' + err.message; }
   }
@@ -172,12 +222,12 @@ $('#lFile2').addEventListener('change', async (e) => { await addDrawings(Array.f
   w.addEventListener('drop', (e) => { e.preventDefault(); addDrawings(Array.from(e.dataTransfer.files || [])); });
 })();
 $('#lSample').addEventListener('click', () => { closeLay(); loadFloor(); });
-$('#lFilter').addEventListener('input', renderLayers); $('#lUsed').addEventListener('change', renderLayers);
+$('#lFilter').addEventListener('input', renderLayers);
 $('#lAuto').addEventListener('click', () => { if (!LY.flat) return; LY.crop = L2G.refineCrop(LY.flat, L2G.autoCrop(LY.flat), LY.roles); LY.stats = L2G.layerStats(LY.flat, LY.crop); fitPlan(); drawPlan(); showCrop(); renderLayers(); });
 $('#lBox').addEventListener('click', () => { LY.drawBox = !LY.drawBox; $('#lBox').classList.toggle('on', LY.drawBox); showTab('plan'); lSt(LY.drawBox ? 'Drag a box around the floor on the plan (Shift+drag also works at any time).' : ''); });
 $('#lFitPlan').addEventListener('click', () => { fitPlan(); drawPlan(); });
 $('#lBuild').addEventListener('click', build3D);
-$('#lUnit').addEventListener('change', () => { lMerge(); });
+$('#lUnit').addEventListener('change', () => { LY.cropU = null; lMerge(); lTouch(); });
 $('#lTabPlan').addEventListener('click', () => showTab('plan')); $('#lTab3d').addEventListener('click', () => { if (!LY.built) build3D(); else showTab('3d'); });
 ['#lExplode', '#lAir'].forEach((id) => $(id).addEventListener('change', lSync));
 $('#lCeilOn').addEventListener('change', () => { if (LY.built) LY.built.groups.ceil.visible = $('#lCeilOn').checked; });
@@ -192,11 +242,5 @@ $('#lAsm').addEventListener('click', async () => {
     lSt('Opened in the Assembly editor (its own tab).');
   } catch (e) { if (w) w.close(); lSt(e.message, true); }
 });
-$('#lSave').addEventListener('click', () => { const o = { crop: LY.crop, roles: Object.fromEntries(Object.entries(LY.roles).filter(([, v]) => v !== 'ignore')), heights: { ceiling: +$('#lCeil').value, ductBottom: +$('#lDuct').value, slabAbove: +$('#lSlab').value }, cutWalls: +$('#lCut').value, drawings: LY.drawings.map((d) => d.name) }; save(lName() + '-layout-settings.json', new Blob([JSON.stringify(o, null, 1)], { type: 'application/json' })); });
-$('#lLoad').addEventListener('change', async (e) => {
-  const f = e.target.files && e.target.files[0]; if (!f) return;
-  try { const o = JSON.parse(await f.text()); if (o.crop) LY.crop = o.crop; if (o.roles) { Object.keys(LY.roles).forEach((k) => (LY.roles[k] = 'ignore')); Object.assign(LY.roles, o.roles); } if (o.heights) { $('#lCeil').value = o.heights.ceiling; $('#lDuct').value = o.heights.ductBottom; $('#lSlab').value = o.heights.slabAbove; } if (o.cutWalls != null) $('#lCut').value = o.cutWalls;
-    if (LY.flat) { LY.stats = L2G.layerStats(LY.flat, LY.crop); renderLayers(); fitPlan(); drawPlan(); showCrop(); } lSt('Settings loaded' + (o.drawings ? ' (made for ' + o.drawings.join(', ') + ')' : '') + '.'); } catch (err) { lSt('Settings not loaded: ' + err.message, true); }
-  e.target.value = '';
-});
+
 window.__l2g = LY; LY.look = (c, t) => { lCam.position.set(...c); lCtl.target.set(...t); lCtl.update(); };   // tests
