@@ -335,23 +335,25 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 
 ## 5. Part types (`src/model.js`)
 
-### 109 types
+### 134 types
 
 | Type | Line of `B.<type>` | Description, size and settings (full text: `TYPES_DOC`) |
 |---|---|---|
 | `acb` | 3417 | low-voltage air circuit breaker, front +z, pos = floor of the compartment; params {poles: 3\|4, amps: 1600, drawout:true\|false, cutaway}. Moving parts: trips, draws out, spring is … |
 | `ahu` | 2313 | air-handling unit made of sections in a row, air flows along +x, size [width z, casing height, total length (optional)]; pos = floor centre; params {sections: ordered list of … |
+| `air_dryer` | 3788 | compressed-air dryer, size [height], pos = floor centre; params {kind:"desiccant"\|"refrigerated"}. Desiccant: two towers change over. Ports in, out. |
 | `air_duct` | 2447 | straight air duct along x, pos = centre, with a window that shows the air; params {shape:"rect"\|"round"\|"flex", insulation: thickness m, window:true\|false, drop: height lost by a flex … |
 | `air_separator` | 2788 | tangential air and dirt separator, half section, size [pipe outside diameter]; pos = floor centre. Running: water swirls, bubbles rise to the vent. Ports in (high, −x), out (low, +x), … |
 | `air_terminal` | 2547 | diffuser or grille; params {kind:"square"\|"round"\|"linear"\|"swirl"\|"supply_grille"\|"return_grille"\|"jet", neck: duct connection diameter, slots (linear, 2), plenum:true, … |
 | `array` | 450 | copies of one part. params {of:{type, size, params, pos}, count, and radius + axis (ring, e.g. combustor cans, bolts) or step:[dx,dy,dz] (row)}. |
-| `arrow` | 3641 | flow arrow; size [length]; params {dir:"+y" or [x,y,z], kind:"gas"\|"water"\|"air" or a fluid kind}. |
+| `arrow` | 4003 | flow arrow; size [length]; params {dir:"+y" or [x,y,z], kind:"gas"\|"water"\|"air" or a fluid kind}. |
 | `battery` | 3043 | lead-acid (VRLA) battery cut open, size [w,h,d] optional; params {volts: 2\|4\|6\|12 (one cell for each 2 V), cutaway}. Ports plus, minus. |
+| `bearing` | 3823 | rolling bearing on a shaft along x, quarter cut, size [bore, outside diameter, width]; params {kind:"ball"\|"roller"\|"pillow_block", balls: number, shaft:true\|false, cutaway}. pos = … |
 | `bellows` | 1696 | metallic expansion joint between flanges; size [pipe OD, overall length]; params {convolutions, tieRods:true}. Ports in, out. |
 | `belt` | 1016 | belt or chain drive between two parallel shafts along z (driver at −x, driven at +x); size [centre distance, driver diameter, driven diameter]; params … |
 | `blade_row` | 429 | ring of twisted blades. params {axis, count, hub, tip (radii), chord, twist, stagger, thickness, rotor:false for stator vanes, hot:true for turbine blades, shroud}. Compressor and turbine … |
 | `blower` | 367 | centrifugal blower; size [wheel diameter, width]; params {axis:"x"\|"y"\|"z" (shaft)}. |
-| `boiler` | 3634 |  |
+| `boiler` | 3996 |  |
 | `bolt` | 893 | size [nominal diameter, length]; params {head:"hex"\|"socket"\|"none" (stud), nut:true, washer:true\|"head"\|"both", grip (head to joint face)}; axis +y, head on top, pos = middle of the … |
 | `box` | 348 | size [w,h,d] controllers, transducers, control boxes; params {dial:true\|false}. With {plain:true, material:"steel"\|"dark"\|"box"} for platforms, roofs, partitions, filters, plates. |
 | `bucket_trap` | 1960 | inverted-bucket steam trap, half section (red cut faces), size [pipe bore]; params {cutaway:"half"\|"none"}. Running: bucket sinks (valve open, condensate out) → steam floats it (valve … |
@@ -366,9 +368,13 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `contactor` | 1293 | IEC 3-pole contactor (default 45 × 85 × 100 mm); params {overload:true (thermal overload relay below), rail:false (no DIN rail)}. Ports line, load. Pulls in in the moving-parts animation. |
 | `conveyor` | 942 | detailed belt conveyor (head drive pulley at +x, tail at −x, belt top at pos); size [length, belt width, height of the belt above the floor]; params {load:"boxes"\|"bulk"\|"none", trough … |
 | `cooling_tower` | 2074 | mechanical induced-draught cooling tower, size [width x, depth z, height]; params {kind:"counterflow"\|"crossflow", eliminator:"blade"\|"cellular", cutaway:true\|false, turns}. pos = … |
-| `crane` | 3530 | electric overhead travelling crane (runway beams on columns along z, bridge girders across x, trolley, hoist, hook); size [span, rail height, runway length]; params {capacity (t), … |
+| `crane` | 3892 | electric overhead travelling crane (runway beams on columns along z, bridge girders across x, trolley, hoist, hook); size [span, rail height, runway length]; params {capacity (t), … |
 | `current_transformer` | 3465 | low-voltage CT, conductor along z; params {kind:"moulded"\|"split_core"\|"ring", amps (primary), cutaway}. Ports s1, s2. |
+| `cyclone` | 3604 | gas cyclone (dust collector), size [body diameter], all other sizes follow the Stairmand high-efficiency proportions; pos = floor centre; params {cutaway}. Ports in, out, dust. |
+| `cylinder` | 3862 | hydraulic or pneumatic cylinder, half section, size [bore, stroke], along x, pos = floor; params {kind:"hydraulic"\|"pneumatic"}. Running: the piston moves out and back. Ports port_a, … |
 | `damper` | 2507 | duct damper, pos = centre, air along +x; params {kind:"volume"\|"motorized"\|"fire"\|"smoke"\|"backdraft", shape:"rect"\|"round", blades:"opposed"\|"parallel", wall:true\|false (fire-rated … |
+| `deaerator` | 3757 | spray and tray deaerator on its storage tank, half section, size [tank diameter, tank length], pos = floor centre. Ports water_in, steam_in, vent, feedwater. |
+| `decanter` | 3719 | decanter centrifuge with see-through bowl and screw conveyor, size [bowl diameter, bowl length], pos = floor centre. Ports feed, liquid_out, solids_out. |
 | `disconnector` | 3091 | outdoor disconnector (isolator) with earth switch, current along x, poles along z, pos = ground; params {kv, kind:"centre_break"\|"double_break", poles: 3\|1, earth_switch:true\|false, … |
 | `distribution_board` | 2996 | final distribution board, door open, size [width, height, depth] optional, pos = centre of the bottom; params {kind:"tpn" (three-phase, MCBs both sides of vertical busbars, 4-pole MCCB … |
 | `duct` | 222 | size [w,h,d], thin open sheet duct; gas flows along it. |
@@ -381,7 +387,10 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `extrude` | 418 | flat outline with thickness. params {outline:[[x,y],…], holes:[[[x,y],…]], circles:[[cx,cy,r]], depth, axis}. Plates, flanges, brackets, base plates. |
 | `fan` | 357 | axial fan; size [diameter]; params {axis, blades}. |
 | `fcu` | 2605 | fan-coil unit; params {kind:"horizontal"\|"cassette", rows (3), cutaway:true\|false}. horizontal (ceiling concealed): size [width z], pos = centre, air along +x; filter, centrifugal fans, … |
+| `feedwater_heater` | 3767 | closed high-pressure feedwater heater, half section, with desuperheating, condensing and drain-cooling zones, size [length], pos = floor centre. Ports steam_in, drains_in, drain_out, … |
 | `filter_drier` | 2729 | refrigerant filter-drier along x, half section, size [pipe diameter 0.016]. Ports in, out. |
+| `filter_vessel` | 3617 | liquid filter, size [diameter], pos = floor centre; params {kind:"cartridge"\|"bag"\|"sand", cutaway}. Ports in, out. |
+| `fin_fan_cooler` | 3630 | air-cooled heat exchanger, size [tube length, width], pos = ground centre; params {draft:"forced"\|"induced", fans: 1–4, rows: 2–8}. The number of tubes follows the width and the rows. … |
 | `finned_coil` | 244 | finned tube bank. size [straight tube length along X, vertical span from first to last pass, depth span of parallel circuits]; params {passes, circuits, tubeOD, finOD, finPitch, stub (tube … |
 | `fire_tube_boiler` | 2745 | three-pass wet-back fire-tube package boiler, half section, burner at −x, size [shell diameter, shell length]; pos = floor centre; params {medium:"steam"\|"hot_water", fuel:"gas"\|"oil", … |
 | `flame` | 519 | burner or combustor flame; size [length, diameter]; params {dir, fuel:"gas"\|"oil"\|"hydrogen"\|"flare", sparks}. Put flames inside combustor cans (array with the same radius), furnaces, … |
@@ -389,12 +398,17 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `flowmeter` | 1840 | in-line flow meter between flanges with transmitter head; size [pipe OD]; params {kind:"magnetic"\|"vortex"\|"turbine"\|"coriolis"}. Ports in, out. |
 | `gauge` | 1796 | Bourdon pressure gauge on a root valve; pos = process connection, dial faces +z; size [dial diameter]; params {max, unit:"bar", reading (0–1), valve:true, siphon:false (steam)}. Port … |
 | `gear` | 1878 | spur gear; size [pitch diameter, face width]; params {teeth (20), axis:"x"\|"y"\|"z" (shaft direction, default z), bore, offset (degrees, turns the teeth so a pair meshes), turns}. Ports … |
+| `gear_pair` | 3847 | worm gear or bevel gears on bearings, size [wheel diameter], pos = floor; params {kind:"worm"\|"bevel", teeth: wheel teeth, starts: 1–4 (worm), pinion: pinion teeth (bevel)}. Ports input, … |
+| `gearbox` | 3834 | helical gearbox with the cover off, size [centre distance of the last stage], pos = floor; params {stages: 2\|1, teeth:[z1, z2, z3, z4], turns}. The ratio follows the tooth numbers. Ports … |
 | `genset` | 2904 | diesel generator set, engine along x, radiator at −x, alternator at +x; size [] (real size comes from the cylinders); pos = floor centre under the engine; params {cylinders: 4\|6 (in line) … |
 | `gis_bay` | 3314 | gas-insulated switchgear, one double-busbar cable bay 0.8 m wide, depth along x, pos = floor; params {kv, cutaway}. Put bays next to each other along z every 0.8 m. Moving parts: breaker, … |
-| `glb` | 3667 |  |
+| `glb` | 4029 |  |
 | `header` | 294 | size [length, diameter]; params {axis:"x"\|"y"\|"z"}. |
 | `heat_exchanger` | 1409 | shell-and-tube (horizontal along x, channel at −x); size [length, shell diameter]; params {passes:1\|2\|4, baffles, flows:false to hide its own flows}. Ports tube_in, tube_out, shell_in, … |
+| `heat_pump` | 3803 | air-to-water heat pump, front open, size [width], pos = floor centre; params {mode:"heating"\|"cooling"}. Ports water_in, water_out. |
+| `hrsg` | 3777 | heat recovery steam generator behind a gas turbine, open side, size [length], gas flows along +x, pos = ground centre. Ports gas_in, gas_out, feedwater, steam_out. |
 | `junction_box` | 3169 | params {kind:"ip66"\|"exd" (flameproof, threaded cover), terminals, glands, material:"steel"}; size [width, height, depth] (exd: [diameter]). Moving parts: the cover closes. |
+| `kettle_reboiler` | 3644 | kettle reboiler (TEMA K) with U-tube bundle, weir and vapour space, size [bundle shell diameter, shell length], pos = floor centre; params {cutaway}. Ports steam_in, condensate, feed, … |
 | `level_gauge` | 1862 | magnetic level gauge (float chamber, red/white flaps) beside a vessel; size [centre-to-centre height]; params {level (0–1)}. Side connections point −z; ports nozzle_top, nozzle_bottom. |
 | `light_fitting` | 3230 | LED light; params {kind:"panel"\|"batten"\|"highbay"\|"flood"\|"street"\|"bulkhead"\|"downlight"\|"exit", beam:true\|false}; size: panel [width, length], batten [length], highbay / … |
 | `louver` | 379 | louver/damper with pivoted vanes; size [width, height, depth]; params {facing:"+x" etc. (air flow direction through it), blades, angle}. |
@@ -402,6 +416,8 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `motor` | 726 | electric motor (TEFC induction). params {frame: IEC frame such as "132M", "160L", "250M" — or kw: rated power, mount:"foot"\|"flange"\|"vertical"}. pos = shaft centre (vertical: flange … |
 | `nut` | 922 |  |
 | `orifice` | 1822 | orifice plate between class 300 orifice flanges with flange taps; size [pipe OD]; params {beta (0.2–0.75)}. Ports in, out, tap_high, tap_low. |
+| `packed_column` | 3548 | packed column, cut open, size [diameter, height], pos = bottom of the skirt; params {packing:"structured"\|"random", beds: 1–4, cutaway}. Distributors, support and hold-down grids, … |
+| `pd_pump` | 3679 | positive-displacement pump, opened, size [port diameter], pos = floor centre; params {kind:"gear"\|"lobe"\|"progressive_cavity"\|"diaphragm" (metering), teeth (gear, 12), lobes (2–4)}. … |
 | `pipe` | 300 | size [diameter]; params {from, to, via, material:"pipe"\|"hot"\|"signal"\|"air", flanges:true\|false}. "signal" for electrical lines, "air" for pneumatic lines. |
 | `piston` | 1184 | working reciprocating engine — use it for a whole ENGINE (diesel or petrol) rather than a plain box (cylinders in a row along x, crank along x, pistons up +y); size [bore, stroke]; params … |
 | `plate_hx` | 1456 | plate heat exchanger; size [plate width, plate height, pack length]; params {plates}. Ports hot_in, hot_out, cold_in, cold_out (route side:"hot"\|"cold"). |
@@ -411,28 +427,37 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `pump` | 593 | centrifugal pump. params {kind:"end_suction" (single stage, volute, ISO 2858 / API OH1) \| "ring_section" (multistage, stage casings clamped by tie bolts, balance drum) \| "split_case" … |
 | `pv_array` | 3210 | solar; params {kind:"table" (modules on purlins and piles; rows, cols, tilt, clearance) \| "module" (one 144-half-cell module, layers pulled apart; exploded:true\|false)}; modules are … |
 | `pv_inverter` | 3223 | solar string inverter (100 kW class), cover off; size [width 1.05]; params {mppt: number of MPPT inputs (10)}. Ports dc_in, ac_out. |
-| `radiator` | 3596 | vehicle or engine radiator: finned core between two tanks, air passes through its face (+z front); size [width, height, core thickness]; params {tanks:"top" (default) \| "side", cap, … |
+| `radiator` | 3958 | vehicle or engine radiator: finned core between two tanks, air passes through its face (+z front); size [width, height, core thickness]; params {tanks:"top" (default) \| "side", cap, … |
 | `receiver` | 2718 | liquid refrigerant receiver, half section, size [diameter, length or height]; params {horizontal:true\|false, cutaway}. pos = floor centre. Ports in, out. |
 | `reducer` | 1678 | size [large OD, small OD, length]; params {kind:"concentric"\|"eccentric", flat:"top"\|"bottom" (eccentric: top flat on pump suctions)}. Large end at −x; ports large, small. |
 | `refrigerant_compressor` | 2635 | refrigeration compressor, half section; scroll ports suction and discharge both at −x (discharge higher); params {kind:"scroll"\|"reciprocating", cutaway:"half"\|"none"}. scroll: size … |
 | `revolve` | 395 | round part turned about an axis. params {axis:"x"\|"y"\|"z", stations:[[axial position, outer radius, inner radius (0 = solid)], …] — positions relative to pos —, cutaway: degrees removed … |
 | `safety_valve` | 2006 | spring-loaded safety / relief valve, half section, size [inlet bore]; params {cutaway:"half"\|"none", material}. Inlet flange at the bottom (pos), outlet to +x. Running: closed → simmer → … |
 | `screw_compressor` | 1486 | oil-injected rotary screw air compressor package (motor, two meshing rotors, oil separator, cooler, fan, controller); size [w,h,d] (grows to fit the motor); params {kw, enclosure:false}. … |
-| `sensor` | 3622 | rod sensor such as an averaging thermocouple; size [length, diameter]; params {axis, head:true\|false}. |
+| `sensor` | 3984 | rod sensor such as an averaging thermocouple; size [length, diameter]; params {axis, head:true\|false}. |
+| `separator` | 3586 | oil / gas / water separator drum, size [diameter, length (or height)], pos = floor centre; params {phases: 3\|2, orientation:"horizontal"\|"vertical", cutaway}. Ports in, gas_out, … |
 | `sf6_breaker` | 3275 | outdoor SF6 circuit breaker, poles along z, pos = ground; params {kind:"live_tank" (interrupter on top of the insulator) \| "dead_tank" (interrupter in an earthed tank, ring CTs at the … |
 | `shaft` | 1903 | transmission shaft with flanged couplings and keys; size [length, diameter]; params {axis:"x"\|"y"\|"z" (default x), coupling:true, keys:true, turns}. Ports end1, end2. |
 | `sight_glass` | 2736 | liquid-line sight glass with moisture indicator, along x, glass to +z, size [pipe diameter 0.016]. Running: bubbles and the indicator colour show low charge / moisture. Ports in, out. |
+| `solar_thermal` | 3812 | solar heat collector, size [height along the slope] (trough: [aperture width]), pos = ground centre; params {kind:"flat_plate"\|"evacuated"\|"trough", tilt: degrees (35), risers, tubes}. … |
 | `spark_plug` | 1156 | size [overall length] (0.079 for M14); electrodes down. |
-| `steam_trap` | 3566 | size [pipe bore]; params {kind:"float" \| "thermodynamic" \| "inverted_bucket"}. Ports in, out. |
+| `spray_dryer` | 3730 | spray dryer with rotary atomizer and cyclone, size [chamber diameter], pos = ground centre. Ports feed, air_in, air_out, powder. |
+| `spring` | 3872 | size [outside diameter, free length, wire diameter]; params {kind:"compression"\|"extension"\|"torsion"\|"disc", coils: working coils, discs}. pos = bottom. |
+| `sprocket` | 3885 | roller-chain sprocket, size [chain pitch], axis z; params {teeth (19), rows: 1–3, bore, chain:true\|false}. The diameter follows pitch and teeth. A whole chain drive is belt with kind … |
+| `steam_ejector` | 3711 | steam jet ejector, half section, size [length], axis x, pos = floor centre. Ports steam, suction, out. |
+| `steam_trap` | 3928 | size [pipe bore]; params {kind:"float" \| "thermodynamic" \| "inverted_bucket"}. Ports in, out. |
+| `stirred_reactor` | 3567 | stirred tank reactor with jacket, size [diameter, straight height], pos = floor centre; params {impeller:"pitched"\|"rushton"\|"anchor", jacket:"plain"\|"half_pipe", baffles: 0–4, … |
+| `storage_tank` | 3658 | storage tank, size [diameter, height] (bullet: [diameter, length]), pos = ground centre; params {kind:"cone_roof"\|"floating_roof"\|"sphere"\|"bullet", level: 0–0.92, cutaway}. Running: … |
 | `strainer` | 1708 | size [pipe OD]; params {kind:"y"\|"basket"}. Flanged; ports in, out. |
 | `structure` | 468 | params {kind:"frame" (size w,h,d; bays:[nx,nz], levels, member, braces) \| "platform" (size w, rail height, d; rails, legs) \| "stairs" (size run, rise, width; dir) \| "ladder" (size … |
 | `support` | 1730 | pipe support, pos = pipe centre, pipe along x; size [pipe OD]; params {kind:"shoe"\|"guide"\|"anchor"\|"u_bolt"\|"spring_hanger"\|"rod_hanger", height (pipe centre to the steel, m), … |
+| `surface_condenser` | 3743 | steam surface condenser under a turbine, two water passes, half section, size [shell length], pos = floor centre. Ports steam (top), condensate, water_in, water_out, air_out. |
 | `surge_arrester` | 3498 | outdoor metal-oxide surge arrester (line to earth), pos = ground; params {kv: 132 (network voltage: 13.8 … 230; height, number of ZnO blocks and grading ring follow it), poles: 1\|3, … |
 | `surge_protector` | 3485 | low-voltage surge protective device (SPD) T1 + T2 on a DIN rail, front +z; params {phases: 3\|1, cutaway}. Ports L1, L2, L3, N, PE. |
 | `switch` | 1256 | size [w,h,d]; params {kind:"isolator" (rotary handle) \| "breaker" (moulded-case circuit breaker) \| "knife" (open knife switch)}. Ports line (top), load (bottom). Switches in the … |
 | `switchgear` | 1321 | a lineup of cubicles, front +z; size [total width, height, depth]; params {panels, kind:"mv" (withdrawable vacuum breakers) \| "lv" (ACB incomer + feeder modules), names:["Incomer", …], … |
 | `synchronous_generator` | 3355 | large brushless synchronous generator (no engine), shaft along x, drive end −x, pos = floor; params {kva (5000), kv (13.8), poles: 4\|6\|8 (speed = 120 × hz / poles), hz: 60\|50, cutaway}. … |
-| `tank` | 3628 | size [diameter, height]. boiler: size [diameter, length]; params {axis}. |
+| `tank` | 3990 | size [diameter, height]. boiler: size [diameter, length]; params {axis}. |
 | `tee` | 1667 | butt-weld tee, run along x, branch up +y; size [run OD, branch OD (smaller = reducing tee)]; params {insulation}. Ports run1, run2, branch. |
 | `thermowell` | 1809 | thermowell into a pipe or vessel (well points −y); size [insertion length, OD]; params {head:"gauge"\|"transmitter"\|"none", connection:"flanged"\|"threaded", max (°C)}. Port process. |
 | `transformer` | 1523 | oil-immersed power transformer with radiators, conservator, Buchholz relay, bushings, tap changer, core and windings inside; size [w,h,d] of the tank; params {kva, kind:"dry" for … |
@@ -718,178 +743,178 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `setStatus` | 997 |  |
 | `liftParts` | 999 |  |
 | `isList` | 1002 |  |
-| `normalize` | 1030 |  |
-| `b64Blob` | 1071 | drawing input |
-| `floorData` | 1074 |  |
-| `loadFloor` | 1082 |  |
-| `showExample` | 1086 |  |
-| `loadScript` | 1099 |  |
-| `canvasBlob` | 1102 |  |
-| `renderPdfPage` | 1103 |  |
-| `downscale` | 1110 |  |
-| `parsePages` | 1116 |  |
-| `renderStrip` | 1122 |  |
-| `show` | 1135 |  |
-| `turnBlob` | 1142 |  |
-| `turnSheet` | 1147 |  |
-| `leaveExample` | 1152 |  |
-| `addPdfPages` | 1153 |  |
-| `setBusy` | 1162 |  |
-| `addFiles` | 1163 |  |
-| `addFilesNow` | 1167 |  |
-| `pastedFile` | 1202 |  |
-| `addPasted` | 1203 |  |
-| `use` | 1230 |  |
-| `loadProv` | 1254 |  |
-| `fillPick` | 1260 |  |
-| `add` | 1262 |  |
-| `saveProv` | 1271 |  |
-| `readerUI` | 1279 |  |
-| `sheetsLine` | 1292 |  |
-| `legendPrompt` | 1297 |  |
-| `gridBox` | 1318 | step 1 positions: boxes on a 0–1000 grid over each sheet |
-| `legendItem` | 1319 |  |
-| `sheetSizes` | 1327 |  |
-| `viewKind` | 1329 |  |
-| `legendWhere` | 1334 |  |
-| `legendLines` | 1339 |  |
-| `parseLegend` | 1340 |  |
-| `notesBlock` | 1345 |  |
-| `promptFor` | 1455 |  |
-| `layoutPrompt` | 1494 |  |
-| `unitSpace` | 1513 |  |
-| `unitScope` | 1524 |  |
-| `mergeDetail` | 1534 |  |
-| `fixRef` | 1539 |  |
-| `groundUnits` | 1564 |  |
-| `detailChecks` | 1574 |  |
-| `layoutChecks` | 1587 |  |
-| `slim` | 1591 | conveyors, pipe racks and stacks may cross other units |
-| `openChecks` | 1600 |  |
-| `fixPrompt` | 1604 |  |
-| `cleanAnswer` | 1613 |  |
-| `salvageJSON` | 1618 |  |
-| `fixClosers` | 1632 |  |
-| `extractJSON` | 1645 |  |
-| `repairJSON` | 1657 | small slips that smaller models make: "plain:true, unquoted keys, trailing commas, single-quoted strings, NaN |
-| `smallJpeg` | 1666 |  |
-| `nvError` | 1676 |  |
-| `isAnth` | 1687 |  |
-| `aiHeaders` | 1688 |  |
-| `toAnth` | 1696 | OpenAI-style content parts -> Anthropic content blocks |
-| `nvChat` | 1697 |  |
-| `onAbort` | 1702 |  |
-| `kick` | 1703 |  |
-| `tile` | 1764 |  |
-| `readWithNvidia` | 1771 |  |
-| `progress` | 1775 |  |
-| `ask` | 1776 |  |
-| `refused` | 1777 |  |
-| `showAnswer` | 1798 |  |
-| `placeFromDrawing` | 1808 |  |
-| `med` | 1823 |  |
-| `shiftOf` | 1851 |  |
-| `applyAnswer` | 1868 |  |
-| `facingOf` | 1905 |  |
-| `axisTypes` | 1906 |  |
-| `scenePrompt` | 1907 |  |
-| `engineerPrompt` | 1925 |  |
-| `askText` | 1947 |  |
-| `probePart` | 1957 | builds one part by itself at the origin: its real outline (after turning) and its ports |
-| `arrangeScene` | 1967 |  |
-| `norm` | 1991 | relations, from the plan and from the description (the plan wins when both name the same pair) |
-| `addRel` | 1994 |  |
-| `partner` | 1998 | a part the picture hides starts at the part it is attached to (left/right/up/down are then kept from that part) |
-| `ov2` | 2001 | LEFT/RIGHT and UP/DOWN come from the picture; the relations only decide DEPTH (toward / away from the viewer) |
-| `area` | 2002 |  |
-| `ahead` | 2003 |  |
-| `gapOf` | 2004 |  |
-| `overlap` | 2007 |  |
-| `endSpec` | 2044 |  |
-| `dname` | 2054 |  |
-| `runPicture` | 2076 |  |
-| `applyPlan` | 2089 |  |
-| `askReader` | 2096 |  |
-| `showLegend` | 2104 |  |
-| `runReading` | 2108 |  |
-| `applyDetail` | 2160 | phases: overall layout, then detail one unit at a time; "Fix it" rounds |
-| `fixUI` | 2171 |  |
-| `runFix` | 2172 |  |
-| `refreshUnits` | 2213 |  |
-| `unitInfo` | 2221 |  |
-| `modeUI` | 2222 |  |
-| `crc32` | 2237 |  |
-| `zip` | 2238 |  |
-| `slug` | 2253 |  |
-| `exportGLB` | 2254 |  |
-| `glbSummary` | 2255 |  |
-| `browserSave` | 2256 |  |
-| `save` | 2260 |  |
-| `arMode` | 2287 |  |
-| `arSize` | 2288 |  |
-| `arLabels` | 2289 |  |
-| `b64u` | 2290 |  |
-| `unb64u` | 2291 |  |
-| `enc42` | 2294 |  |
-| `dec42` | 2295 |  |
-| `deflate` | 2296 |  |
-| `inflate` | 2297 |  |
-| `unsqueeze` | 2298 |  |
-| `slim` | 2299 |  |
-| `phoneLink` | 2300 | -> { url, segs: [[text, QR mode], ...] } |
-| `drawQR` | 2309 |  |
-| `makeUSDZ` | 2319 |  |
-| `arGLBWrap` | 2330 | AR .glb (Android Scene Viewer / WebXR, or any viewer): table size, baked labels, two animations |
-| `makeARGLB` | 2335 |  |
-| `prepareGLB` | 2350 |  |
-| `androidAR` | 2358 | in-page WebXR through &lt;model-viewer>: works with a file made on the phone (no upload) |
-| `prepareAR` | 2371 |  |
-| `arLink` | 2379 |  |
-| `resetAR` | 2384 |  |
-| `arPrepareButton` | 2385 |  |
-| `fromHash` | 2422 |  |
-| `dataURLBuf` | 2451 |  |
-| `parseGLB` | 2452 |  |
-| `loadAssets` | 2453 |  |
-| `missingAssets` | 2457 |  |
-| `aSt` | 2473 |  |
-| `initAsm` | 2474 |  |
-| `compById` | 2504 |  |
-| `nextId` | 2505 |  |
-| `compMatrix` | 2506 |  |
-| `placeObj` | 2507 |  |
-| `compData` | 2508 |  |
-| `buildComp` | 2509 |  |
-| `addComp` | 2519 |  |
-| `renderList` | 2525 |  |
-| `selectComp` | 2537 |  |
-| `attachGizmo` | 2542 |  |
-| `startDrag` | 2551 |  |
-| `dragMove` | 2552 |  |
-| `endDrag` | 2557 |  |
-| `setMode` | 2562 |  |
-| `snapUI` | 2563 |  |
-| `renderSel` | 2564 |  |
-| `compForm` | 2575 |  |
-| `compPorts` | 2601 | connection points: named ports of each part (built in the component's own frame) + the component's six faces |
-| `worldPort` | 2611 |  |
-| `fillSel` | 2612 |  |
-| `connLists` | 2613 |  |
-| `portLists` | 2618 |  |
-| `renderLinks` | 2619 |  |
-| `drawLinks` | 2627 |  |
-| `preview` | 2632 |  |
-| `fitAll` | 2643 |  |
-| `snapBtoA` | 2649 | snap B onto A: optional turn about the vertical so B's point faces A's, then move B's group so the points meet |
-| `prefixRefs` | 2663 | merge components into one parts list (ids get the component prefix; references follow) |
-| `spec` | 2665 |  |
-| `asmToData` | 2670 |  |
-| `end` | 2686 |  |
-| `stripWs` | 2694 |  |
-| `openAsm` | 2695 |  |
-| `closeAsm` | 2708 |  |
-| `openAE` | 2718 |  |
-| `fromAE` | 2726 |  |
+| `normalize` | 1035 |  |
+| `b64Blob` | 1076 | drawing input |
+| `floorData` | 1079 |  |
+| `loadFloor` | 1087 |  |
+| `showExample` | 1091 |  |
+| `loadScript` | 1104 |  |
+| `canvasBlob` | 1107 |  |
+| `renderPdfPage` | 1108 |  |
+| `downscale` | 1115 |  |
+| `parsePages` | 1121 |  |
+| `renderStrip` | 1127 |  |
+| `show` | 1140 |  |
+| `turnBlob` | 1147 |  |
+| `turnSheet` | 1152 |  |
+| `leaveExample` | 1157 |  |
+| `addPdfPages` | 1158 |  |
+| `setBusy` | 1167 |  |
+| `addFiles` | 1168 |  |
+| `addFilesNow` | 1172 |  |
+| `pastedFile` | 1207 |  |
+| `addPasted` | 1208 |  |
+| `use` | 1235 |  |
+| `loadProv` | 1259 |  |
+| `fillPick` | 1265 |  |
+| `add` | 1267 |  |
+| `saveProv` | 1276 |  |
+| `readerUI` | 1284 |  |
+| `sheetsLine` | 1297 |  |
+| `legendPrompt` | 1302 |  |
+| `gridBox` | 1323 | step 1 positions: boxes on a 0–1000 grid over each sheet |
+| `legendItem` | 1324 |  |
+| `sheetSizes` | 1332 |  |
+| `viewKind` | 1334 |  |
+| `legendWhere` | 1339 |  |
+| `legendLines` | 1344 |  |
+| `parseLegend` | 1345 |  |
+| `notesBlock` | 1350 |  |
+| `promptFor` | 1485 |  |
+| `layoutPrompt` | 1524 |  |
+| `unitSpace` | 1543 |  |
+| `unitScope` | 1554 |  |
+| `mergeDetail` | 1564 |  |
+| `fixRef` | 1569 |  |
+| `groundUnits` | 1594 |  |
+| `detailChecks` | 1604 |  |
+| `layoutChecks` | 1617 |  |
+| `slim` | 1621 | conveyors, pipe racks and stacks may cross other units |
+| `openChecks` | 1630 |  |
+| `fixPrompt` | 1634 |  |
+| `cleanAnswer` | 1643 |  |
+| `salvageJSON` | 1648 |  |
+| `fixClosers` | 1662 |  |
+| `extractJSON` | 1675 |  |
+| `repairJSON` | 1687 | small slips that smaller models make: "plain:true, unquoted keys, trailing commas, single-quoted strings, NaN |
+| `smallJpeg` | 1696 |  |
+| `nvError` | 1706 |  |
+| `isAnth` | 1717 |  |
+| `aiHeaders` | 1718 |  |
+| `toAnth` | 1726 | OpenAI-style content parts -> Anthropic content blocks |
+| `nvChat` | 1727 |  |
+| `onAbort` | 1732 |  |
+| `kick` | 1733 |  |
+| `tile` | 1794 |  |
+| `readWithNvidia` | 1801 |  |
+| `progress` | 1805 |  |
+| `ask` | 1806 |  |
+| `refused` | 1807 |  |
+| `showAnswer` | 1828 |  |
+| `placeFromDrawing` | 1838 |  |
+| `med` | 1853 |  |
+| `shiftOf` | 1881 |  |
+| `applyAnswer` | 1898 |  |
+| `facingOf` | 1935 |  |
+| `axisTypes` | 1936 |  |
+| `scenePrompt` | 1937 |  |
+| `engineerPrompt` | 1955 |  |
+| `askText` | 1977 |  |
+| `probePart` | 1987 | builds one part by itself at the origin: its real outline (after turning) and its ports |
+| `arrangeScene` | 1997 |  |
+| `norm` | 2021 | relations, from the plan and from the description (the plan wins when both name the same pair) |
+| `addRel` | 2024 |  |
+| `partner` | 2028 | a part the picture hides starts at the part it is attached to (left/right/up/down are then kept from that part) |
+| `ov2` | 2031 | LEFT/RIGHT and UP/DOWN come from the picture; the relations only decide DEPTH (toward / away from the viewer) |
+| `area` | 2032 |  |
+| `ahead` | 2033 |  |
+| `gapOf` | 2034 |  |
+| `overlap` | 2037 |  |
+| `endSpec` | 2074 |  |
+| `dname` | 2084 |  |
+| `runPicture` | 2106 |  |
+| `applyPlan` | 2119 |  |
+| `askReader` | 2126 |  |
+| `showLegend` | 2134 |  |
+| `runReading` | 2138 |  |
+| `applyDetail` | 2190 | phases: overall layout, then detail one unit at a time; "Fix it" rounds |
+| `fixUI` | 2201 |  |
+| `runFix` | 2202 |  |
+| `refreshUnits` | 2243 |  |
+| `unitInfo` | 2251 |  |
+| `modeUI` | 2252 |  |
+| `crc32` | 2267 |  |
+| `zip` | 2268 |  |
+| `slug` | 2283 |  |
+| `exportGLB` | 2284 |  |
+| `glbSummary` | 2285 |  |
+| `browserSave` | 2286 |  |
+| `save` | 2290 |  |
+| `arMode` | 2317 |  |
+| `arSize` | 2318 |  |
+| `arLabels` | 2319 |  |
+| `b64u` | 2320 |  |
+| `unb64u` | 2321 |  |
+| `enc42` | 2324 |  |
+| `dec42` | 2325 |  |
+| `deflate` | 2326 |  |
+| `inflate` | 2327 |  |
+| `unsqueeze` | 2328 |  |
+| `slim` | 2329 |  |
+| `phoneLink` | 2330 | -> { url, segs: [[text, QR mode], ...] } |
+| `drawQR` | 2339 |  |
+| `makeUSDZ` | 2349 |  |
+| `arGLBWrap` | 2360 | AR .glb (Android Scene Viewer / WebXR, or any viewer): table size, baked labels, two animations |
+| `makeARGLB` | 2365 |  |
+| `prepareGLB` | 2380 |  |
+| `androidAR` | 2388 | in-page WebXR through &lt;model-viewer>: works with a file made on the phone (no upload) |
+| `prepareAR` | 2401 |  |
+| `arLink` | 2409 |  |
+| `resetAR` | 2414 |  |
+| `arPrepareButton` | 2415 |  |
+| `fromHash` | 2452 |  |
+| `dataURLBuf` | 2481 |  |
+| `parseGLB` | 2482 |  |
+| `loadAssets` | 2483 |  |
+| `missingAssets` | 2487 |  |
+| `aSt` | 2503 |  |
+| `initAsm` | 2504 |  |
+| `compById` | 2534 |  |
+| `nextId` | 2535 |  |
+| `compMatrix` | 2536 |  |
+| `placeObj` | 2537 |  |
+| `compData` | 2538 |  |
+| `buildComp` | 2539 |  |
+| `addComp` | 2549 |  |
+| `renderList` | 2555 |  |
+| `selectComp` | 2567 |  |
+| `attachGizmo` | 2572 |  |
+| `startDrag` | 2581 |  |
+| `dragMove` | 2582 |  |
+| `endDrag` | 2587 |  |
+| `setMode` | 2592 |  |
+| `snapUI` | 2593 |  |
+| `renderSel` | 2594 |  |
+| `compForm` | 2605 |  |
+| `compPorts` | 2631 | connection points: named ports of each part (built in the component's own frame) + the component's six faces |
+| `worldPort` | 2641 |  |
+| `fillSel` | 2642 |  |
+| `connLists` | 2643 |  |
+| `portLists` | 2648 |  |
+| `renderLinks` | 2649 |  |
+| `drawLinks` | 2657 |  |
+| `preview` | 2662 |  |
+| `fitAll` | 2673 |  |
+| `snapBtoA` | 2679 | snap B onto A: optional turn about the vertical so B's point faces A's, then move B's group so the points meet |
+| `prefixRefs` | 2693 | merge components into one parts list (ids get the component prefix; references follow) |
+| `spec` | 2695 |  |
+| `asmToData` | 2700 |  |
+| `end` | 2716 |  |
+| `stripWs` | 2724 |  |
+| `openAsm` | 2725 |  |
+| `closeAsm` | 2738 |  |
+| `openAE` | 2748 |  |
+| `fromAE` | 2756 |  |
 
 ### src/ae.html (233)
 
@@ -1017,119 +1042,119 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `hitAt` | 1046 |  |
 | `vis` | 1048 |  |
 | `pickAt` | 1051 |  |
-| `docLine` | 1078 |  |
-| `defPart` | 1079 |  |
-| `thumbOf` | 1082 |  |
-| `renderThumb` | 1086 |  |
-| `queueThumb` | 1100 |  |
-| `pumpThumbs` | 1101 |  |
-| `showTip` | 1105 |  |
-| `hideTip` | 1106 |  |
-| `esc` | 1107 |  |
-| `buildPalette` | 1109 |  |
-| `open` | 1116 |  |
-| `openFly` | 1124 |  |
-| `loadMy` | 1148 |  |
-| `saveMy` | 1149 |  |
-| `bakeAsm` | 1150 | parts placed by an assembly transform get plain world pos / rot |
-| `saveToMy` | 1155 |  |
-| `addMy` | 1173 |  |
-| `openMyFly` | 1192 |  |
-| `closeFly` | 1221 |  |
-| `addPart` | 1232 |  |
-| `s` | 1237 | land on the snap grid |
-| `linkPick` | 1248 | A is the part that moves; B stays. Attach: A moves with B. Snap: A's point goes onto B's point (then attached). Pipe: a pipe from A's point to B's. |
-| `portsOf` | 1254 |  |
-| `bestPair` | 1255 |  |
-| `openLink` | 1256 |  |
-| `way` | 1265 |  |
-| `rotM` | 1292 |  |
-| `turnsOfP` | 1293 |  |
-| `setTurnsP` | 1294 |  |
-| `gcd` | 1295 |  |
-| `AXL` | 1296 |  |
-| `eulerDeg` | 1298 |  |
-| `shaftPort` | 1299 |  |
-| `driveForm` | 1300 |  |
-| `portOf` | 1325 |  |
-| `familyAdd` | 1326 |  |
-| `doBelt` | 1327 |  |
-| `doGears` | 1344 |  |
-| `doShaft` | 1366 |  |
-| `closeLink` | 1377 |  |
-| `clearPorts` | 1378 |  |
-| `showPorts` | 1379 |  |
-| `pickPort` | 1388 |  |
-| `doAttach` | 1392 |  |
-| `doSnap` | 1393 |  |
-| `doPipe` | 1409 |  |
-| `canCut` | 1424 |  |
-| `hasMesh` | 1429 |  |
-| `piecesOf` | 1430 |  |
-| `own` | 1432 |  |
-| `splitKind` | 1439 |  |
-| `split` | 1440 |  |
-| `splitTemplate` | 1445 |  |
-| `b64` | 1456 |  |
-| `splitPieces` | 1457 |  |
-| `nid` | 1466 |  |
-| `cutFrame` | 1502 | the cut: axis and length in the part's own frame |
-| `pathLen` | 1509 |  |
-| `pathAt` | 1510 |  |
-| `openCut` | 1511 |  |
-| `closeCut` | 1530 |  |
-| `clearCutPlane` | 1531 |  |
-| `cutPreview` | 1532 |  |
-| `doCut` | 1543 |  |
-| `measPoint` | 1574 |  |
-| `mDot` | 1581 |  |
-| `measR` | 1582 |  |
-| `clearMeasTemp` | 1583 |  |
-| `measureClick` | 1584 |  |
-| `placeMeasLabels` | 1595 |  |
-| `clearMeasures` | 1599 |  |
-| `measUI` | 1600 |  |
-| `betweenSec` | 1602 |  |
-| `tlSpeed` | 1618 |  |
-| `keyMotions` | 1619 |  |
-| `kindTxt` | 1620 |  |
-| `motionsOf` | 1621 |  |
-| `tlRows` | 1622 |  |
-| `tlDur` | 1627 |  |
-| `toggleTL` | 1628 |  |
-| `tlUnbind` | 1634 |  |
-| `tlBind` | 1635 |  |
-| `tlSeek` | 1640 |  |
-| `tlPlay` | 1641 |  |
-| `tlX` | 1642 | % across the lane, with a little room at both ends |
-| `tlT` | 1643 |  |
-| `tlHead` | 1644 |  |
-| `tlRender` | 1645 |  |
-| `scrub` | 1664 |  |
-| `motionAt` | 1695 |  |
-| `keyEditor` | 1696 |  |
-| `keyValAt` | 1702 | the same curve as the builder (smooth unless ease:"linear") |
-| `tNow` | 1708 |  |
-| `setKey` | 1709 |  |
-| `addKey` | 1710 |  |
-| `delKey` | 1715 |  |
-| `keyHere` | 1716 |  |
-| `addKeyMotion` | 1717 |  |
-| `recordKey` | 1725 | the drag becomes a key instead of a move |
-| `stopClip` | 1736 | ================= animation preview ================= |
-| `applyShow` | 1747 |  |
-| `setClean` | 1755 |  |
-| `addExample` | 1772 |  |
-| `tidy` | 1776 | light clean-up of a loaded parts JSON |
-| `setData` | 1784 |  |
-| `merge` | 1795 | add a model beside the current one; ids that clash get a suffix; it becomes one family |
-| `act` | 1822 |  |
-| `slug` | 1841 |  |
-| `download` | 1842 |  |
-| `exportGLB` | 1843 |  |
-| `fromMain` | 1852 | from the main page: it saves the design under "p2g:toAE" and opens ae/#from=main&t=… |
+| `docLine` | 1080 |  |
+| `defPart` | 1081 |  |
+| `thumbOf` | 1084 |  |
+| `renderThumb` | 1088 |  |
+| `queueThumb` | 1102 |  |
+| `pumpThumbs` | 1103 |  |
+| `showTip` | 1107 |  |
+| `hideTip` | 1108 |  |
+| `esc` | 1109 |  |
+| `buildPalette` | 1111 |  |
+| `open` | 1118 |  |
+| `openFly` | 1126 |  |
+| `loadMy` | 1150 |  |
+| `saveMy` | 1151 |  |
+| `bakeAsm` | 1152 | parts placed by an assembly transform get plain world pos / rot |
+| `saveToMy` | 1157 |  |
+| `addMy` | 1175 |  |
+| `openMyFly` | 1194 |  |
+| `closeFly` | 1223 |  |
+| `addPart` | 1234 |  |
+| `s` | 1239 | land on the snap grid |
+| `linkPick` | 1250 | A is the part that moves; B stays. Attach: A moves with B. Snap: A's point goes onto B's point (then attached). Pipe: a pipe from A's point to B's. |
+| `portsOf` | 1256 |  |
+| `bestPair` | 1257 |  |
+| `openLink` | 1258 |  |
+| `way` | 1267 |  |
+| `rotM` | 1294 |  |
+| `turnsOfP` | 1295 |  |
+| `setTurnsP` | 1296 |  |
+| `gcd` | 1297 |  |
+| `AXL` | 1298 |  |
+| `eulerDeg` | 1300 |  |
+| `shaftPort` | 1301 |  |
+| `driveForm` | 1302 |  |
+| `portOf` | 1327 |  |
+| `familyAdd` | 1328 |  |
+| `doBelt` | 1329 |  |
+| `doGears` | 1346 |  |
+| `doShaft` | 1368 |  |
+| `closeLink` | 1379 |  |
+| `clearPorts` | 1380 |  |
+| `showPorts` | 1381 |  |
+| `pickPort` | 1390 |  |
+| `doAttach` | 1394 |  |
+| `doSnap` | 1395 |  |
+| `doPipe` | 1411 |  |
+| `canCut` | 1426 |  |
+| `hasMesh` | 1431 |  |
+| `piecesOf` | 1432 |  |
+| `own` | 1434 |  |
+| `splitKind` | 1441 |  |
+| `split` | 1442 |  |
+| `splitTemplate` | 1447 |  |
+| `b64` | 1458 |  |
+| `splitPieces` | 1459 |  |
+| `nid` | 1468 |  |
+| `cutFrame` | 1504 | the cut: axis and length in the part's own frame |
+| `pathLen` | 1511 |  |
+| `pathAt` | 1512 |  |
+| `openCut` | 1513 |  |
+| `closeCut` | 1532 |  |
+| `clearCutPlane` | 1533 |  |
+| `cutPreview` | 1534 |  |
+| `doCut` | 1545 |  |
+| `measPoint` | 1576 |  |
+| `mDot` | 1583 |  |
+| `measR` | 1584 |  |
+| `clearMeasTemp` | 1585 |  |
+| `measureClick` | 1586 |  |
+| `placeMeasLabels` | 1597 |  |
+| `clearMeasures` | 1601 |  |
+| `measUI` | 1602 |  |
+| `betweenSec` | 1604 |  |
+| `tlSpeed` | 1620 |  |
+| `keyMotions` | 1621 |  |
+| `kindTxt` | 1622 |  |
+| `motionsOf` | 1623 |  |
+| `tlRows` | 1624 |  |
+| `tlDur` | 1629 |  |
+| `toggleTL` | 1630 |  |
+| `tlUnbind` | 1636 |  |
+| `tlBind` | 1637 |  |
+| `tlSeek` | 1642 |  |
+| `tlPlay` | 1643 |  |
+| `tlX` | 1644 | % across the lane, with a little room at both ends |
+| `tlT` | 1645 |  |
+| `tlHead` | 1646 |  |
+| `tlRender` | 1647 |  |
+| `scrub` | 1666 |  |
+| `motionAt` | 1697 |  |
+| `keyEditor` | 1698 |  |
+| `keyValAt` | 1704 | the same curve as the builder (smooth unless ease:"linear") |
+| `tNow` | 1710 |  |
+| `setKey` | 1711 |  |
+| `addKey` | 1712 |  |
+| `delKey` | 1717 |  |
+| `keyHere` | 1718 |  |
+| `addKeyMotion` | 1719 |  |
+| `recordKey` | 1727 | the drag becomes a key instead of a move |
+| `stopClip` | 1738 | ================= animation preview ================= |
+| `applyShow` | 1749 |  |
+| `setClean` | 1757 |  |
+| `addExample` | 1774 |  |
+| `tidy` | 1778 | light clean-up of a loaded parts JSON |
+| `setData` | 1786 |  |
+| `merge` | 1797 | add a model beside the current one; ids that clash get a suffix; it becomes one family |
+| `act` | 1824 |  |
+| `slug` | 1843 |  |
+| `download` | 1844 |  |
+| `exportGLB` | 1845 |  |
+| `fromMain` | 1854 | from the main page: it saves the design under "p2g:toAE" and opens ae/#from=main&t=… |
 
-### src/model.js (254)
+### src/model.js (277)
 
 | Name | Line | What it does |
 |---|---|---|
@@ -1337,56 +1362,79 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `chute` | 3413 | arc chute: n steel plates with a V slot, stacked along dir 'y' or along x; returns a merged mesh |
 | `LVO` | 3414 |  |
 | `face` | 3517 |  |
-| `neck` | 3609 |  |
-| `warn` | 3656 |  |
-| `pid` | 3657 |  |
-| `asmOf` | 3665 |  |
-| `buildPart` | 3686 |  |
-| `routed` | 3700 |  |
-| `toW` | 3712 |  |
-| `axisName` | 3715 | ports: named connection points on every part |
-| `facePorts` | 3716 |  |
-| `portsOf` | 3722 |  |
-| `centreOf` | 3736 |  |
-| `resolveEnd` | 3737 |  |
-| `route` | 3747 |  |
-| `isWaiting` | 3763 |  |
-| `depsOf` | 3764 |  |
-| `inRotor` | 3870 |  |
-| `own` | 3891 |  |
-| `keyList` | 3914 | times in seconds; smooth between keys (ease:"linear" for constant speed); all play in the "Operation" animation (length = last key, or style.cycle) |
-| `smooth` | 3915 |  |
-| `keyVal` | 3916 |  |
-| `keyPose` | 3922 |  |
-| `glbInto` | 3960 | imported-model animations: mode per clip run \| moving \| explode (stretched to that animation's length) \| own (kept as its own animation) \| off |
-| `lerpHex` | 3987 |  |
-| `fluidGeo` | 3990 |  |
-| `along` | 4001 | o: { geo, bands:[{u0,u1,mat}], loops, phase, scaleFn(u), wobble:{amp,freq}, orient } |
-| `tan` | 4006 |  |
-| `uAt` | 4014 |  |
-| `makeBands` | 4053 | colour bands along a route: before u0 colour in, from u0 to u1 a gradient in nb steps, after u1 colour out |
-| `motionList` | 4065 |  |
-| `buildMotion` | 4073 |  |
-| `piv` | 4081 |  |
-| `turnsOf` | 4087 |  |
-| `rotAbout` | 4097 |  |
-| `spin` | 4144 |  |
-| `P2G.arClip` | 4303 | 'run': flows, fans and valves merged into one 12 s loop. |
-| `P2G.addTags` | 4339 | turned to face outward from the model. mode 'full' = "21 · Inlet header", 'num' = "21" plus a legend board beside the model. |
-| `srgb` | 4345 |  |
-| `texCanvas` | 4347 |  |
-| `plate` | 4359 |  |
-| `tagMesh` | 4390 |  |
-| `boxAt` | 4403 |  |
-| `P2G.tagTracks` | 4440 | Position (and show/hide) tracks that carry each baked tag along with its part in `clip`, sampled from the clip itself. |
-| `P2G.arWrap` | 4460 | Wrap the model for AR: sitting on the floor (y = 0), centred, scaled so its longest side is `size` metres (0 = real size). |
-| `P2G.isTemplate` | 4494 | a conveyor with params.from / params.to is the plant-scale gallery template; without them it is the detailed belt conveyor (B.conveyor) |
-| `P2G.expand` | 4495 |  |
-| `num` | 4498 |  |
-| `W` | 4503 | local -> world (turn about +y, then move) |
-| `D` | 4504 | directions |
-| `sub` | 4507 |  |
-| `route` | 4518 |  |
+| `rnd3` | 3534 |  |
+| `vesP` | 3536 | wall of a vessel with two elliptical heads, from a to b along its axis (tangent lines), closed (r, y) profile; and what fills it |
+| `fillP` | 3537 |  |
+| `noz` | 3538 |  |
+| `band` | 3540 | liquid layer between two heights in a horizontal half shell (z &lt; 0), along x |
+| `saddle` | 3541 |  |
+| `legs3` | 3542 |  |
+| `vMotor` | 3543 |  |
+| `crossPlate` | 3545 | plate or ring standing across a horizontal vessel, back half only, between two heights |
+| `bed` | 3553 |  |
+| `distr` | 3556 |  |
+| `hel` | 3610 | the gas turns the same way going down and going up |
+| `rAt` | 3611 |  |
+| `gearShape` | 3672 | involute spur gear outline (pressure angle 20°), z teeth, module m; returns a THREE.Shape with a tooth centred on +x |
+| `holeP` | 3673 |  |
+| `gearMesh` | 3675 | gear as a mesh about z, width b; helix = twist over the width (radians) |
+| `ballCheck` | 3676 |  |
+| `rotor` | 3685 |  |
+| `nest` | 3747 |  |
+| `mod` | 3781 |  |
+| `bev` | 3854 |  |
+| `wire` | 3875 |  |
+| `helix` | 3876 |  |
+| `neck` | 3971 |  |
+| `warn` | 4018 |  |
+| `pid` | 4019 |  |
+| `asmOf` | 4027 |  |
+| `buildPart` | 4048 |  |
+| `routed` | 4062 |  |
+| `toW` | 4074 |  |
+| `axisName` | 4077 | ports: named connection points on every part |
+| `facePorts` | 4078 |  |
+| `portsOf` | 4084 |  |
+| `centreOf` | 4098 |  |
+| `resolveEnd` | 4099 |  |
+| `route` | 4109 |  |
+| `isWaiting` | 4125 |  |
+| `depsOf` | 4126 |  |
+| `inRotor` | 4232 |  |
+| `own` | 4253 |  |
+| `keyList` | 4276 | times in seconds; smooth between keys (ease:"linear" for constant speed); all play in the "Operation" animation (length = last key, or style.cycle) |
+| `smooth` | 4277 |  |
+| `keyVal` | 4278 |  |
+| `keyPose` | 4284 |  |
+| `glbInto` | 4322 | imported-model animations: mode per clip run \| moving \| explode (stretched to that animation's length) \| own (kept as its own animation) \| off |
+| `lerpHex` | 4349 |  |
+| `fluidGeo` | 4352 |  |
+| `along` | 4363 | o: { geo, bands:[{u0,u1,mat}], loops, phase, scaleFn(u), wobble:{amp,freq}, orient } |
+| `tan` | 4368 |  |
+| `uAt` | 4376 |  |
+| `makeBands` | 4415 | colour bands along a route: before u0 colour in, from u0 to u1 a gradient in nb steps, after u1 colour out |
+| `motionList` | 4427 |  |
+| `buildMotion` | 4435 |  |
+| `piv` | 4443 |  |
+| `turnsOf` | 4449 |  |
+| `rotAbout` | 4459 |  |
+| `spin` | 4506 |  |
+| `P2G.arClip` | 4665 | 'run': flows, fans and valves merged into one 12 s loop. |
+| `P2G.addTags` | 4701 | turned to face outward from the model. mode 'full' = "21 · Inlet header", 'num' = "21" plus a legend board beside the model. |
+| `srgb` | 4707 |  |
+| `texCanvas` | 4709 |  |
+| `plate` | 4721 |  |
+| `tagMesh` | 4752 |  |
+| `boxAt` | 4765 |  |
+| `P2G.tagTracks` | 4802 | Position (and show/hide) tracks that carry each baked tag along with its part in `clip`, sampled from the clip itself. |
+| `P2G.arWrap` | 4822 | Wrap the model for AR: sitting on the floor (y = 0), centred, scaled so its longest side is `size` metres (0 = real size). |
+| `P2G.isTemplate` | 4856 | a conveyor with params.from / params.to is the plant-scale gallery template; without them it is the detailed belt conveyor (B.conveyor) |
+| `P2G.expand` | 4857 |  |
+| `num` | 4860 |  |
+| `W` | 4865 | local -> world (turn about +y, then move) |
+| `D` | 4866 | directions |
+| `sub` | 4869 |  |
+| `route` | 4880 |  |
 
 ## 8. Files
 
@@ -1465,13 +1513,16 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `tools/tests/catalogue/genset_check.js` | every rod stays on its crank pin, pistons reach the top when the cylinder fires, order = published firing order |
 | `tools/tests/catalogue/node_t.js` | for(const [n,p] of V){const t0=Date.now();const r=P2G.build(THREE,{parts:[Object.assign({id:'x'},p)],flows:{}});let … |
 | `tools/tests/catalogue/p.json` |  |
+| `tools/tests/catalogue/process_check.js` | checks ratios and counts that must follow the parameters (run: node process_check.js &lt;path to three.cjs> &lt;path to src/model.js>) |
 | `tools/tests/catalogue/sheet.py` | jobs=json.load(open(sys.argv[1]));out=sys.argv[2];w,h,c=map(int,sys.argv[3:6]) |
 | `tools/tests/catalogue/sheetd.py` | jobs=json.load(open(sys.argv[1]));out=sys.argv[2];w,h,c=map(int,sys.argv[3:6]) |
 | `tools/tests/catalogue/t16.py` | with sync_playwright() as p: |
 | `tools/tests/catalogue/t18.py` | main page: aliases -> types, build, clips; GLB export; old examples; editor save/undo; phone width |
 | `tools/tests/catalogue/t19.py` | with sync_playwright() as p: |
 | `tools/tests/catalogue/t22.py` | electrical set: palette, aliases from loose names, GLB export, phone |
+| `tools/tests/catalogue/t24.py` | process, utilities and mechanical set: aliases, GLB export and re-import (springs use morph targets), palette, phone |
 | `tools/tests/catalogue/variants.py` | def a(n,t,size,**q): V.append([n,{'type':t,'size':size,'params':q}]) |
+| `tools/tests/catalogue/variants_process.py` | variants of the process, utilities and mechanical set (same format as variants.py) |
 | `tools/tests/catalogue/view.html` |  |
 | `tools/tests/catalogue/viewd.html` |  |
 | `tools/tests/evalrun.py` | One scored real read. env: TWO, THINK, FIX, TILES (0/1), NOTES file, OUT name. Prints JSON scores (with placement on and off).""" |
