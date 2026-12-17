@@ -521,7 +521,7 @@ function editTree(fn, msg) { pushUndo(); fn(); cleanTree(); renderTree(); render
 /* ================= 3D ================= */
 const stage = $('#stage');
 if (THREE.ColorManagement) THREE.ColorManagement.legacyMode = false;   // true colours, the same as on the main page and in the exported files
-const R = new THREE.WebGLRenderer({ antialias: true }); R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.outputEncoding = THREE.sRGBEncoding; R.toneMapping = THREE.ACESFilmicToneMapping;
+const R = new THREE.WebGLRenderer({ antialias: true }); R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.outputEncoding = THREE.sRGBEncoding; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 0.82;
 R.domElement.tabIndex = 0; stage.prepend(R.domElement);
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x161b20);
 scene.environment = new THREE.PMREMGenerator(R).fromScene(new THREE.RoomEnvironment(), 0.04).texture;
@@ -1085,7 +1085,7 @@ function thumbOf(t) {
 }
 function renderThumb(data, view) {
   if (!thumbR) {
-    thumbR = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); thumbR.setPixelRatio(1); thumbR.setSize(128, 128); thumbR.outputEncoding = THREE.sRGBEncoding; thumbR.toneMapping = THREE.ACESFilmicToneMapping;
+    thumbR = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); thumbR.setPixelRatio(1); thumbR.setSize(128, 128); thumbR.outputEncoding = THREE.sRGBEncoding; thumbR.toneMapping = THREE.ACESFilmicToneMapping; thumbR.toneMappingExposure = 0.82;
     thumbS = new THREE.Scene(); thumbS.environment = new THREE.PMREMGenerator(thumbR).fromScene(new THREE.RoomEnvironment(), 0.04).texture;
     thumbS.add(new THREE.HemisphereLight(0xffffff, 0x2a3440, 0.6)); const d = new THREE.DirectionalLight(0xffffff, 1.1); d.position.set(4, 8, 6); thumbS.add(d); thumbC = new THREE.PerspectiveCamera(30, 1, 0.001, 5000);
   }

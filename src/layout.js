@@ -126,6 +126,7 @@
     column: { label: 'Columns and concrete core (closed outlines)', color: '#b8b0a2' },
     facade: { label: 'Façade details, slab edge (building outline only)', color: '#8ea6c8' },
     solid: { label: 'Solid walls and columns (filled areas)', color: '#d8c7a0' },
+    door: { label: 'Doors (swing arcs)', color: '#c07a3c' },
     furniture: { label: 'Furniture', color: '#8fd06a' },
     duct_supply: { label: 'Supply air duct', color: '#4aa3ff', sys: 'supply' },
     duct_return: { label: 'Return air duct', color: '#58c98b', sys: 'return' },
@@ -157,6 +158,7 @@
     const st = stats || {}, seg = st.seg || 0, ins = st.ins || 0, txt = st.txt || 0;
     if (has(last, /DIM|DEFPOINT|TTB|TLBLK|TITLE|BORDER|VIEWPORT|CLOUD|REV|HATCH|PATT|LEGEND|LEGN|KEY|NOTE|GRID|AXIS|CENTER|LEADER|SYMBOL/)) return has(last, /TEXT|TAG/) && /DUCT|HVAC/.test(n) ? 'tag' : 'ignore';
     const el = /(^|[^A-Z])E[-_]|ELEC|POWR|POWER|^EL[-_]|LITE|LIGHT|FIRE.?ALARM|(^|[^A-Z])FA[-_]/.test(n), word = !/TEXT|TXT|ANNO|TAG|NOTE/.test(last);
+    if (word && (seg || ins) && /DOOR|(^|[^A-Z])DRS?\b/.test(last) && !/DIM|HATCH|PATT|OUTDOOR|INDOOR|DUCT|HVAC|SCHED/.test(last)) return 'door';
     if (/FURN|(^|[^A-Z])(CHAIRS?|DESKS?|SOFAS?|TABLES?|SEATING)\b/.test(last) && word && (seg || ins) && !/HATCH|DIM/.test(last)) return 'furniture';
     if (word && seg && /TRAY|LADDER|TRUNKING|BUS.?WAY|BUS.?DUCT|BUS.?BAR|RACEWAY/.test(last)) return 'tray';
     if (word && el && (ins || seg) && /PANE?L|(^|[^A-Z])[ESM]*DBS?\b|BOARD|SWGR|SWITCH.?GEAR|TRAFO|XFMR|TRANSFORMER|GENSET|GENERATOR|\bUPS\b|\bMCC\b|E-?EQ[UP]/.test(last) && !/LED|LIGHT.?PANEL/.test(last)) return 'equipment';
@@ -213,7 +215,7 @@
   };
   /* layers that look like double-line walls (many parallel pairs 90–450 mm apart), for drawings whose layer names say nothing */
   L2G.suggestWalls = function (flat, crop, roles, facade) {
-    const u = L2G.unitOf(flat), byL = new Map(), skip = /CENT(?:ER|RE)|CL(?:E|G)?I?NG|CHANNEL|BEAM|CHILL|GRID|AXIS|SKIN|SCREEN|FUR\b|FURNITURE|PIPE|WATER|CHW|DRAIN|FIRE|SPRN|SPRINK|FURN|FIXT|EQUIP|KITCHEN|DUCT|HVAC|ELEC|LIGHT|CEIL|DIM|TEXT|ANNO|HATCH|PATT|TREE|PLANT|LAND|GRID|TTB|TITLE|FF-|CDR|SOIL|VENT|SUPPORT|CABLE|TRAY|DOOR|STAIR|STRS|EVTR|ELEV|LIFT|FLOOR.?(FIN|OPEN)|TILE|PAVING|SCREW|GASKET|SEALANT|FASTEN|DETAIL|VIEWPORT/, pen = /\d\.\d\d\W?_[A-Z]$/;   // pen = layers named after a pen width: shop drawings of the façade
+    const u = L2G.unitOf(flat), byL = new Map(), skip = /(^|[^A-Z])C[-_ ]?LINE|REFLECT|\bRCP\b|SOFFIT|COVE|CENT(?:ER|RE)|CL(?:E|G)?I?NG|CHANNEL|BEAM|CHILL|GRID|AXIS|SKIN|SCREEN|FUR\b|FURNITURE|PIPE|WATER|CHW|DRAIN|FIRE|SPRN|SPRINK|FURN|FIXT|EQUIP|KITCHEN|DUCT|HVAC|ELEC|LIGHT|CEIL|DIM|TEXT|ANNO|HATCH|PATT|TREE|PLANT|LAND|GRID|TTB|TITLE|FF-|CDR|SOIL|VENT|SUPPORT|CABLE|TRAY|DOOR|STAIR|STRS|EVTR|ELEV|LIFT|FLOOR.?(FIN|OPEN)|TILE|PAVING|SCREW|GASKET|SEALANT|FASTEN|DETAIL|VIEWPORT/, pen = /\d\.\d\d\W?_[A-Z]$/;   // pen = layers named after a pen width: shop drawings of the façade
     for (let i = 0, k = 0; i < flat.segL.length; i++, k += 4) {
       const x1 = flat.seg[k], y1 = flat.seg[k + 1]; if (x1 < crop[0] || x1 > crop[2] || y1 < crop[1] || y1 > crop[3]) continue;
       const L = flat.segL[i], dx = (flat.seg[k + 2] - x1) * u, dz = (flat.seg[k + 3] - y1) * u, len = Math.hypot(dx, dz); if (len < 0.45) continue;
@@ -371,8 +373,8 @@
     segs.forEach((a, i) => {
       const cand = new Set();
       a.cells.forEach((h) => (grid.get(h) || []).forEach((j) => j !== i && cand.add(j)));
-      // neighbours one cell away along the normal (thick ducts)
-      if (tmax > cell * 0.5) { const nx = -a.uz * cell, nz = a.ux * cell; [[nx, nz], [-nx, -nz]].forEach(([ox, oz]) => { for (let k = 0; k <= 2; k++) { const t = k / 2, h = key(Math.floor((a.ax + a.dx * t + ox) / cell), Math.floor((a.az + a.dz * t + oz) / cell)); (grid.get(h) || []).forEach((j) => j !== i && cand.add(j)); } }); }
+      // the partner may lie in the next cell: look sideways along the whole line, as far as the largest distance
+      { const nx = -a.uz * tmax, nz = a.ux * tmax, n = Math.ceil(a.len / (cell * 0.5)) + 1, seen = new Set(a.cells); for (let k = 0; k <= n; k++) for (const f of [1, -1, 0.5, -0.5]) { if (Math.abs(f) < 1 && tmax <= cell) continue; const t = k / n, h = key(Math.floor((a.ax + a.dx * t + nx * f) / cell), Math.floor((a.az + a.dz * t + nz * f) / cell)); if (seen.has(h)) continue; seen.add(h); (grid.get(h) || []).forEach((j) => j !== i && cand.add(j)); } }
       let best = null, sides = [0, 0];
       cand.forEach((j) => {
         const b = segs[j], cr = a.ux * b.uz - a.uz * b.ux; if (Math.abs(cr) > sinTol) return;
@@ -472,7 +474,7 @@
   L2G.smacna = (mm) => L2G.SMACNA.find((r) => mm <= r.max) || L2G.SMACNA[L2G.SMACNA.length - 1];
 
   /* ---------- 4. build the 3D floor ---------- */
-  L2G.DEFAULTS = { ceiling: 2.8, ductBottom: 3.05, slabAbove: 4.2, slab: 0.25, coreWall: 0.2, wallMin: 0.09, wallMax: 0.45, ductMin: 0.12, ductMax: 2.6, airSpeed: 2.5 };
+  L2G.DEFAULTS = { ceiling: 2.8, ductBottom: 3.05, slabAbove: 4.2, slab: 0.25, coreWall: 0.2, wallMin: 0.09, wallMax: 0.45, ductMin: 0.12, ductMax: 2.6, airSpeed: 2.5, socket: 0.45, switch: 1.2, callPoint: 1.1, exit: 2.3, door: 2.1 };   // socket, switch, call point: centre above the finished floor (SBC 801 907.4.2.2: call points 1.00 to 1.20 m; SBC 201 1010.1.1: doors at least 2.00 m clear)
   L2G.build = function (THREE, flat, cfg) {
     const H = Object.assign({}, L2G.DEFAULTS, cfg.heights || {}), u = cfg.unit || L2G.unitOf(flat), crop = cfg.crop || L2G.autoCrop(flat);
     const roles = cfg.roles || {}, roleOf = (L) => roles[flat.layers[L]] || 'ignore';
@@ -490,7 +492,7 @@
     }
     const near = (x, y, R, re) => { let b = null, bd = R / u; flat.txt.forEach((q) => { const d = Math.hypot(q.x - x, q.y - y); if (d < bd && re.test(q.t)) { bd = d; b = q; } }); return b; };
     const DEV = { socket: 1, switch: 1, data: 1, floor_box: 1, smoke: 1, call_point: 1 }, ELK = { transformer: 1, genset: 1, ups: 1, mv_board: 1, lv_board: 1, cap_bank: 1, vsd: 1, ctrl_panel: 1, db: 1 }, insBy = {}, KR = { socket: 'device', switch: 'device', data: 'device', floor_box: 'device', smoke: 'device', call_point: 'device', exit: 'light', light: 'light', return: 'diffuser_return', supply: 'diffuser_supply', linear: 'diffuser_supply', swirl: 'diffuser_supply' }, kindOf = flat.ins.map((r) => L2G.blockKind(r.n));
-    const effRole = (i) => { const r = flat.ins[i], ro = roleOf(r.L), k = kindOf[i]; if (ro === 'device') return ELK[k] ? 'equipment' : ro; if (!k || cfg.blocks === false) return ro; if (ro === 'light' && (DEV[k] || ELK[k])) return DEV[k] ? 'device' : 'equipment'; if (/^(light|sprinkler|room|tag|wall|glazing|column|solid|furniture|pipe|flex)/.test(ro)) return ro; if (ro === 'damper') return 'equipment'; if ((k === 'linear' || k === 'swirl') && ro === 'diffuser_return') return ro; return KR[k] || 'equipment'; };
+    const effRole = (i) => { const r = flat.ins[i], ro = roleOf(r.L), k = kindOf[i]; if (ro === 'device') return ELK[k] ? 'equipment' : ro; if (!k || cfg.blocks === false) return ro; if (ro === 'light' && (DEV[k] || ELK[k])) return DEV[k] ? 'device' : 'equipment'; if (/^(light|sprinkler|room|tag|wall|glazing|column|solid|door|furniture|pipe|flex)/.test(ro)) return ro; if (ro === 'damper') return 'equipment'; if ((k === 'linear' || k === 'swirl') && ro === 'diffuser_return') return ro; return KR[k] || 'equipment'; };
     flat.ins.forEach((r, i) => {
       const ro = effRole(i); if (ro === 'ignore' || !inC(r.x, r.y)) return;
       for (let p = r.p; p != null && p >= 0; p = flat.ins[p].p) { const q = effRole(p); if (q === ro || (q === 'equipment' && kindOf[p])) return; }   // nested inside a block that is already used
@@ -500,10 +502,10 @@
 
     // merged-mesh builder
     function Mesh(name, mat) {
-      const P = [], N = [], I = []; let v = 0;
+      const P = [], N = [], I = [], C = []; let v = 0;
       return {
-        name, mat, count: 0,
-        quad(a, b, c, d, n) { P.push(...a, ...b, ...c, ...d); for (let k = 0; k < 4; k++) N.push(...n); I.push(v, v + 1, v + 2, v, v + 2, v + 3); v += 4; },
+        name, mat, count: 0, shade: null,   // shade(x, y, z, nx, nz) → brightness of a point, from the light fittings
+        quad(a, b, c, d, n) { if (this.shade) [a, b, c, d].forEach((p) => { const s = this.shade(p[0], p[1], p[2], n[0], n[2]); C.push(s, s, s); }); P.push(...a, ...b, ...c, ...d); for (let k = 0; k < 4; k++) N.push(...n); I.push(v, v + 1, v + 2, v, v + 2, v + 3); v += 4; },
         // box along a plan segment: centreline (x0,z0)-(x1,z1), width w, from y0 to y1
         box(x0, z0, x1, z1, w, y0, y1) {
           const dx = x1 - x0, dz = z1 - z0, l = Math.hypot(dx, dz); if (l < 1e-4) return; this.count++;
@@ -517,7 +519,7 @@
         // flat polygon with holes → prism (points [x, z])
         prism(P0, holes, y0, y1) {
           const V = (a) => a.map((p) => new THREE.Vector2(p[0], -p[1])), A = V(P0), Hs = (holes || []).map(V); if (THREE.ShapeUtils.isClockWise(A)) A.reverse(); Hs.forEach((h) => { if (!THREE.ShapeUtils.isClockWise(h)) h.reverse(); });
-          const all = A.concat(...Hs), F = THREE.ShapeUtils.triangulateShape(A, Hs); F.forEach((f) => { [[f, y1, 1], [[f[0], f[2], f[1]], y0, -1]].forEach(([g, y, s]) => { g.forEach((i) => { P.push(all[i].x, y, -all[i].y); N.push(0, s, 0); I.push(v++); }); }); });
+          const all = A.concat(...Hs), F = THREE.ShapeUtils.triangulateShape(A, Hs); F.forEach((f) => { [[f, y1, 1], [[f[0], f[2], f[1]], y0, -1]].forEach(([g, y, s]) => { g.forEach((i) => { P.push(all[i].x, y, -all[i].y); N.push(0, s, 0); I.push(v++); if (this.shade) { const k = this.shade(all[i].x, y, -all[i].y, 0, 0); C.push(k, k, k); } }); }); });
           [A, ...Hs].forEach((L) => L.forEach((a, i) => { const b = L[(i + 1) % L.length], dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy); if (l < 1e-5) return; this.quad([a.x, y0, -a.y], [b.x, y0, -b.y], [b.x, y1, -b.y], [a.x, y1, -a.y], [dy / l, 0, dx / l]); })); this.count++;
         },
         // quad with its own normal
@@ -531,7 +533,7 @@
         },
         mesh() {
           if (!I.length) return null;
-          const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+          const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); if (C.length) g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
           g.setIndex(v > 65535 ? new THREE.Uint32BufferAttribute(I, 1) : new THREE.Uint16BufferAttribute(I, 1));
           const m = new THREE.Mesh(g, mat); m.name = name; return m;
         }
@@ -539,13 +541,15 @@
     }
     const M = (o) => new THREE.MeshStandardMaterial(Object.assign({ metalness: 0.1, roughness: 0.8 }, o));
     const mats = {
-      slab: M({ color: 0xa8957a, roughness: 0.85 }), wall: M({ color: 0xe4dfd3, roughness: 0.9 }), core: M({ color: 0x9d988e, roughness: 0.95 }),
-      glass: M({ color: 0x9fc6e8, metalness: 0.1, roughness: 0.1, transparent: true, opacity: 0.28, depthWrite: false }), column: M({ color: 0xb3ada2 }),
-      ceiling: M({ color: 0xf4f3ef, transparent: (cfg.ceilingOpacity || 0.18) < 1, opacity: cfg.ceilingOpacity || 0.18, depthWrite: (cfg.ceilingOpacity || 0.18) >= 0.6, side: THREE.DoubleSide }),
-      supply: M({ color: 0x8fb4d9, metalness: 0.6, roughness: 0.4, transparent: true, opacity: 0.62, side: THREE.DoubleSide }), return: M({ color: 0x9cc7a8, metalness: 0.55, roughness: 0.45, transparent: true, opacity: 0.62, side: THREE.DoubleSide }), fresh: M({ color: 0x8fd0d0, metalness: 0.55, roughness: 0.45, transparent: true, opacity: 0.62, side: THREE.DoubleSide }), exhaust: M({ color: 0xd2b98a, metalness: 0.55, roughness: 0.45, transparent: true, opacity: 0.62, side: THREE.DoubleSide }),
-      flange: M({ color: 0x6c7680, metalness: 0.8, roughness: 0.35 }), flex: M({ color: 0x8e979f, metalness: 0.7, roughness: 0.4, side: THREE.DoubleSide }), diffS: M({ color: 0xf4f6f8, metalness: 0.3, roughness: 0.4, side: THREE.DoubleSide }), diffR: M({ color: 0xd9dde0, metalness: 0.3, roughness: 0.5, side: THREE.DoubleSide }),
-      light: M({ color: 0xfff3d6, emissive: 0xffe7b0, emissiveIntensity: 1.0, roughness: 0.4 }), equip: M({ color: 0x8f98a1, metalness: 0.5, roughness: 0.5 }), fitting: M({ color: 0xf4f5f4, metalness: 0.2, roughness: 0.45 }), tray: M({ color: 0xc3c9ce, metalness: 0.75, roughness: 0.4 }), power: M({ color: 0x2c3036, roughness: 0.6 }), powerR: M({ color: 0xc9732c, roughness: 0.6 }), wood: M({ color: 0xb98e62, roughness: 0.6 }), fabric: M({ color: 0x4c5f73, roughness: 0.95 }), sofa: M({ color: 0x8a7f76, roughness: 0.95 }), steelF: M({ color: 0x9aa2a9, metalness: 0.7, roughness: 0.35 }), leaf: M({ color: 0x4f8a45, roughness: 0.9 }), pot: M({ color: 0xd8d3c8, roughness: 0.8 }), screen: M({ color: 0x15191d, roughness: 0.25 }), sprink: M({ color: 0xc0392b, metalness: 0.4, roughness: 0.5 })
+      slab: M({ color: 0x6f6a63, roughness: 0.9 }), floor: M({ color: 0x9a7448, roughness: 0.62, metalness: 0 }), joint: M({ color: 0x4a3826, roughness: 0.9 }), wall: M({ color: 0xd9b98a, roughness: 0.88, metalness: 0 }), core: M({ color: 0x77808a, roughness: 0.92, metalness: 0 }),
+      glass: M({ color: 0x2f93cf, metalness: 0.05, roughness: 0.15, transparent: true, opacity: 0.25, depthWrite: false }), column: M({ color: 0x5d6873, metalness: 0 }),
+      door: M({ color: 0x7a431c, roughness: 0.5, metalness: 0 }), frame: M({ color: 0x2b3138, metalness: 0.5, roughness: 0.4 }), doorGlass: M({ color: 0x169c9c, metalness: 0.1, roughness: 0.06, transparent: true, opacity: 0.42, depthWrite: false }), lift: M({ color: 0x8d99a6, metalness: 0.85, roughness: 0.28 }),
+      ceiling: M({ color: 0xe2d9c6, metalness: 0, roughness: 0.9, emissive: 0x5c5546, side: THREE.FrontSide }), tbar: M({ color: 0x8f959b, metalness: 0.3, roughness: 0.5 }),
+      supply: M({ color: 0x1f74c9, metalness: 0.35, roughness: 0.45, transparent: true, opacity: 0.8, side: THREE.DoubleSide }), return: M({ color: 0x1f9350, metalness: 0.35, roughness: 0.45, transparent: true, opacity: 0.8, side: THREE.DoubleSide }), fresh: M({ color: 0x0f9da5, metalness: 0.35, roughness: 0.45, transparent: true, opacity: 0.8, side: THREE.DoubleSide }), exhaust: M({ color: 0xc27a12, metalness: 0.35, roughness: 0.45, transparent: true, opacity: 0.8, side: THREE.DoubleSide }),
+      plenum: M({ color: 0x6f808f, metalness: 0.55, roughness: 0.45 }), flange: M({ color: 0x414a54, metalness: 0.7, roughness: 0.4 }), flex: M({ color: 0x6b7681, metalness: 0.6, roughness: 0.45, side: THREE.DoubleSide }), diffS: M({ color: 0xe6edf4, metalness: 0.2, roughness: 0.45, side: THREE.DoubleSide }), diffR: M({ color: 0xb4bfc9, metalness: 0.25, roughness: 0.5, side: THREE.DoubleSide }),
+      light: M({ color: 0xfff0c8, emissive: 0xffdf9a, emissiveIntensity: 1.0, roughness: 0.4 }), equip: M({ color: 0x56708a, metalness: 0.4, roughness: 0.5 }), fitting: M({ color: 0xd5dade, metalness: 0.3, roughness: 0.45 }), tray: M({ color: 0x98a3ad, metalness: 0.7, roughness: 0.4 }), power: M({ color: 0x1f2328, roughness: 0.6 }), powerR: M({ color: 0xd0631a, roughness: 0.6 }), wood: M({ color: 0xa0622c, roughness: 0.55, metalness: 0 }), fabric: M({ color: 0x23507f, roughness: 0.95, metalness: 0 }), sofa: M({ color: 0x8c3f34, roughness: 0.95, metalness: 0 }), steelF: M({ color: 0x87919b, metalness: 0.75, roughness: 0.32 }), leaf: M({ color: 0x2f7d2a, roughness: 0.9 }), pot: M({ color: 0xa65a34, roughness: 0.8 }), screen: M({ color: 0x0e1114, roughness: 0.2 }), sprink: M({ color: 0xc0281a, metalness: 0.4, roughness: 0.5 })
     };
+    mats.floor.userData.lit = 0xc99a62;   // colour of the fully lit floor
     const root = new THREE.Group(); root.name = cfg.title || 'Floor layout';
     const gShell = new THREE.Group(), gCeil = new THREE.Group(), gDuct = new THREE.Group();
     gShell.name = 'Floor, walls and glazing'; gCeil.name = 'Ceiling, lights and diffusers'; gDuct.name = 'Ducts and equipment';
@@ -558,14 +562,14 @@
     const W = pairs(wallSegs, H.wallMin, H.wallMax, 0.45, { noStacks: true, minOv: 0.4 }), wallLines = W.slice();
     const mWall = Mesh('Partitions', mats.wall), mCore = Mesh('Core and thick walls', mats.core), pts = [];
     const cut = cfg.cutWalls > 0 ? cfg.cutWalls : Infinity;
-    W.forEach((p) => { const thick = p.w >= H.coreWall; (thick ? mCore : mWall).box(p.x0, p.z0, p.x1, p.z1, p.w, 0, Math.min(cut, thick ? H.slabAbove : H.ceiling)); pts.push([p.x0, p.z0], [p.x1, p.z1]); });
+    const glassLines = [], lintels = []; W.forEach((p) => { p.thick = p.w >= H.coreWall; pts.push([p.x0, p.z0], [p.x1, p.z1]); });
     stats.walls = W.length;
     // glazing: pairs, else single long lines
     const gl = byRole.glazing || [], G2 = pairs(gl, 0.015, 0.35, 0.5, {}), used = new Set();
-    const mGlass = Mesh('Glazing', mats.glass);
-    G2.forEach((p) => { used.add(p.i); mGlass.box(p.x0, p.z0, p.x1, p.z1, Math.max(0.03, Math.min(p.w, 0.06)), 0, Math.min(cut, H.ceiling)); pts.push([p.x0, p.z0], [p.x1, p.z1]); });
-    if (!G2.length) gl.filter((s) => s.len > 0.8).forEach((s) => { mGlass.box(s.ax, s.az, s.bx, s.bz, 0.03, 0, Math.min(cut, H.ceiling)); pts.push([s.ax, s.az], [s.bx, s.bz]); });
-    stats.glazing = mGlass.count;
+    const mGlass = Mesh('Glazing', mats.glass), mRail = Mesh('Glazing rails', mats.frame);
+    G2.forEach((p) => { used.add(p.i); glassLines.push({ x0: p.x0, z0: p.z0, x1: p.x1, z1: p.z1, w: Math.max(0.03, Math.min(p.w, 0.06)) }); pts.push([p.x0, p.z0], [p.x1, p.z1]); });
+    if (!G2.length) gl.filter((s) => s.len > 0.8).forEach((s) => { glassLines.push({ x0: s.ax, z0: s.az, x1: s.bx, z1: s.bz, w: 0.03 }); pts.push([s.ax, s.az], [s.bx, s.bz]); });
+    stats.glazing = glassLines.length;
     // columns: closed loops become prisms (bounding box of each connected loop)
     const mCol = Mesh('Columns', mats.column), colBox = []; stats.columns = 0;
     (function () {
@@ -577,14 +581,15 @@
         while (st.length) { const c = st.pop(); loop.push(cs[c]); [keyP(cs[c].ax, cs[c].az), keyP(cs[c].bx, cs[c].bz)].forEach((k) => adj.get(k).forEach((j) => { if (!seen.has(j)) { seen.add(j); st.push(j); } })); }
         let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity; loop.forEach((q) => { x0 = Math.min(x0, q.ax, q.bx); x1 = Math.max(x1, q.ax, q.bx); z0 = Math.min(z0, q.az, q.bz); z1 = Math.max(z1, q.az, q.bz); });
         const w = x1 - x0, d = z1 - z0; if (loop.length < 3 || w < 0.15 || d < 0.15 || w > 2.5 || d > 2.5) return;
-        loop.forEach((q) => (q.col = true)); if (colBox.some((c) => Math.abs(c[0] - x0) < 0.1 && Math.abs(c[1] - x1) < 0.1 && Math.abs(c[2] - z0) < 0.1 && Math.abs(c[3] - z1) < 0.1)) return; colBox.push([x0, x1, z0, z1]); mCol.box(x0, (z0 + z1) / 2, x1, (z0 + z1) / 2, d, 0, Math.min(cut, H.slabAbove)); stats.columns++; pts.push([x0, z0], [x1, z1]);
+        loop.forEach((q) => (q.col = true)); if (colBox.some((c) => Math.abs(c[0] - x0) < 0.1 && Math.abs(c[1] - x1) < 0.1 && Math.abs(c[2] - z0) < 0.1 && Math.abs(c[3] - z1) < 0.1)) return; colBox.push([x0, x1, z0, z1]); stats.columns++; pts.push([x0, z0], [x1, z1]);
       });
     })();
-    { const rest = (byRole.column || []).filter((s) => !s.col), Wc = rest.length > 3 ? pairs(rest, 0.12, 0.85, 0.3, { noStacks: true, minOv: 0.25 }) : []; Wc.forEach((p) => { mCore.box(p.x0, p.z0, p.x1, p.z1, p.w, 0, Math.min(cut, H.slabAbove)); wallLines.push(p); pts.push([p.x0, p.z0], [p.x1, p.z1]); stats.walls++; }); }
+    { const rest = (byRole.column || []).filter((s) => !s.col), Wc = rest.length > 3 ? pairs(rest, 0.12, 0.85, 0.3, { noStacks: true, minOv: 0.25 }) : []; Wc.forEach((p) => { p.thick = true; wallLines.push(p); pts.push([p.x0, p.z0], [p.x1, p.z1]); stats.walls++; }); }
     // filled areas (solid grey on a scanned plan): exact shape, an outline inside another one is a hole
     const hull0 = stats.walls > 30 ? hull2(pts) : null;   // marks outside the walls of the drawing (sections, key plan) are not part of the floor
     const solids = nest(ringsOf('solid', 0.02)).filter((q) => { if (hull0 && !inPoly(hull0, q.p.reduce((s, p) => s + p[0], 0) / q.p.length, q.p.reduce((s, p) => s + p[1], 0) / q.p.length)) return false; let n = 0, c = 0, x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; q.p.forEach((p) => { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[1]); }); const st = Math.max(0.1, Math.sqrt(((x1 - x0) * (z1 - z0)) / 6000)); for (let x = x0 + st / 2; x < x1; x += st) for (let z = z0 + st / 2; z < z1; z += st) { if (!inPoly(q.p, x, z) || q.h.some((h) => inPoly(h, x, z))) continue; n++; if (colBox.some((k) => x > k[0] - 0.05 && x < k[1] + 0.05 && z > k[2] - 0.05 && z < k[3] + 0.05) || wallLines.some((p) => { const dx = p.x1 - p.x0, dz = p.z1 - p.z0, l = Math.hypot(dx, dz), a = ((x - p.x0) * dx + (z - p.z0) * dz) / l, b = Math.abs((x - p.x0) * dz - (z - p.z0) * dx) / l; return a > -p.w / 2 - 0.05 && a < l + p.w / 2 + 0.05 && b < p.w / 2 + 0.06; })) c++; } return n && c < 0.6 * n; });
-    stats.solid = solids.length; if (solids.length) { const mS = Mesh('Solid walls and columns', mats.core); solids.forEach((q) => { mS.prism(q.p, q.h, 0, Math.min(cut, H.slabAbove)); q.p.forEach((a, i) => { const b = q.p[(i + 1) % q.p.length]; pts.push(a); if (Math.hypot(b[0] - a[0], b[1] - a[1]) > 0.4) wallLines.push({ x0: a[0], z0: a[1], x1: b[0], z1: b[1], w: 0.02 }); }); q.h.forEach((h) => h.forEach((a, i) => { const b = h[(i + 1) % h.length]; if (Math.hypot(b[0] - a[0], b[1] - a[1]) > 0.4) wallLines.push({ x0: a[0], z0: a[1], x1: b[0], z1: b[1], w: 0.02 }); })); }); add(gShell, mS); }
+    stats.solid = solids.length; if (solids.length) { solids.forEach((q) => { q.p.forEach((a, i) => { const b = q.p[(i + 1) % q.p.length]; pts.push(a); if (Math.hypot(b[0] - a[0], b[1] - a[1]) > 0.4) wallLines.push({ x0: a[0], z0: a[1], x1: b[0], z1: b[1], w: 0.02, line: true }); }); q.h.forEach((h) => h.forEach((a, i) => { const b = h[(i + 1) % h.length]; if (Math.hypot(b[0] - a[0], b[1] - a[1]) > 0.4) wallLines.push({ x0: a[0], z0: a[1], x1: b[0], z1: b[1], w: 0.02, line: true }); })); }); }
+    const doors = findDoors(); doors.forEach(openWall); liftDoors(); stats.doors = doors.length;
     function ringsOf(role, minA, skip) { const out = []; (flat.ring || []).forEach(([L, s0, n]) => { if (roleOf(L) !== role || n < 3 || (skip && skip(s0))) return; const p = []; for (let i = 0; i < n; i++) p.push([X(flat.seg[(s0 + i) * 4]), Z(flat.seg[(s0 + i) * 4 + 1])]); if (!inC(flat.seg[s0 * 4], flat.seg[s0 * 4 + 1])) return; const q = p.filter((a, i) => { const b = p[(i + 1) % n]; return Math.hypot(a[0] - b[0], a[1] - b[1]) > 1e-4; }); if (q.length < 3) return; let a = 0; q.forEach((c, i) => { const d = q[(i + 1) % q.length]; a += c[0] * d[1] - d[0] * c[1]; }); a = Math.abs(a / 2); if (a >= minA) out.push({ p: q, a, s0, n }); }); return out.sort((a, b) => b.a - a.a); }
     function inPoly(P, x, z) { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < ((P[j][0] - P[i][0]) * (z - P[i][1])) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; }
     function nest(R) { const top = []; R.forEach((q) => { const o = R.filter((k) => k.a > q.a * 1.0001 && inPoly(k.p, q.p[0][0], q.p[0][1])); q.d = o.length; q.up = o[o.length - 1]; q.h = []; if (q.d % 2 === 0) top.push(q); else q.up.h.push(q.p); }); return top; }
@@ -594,22 +599,20 @@
     const edge = pairs(byRole.facade || [], 0.09, 0.45, 0.45, { noStacks: true, minOv: 0.4 }).concat((byRole.facade || []).filter((s) => s.len > 2.5).map((s) => ({ x0: s.ax, z0: s.az, x1: s.bx, z1: s.bz, w: 0.02 }))); edge.forEach((p) => pts.push([p.x0, p.z0], [p.x1, p.z1]));
     colBox.forEach((c) => edge.push({ x0: c[0], z0: (c[2] + c[3]) / 2, x1: c[1], z1: (c[2] + c[3]) / 2, w: c[3] - c[2] }));
     const plate = !bare && wallLines.length >= 12 ? outline(wallLines.concat(edge, G2, G2.length ? [] : gl.filter((s) => s.len > 0.8).map((s) => ({ x0: s.ax, z0: s.az, x1: s.bx, z1: s.bz, w: 0.1 })))) : null, shape = (plate ? plate.polys : [hull]).map((P) => new THREE.Shape(P.map((p) => new THREE.Vector2(p[0], -p[1]))));
+    const outside = (x, z) => plate && ![[0, 0], [1.2, 0], [-1.2, 0], [0, 1.2], [0, -1.2]].some(([a, b]) => plate.has(x + a, z + b));   // legends and details next to the plan
     // the outer edge of the floor: glass wherever no wall, column or glazing is drawn within reach (curtain walls are often drawn as thin details only)
     stats.facade = 0; if (plate && cfg.facade !== false && wallLines.length > 30) {
       const cell = 1, g = new Map(), put = (x0, z0, x1, z1) => { const n = Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 0.3); for (let i = 0; i <= n; i++) { const x = x0 + ((x1 - x0) * i) / Math.max(1, n), z = z0 + ((z1 - z0) * i) / Math.max(1, n), k = Math.floor(x / cell) + ',' + Math.floor(z / cell); (g.get(k) || g.set(k, []).get(k)).push([x, z]); } }; wallLines.forEach((p) => put(p.x0, p.z0, p.x1, p.z1)); G2.forEach((p) => put(p.x0, p.z0, p.x1, p.z1)); colBox.forEach((c) => put(c[0], (c[2] + c[3]) / 2, c[1], (c[2] + c[3]) / 2)); if (!G2.length) gl.filter((s) => s.len > 0.8).forEach((s) => put(s.ax, s.az, s.bx, s.bz));
       const busy = (x, z) => { const i = Math.floor(x / cell), j = Math.floor(z / cell); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if ((g.get((i + a) + ',' + (j + b)) || []).some((q) => Math.hypot(q[0] - x, q[1] - z) < 0.75)) return true; return false; };
       plate.polys.forEach((P) => P.forEach((a, i) => { const b = P[(i + 1) % P.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / 0.25)); let s = -1; for (let k = 0; k <= n; k++) { const t0 = (k + 0.5) / n, free = k < n && !busy(a[0] + (b[0] - a[0]) * t0, a[1] + (b[1] - a[1]) * t0); if (free && s < 0) s = k; if (!free && s >= 0) { const f0 = Math.max(0, s - 3) / n, f1 = Math.min(n, k + 3) / n; if (((k - s) * l) / n > 0.5) { mGlass.box(a[0] + (b[0] - a[0]) * f0, a[1] + (b[1] - a[1]) * f0, a[0] + (b[0] - a[0]) * f1, a[1] + (b[1] - a[1]) * f1, 0.04, 0, Math.min(cut, H.ceiling)); stats.facade += (f1 - f0) * l; } s = -1; } } })); stats.facade = Math.round(stats.facade);
     }
-    const slabG = new THREE.ExtrudeGeometry(shape, { depth: H.slab, bevelEnabled: false }); slabG.rotateX(-Math.PI / 2); slabG.translate(0, -H.slab, 0);
+    const slabG = new THREE.ExtrudeGeometry(shape, { depth: H.slab, bevelEnabled: false }); slabG.rotateX(-Math.PI / 2); slabG.translate(0, -H.slab - 0.02, 0);
     const slab = new THREE.Mesh(slabG, mats.slab); slab.name = 'Floor slab'; gShell.add(slab);
-    const ceilG = new THREE.ShapeGeometry(shape); ceilG.rotateX(-Math.PI / 2); ceilG.translate(0, H.ceiling, 0);
-    const ceil = new THREE.Mesh(ceilG, mats.ceiling); ceil.name = 'Suspended ceiling'; ceil.userData.ceiling = true; const ceilPart = new THREE.Group(); ceilPart.name = 'Suspended ceiling and grid'; gCeil.add(ceilPart); ceilPart.add(ceil);
+    const ceilPart = new THREE.Group(); ceilPart.name = 'Suspended ceiling and grid'; gCeil.add(ceilPart); let plant = null, light = null, gridLines = null;
     // the scanned plan printed on the floor: cfg.floorPic = { tex, box: [x0, y0, x1, y1] in metres of the drawing }
-    if (cfg.floorPic) { const g = new THREE.ShapeGeometry(shape), p = g.attributes.position, uv = g.attributes.uv, B = cfg.floorPic.box; for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) + cx * u - B[0]) / (B[2] - B[0]), (p.getY(i) + cy * u - B[1]) / (B[3] - B[1])); g.rotateX(-Math.PI / 2); g.translate(0, 0.006, 0); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: cfg.floorPic.tex, roughness: 0.75, metalness: 0 })); m.name = 'Plan printed on the floor'; gShell.add(m); }
-    add(gShell, mWall); add(gShell, mCore); add(gShell, mGlass); add(gShell, mCol);
     // 600 mm floor tiles and ceiling grid, clipped to the floor plate
     if (cfg.grids !== false) {
-      const mT = Mesh('Floor tile joints', M({ color: 0x6f6252, roughness: 0.9 })), mG = Mesh('Ceiling grid (T-bar)', M({ color: 0xd9d9d6, metalness: 0.3, roughness: 0.5 }));
+      const mT = Mesh('Floor tile joints', mats.joint);
       let xa = Infinity, xb = -Infinity, za = Infinity, zb = -Infinity; hull.forEach((p) => { xa = Math.min(xa, p[0]); xb = Math.max(xb, p[0]); za = Math.min(za, p[1]); zb = Math.max(zb, p[1]); });
       // clip a line to the convex floor plate (Cyrus–Beck)
       const clip = (ax, az, bx, bz) => { let t0 = 0, t1 = 1; const dx = bx - ax, dz = bz - az; for (let i = 0; i < hull.length; i++) { const p = hull[i], q = hull[(i + 1) % hull.length], nx = q[1] - p[1], nz = p[0] - q[0], den = (nx * dx + nz * dz) * orientS, num = (nx * (ax - p[0]) + nz * (az - p[1])) * orientS; if (Math.abs(den) < 1e-12) { if (num > 0) return null; continue; } const t = -num / den; if (den < 0) t0 = Math.max(t0, t); else t1 = Math.min(t1, t); if (t0 >= t1) return null; } return [ax + dx * t0, az + dz * t0, ax + dx * t1, az + dz * t1]; };
@@ -617,8 +620,8 @@
       const inside = (L, fn) => { if (!plate) return fn(L); const l = Math.hypot(L[2] - L[0], L[3] - L[1]), n = Math.max(1, Math.ceil(l / 0.5)), at = (i) => [L[0] + ((L[2] - L[0]) * i) / n, L[1] + ((L[3] - L[1]) * i) / n]; let s = -1; for (let i = 0; i <= n; i++) { const ok = i < n && plate.has(...at(i + 0.5)); if (ok && s < 0) s = i; if (!ok && s >= 0) { fn([...at(s), ...at(i)]); s = -1; } } };
       const lines = (step, fn) => { for (let x = Math.ceil(xa / step) * step; x <= xb; x += step) fn(x, za - 1, x, zb + 1); for (let z = Math.ceil(za / step) * step; z <= zb; z += step) fn(xa - 1, z, xb + 1, z); };
       lines(0.6, (a, b, c, d) => { const L = clip(a, b, c, d); if (L) inside(L, (q) => mT.box(q[0], q[1], q[2], q[3], 0.012, 0.001, 0.004)); });
-      lines(0.6, (a, b, c, d) => { const L = clip(a, b, c, d); if (L) inside(L, (q) => mG.box(q[0], q[1], q[2], q[3], 0.024, H.ceiling - 0.03, H.ceiling - 0.002)); });
-      add(gShell, mT); add(ceilPart, mG);
+      gridLines = (fn) => lines(0.6, (a, b, c, d) => { const L = clip(a, b, c, d); if (L) inside(L, fn); });
+      if (!cfg.floorPic) add(gShell, mT);
     }
 
     // ducts
@@ -626,7 +629,7 @@
     const level = (m) => { if (!m) return null; let v = +m[2]; if (m[1] === '-' || v === 0) { v = v > 20 ? v / 1000 : v; return v < 2.5 ? H.slabAbove - Math.max(0.05, v) : null; } if (v > 1000) v /= 1000; return v > 1.5 && v < 8 ? v : null; };
     const tags = [];
     (txtBy.tag || []).concat(cfg.allTextTags === false ? [] : Object.keys(txtBy).filter((r) => r !== 'tag').flatMap((r) => txtBy[r])).forEach((t) => {
-      if (/\bA\.?T\.?G\b|\bTG\b|\bSAT\b|ATTEN|LXWXH|FLEX|CHW|CHS|CDR|CWS|\bSL-|FDR/i.test(t.t)) return;   // transfer grilles, silencers, pipes and schedules are not duct sizes
+      if (/\bA\.?T\.?G\b|\bTG\b|\bSAT\b|ATTEN|LXWXH|FLEX|CHW|CHS|CDR|CWS|\bSL-|\bRL-|FDR|TRUNK|JUNCTION|PULL.?BOX|\bBOX\b|\bTCD\b|\b[SER]R\b|\b[SRE]\.?A\.?G\b|\b[SR]\.?C\.?D\b|GRILL|LOUV|DIFFUS|REGISTER|\bTYPE\b|\bLED\b|LUMEN|OPENING|SLEEVE|TRAY|LADDER/i.test(t.t)) return;   // transfer grilles, silencers, pipes and schedules are not duct sizes
       const K = flat.tagK || 1, m = TAG.exec(t.t), dm = m ? null : /(?:Ø|∅|DIA\.?|%%C|\bD\s*=)\s*(\d{1,4})|(\d{2,4})\s*(?:Ø|∅|DIA\b|MM\s*DIA)/i.exec(t.t); if (!m && !dm) return;
       if (dm) { const D = +(dm[1] || dm[2]) * K; if (D >= 80 && D <= 1600) tags.push({ x: X(t.x), z: Z(t.y), a: D, b: D, round: true, q: null, bod: null, t: t.t, sys: sysOf(t.t) }); return; }
       if (m[1] * K < 80 || m[2] * K < 80 || m[1] * K > 4000 || m[2] * K > 4000) return;
@@ -647,13 +650,20 @@
       mix.forEach((p) => { if (!p.sys) { let b = 0.5; DR.forEach((q) => drawn[q].forEach((z) => { const d = end(p, z); if (d < b) { b = d; p.sys = L2G.ROLES[q].sys; } })); } (p.sys ? drawn[of[p.sys]] : drawn.duct_exhaust).push(p); });
       DR.forEach((q) => { drawn[q] = drawn[q].filter((p) => p.w <= 2 * Math.hypot(p.x1 - p.x0, p.z1 - p.z0) || p.w < 0.5); });
     }
+    // which size text belongs to which duct: the first number is the width seen on the plan; a duct standing on edge (second number = width) only when no flat duct uses that text
+    const tagOf = new Map(), usedTag = new Set(), tagFor = (p) => tagOf.get(p) || null;
+    [0, 1].forEach((pass) => DR.forEach((role) => drawn[role].forEach((p) => {
+      if (tagOf.has(p)) return; const sys = L2G.ROLES[role].sys, wmm = p.w * 1000, mx = (p.x0 + p.x1) / 2, mz = (p.z0 + p.z1) / 2; let b = null, bd = 6;
+      tags.forEach((g) => { if ((g.own && g.own !== sys) || (pass && usedTag.has(g))) return; let e = Math.abs((pass ? g.b : g.a) - wmm); if (!pass && Math.abs(wmm - g.a - 50) < 9) e = 24;   // drawn with 25 mm insulation on both sides
+        if (e > (pass ? Math.max(12, 0.03 * wmm) : Math.max(26, 0.06 * wmm)) || (pass && (g.a > 2.2 * g.b || away(g, p) > p.w / 2 + 0.35))) return; const d = away(g, p) + 0.1 * Math.hypot(g.x - mx, g.z - mz) + e / 40; if (d < bd) { bd = d; b = g; } });
+      if (b) { usedTag.add(b); tagOf.set(p, Object.assign({}, b, { h: pass ? b.a : b.b, edge: !!pass })); }
+    })));
     DR.forEach((role) => {
       const sys = L2G.ROLES[role].sys, P = drawn[role]; if (!P.length) return;
       const mb = dMesh[sys] = Mesh(sys[0].toUpperCase() + sys.slice(1) + ' air ducts', mats[sys]);
       P.forEach((p) => {
         const wmm = p.w * 1000, mx = (p.x0 + p.x1) / 2, mz = (p.z0 + p.z1) / 2;
-        let tg = null, bd = 6; const L2 = (p.x1 - p.x0) ** 2 + (p.z1 - p.z0) ** 2 || 1;
-        tags.forEach((t) => { if (t.own && t.own !== sys) return; const s = Math.max(0, Math.min(1, ((t.x - p.x0) * (p.x1 - p.x0) + (t.z - p.z0) * (p.z1 - p.z0)) / L2)), d = Math.hypot(t.x - p.x0 - (p.x1 - p.x0) * s, t.z - p.z0 - (p.z1 - p.z0) * s) + 0.1 * Math.hypot(t.x - mx, t.z - mz); if (d > bd) return; const okA = Math.abs(t.a - wmm) <= Math.max(60, 0.15 * wmm), okB = Math.abs(t.b - wmm) <= Math.max(60, 0.15 * wmm); if (okA || okB) { bd = d; tg = Object.assign({}, t, { h: okA ? t.b : t.a }); } });
+        const tg = tagFor(p);
         const hmm = tg ? tg.h : Math.max(150, Math.min(600, Math.round(wmm * 0.5 / 50) * 50)), h = hmm / 1000;
         if (tg) stats.ductTagged++;
         const y0 = tg && tg.bod ? tg.bod : H.ductBottom, y1 = y0 + h, cls = L2G.smacna(Math.max(wmm, hmm));
@@ -665,8 +675,8 @@
     { // a duct without its own tag keeps the height and level of the duct it continues
       const E = runs.map((q) => [[q.x0, q.z0], [q.x1, q.z1]]), touch = (a, b) => { const R = 0.6 * Math.max(runs[a].w, runs[b].w) + 0.5; return E[a].some((p) => away({ x: p[0], z: p[1] }, runs[b]) < R) || E[b].some((p) => away({ x: p[0], z: p[1] }, runs[a]) < R); };
       const nb = runs.map(() => []); for (let a = 0; a < runs.length; a++) for (let b = a + 1; b < runs.length; b++) if (runs[a].sys === runs[b].sys && touch(a, b)) { nb[a].push(b); nb[b].push(a); }
-      const lev = runs.map((q) => (q.tag && q.tag.bod ? q.y0 : null)), hh = runs.map((q) => (q.tag ? q.h : null)); for (let n = 0; n < 40; n++) { let ch = false; runs.forEach((q, i) => { if (lev[i] == null) { const j = nb[i].filter((k) => lev[k] != null).sort((a, b) => runs[b].w - runs[a].w)[0]; if (j != null) { lev[i] = lev[j]; ch = true; } } if (hh[i] == null) { const j = nb[i].filter((k) => hh[k] != null).sort((a, b) => Math.abs(runs[a].w - q.w) - Math.abs(runs[b].w - q.w))[0]; if (j != null) { hh[i] = Math.min(hh[j], Math.max(0.15, q.w * 1.3)); ch = true; } } }); if (!ch) break; }
-      runs.forEach((q, i) => { if (hh[i] != null) q.h = hh[i]; if (lev[i] != null) { q.y0 = Math.max(H.ceiling + 0.06, Math.min(lev[i], H.slabAbove - 0.05 - q.h)); q.lev = true; } q.y1 = q.y0 + q.h; q.y = (q.y0 + q.y1) / 2; });
+      const lev = runs.map((q) => (q.tag && q.tag.bod ? q.y0 : null)), hh = runs.map((q) => (q.tag ? q.h : null)); for (let n = 0; n < 40; n++) { let ch = false; runs.forEach((q, i) => { if (lev[i] == null) { const j = nb[i].filter((k) => lev[k] != null).sort((a, b) => runs[b].w - runs[a].w)[0]; if (j != null) { lev[i] = lev[j]; ch = true; } } if (hh[i] == null) { const j = nb[i].filter((k) => hh[k] != null).sort((a, b) => Math.abs(runs[a].w - q.w) - Math.abs(runs[b].w - q.w))[0]; if (j != null) { hh[i] = Math.min(hh[j], Math.max(0.1, Math.round(q.w * 20) / 20)); ch = true; } } }); if (!ch) break; }
+      runs.forEach((q, i) => { if (hh[i] != null) q.h = hh[i]; if (lev[i] != null) { q.y0 = Math.max(H.ceiling + 0.06, Math.min(lev[i], H.slabAbove - 0.05 - q.h)); q.lev = true; } else q.y0 = Math.max(H.ceiling + 0.06, Math.min(q.y0, H.slabAbove - 0.05 - q.h)); q.y1 = q.y0 + q.h; q.y = (q.y0 + q.y1) / 2; });
     }
     // different systems that cross at the same level (no BOD in the tags): the later one passes above
     ['duct_return', 'duct_fresh', 'duct_exhaust'].forEach((role) => {
@@ -678,7 +688,8 @@
     stats.bod = runs.filter((r) => r.lev).length;
     orient(runs);
     const branchPaths0 = []; const eq = equipmentList();
-    ductwork(runs);
+    const ahuSize = (o) => { const W = o.sized ? Math.max(0.6, Math.min(o.w, o.d)) : 1.4; return { W, Hc: Math.max(0.6, Math.min(1.8, 0.85 * W, (H.slabAbove - 1.05) / 1.13)) }; };   // the unit and the duct above it must fit under the slab
+    plant = plantRooms(); ductwork(runs);
     const pipes = pipework();
     Object.values(dMesh).forEach((mb) => add(gDuct, mb));
     add(gDuct, flanges); const flexMesh = Mesh('Flexible ducts to the diffusers', mats.flex), branchPaths = [];
@@ -689,20 +700,20 @@
     // blocks: diffusers, lights, equipment, sprinklers
     const bb = (r, def, max) => { let w = (r.x1 - r.x0) * u, d = (r.y1 - r.y0) * u; if (!(w > 0.05) || w > max) w = def; if (!(d > 0.05) || d > max) d = def; return [w, d]; };
     const mDS = Mesh('Supply diffusers', mats.diffS), mDR = Mesh('Return grilles', mats.diffR), mLt = Mesh('Light fittings', mats.light), mEq = Mesh('HVAC equipment', mats.equip), mSp = Mesh('Sprinklers', mats.sprink);
-    const diffs = [], owned = new Set();
-    [['diffuser_supply', mDS, 'S'], ['diffuser_return', mDR, 'R']].forEach(([ro, mb, k]) => (insBy[ro] || []).forEach((r) => { if (!r.kind && (!(r.lw > 0) || Math.max(r.lw, r.lh) * u < 0.28 || Math.min(r.lw, r.lh) * u < 0.14 || Math.max(r.lw, r.lh) > 1.6 * Math.min(r.lw, r.lh))) return; for (let q = r.s0; q < r.s1; q++) owned.add(q); const d = place(r, 0.6, 3.5); terminal(mb, Object.assign(d, { k, kind: k === 'R' ? (d.w / d.d > 3.5 || d.d / d.w > 3.5 ? 'linear' : 'return') : r.kind === 'swirl' ? 'swirl' : r.kind === 'linear' || d.w / d.d > 3.5 || d.d / d.w > 3.5 ? 'linear' : /ROUND|CIRC/i.test(r.n) ? 'round' : 'square' })); diffs.push(d); }));
+    const mPl = Mesh('Plenum boxes', mats.plenum), diffs = [], owned = new Set();
+    [['diffuser_supply', mDS, 'S'], ['diffuser_return', mDR, 'R']].forEach(([ro, mb, k]) => (insBy[ro] || []).forEach((r) => { if (!r.kind && (!(r.lw > 0) || Math.max(r.lw, r.lh) * u < 0.28 || Math.min(r.lw, r.lh) * u < 0.14 || Math.max(r.lw, r.lh) > 1.6 * Math.min(r.lw, r.lh))) return; for (let q = r.s0; q < r.s1; q++) owned.add(q); const d = place(r, 0.6, 3.5); if (outside(d.x, d.z)) return; terminal(mb, Object.assign(d, { k, kind: k === 'R' ? (d.w / d.d > 3.5 || d.d / d.w > 3.5 ? 'linear' : 'return') : r.kind === 'swirl' ? 'swirl' : r.kind === 'linear' || d.w / d.d > 3.5 || d.d / d.w > 3.5 ? 'linear' : /ROUND|CIRC/i.test(r.n) ? 'round' : 'square' })); diffs.push(d); }));
     lineTerminals(); flexDrawn(); connectTerminals(); add(gDuct, flexMesh);
     stats.diffusers = diffs.length;
-    const mFr = Mesh('Light fitting bodies', mats.fitting), gLt = new THREE.Group(); gLt.name = 'Exit signs and special lights'; gCeil.add(gLt); stats.lightKinds = {};
-    const outside = (x, z) => plate && ![[0, 0], [1.2, 0], [-1.2, 0], [0, 1.2], [0, -1.2]].some(([a, b]) => plate.has(x + a, z + b));   // legends and details next to the plan
+    const lamps = [], mFr = Mesh('Light fitting bodies', mats.fitting), gLt = new THREE.Group(); gLt.name = 'Exit signs and special lights'; gCeil.add(gLt); stats.lightKinds = {};
     (insBy.light || []).filter((r) => !outside(X(r.x), Z(r.y))).forEach((r) => lightFitting(place(r, /60|PANEL|RECESS|TROFFER/i.test(r.n) ? 0.6 : /EXIT/i.test(r.n) ? 0.35 : 0.15, 3)));
     byRole.light_linear = (byRole.light_linear || []).filter((s) => !outside((s.ax + s.bx) / 2, (s.az + s.bz) / 2));
-    (byRole.light_linear || []).filter((s) => s.len > 0.3).forEach((s) => mLt.box(s.ax, s.az, s.bx, s.bz, 0.06, H.ceiling - 0.05, H.ceiling - 0.005));
+    (byRole.light_linear || []).filter((s) => s.len > 0.3).forEach((s) => { mLt.box(s.ax, s.az, s.bx, s.bz, 0.06, H.ceiling - 0.05, H.ceiling - 0.012); lamps.push({ x: (s.ax + s.bx) / 2, z: (s.az + s.bz) / 2, c: s.ux, s: s.uz, long: s.len, kd: 'batten', area: 0.06 * s.len, y: H.ceiling - 0.05 }); });
     stats.lights = Object.values(stats.lightKinds).reduce((a, n) => a + n, 0) + (byRole.light_linear || []).filter((s) => s.len > 0.3).length;
+    light = lightField(); finishShell();
     const gEq = new THREE.Group(); gEq.name = 'Equipment (real parts)'; gDuct.add(gEq); const eqTracks = [], eqParts = []; const trays = cableTrays(); placeEquipment(); placeDevices(); placeFurniture();
     stats.equipment = eq.length; stats.parts = eqParts.length;
     (insBy.sprinkler || []).forEach((r) => { const x = X(r.x), z = Z(r.y); mSp.box(x - 0.025, z, x + 0.025, z, 0.05, H.ceiling - 0.06, H.ceiling + 0.15); });
-    add(gCeil, mDS); add(gCeil, mDR); add(gCeil, mFr); add(gCeil, mLt); add(gDuct, mEq); add(gCeil, mSp);
+    add(gCeil, mDS); add(gCeil, mDR); add(gCeil, mPl); add(gCeil, mFr); add(gCeil, mLt); add(gDuct, mEq); add(gCeil, mSp);
     // lighting circuits: the drawn circuit lines become cables lying just above the ceiling, linking the fittings
     const cab = [];
     [['cable', M({ color: 0xf0a020, roughness: 0.6 }), 'Lighting cables'], ['cable_emergency', M({ color: 0xd63a3a, roughness: 0.6 }), 'Emergency lighting cables']].forEach(([ro, mt, nm], k) => {
@@ -791,6 +802,102 @@
     return { eqParts, root, clips, labels, stats, warn, runs, legend, groups: { shell: gShell, ceiling: gCeil, ducts: gDuct, flows, ceil: ceilPart, equipment: gEq, boards: gPow, devices: gDev }, box, crop, heights: H };
 
     /* ---------- helpers of build (hoisted) ---------- */
+    /* doors: a swing arc on a door, wall or glazing layer gives the hinge, the width and the side it opens to */
+    function findDoors() {
+      const out = [], S = (byRole.door || []).concat(byRole.wall || [], byRole.glazing || []), add1 = (c) => {
+        let turn = 0, len = 0; for (let i = 0; i < c.length; i++) { len += c[i].len; if (i) { const p = c[i - 1], q = c[i]; turn += Math.atan2(p.ux * q.uz - p.uz * q.ux, p.ux * q.ux + p.uz * q.uz); } }
+        const n = c.length, ang = (Math.abs(turn) * n) / (n - 1), R = len / ang; if (!(R > 0.5 && R < 1.4) || ang < 1 || ang > 1.85) return;
+        const a = [c[0].ax, c[0].az], m = [c[n >> 1].ax, c[n >> 1].az], b = [c[n - 1].bx, c[n - 1].bz], D = 2 * (a[0] * (m[1] - b[1]) + m[0] * (b[1] - a[1]) + b[0] * (a[1] - m[1])); if (Math.abs(D) < 1e-6) return;
+        const s = (p) => p[0] * p[0] + p[1] * p[1], h = [(s(a) * (m[1] - b[1]) + s(m) * (b[1] - a[1]) + s(b) * (a[1] - m[1])) / D, (s(a) * (b[0] - m[0]) + s(m) * (a[0] - b[0]) + s(b) * (m[0] - a[0])) / D];
+        // the closed leaf lies in the line of a wall or a glass partition; the other end of the arc is the open leaf
+        const fit = (e) => { const ux = (e[0] - h[0]) / R, uz = (e[1] - h[1]) / R; let best = null; [[wallLines, 0], [glassLines, 1]].forEach(([Q, g]) => Q.forEach((p) => { if (p.line) return; const l = Math.hypot(p.x1 - p.x0, p.z1 - p.z0) || 1, vx = (p.x1 - p.x0) / l, vz = (p.z1 - p.z0) / l; if (Math.abs(ux * vz - uz * vx) > 0.12) return; const off = (p.x0 - h[0]) * -uz + (p.z0 - h[1]) * ux; if (Math.abs(off) > p.w / 2 + 0.16) return; const s0 = (p.x0 - h[0]) * ux + (p.z0 - h[1]) * uz, s1 = (p.x1 - h[0]) * ux + (p.z1 - h[1]) * uz, lo = Math.min(s0, s1), hi = Math.max(s0, s1), gap = Math.max(lo - R, -hi, 0); if (gap > 0.7) return; const v = gap + Math.abs(off) + (g ? 0.05 : 0); if (!best || v < best.v) best = { v, off, w: p.w, glass: !!g, thick: p.thick }; })); return best; };
+        const fa = fit(a), fb = fit(b); if (!fa && !fb) return; const useA = !fb || (fa && fa.v <= fb.v), e = useA ? a : b, o = useA ? b : a, f = useA ? fa : fb, ux = (e[0] - h[0]) / R, uz = (e[1] - h[1]) / R, nx = -uz, nz = ux;
+        if (out.some((d) => Math.hypot(d.hx - h[0], d.hz - h[1]) < 0.35 && d.ux * ux + d.uz * uz > 0.5) || !inC(h[0] / u + cx, cy - h[1] / u)) return;
+        out.push({ hx: h[0], hz: h[1], R, ux, uz, nx, nz, off: f.off, w: f.glass ? 0.06 : Math.max(0.08, Math.min(0.45, f.w)), glass: f.glass, thick: f.thick, side: Math.sign((o[0] - h[0]) * nx + (o[1] - h[1]) * nz) || 1 }); };
+      let c = []; S.forEach((s) => { const p = c[c.length - 1]; if (p && s.i === p.i + 1 && s.L === p.L && Math.hypot(s.ax - p.bx, s.az - p.bz) < 2e-3) { const t = Math.atan2(p.ux * s.uz - p.uz * s.ux, p.ux * s.ux + p.uz * s.uz); if (Math.abs(t) > 0.015 && Math.abs(t) < 0.5 && s.len < 0.45 && (c.length < 2 || Math.sign(t) === c.t)) { c.t = Math.sign(t); c.push(s); return; } } if (c.length >= 4) add1(c); c = s.len < 0.45 ? [s] : []; }); if (c.length >= 4) add1(c);
+      return out;
+    }
+    // the wall or glass is opened where the door stands, and closed again above it
+    function openWall(d) {
+      const X0 = d.hx + d.nx * d.off, Z0 = d.hz + d.nz * d.off; d.x = X0; d.z = Z0;
+      [wallLines, glassLines].forEach((Q) => { for (let i = Q.length - 1; i >= 0; i--) { const p = Q[i]; if (p.line) continue; const l = Math.hypot(p.x1 - p.x0, p.z1 - p.z0) || 1, vx = (p.x1 - p.x0) / l, vz = (p.z1 - p.z0) / l, dot = vx * d.ux + vz * d.uz; if (Math.abs(dot) < 0.99 || Math.abs((X0 - p.x0) * -vz + (Z0 - p.z0) * vx) > p.w / 2 + 0.06) continue; const a = (X0 - p.x0) * vx + (Z0 - p.z0) * vz, b = a + d.R * Math.sign(dot), lo = Math.min(a, b), hi = Math.max(a, b); if (hi < 0.02 || lo > l - 0.02) continue; const part = (s, e) => Object.assign({}, p, { x0: p.x0 + vx * s, z0: p.z0 + vz * s, x1: p.x0 + vx * e, z1: p.z0 + vz * e }), N = []; if (lo > 0.03) N.push(part(0, lo)); if (hi < l - 0.03) N.push(part(hi, l)); Q.splice(i, 1, ...N); } });
+      lintels.push({ x0: X0, z0: Z0, x1: X0 + d.ux * d.R, z1: Z0 + d.uz * d.R, w: d.w, glass: d.glass, thick: d.thick });
+    }
+    function liftDoors() {
+      stats.lifts = 0; flat.ins.forEach((r) => { if (!/DOOR/i.test(r.n) || !/LIFT|ELEV/i.test(flat.layers[r.L]) || !inC(r.x, r.y)) return; const o = place(r, 1.1, 4), wl = wallAt(o.x, o.z, 1.5); if (!wl || (doors.lift || (doors.lift = [])).some((q) => Math.hypot(q.x - wl.x, q.z - wl.z) < 1)) return; doors.lift.push({ x: wl.x, z: wl.z, nx: wl.nx, nz: wl.nz, w: 1.1 }); stats.lifts++; });
+    }
+    function buildDoors() {
+      if (!doors.length && !doors.lift) return; const mL = Mesh('Door leaves', mats.door), mF = Mesh('Door frames', mats.frame), mG = Mesh('Glass door leaves', mats.doorGlass), mH = Mesh('Door handles', mats.steelF), mE = Mesh('Lift doors', mats.lift), h = H.door;
+      doors.forEach((d) => { const at = (s, v) => [d.x + d.ux * s + d.nx * v, d.z + d.uz * s + d.nz * v], bar = (mb, s0, s1, v, w, y0, y1) => { const A = at(s0, v), B = at(s1, v); mb.box(A[0], A[1], B[0], B[1], w, y0, y1); }, j = 0.045, D = d.w + 0.03; bar(mF, 0, j, 0, D, 0, h); bar(mF, d.R - j, d.R, 0, D, 0, h); bar(mF, 0, d.R, 0, D, h, h + 0.05);
+        // leaf standing open at 75°, towards the side drawn
+        const t = 1.31, cx2 = Math.cos(t), sx = Math.sin(t) * d.side, lx = d.ux * cx2 + d.nx * sx, lz = d.uz * cx2 + d.nz * sx, px = -lz, pz = lx, o = at(j, d.side * (d.w / 2)), L = d.R - 2 * j, lf = (mb, s0, s1, v, w, y0, y1) => mb.box(o[0] + lx * s0 + px * v, o[1] + lz * s0 + pz * v, o[0] + lx * s1 + px * v, o[1] + lz * s1 + pz * v, w, y0, y1);
+        if (d.glass) { lf(mG, 0, L, 0, 0.014, 0.1, h - 0.07); lf(mF, 0, L, 0, 0.04, 0.01, 0.1); lf(mF, 0, L, 0, 0.04, h - 0.07, h - 0.01); [-1, 1].forEach((g) => lf(mH, L - 0.1, L - 0.075, g * 0.045, 0.025, 0.75, 1.35)); }
+        else { lf(mL, 0, L, 0, 0.044, 0.008, h - 0.006); [-1, 1].forEach((g) => { lf(mH, L - 0.085, L - 0.045, g * 0.026, 0.008, 0.92, 1.12); lf(mH, L - 0.18, L - 0.05, g * 0.06, 0.02, 1.02, 1.04); }); } });
+      (doors.lift || []).forEach((d) => { const tx = -d.nz, tz = d.nx, b = (mb, s0, s1, v, w, y0, y1) => mb.box(d.x + tx * s0 + d.nx * v, d.z + tz * s0 + d.nz * v, d.x + tx * s1 + d.nx * v, d.z + tz * s1 + d.nz * v, w, y0, y1), k = d.w / 2; b(mE, -k, -0.004, 0.02, 0.03, 0.01, h); b(mE, 0.004, k, 0.02, 0.03, 0.01, h); b(mF, -k - 0.09, -k, 0.03, 0.06, 0, h + 0.09); b(mF, k, k + 0.09, 0.03, 0.06, 0, h + 0.09); b(mF, -k - 0.09, k + 0.09, 0.03, 0.06, h, h + 0.09); });
+      [mF, mL, mG, mH, mE].forEach((m) => add(gShell, m));
+    }
+    /* plant rooms (AHU, chiller, boiler, transformer, boards): no suspended ceiling there, walls up to the slab */
+    function plantRooms() {
+      const U = eq.filter((o) => /^(ahu|chiller|boiler|genset|transformer|mv_board)$/.test(o.k || '')); if (!U.length) return null;
+      let xa = 1e9, xb = -1e9, za = 1e9, zb = -1e9; hull.forEach((p) => { xa = Math.min(xa, p[0]); xb = Math.max(xb, p[0]); za = Math.min(za, p[1]); zb = Math.max(zb, p[1]); });
+      const c = 0.1, nx = Math.ceil((xb - xa) / c) + 1, nz = Math.ceil((zb - za) / c) + 1, B = new Uint8Array(nx * nz), R = new Uint8Array(nx * nz), ix = (x) => Math.floor((x - xa) / c), iz = (z) => Math.floor((z - za) / c);
+      const put = (p, w) => { const l = Math.hypot(p.x1 - p.x0, p.z1 - p.z0), n = Math.ceil(l / 0.05), m = Math.ceil(w / 0.1), ux = (p.x1 - p.x0) / (l || 1), uz = (p.z1 - p.z0) / (l || 1); for (let i = 0; i <= n; i++) for (let k = -m; k <= m; k++) { const v = (k / m) * (w / 2), a = ix(p.x0 + ux * l * (i / n) - uz * v), b = iz(p.z0 + uz * l * (i / n) + ux * v); if (a >= 0 && b >= 0 && a < nx && b < nz) B[b * nx + a] = 1; } };
+      wallLines.concat(lintels).forEach((p) => put(p, Math.max(0.12, p.w))); glassLines.forEach((p) => put(p, 0.12)); colBox.forEach((q) => put({ x0: q[0], x1: q[1], z0: (q[2] + q[3]) / 2, z1: (q[2] + q[3]) / 2 }, q[3] - q[2]));
+      // closing gaps up to 0.6 m: cells closer than 0.3 m to a wall are not entered
+      const near3 = new Uint8Array(nx * nz); for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) if (B[j * nx + i]) for (let a = -3; a <= 3; a++) for (let b = -3; b <= 3; b++) { const p = i + a, q = j + b; if (a * a + b * b <= 9 && p >= 0 && q >= 0 && p < nx && q < nz) near3[q * nx + p] = 1; }
+      const areas = []; U.forEach((o) => {
+        if (R[iz(o.z) * nx + ix(o.x)]) return; let s = -1, bd = 1e9; const i0 = ix(o.x), j0 = iz(o.z); for (let a = -18; a <= 18; a++) for (let b = -18; b <= 18; b++) { const i = i0 + a, j = j0 + b; if (i < 0 || j < 0 || i >= nx || j >= nz || near3[j * nx + i]) continue; const d = a * a + b * b; if (d < bd) { bd = d; s = j * nx + i; } }
+        const F = []; let ok = s >= 0; if (ok) { const st = [s], seen = new Uint8Array(nx * nz); seen[s] = 1; while (st.length) { const k = st.pop(), i = k % nx, j = (k / nx) | 0; F.push(k); if (i === 0 || j === 0 || i === nx - 1 || j === nz - 1 || F.length > 16000) { ok = false; break; } [k - 1, k + 1, k - nx, k + nx].forEach((q) => { if (!seen[q] && !near3[q]) { seen[q] = 1; st.push(q); } }); } }
+        if (ok) { F.forEach((k) => { const i = k % nx, j = (k / nx) | 0; for (let a = -4; a <= 4; a++) for (let b = -4; b <= 4; b++) { const p = i + a, q = j + b; if (p >= 0 && q >= 0 && p < nx && q < nz) R[q * nx + p] = 1; } }); areas.push(F.length * c * c); }
+        else { const ca = Math.cos(o.a), sa = Math.sin(o.a), w = o.w / 2 + 0.8, d = o.d / 2 + 0.8; for (let a = -w; a <= w; a += 0.08) for (let b = -d; b <= d; b += 0.08) { const i = ix(o.x + a * ca + b * sa), j = iz(o.z - a * sa + b * ca); if (i >= 0 && j >= 0 && i < nx && j < nz) R[j * nx + i] = 1; } areas.push(0); }
+      });
+      const has = (x, z) => { const i = ix(x), j = iz(z); return i >= 0 && j >= 0 && i < nx && j < nz && !!R[j * nx + i]; };
+      stats.plantRooms = areas.length; return { has, c, nx, nz, xa, za, R };
+    }
+    /* light on the floor and on the walls: every fitting is a downward lamp, E = flux/π · h²/(h² + r²)², walls give shadow. Fluxes are typical values per type, not read from the drawing */
+    function lightField() {
+      if (!lamps.length || cfg.lightPools === false) return null;
+      let xa = 1e9, xb = -1e9, za = 1e9, zb = -1e9; hull.forEach((p) => { xa = Math.min(xa, p[0]); xb = Math.max(xb, p[0]); za = Math.min(za, p[1]); zb = Math.max(zb, p[1]); });
+      const c = Math.max(0.12, Math.sqrt(((xb - xa) * (zb - za)) / 180000)), nx = Math.ceil((xb - xa) / c) + 1, nz = Math.ceil((zb - za) / c) + 1, B = new Uint8Array(nx * nz), E = new Float32Array(nx * nz);
+      wallLines.forEach((p) => { const l = Math.hypot(p.x1 - p.x0, p.z1 - p.z0), n = Math.ceil(l / (c * 0.5)); for (let i = 0; i <= n; i++) { const a = Math.floor((p.x0 + ((p.x1 - p.x0) * i) / (n || 1) - xa) / c), b = Math.floor((p.z0 + ((p.z1 - p.z0) * i) / (n || 1) - za) / c); if (a >= 0 && b >= 0 && a < nx && b < nz) B[b * nx + a] = 1; } });
+      const free = (x0, z0, x1, z1) => { const l = Math.hypot(x1 - x0, z1 - z0), n = Math.floor(l / (c * 0.8)); for (let i = 1; i < n; i++) { const f = i / n, k = Math.floor((z0 + (z1 - z0) * f - za) / c) * nx + Math.floor((x0 + (x1 - x0) * f - xa) / c); if (B[k]) return false; } return true; };
+      lamps.forEach((q) => { const F = q.kd === 'panel' ? Math.min(9000, 10000 * q.area) : q.kd === 'batten' ? 2200 * q.long : q.kd === 'highbay' ? 18000 : 1100, n = Math.max(1, Math.round(q.long / 0.9)), h = q.y, R = h * 2.6;
+        for (let s = 0; s < n; s++) { const t = ((s + 0.5) / n - 0.5) * q.long, x = q.x + q.c * t, z = q.z + q.s * t, i0 = Math.max(0, Math.floor((x - R - xa) / c)), i1 = Math.min(nx - 1, Math.ceil((x + R - xa) / c)), j0 = Math.max(0, Math.floor((z - R - za) / c)), j1 = Math.min(nz - 1, Math.ceil((z + R - za) / c)); for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const px = xa + (i + 0.5) * c, pz = za + (j + 0.5) * c, r2 = (px - x) ** 2 + (pz - z) ** 2; if (r2 > R * R || !free(x, z, px, pz)) continue; E[j * nx + i] += ((F / n / Math.PI) * h * h) / (h * h + r2) ** 2; } } });
+      // reflected light: a wide blur of the direct light
+      const blur = (A, r) => { const T = new Float32Array(A.length), O = new Float32Array(A.length), w = 2 * r + 1; for (let j = 0; j < nz; j++) { let s = 0; for (let i = -r; i < nx; i++) { if (i + r < nx) s += A[j * nx + i + r]; if (i - r - 1 >= 0) s -= A[j * nx + i - r - 1]; if (i >= 0) T[j * nx + i] = s / w; } } for (let i = 0; i < nx; i++) { let s = 0; for (let j = -r; j < nz; j++) { if (j + r < nz) s += T[(j + r) * nx + i]; if (j - r - 1 >= 0) s -= T[(j - r - 1) * nx + i]; if (j >= 0) O[j * nx + i] = s / w; } } return O; };
+      const r = Math.round(1.2 / c), D = blur(blur(E, r), r), S = blur(E, 1), V = new Float32Array(E.length), lit = Array.from(E).filter((v, i) => v > 20 && i % 3 === 0).sort((x, y) => x - y), ref = Math.max(300, (lit[Math.floor(lit.length * 0.93)] || 300) * 1.1); for (let i = 0; i < V.length; i++) V[i] = Math.min(1, Math.pow((0.85 * S[i] + 0.2 * D[i]) / ref, 1.05));   // 0 = dark, 1 = the brightest places of this floor
+      const at = (x, z) => { const i = Math.max(0, Math.min(nx - 1, Math.floor((x - xa) / c))), j = Math.max(0, Math.min(nz - 1, Math.floor((z - za) / c))); return V[j * nx + i]; };
+      return { at, V, nx, nz, xa, za, xb: xa + nx * c, zb: za + nz * c };
+    }
+    // the floor finish with the light on it, or the scanned plan with the light on it
+    function floorFinish() {
+      const g = new THREE.ShapeGeometry(shape), p = g.attributes.position, uv = g.attributes.uv; let m, B = cfg.floorPic && cfg.floorPic.box;
+      const doc = typeof document !== 'undefined', lay = (w, h, base) => { const cv = document.createElement('canvas'); cv.width = light.nx; cv.height = light.nz; const x = cv.getContext('2d'), I = x.createImageData(light.nx, light.nz); for (let i = 0; i < light.V.length; i++) { const v = light.V[i], k = (base ? 0.45 : 0.3) + (base ? 0.55 : 0.7) * v; I.data[i * 4] = 255 * Math.min(1, k * 1.02); I.data[i * 4 + 1] = 255 * Math.min(1, k * 0.985); I.data[i * 4 + 2] = 255 * Math.min(1, k * (0.86 + 0.06 * (1 - v))); I.data[i * 4 + 3] = 255; } x.putImageData(I, 0, 0); return cv; };
+      if (B) { if (light && doc && cfg.floorPic.tex.image) { const im = cfg.floorPic.tex.image, k = im.width / (B[2] - B[0]), ky = im.height / (B[3] - B[1]), x = im.getContext('2d'); x.globalCompositeOperation = 'multiply'; x.imageSmoothingQuality = 'high'; x.drawImage(lay(0, 0, true), (light.xa + cx * u - B[0]) * k, (B[3] - (cy * u - light.za)) * ky, (light.xb - light.xa) * k, (light.zb - light.za) * ky); x.globalCompositeOperation = 'source-over'; cfg.floorPic.tex.needsUpdate = true; } for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) + cx * u - B[0]) / (B[2] - B[0]), (p.getY(i) + cy * u - B[1]) / (B[3] - B[1])); m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: cfg.floorPic.tex, roughness: 0.75, metalness: 0 })); m.name = 'Plan printed on the floor'; }
+      else { const mt = mats.floor.clone(); if (light && doc) { const s = lay(), cv = document.createElement('canvas'), k = Math.min(3, 2048 / Math.max(s.width, s.height)); cv.width = Math.round(s.width * k); cv.height = Math.round(s.height * k); const x = cv.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(s, 0, 0, cv.width, cv.height); const tex = new THREE.CanvasTexture(cv); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 8; tex.userData = { mimeType: 'image/jpeg' }; mt.map = tex; mt.color.set(mats.floor.userData.lit); for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) - light.xa) / (light.xb - light.xa), 1 - (-p.getY(i) - light.za) / (light.zb - light.za)); } m = new THREE.Mesh(g, mt); m.name = 'Floor finish'; }
+      g.rotateX(-Math.PI / 2); gShell.add(m);
+    }
+    // everything that waits for the doors, the plant rooms and the light
+    function finishShell() {
+      const sh = light ? (x, y, z, nx, nz) => { const v = light.at(x + nx * 0.3, z + nz * 0.3); return Math.min(1, 0.5 + 0.5 * v * (y > H.ceiling + 0.01 ? 0.5 : 1)); } : null; [mats.wall, mats.core, mats.column].forEach((m) => (m.vertexColors = !!sh));
+      const mS = Mesh('Solid walls and columns', mats.core); [mWall, mCore, mCol, mS].forEach((m) => (m.shade = sh)); const step = sh ? 0.9 : 1e9;
+      const long = (mb, p, y0, y1) => { const l = Math.hypot(p.x1 - p.x0, p.z1 - p.z0), n = Math.max(1, Math.ceil(l / step)); for (let i = 0; i < n; i++) mb.box(p.x0 + ((p.x1 - p.x0) * i) / n, p.z0 + ((p.z1 - p.z0) * i) / n, p.x0 + ((p.x1 - p.x0) * (i + 1)) / n, p.z0 + ((p.z1 - p.z0) * (i + 1)) / n, p.w, y0, y1); };
+      const tall = (p) => { if (!plant) return false; const l = Math.hypot(p.x1 - p.x0, p.z1 - p.z0) || 1, nx = -(p.z1 - p.z0) / l, nz = (p.x1 - p.x0) / l, e = p.w / 2 + 0.15; for (const f of [0.15, 0.5, 0.85]) { const x = p.x0 + (p.x1 - p.x0) * f, z = p.z0 + (p.z1 - p.z0) * f; if (plant.has(x + nx * e, z + nz * e) || plant.has(x - nx * e, z - nz * e)) return true; } return false; };
+      const top = (p) => Math.min(tall(p) ? Math.max(cut, H.ceiling) : cut, p.thick || tall(p) ? H.slabAbove : H.ceiling);
+      wallLines.forEach((p) => { if (!p.line) long(p.thick ? mCore : mWall, p, 0, top(p)); });
+      lintels.forEach((p) => { const y1 = top(p); if (y1 > H.door + 0.08) p.glass ? mGlass.box(p.x0, p.z0, p.x1, p.z1, 0.03, H.door + 0.05, y1) : long(p.thick ? mCore : mWall, p, H.door + 0.05, y1); });
+      glassLines.forEach((p) => { const y1 = Math.min(cut, H.ceiling); mGlass.box(p.x0, p.z0, p.x1, p.z1, p.w, 0, y1); mRail.box(p.x0, p.z0, p.x1, p.z1, p.w + 0.02, 0, 0.06); mRail.box(p.x0, p.z0, p.x1, p.z1, p.w + 0.02, y1 - 0.04, y1); });
+      colBox.forEach((c) => mCol.box(c[0] - 0.004, (c[2] + c[3]) / 2, c[1] + 0.004, (c[2] + c[3]) / 2, c[3] - c[2] + 0.008, 0, Math.min(cut, H.slabAbove) + 0.006));
+      solids.forEach((q) => mS.prism(q.p, q.h, 0, Math.min(cut, H.slabAbove)));
+      floorFinish(); [mWall, mCore, mS, mGlass, mRail, mCol].forEach((m) => add(gShell, m)); buildDoors();
+      // ceiling: one sheet with the plant rooms cut out
+      const holes = []; if (plant) { const { R, nx, nz, c, xa, za } = plant, G = (i, j) => i >= 0 && j >= 0 && i < nx && j < nz && R[j * nx + i] && (!plate || [[-0.3, 0], [0.3, 0], [0, -0.3], [0, 0.3]].every(([a, b]) => plate.has(xa + (i + 0.5) * c + a, za + (j + 0.5) * c + b))), nxt = new Map(), P = (i, j) => j * (nx + 1) + i, put = (a, b) => { const l = nxt.get(a); if (l) l.push(b); else nxt.set(a, [b]); }; for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { if (!G(i, j)) continue; if (!G(i, j - 1)) put(P(i, j), P(i + 1, j)); if (!G(i + 1, j)) put(P(i + 1, j), P(i + 1, j + 1)); if (!G(i, j + 1)) put(P(i + 1, j + 1), P(i, j + 1)); if (!G(i - 1, j)) put(P(i, j + 1), P(i, j)); }
+        while (nxt.size) { const s = nxt.keys().next().value, Q = []; let k = s; do { Q.push([xa + (k % (nx + 1)) * c, za + Math.floor(k / (nx + 1)) * c]); const l = nxt.get(k); if (!l) break; const q = l.pop(); if (!l.length) nxt.delete(k); k = q; } while (k !== s); const A = Q.filter((p, i) => { const a = Q[(i + Q.length - 1) % Q.length], b = Q[(i + 1) % Q.length]; return Math.abs((p[0] - a[0]) * (b[1] - p[1]) - (p[1] - a[1]) * (b[0] - p[0])) > 1e-9; }); let ar = 0; A.forEach((p, i) => { const q = A[(i + 1) % A.length]; ar += p[0] * q[1] - q[0] * p[1]; }); if (ar / 2 > 1) holes.push(A); } }
+      const cs = shape.map((s) => { const q = s.clone(), Pp = s.getPoints().map((p) => [p.x, -p.y]); holes.forEach((h) => { if (inPoly(Pp, h[0][0], h[0][1])) q.holes.push(new THREE.Path(h.map((p) => new THREE.Vector2(p[0], -p[1])))); }); return q; });
+      const cg = new THREE.ShapeGeometry(cs); { const ix = cg.index, nm = cg.attributes.normal; for (let i = 0; i < ix.count; i += 3) { const q = ix.getX(i + 1); ix.setX(i + 1, ix.getX(i + 2)); ix.setX(i + 2, q); } for (let i = 0; i < nm.count; i++) nm.setZ(i, -1); }   // the face looks down: solid from the room, open from above
+      cg.rotateX(-Math.PI / 2); cg.translate(0, H.ceiling, 0); const ceil = new THREE.Mesh(cg, mats.ceiling); ceil.name = 'Suspended ceiling'; ceil.userData.ceiling = true; ceilPart.add(ceil);
+      if (gridLines) { const mG = Mesh('Ceiling grid (T-bar)', mats.tbar); gridLines((q) => { if (!plant) return mG.box(q[0], q[1], q[2], q[3], 0.024, H.ceiling - 0.012, H.ceiling - 0.001); const l = Math.hypot(q[2] - q[0], q[3] - q[1]), n = Math.max(1, Math.ceil(l / 0.3)), at = (i) => [q[0] + ((q[2] - q[0]) * i) / n, q[1] + ((q[3] - q[1]) * i) / n]; let s = -1; for (let i = 0; i <= n; i++) { const ok = i < n && !plant.has(...at(i + 0.5)); if (ok && s < 0) s = i; if (!ok && s >= 0) { const a = at(s), b = at(i); mG.box(a[0], a[1], b[0], b[1], 0.024, H.ceiling - 0.012, H.ceiling - 0.001); s = -1; } } }); add(ceilPart, mG); }
+    }
     // equipment drawn with plain lines (no block): touching lines on an equipment layer, named by the layer or the text inside
     function lineEquipment() {
       const own = new Set(); flat.ins.forEach((r) => { if (r.role === 'equipment' && r.p < 0) for (let q = r.s0; q < r.s1; q++) own.add(q); });
@@ -802,7 +909,7 @@
     // slot diffusers and grilles drawn as long parallel lines (flow arrows around them are skipped)
     function lineTerminals() {
       [['diffuser_supply', mDS, 'S'], ['diffuser_return', mDR, 'R']].forEach(([ro, mb, k]) => {
-        bundles((byRole[ro] || []).filter((s) => !owned.has(s.i)), 0.09, 0.45, 0.4).forEach((b) => { const l = Math.hypot(b.x1 - b.x0, b.z1 - b.z0); if (b.n < 3 || b.w < 0.03 || l < 0.45 || l > 8 || l < 2 * b.w) return; const x = (b.x0 + b.x1) / 2, z = (b.z0 + b.z1) / 2, ux = (b.x1 - b.x0) / l, uz = (b.z1 - b.z0) / l; if (diffs.some((d) => { const dx = d.x - x, dz = d.z - z; return Math.abs(dx * ux + dz * uz) < 0.5 * Math.max(l, d.w) && Math.abs(-dx * uz + dz * ux) < 0.15; })) return; const d = { x, z, w: l, d: Math.max(0.05, b.w), a: Math.atan2(-uz, ux), k, kind: 'linear' }; terminal(mb, d); diffs.push(d); }); });
+        bundles((byRole[ro] || []).filter((s) => !owned.has(s.i)), 0.09, 0.45, 0.4).forEach((b) => { const l = Math.hypot(b.x1 - b.x0, b.z1 - b.z0); if (b.n < 3 || b.w < 0.03 || l < 0.45 || l > 8 || l < 2 * b.w) return; const x = (b.x0 + b.x1) / 2, z = (b.z0 + b.z1) / 2, ux = (b.x1 - b.x0) / l, uz = (b.z1 - b.z0) / l; if (outside(x, z) || diffs.some((d) => { const dx = d.x - x, dz = d.z - z; return Math.abs(dx * ux + dz * uz) < 0.5 * Math.max(l, d.w) && Math.abs(-dx * uz + dz * ux) < 0.15; })) return; const d = { x, z, w: l, d: Math.max(0.05, b.w), a: Math.atan2(-uz, ux), k, kind: 'linear' }; terminal(mb, d); diffs.push(d); }); });
     }
     // flexible ducts as drawn: from the duct to the diffuser
     function flexDrawn() {
@@ -818,7 +925,7 @@
     }
     // water pipes as one connected network: 1–5 parallel lines = one pipe; elbows, tees, unit connections and risers close the gaps the drafting leaves
     function pipework() {
-      const PR = ['pipe_chws', 'pipe_chwr', 'pipe_drain', 'pipe_other']; let all = []; stats.pipes = 0; stats.pipeFittings = 0; stats.valves = 0; stats.risers = 0; stats.pipeOpen = 0; stats.unitsPiped = 0; if (!PR.some((q) => byRole[q])) return all;
+      const PR = ['pipe_chws', 'pipe_chwr', 'pipe_drain', 'pipe_other']; let all = []; stats.pipes = 0; stats.pipeFittings = 0; stats.valves = 0; stats.risers = 0; stats.pipeOpen = 0; stats.unitsPiped = 0; if (!PR.some((q) => byRole[q])) return all; PR.forEach((q) => { if (byRole[q]) byRole[q] = byRole[q].filter((s) => !(outside(s.ax, s.az) && outside(s.bx, s.bz))); });
       const col = { chws: 0x2f7fe0, chwr: 0xe8704a, drain: 0x4fb84f, water: 0xc9b450 }, nm = { chws: 'Chilled water supply pipes', chwr: 'Chilled water return pipes', drain: 'Condensate drain pipes', water: 'Other water pipes' };
       const T = []; flat.txt.forEach((q) => { if (!inC(q.x, q.y)) return; const s = q.t, dia = /(?:Ø|∅|%%C)\s*(\d{1,3})(?!\d)\s*("|”|MM)?/i.exec(s), m = /B\.?O\.?P\.?\s*=?\s*([-+]?)\s*(\d+(?:\.\d+)?)/i.exec(s) || /^\s*([+])(\d\.\d+)\s*$/.exec(s), lv = m && +m[2] ? level(m) : null, kind = /CDR|DRAIN/i.test(s) ? 'drain' : /CW|CH/i.test(s) ? 'cold' : ''; if ((dia && kind) || lv != null) T.push({ x: X(q.x), z: Z(q.y), D: dia && kind ? (dia[2] && !/MM/i.test(dia[2]) ? dia[1] * 0.0254 : dia[1] / 1000) : null, lv, kind, t: s }); });
       const ln = (p) => Math.hypot(p.x1 - p.x0, p.z1 - p.z0), foot = (x, z, p) => { const dx = p.x1 - p.x0, dz = p.z1 - p.z0, l2 = dx * dx + dz * dz || 1, s = Math.max(0, Math.min(1, ((x - p.x0) * dx + (z - p.z0) * dz) / l2)), fx = p.x0 + dx * s, fz = p.z0 + dz * s; return { x: fx, z: fz, s: s * Math.sqrt(l2), d: Math.hypot(x - fx, z - fz) }; }, away2 = (g, p) => foot(g.x, g.z, p).d;
@@ -916,11 +1023,11 @@
     function place(r, def, max) { const ok = r.lw != null && isFinite(r.lw), w = ok ? r.lw * u : 0, d = ok ? r.lh * u : 0, good = w > 0.04 && d > 0.04 && w <= max && d <= max; return { x: X(good && isFinite(r.cx) ? r.cx : r.x), z: Z(good && isFinite(r.cy) ? r.cy : r.y), w: good ? w : def, d: good ? d : def, a: r.r || 0, sized: good, n: r.n, kind: r.kind }; }
     // ceiling terminals with their real faces: louvred square, round cones, slots, egg crate; face at the ceiling, box or neck above
     function terminal(mb, o) {
-      const y = H.ceiling, c = Math.cos(o.a), s = Math.sin(o.a), W = (px, py, pz) => [o.x + px * c + pz * s, y + py, o.z - px * s + pz * c], ring = (a, b, ya, yb, n, rot) => { const P = (r0, r1, yy, i) => { const t = (i / n) * Math.PI * 2 + rot; const k = n === 4 ? Math.SQRT2 : 1; return W(r0 * k * Math.cos(t), yy, r1 * k * Math.sin(t)); }; for (let i = 0; i < n; i++) mb.q4(P(a[0], a[1], ya, i), P(a[0], a[1], ya, i + 1), P(b[0], b[1], yb, i + 1), P(b[0], b[1], yb, i)); };
-      const bar = (x0, x1, z0, z1, y0, y1) => { const A = W(x0, 0, (z0 + z1) / 2), B = W(x1, 0, (z0 + z1) / 2); mb.box(A[0], A[2], B[0], B[2], z1 - z0, y + y0, y + y1); };
+      const y = H.ceiling - 0.015, c = Math.cos(o.a), s = Math.sin(o.a), W = (px, py, pz) => [o.x + px * c + pz * s, y + py, o.z - px * s + pz * c], ring = (a, b, ya, yb, n, rot) => { const P = (r0, r1, yy, i) => { const t = (i / n) * Math.PI * 2 + rot; const k = n === 4 ? Math.SQRT2 : 1; return W(r0 * k * Math.cos(t), yy, r1 * k * Math.sin(t)); }; for (let i = 0; i < n; i++) mb.q4(P(a[0], a[1], ya, i), P(a[0], a[1], ya, i + 1), P(b[0], b[1], yb, i + 1), P(b[0], b[1], yb, i)); };
+      const bar = (x0, x1, z0, z1, y0, y1, mq) => { const A = W(x0, 0, (z0 + z1) / 2), B = W(x1, 0, (z0 + z1) / 2); (mq || mb).box(A[0], A[2], B[0], B[2], z1 - z0, y + y0, y + y1); };
       const hw = o.w / 2, hd = o.d / 2, q = Math.PI / 4, m = Math.min(hw, hd);
-      if (o.kind === 'linear') { const along = hw >= hd, l = along ? hw : hd, t = along ? hd : hw, n = Math.max(2, Math.min(5, Math.round((2 * t) / 0.04))); for (let i = 0; i <= n; i++) { const v = -t + (2 * t * i) / n; along ? bar(-l, l, v - 0.005, v + 0.005, -0.012, 0.04) : bar(v - 0.005, v + 0.005, -l, l, -0.012, 0.04); } [-1, 1].forEach((g) => (along ? bar(g * l - 0.006, g * l + 0.006, -t, t, -0.012, 0.04) : bar(-t, t, g * l - 0.006, g * l + 0.006, -0.012, 0.04))); along ? bar(-l, l, -Math.max(t, 0.07), Math.max(t, 0.07), 0.06, 0.26) : bar(-Math.max(t, 0.07), Math.max(t, 0.07), -l, l, 0.06, 0.26); o.neck = 0.26; }
-      else if (o.kind === 'return') { ring([hw, hd], [hw - 0.03, hd - 0.03], -0.008, -0.008, 4, q); const n = Math.max(4, Math.min(8, Math.round(o.w / 0.075))), nd = Math.max(4, Math.min(8, Math.round(o.d / 0.075))); for (let i = 1; i < n; i++) bar(-hw + (o.w * i) / n - 0.003, -hw + (o.w * i) / n + 0.003, -hd + 0.03, hd - 0.03, -0.006, 0.012); for (let i = 1; i < nd; i++) bar(-hw + 0.03, hw - 0.03, -hd + (o.d * i) / nd - 0.003, -hd + (o.d * i) / nd + 0.003, -0.006, 0.012); bar(-hw + 0.03, hw - 0.03, -hd + 0.03, hd - 0.03, 0.06, 0.16); o.neck = 0.16; }
+      if (o.kind === 'linear') { const along = hw >= hd, l = along ? hw : hd, t = along ? hd : hw, n = Math.max(2, Math.min(5, Math.round((2 * t) / 0.04))); for (let i = 0; i <= n; i++) { const v = -t + (2 * t * i) / n; along ? bar(-l, l, v - 0.005, v + 0.005, -0.012, 0.04) : bar(v - 0.005, v + 0.005, -l, l, -0.012, 0.04); } [-1, 1].forEach((g) => (along ? bar(g * l - 0.006, g * l + 0.006, -t, t, -0.012, 0.04) : bar(-t, t, g * l - 0.006, g * l + 0.006, -0.012, 0.04))); along ? bar(-l, l, -Math.max(t, 0.07), Math.max(t, 0.07), 0.06, 0.26, mPl) : bar(-Math.max(t, 0.07), Math.max(t, 0.07), -l, l, 0.06, 0.26, mPl); o.neck = 0.26; }
+      else if (o.kind === 'return') { ring([hw, hd], [hw - 0.03, hd - 0.03], -0.008, -0.008, 4, q); const n = Math.max(4, Math.min(8, Math.round(o.w / 0.075))), nd = Math.max(4, Math.min(8, Math.round(o.d / 0.075))); for (let i = 1; i < n; i++) bar(-hw + (o.w * i) / n - 0.003, -hw + (o.w * i) / n + 0.003, -hd + 0.03, hd - 0.03, -0.006, 0.012); for (let i = 1; i < nd; i++) bar(-hw + 0.03, hw - 0.03, -hd + (o.d * i) / nd - 0.003, -hd + (o.d * i) / nd + 0.003, -0.006, 0.012); bar(-hw + 0.03, hw - 0.03, -hd + 0.03, hd - 0.03, 0.06, 0.16, mPl); o.neck = 0.16; }
       else { const N = o.kind === 'round' ? 20 : 4, R0 = N === 4 ? q : 0; ring([hw, hd], [hw * 0.92, hd * 0.92], -0.008, -0.008, N, R0); if (o.kind === 'swirl') { bar(-hw * 0.92, hw * 0.92, -hd * 0.92, hd * 0.92, -0.006, 0); for (let i = 0; i < 16; i++) { const t = (i / 16) * Math.PI * 2, P = (r, v) => W(r * Math.cos(t) - v * Math.sin(t), -0.012, r * Math.sin(t) + v * Math.cos(t)); mb.q4(P(m * 0.3, -0.004), P(m * 0.82, -0.012), P(m * 0.82, 0.012), P(m * 0.3, 0.004)); } } else [0.92, 0.68, 0.44].forEach((f, i) => ring([hw * f, hd * f], [hw * (f - 0.16), hd * (f - 0.16)], -0.01 - i * 0.006, 0.045, N, R0)); if (o.kind !== 'swirl') ring([hw * 0.16, hd * 0.16], [0, 0], -0.02, -0.02, N, R0); ring([hw * 0.9, hd * 0.9], [m * 0.42, m * 0.42], 0.05, 0.1, N, R0); ring([m * 0.42, m * 0.42], [m * 0.42, m * 0.42], 0.1, 0.18, 16, 0); o.neck = 0.18; }
     }
     // nearest point of the duct runs of the given systems
@@ -966,7 +1073,7 @@
     // riser from each air-handling unit on the floor to the nearest free end of its supply duct
     function joinAHU(E) {
       eq.filter((o) => o.k === 'ahu').forEach((o) => {
-        const L = o.sized ? Math.max(o.w, o.d) : 4, W = o.sized ? Math.max(0.6, Math.min(o.w, o.d)) : 1.4, Hc = Math.max(0.7, Math.min(2.2, W)), a0 = o.w >= o.d ? o.a : o.a + Math.PI / 2; let b = null;
+        const L = o.sized ? Math.max(o.w, o.d) : 4, { W, Hc } = ahuSize(o), a0 = o.w >= o.d ? o.a : o.a + Math.PI / 2; let b = null;
         [a0, a0 + Math.PI].forEach((a) => { const dx = Math.cos(a), dz = -Math.sin(a), x = o.x + dx * L / 2, z = o.z + dz * L / 2; E.forEach((A) => { if (A.done || (A.r.sys !== 'supply' && A.r.sys !== 'fresh') || A.dx * dx + A.dz * dz > -0.9) return; const gx = A.x - x, gz = A.z - z, f = gx * dx + gz * dz, l = Math.abs(gx * -dz + gz * dx), d = Math.abs(f) + l; if (f > -0.5 && f < 2.5 && l < Math.max(1, W / 2) && (!b || d < b.d)) b = { A, d, f, a, dx, dz, x, z }; }); });
         if (!b) return; o.rot = b.a; const { A, dx, dz } = b, r = A.r, yA = 0.16 + Hc / 2 + (Hc - 0.1) * 0.12, yB = r.y, R = Math.max(0.3, r.h * 0.75), need = 0.2 + 2 * R + 0.05 - b.f; if (Math.abs(yB - yA) < 2 * R) return; if (need > 0) { if (need > r.len * 0.5) return; if (A.e) r.g1 += need; else r.g0 += need; A.x -= A.dx * need; A.z -= A.dz * need; } A.done = true;
         const up = yB > yA ? 1 : -1, F = (A.x - b.x) * dx + (A.z - b.z) * dz, S = [], xm = F - R, add2 = (f, y, t) => S.push({ f, y, t }); add2(0.16, yA, 0); for (let i = 0; i <= 6; i++) { const t = (i / 6) * Math.PI / 2; add2(xm - R + R * Math.sin(t), yA + up * R * (1 - Math.cos(t)), t); } for (let i = 6; i >= 0; i--) { const t = (i / 6) * Math.PI / 2; add2(xm + R - R * Math.sin(t), yB - up * R * (1 - Math.cos(t)), t); }
@@ -993,10 +1100,10 @@
       const face = (o, sy, ax) => { const q = nearRun(o.x, o.z, sy, 12); if (!q) return 1; return Math.sign((q.px - o.x) * Math.cos(ax) - (q.pz - o.z) * Math.sin(ax)) || 1; };
       eq.forEach((o) => {
         const long = Math.max(o.w, o.d), short = Math.min(o.w, o.d), aL = o.w >= o.d ? o.a : o.a + Math.PI / 2; let p = null, y = 0, rot = 0, nm = '', top = null, wall = null;
-        if (o.k === 'ahu') { const W = o.sized ? Math.max(0.6, short) : 1.4, Hc = Math.max(0.7, Math.min(2.2, W)); let sec = ['mixing', 'filter', 'bag_filter', 'cooling_coil', 'fan']; if (o.sized && long < 2.6) sec = ['filter', 'cooling_coil', 'fan']; else if (long > 5.6) sec = ['mixing', 'filter', 'bag_filter', 'cooling_coil', 'heating_coil', 'humidifier', 'fan']; p = { type: 'ahu', size: [W, Hc, o.sized ? long : 4], params: { sections: sec } }; rot = o.rot !== undefined ? o.rot : face(o, ['supply', 'fresh'], aL) > 0 ? aL : aL + Math.PI; nm = 'Air-handling unit'; }
+        if (o.k === 'ahu') { const { W, Hc } = ahuSize(o); let sec = ['mixing', 'filter', 'bag_filter', 'cooling_coil', 'fan']; if (o.sized && long < 2.6) sec = ['filter', 'cooling_coil', 'fan']; else if (long > 5.6) sec = ['mixing', 'filter', 'bag_filter', 'cooling_coil', 'heating_coil', 'humidifier', 'fan']; p = { type: 'ahu', size: [W, Hc, o.sized ? long : 4], params: { sections: sec } }; rot = o.rot !== undefined ? o.rot : face(o, ['supply', 'fresh'], aL) > 0 ? aL : aL + Math.PI; nm = 'Air-handling unit'; }
         else if (o.k === 'fcu') { p = { type: 'fcu', size: [o.sized ? Math.max(0.5, Math.min(2.2, long)) : 1.1], params: {} }; rot = aL - Math.PI / 2; if (face(o, ['supply'], rot) < 0) rot += Math.PI; y = H.ductBottom + 0.16; nm = 'Fan-coil unit'; }
         else if (o.k === 'cassette') { p = { type: 'fcu', size: [o.sized ? Math.min(1.2, long) : 0.95], params: { kind: 'cassette' } }; rot = o.a; y = H.ceiling - 0.005; nm = 'Cassette unit'; }
-        else if (o.k === 'vav') { const q = nearRun(o.x, o.z, ['supply'], 2), w = q ? q.r.w : 0.25; p = { type: 'vav_box', size: [Math.max(0.15, Math.min(0.4, w))], params: {} }; rot = q ? Math.atan2(-q.r.uz, q.r.ux) + (q.r.flip ? Math.PI : 0) : aL; y = q ? q.r.y : H.ductBottom + 0.2; if (q) { o.x = q.px; o.z = q.pz; } nm = 'VAV box'; }
+        else if (o.k === 'vav') { const q = nearRun(o.x, o.z, ['supply'], 2), w = q ? Math.min(q.r.w, q.r.h) : 0.2; p = { type: 'vav_box', size: [Math.max(0.12, Math.min(0.25, w, (H.slabAbove - H.ceiling - 0.2) / 2.1))], params: {} }; rot = q ? Math.atan2(-q.r.uz, q.r.ux) + (q.r.flip ? Math.PI : 0) : aL; y = q ? q.r.y : H.ductBottom + 0.2; if (q) { o.x = q.px; o.z = q.pz; } nm = 'VAV box'; }
         else if (o.k === 'damper' || o.k === 'fire_damper') { const r = o.run.r, s = o.s - r.off; p = { type: 'damper', size: r.round ? [r.w] : [r.w, r.h], params: { kind: o.k === 'damper' ? 'volume' : 'fire', wall: false, shape: r.round ? 'round' : 'rect' } }; o.x = r.x0 + r.ux * s; o.z = r.z0 + r.uz * s; y = r.y; rot = Math.atan2(-r.uz, r.ux); nm = o.k === 'damper' ? 'Volume damper' : 'Fire damper'; }
         else if (o.k === 'chiller') { p = { type: 'chiller', size: [o.sized ? Math.max(1.5, long) : 3.6], params: { kind: /AIR|ACC/i.test(o.n) ? 'air_cooled' : 'screw' } }; rot = aL; nm = 'Chiller'; }
         else if (o.k === 'boiler') { p = { type: 'fire_tube_boiler', size: [Math.max(0.6, Math.min(3, short * 0.8)), Math.max(1.5, long * 0.7)], params: {} }; rot = aL; nm = 'Boiler'; }
@@ -1020,7 +1127,8 @@
         const kn = (nm || 'Other unit').replace(/ [\d.]+ kVA$/, ''); stats.kinds[kn] = (stats.kinds[kn] || 0) + 1;
         if (o.k !== 'damper' && o.k !== 'fire_damper') labels.push({ text: nm ? nm + (o.name && o.name.length < 22 ? (new RegExp('FCU|AHU|VAV|DB|UPS|MCC').test(o.name) ? ' ' : ' · ') + o.name : '') : o.name || 'Unit', pos: [o.x, y + (top != null ? top : o.k === 'ahu' ? p.size[1] + 0.35 : 0.6) + (p ? 0 : H.ductBottom), o.z], kind: ELK[o.k] ? 'board' : 'duct', unit: true });
         if (!p || !P2G || !P2G.TYPES.includes(p.type)) { if (!nm) stats.unknownUnits++; mEq.box(o.x - (o.w / 2) * Math.cos(o.a), o.z + (o.w / 2) * Math.sin(o.a), o.x + (o.w / 2) * Math.cos(o.a), o.z - (o.w / 2) * Math.sin(o.a), o.d, H.ductBottom, H.ductBottom + 0.38); return; }
-        const key = JSON.stringify([p.type, p.size.map((v) => Math.round(v * 50) / 50), p.params]); p.size = p.size.map((v) => Math.round(v * 1000) / 1000); let c = cache[key]; if (!c) c = cache[key] = bake(P2G, p); if (!c) return; const g = new THREE.Group(); g.name = nm + (o.name ? ' ' + o.name : ''); g.position.set(o.x, y, o.z); g.rotation.y = rot; c.st.forEach((m) => g.add(new THREE.Mesh(m.geometry, m.material)));
+        const key = JSON.stringify([p.type, p.size.map((v) => Math.round(v * 50) / 50), p.params]); p.size = p.size.map((v) => Math.round(v * 1000) / 1000); let c = cache[key]; if (!c) { c = cache[key] = bake(P2G, p); if (c && !ELK[o.k]) c.st.concat(...c.mv.map((q) => q.ms)).forEach((m) => { m.material = deep(m.material); }); } if (!c) return; const g = new THREE.Group(); g.name = nm + (o.name ? ' ' + o.name : ''); { const hang = y > H.ceiling - 0.1, cap = H.slabAbove - 0.05, b = c.box || (c.box = c.st.concat(...c.mv.map((q) => q.ms)).reduce((k, m) => { if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); return c.st.includes(m) ? k.union(m.geometry.boundingBox) : k; }, new THREE.Box3())); if (hang && y + b.max.y > cap) y = Math.max(H.ceiling + 0.02 - b.min.y, cap - b.max.y); else if (!hang && y + b.max.y > cap - 0.1 && roofed(o.x, o.z)) g.scale.setScalar((cap - 0.1 - y) / b.max.y); }
+        g.position.set(o.x, y, o.z); g.rotation.y = rot; c.st.forEach((m) => g.add(new THREE.Mesh(m.geometry, m.material)));
         c.mv.forEach((q) => { const h = new THREE.Group(); q.parent.decompose(h.position, h.quaternion, h.scale); const n = new THREE.Group(); n.name = q.name; n.position.copy(q.pos); n.quaternion.copy(q.quat); n.scale.copy(q.scale); q.ms.forEach((m) => n.add(new THREE.Mesh(m.geometry, m.material))); h.add(n); g.add(h); if (anim < 40) { eqTracks.T = q.T; eqTracks.push(new THREE.QuaternionKeyframeTrack(n.uuid + '.quaternion', q.track.times, q.track.values)); } }); anim += c.mv.length; (ELK[o.k] ? gPow : gEq).add(g);
         eqParts.push({ type: p.type, label: g.name, size: p.size, pos: [o.x, y, o.z].map((v) => Math.round(v * 1000) / 1000), rot: [0, Math.round((rot * 1800) / Math.PI) / 10, 0], params: p.params });
       });
@@ -1031,11 +1139,13 @@
     function roofed(x, z) { let n = 0; [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([a, b]) => { if (wallLines.some((p) => { const X0 = p.x0 - x, Z0 = p.z0 - z, X1 = p.x1 - x, Z1 = p.z1 - z, c0 = X0 * b - Z0 * a, c1 = X1 * b - Z1 * a; if (c0 * c1 > 0 || c0 === c1) return false; const f = c0 / (c0 - c1); return (X0 + (X1 - X0) * f) * a + (Z0 + (Z1 - Z0) * f) * b > 0; })) n++; }); return n >= 3; }
     // light fittings with frame, glowing face and driver; exit signs and high bays from the catalogue
     function lightFitting(o) {
-      const y = H.ceiling, n = String(o.n || ''), long = Math.max(o.w, o.d), short = Math.min(o.w, o.d), a = o.w >= o.d ? o.a : o.a + Math.PI / 2, c = Math.cos(a), s = -Math.sin(a), kd = /EXIT/i.test(n) ? 'exit' : /HIGH ?_?-?BAY/i.test(n) ? 'highbay' : long > 0.45 && short < 0.22 ? 'batten' : short >= 0.25 ? 'panel' : 'downlight';
-      stats.lightKinds[kd] = (stats.lightKinds[kd] || 0) + 1; const bar = (mb, u0, u1, v, w, y0, y1) => mb.box(o.x + c * u0 - s * v, o.z + s * u0 + c * v, o.x + c * u1 - s * v, o.z + s * u1 + c * v, w, y0, y1), drum = (mb, dia, y0, y1) => mb.loft([y0, y1].map((yy) => ({ x: o.x, y: yy, z: o.z, nx: 1, nz: 0, up: [0, 0, 1], w: dia, h: dia })), true);
-      if (kd === 'exit' || kd === 'highbay') { const wl = kd === 'exit' && wallAt(o.x, o.z, 0.6); const rot = wl ? Math.atan2(wl.nx, wl.nz) : -Math.atan2(s, c), g = instance({ type: 'light_fitting', size: [], params: { kind: kd, beam: false } }, 'Light ' + kd); if (g) { g.position.set(o.x, kd === 'exit' ? y - 0.42 : H.slabAbove - 0.6, o.z); g.rotation.y = rot; gLt.add(g); } return; }
-      if (kd === 'panel') { const f = 0.018, L = long / 2, D = short / 2; bar(mFr, -L, L, D - f / 2, f, y - 0.012, y + 0.03); bar(mFr, -L, L, -D + f / 2, f, y - 0.012, y + 0.03); bar(mFr, -L, -L + f, 0, short - 2 * f, y - 0.012, y + 0.03); bar(mFr, L - f, L, 0, short - 2 * f, y - 0.012, y + 0.03); bar(mLt, -L + f, L - f, 0, short - 2 * f, y - 0.006, y + 0.004); bar(mFr, -0.12, 0.12, 0, 0.05, y + 0.05, y + 0.085); }
-      else if (kd === 'batten') { const w = Math.max(0.05, short); bar(mFr, -long / 2, long / 2, 0, w, y - 0.03, y); bar(mLt, -long / 2 + 0.02, long / 2 - 0.02, 0, w * 0.8, y - 0.055, y - 0.03); }
+      const open = plant && plant.has(o.x, o.z), y = H.ceiling - 0.022, n = String(o.n || ''), long = Math.max(o.w, o.d), short = Math.min(o.w, o.d), a = o.w >= o.d ? o.a : o.a + Math.PI / 2, c = Math.cos(a), s = -Math.sin(a), kd = /EXIT/i.test(n) ? 'exit' : /HIGH ?_?-?BAY/i.test(n) ? 'highbay' : long > 0.45 && short < 0.22 ? 'batten' : short >= 0.25 ? 'panel' : 'downlight';
+      stats.lightKinds[kd] = (stats.lightKinds[kd] || 0) + 1; if (kd !== 'exit') lamps.push({ x: o.x, z: o.z, c, s, long, kd, area: long * short, y: kd === 'highbay' ? H.slabAbove - 0.6 : y }); const bar = (mb, u0, u1, v, w, y0, y1) => mb.box(o.x + c * u0 - s * v, o.z + s * u0 + c * v, o.x + c * u1 - s * v, o.z + s * u1 + c * v, w, y0, y1), drum = (mb, dia, y0, y1) => mb.loft([y0, y1].map((yy) => ({ x: o.x, y: yy, z: o.z, nx: 1, nz: 0, up: [0, 0, 1], w: dia, h: dia })), true);
+      if (kd === 'exit' || kd === 'highbay') { const wl = kd === 'exit' && wallAt(o.x, o.z, 0.6); const rot = wl ? Math.atan2(wl.nx, wl.nz) : -Math.atan2(s, c), g = instance({ type: 'light_fitting', size: [], params: { kind: kd, beam: false } }, 'Light ' + kd); if (g) { g.position.set(o.x, kd === 'exit' ? (wl ? H.exit : Math.max(H.exit - 0.1, H.ceiling - 0.42)) : H.slabAbove - 0.6, o.z); g.rotation.y = rot; gLt.add(g); } return; }
+      if (kd === 'panel') { const f = 0.018, L = long / 2, D = short / 2; bar(mFr, -L, L, D - f / 2, f, y - 0.012, y + 0.03); bar(mFr, -L, L, -D + f / 2, f, y - 0.012, y + 0.03); bar(mFr, -L, -L + f, 0, short - 2 * f, y - 0.012, y + 0.03); bar(mFr, L - f, L, 0, short - 2 * f, y - 0.012, y + 0.03); bar(mLt, -L + f, L - f, 0, short - 2 * f, y - 0.009, y + 0.004); bar(mFr, -0.12, 0.12, 0, 0.05, y + 0.05, y + 0.085); }
+      if (open && kd !== 'highbay') [-1, 1].forEach((g) => bar(mFr, g * long * 0.4 - 0.004, g * long * 0.4 + 0.004, 0, 0.008, y + 0.03, H.slabAbove));
+      if (kd === 'panel') return;
+      if (kd === 'batten') { const w = Math.max(0.05, short); bar(mFr, -long / 2, long / 2, 0, w, y - 0.03, y); bar(mLt, -long / 2 + 0.02, long / 2 - 0.02, 0, w * 0.8, y - 0.055, y - 0.03); }
       else { const d = Math.max(0.09, Math.min(0.25, long)); drum(mFr, d, y - 0.006, y + 0.004); drum(mLt, d * 0.76, y - 0.009, y - 0.005); drum(mFr, d * 0.7, y + 0.004, y + 0.09); }
     }
     function instance(p, nm) { const P2G = cfg.P2G || (typeof window !== 'undefined' && window.P2G) || G.P2G; if (!P2G || !P2G.TYPES.includes(p.type)) return null; const key = JSON.stringify(p), C = instance.c && instance.r === root ? instance.c : (instance.r = root, instance.c = {}), b = C[key] || (C[key] = bake(P2G, p)); if (!b) return null; const g = new THREE.Group(); g.name = nm; b.st.forEach((m) => g.add(new THREE.Mesh(m.geometry, m.material))); return g; }
@@ -1045,7 +1155,7 @@
       (insBy.device || []).forEach((r) => {
         let k = DEV[r.kind] ? r.kind : null; const n = ' ' + String(r.n).toUpperCase().replace(/[^A-Z0-9]+/g, ' ') + ' ', ln = flat.layers[r.L]; if (!k && / (SD|HD|MSD) /.test(n)) k = 'smoke'; if (!k) { const q = L2G.blockKind(ln); k = DEV[q] ? q : /SWCH/i.test(ln) ? 'switch' : /POWR|POWER|RECEPT|OUTLET/i.test(ln) ? 'socket' : /ALARM|DETECT/i.test(ln) ? 'smoke' : null; } if (!k) return;
         const o = place(r, 0.15, 1.2), wl = k === 'smoke' || k === 'floor_box' ? null : wallAt(o.x, o.z, 0.7); if (!wl && k === 'socket') k = 'floor_box'; if (!wl && (k === 'switch' || k === 'data' || k === 'call_point')) return; const gm = /(\d) ?G(ANG)?\b/i.exec(n), g = instance({ type: 'wiring_device', size: [], params: Object.assign({ kind: k === 'smoke' ? 'smoke_detector' : k }, k === 'switch' ? { gangs: gm ? +gm[1] : 1 } : k === 'floor_box' ? { open: false } : {}) }, DN[k]); if (!g) return;
-        const hy = Math.min(k === 'switch' || k === 'call_point' ? 1.2 : 0.4, cut - 0.06); if (wl) { g.position.set(wl.x, hy, wl.z); g.rotation.y = Math.atan2(wl.nx, wl.nz); } else { g.position.set(o.x, k === 'smoke' ? H.ceiling : 0.004, o.z); g.rotation.y = o.a; } if (k === 'floor_box') g.position.y = 0.01;
+        const hy = k === 'switch' ? H.switch : k === 'call_point' ? H.callPoint : H.socket; if (wl) { g.position.set(wl.x, hy, wl.z); g.rotation.y = Math.atan2(wl.nx, wl.nz); } else { g.position.set(o.x, k === 'smoke' ? (plant && plant.has(o.x, o.z) ? H.slabAbove - 0.02 : H.ceiling - 0.004) : 0.004, o.z); g.rotation.y = o.a; } if (k === 'floor_box') g.position.y = 0.01;
         (k === 'smoke' ? gLt : gDev).add(g); stats.devices++; stats.kinds[DN[k]] = (stats.kinds[DN[k]] || 0) + 1; });
     }
     // cable trays: two parallel lines (or one closed strip) become a ladder with cables, joined at corners and tees, under the slab
@@ -1096,6 +1206,8 @@
       });
       [mW, mFa, mSo, mSt, mLe, mPo, mSc].forEach((m) => add(gF, m));
     }
+    // pale greys and whites of a unit → steel blue; other colours a little deeper
+    function deep(mt) { const D = deep.m || (deep.m = new Map()); if (D.has(mt)) return D.get(mt); let n = mt; if (mt.color && !mt.transparent) { n = mt.clone(); const h = {}; n.color.getHSL(h); if (h.s < 0.2 && h.l > 0.3) n.color.lerp(new THREE.Color(0x34628e), 0.8); else n.color.setHSL(h.h, Math.min(1, h.s * 1.2), h.l * 0.88); } D.set(mt, n); return n; }
     function bake(P2G, p) {
       let b; try { b = P2G.build(THREE, { parts: [Object.assign({ id: 'x', label: '', pos: [0, 0, 0] }, p)], flows: {} }); } catch (e) { warn.push(p.type + ': ' + e.message); return null; } b.root.updateMatrixWorld(true);
       const clip = b.clips.find((c) => c.name === 'FlueGas'), tr = new Map(); if (clip) clip.tracks.forEach((k) => { const m = /^(.+)\.quaternion$/.exec(k.name); if (m) tr.set(m[1], k); });

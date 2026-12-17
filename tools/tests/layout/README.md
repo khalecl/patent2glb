@@ -6,3 +6,6 @@ Variants: `1000 4` mm · `1 4` drawn in metres but marked mm · `1000 1 odd` mm 
 
 ## Scanned plans
 `L2G.scan` reads a PDF/JPG/PNG plan: it lines the picture up with the walls of the drawings, or by hand with two pairs of points, and traces solid grey areas into walls and columns. It only lines up by itself when the drawings contain at least 80 m of wall lines: grid and furniture alone can match one bay off. Real site plans are private: keep them outside the repo.
+
+## Floor checks after a change to `src/layout.js`
+The sample floor must give 39 wall pieces, 15 glazing panels, 16 doors, 22 ducts sized from their texts, 38 sockets, 14 switches. Look at it from inside (ceiling on): lights below the ceiling, no ceiling in the AHU and electrical rooms, nothing above the slab.

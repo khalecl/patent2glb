@@ -6,7 +6,7 @@ def new(layers):
     d = ezdxf.new('R2010'); d.header['$INSUNITS'] = 4
     for n in layers: d.layers.add(n)
     return d, d.modelspace()
-A, a = new('A-WALL A-GLAZ S-COLUMN A-ROOM-NAME M-DUCT-SUPPLY M-DUCT-RETURN M-DUCT-EXHAUST M-DUCT-TEXT M-SUPPLY-DIFFUSER M-RETURN-GRILLE M-EQPM M-DAMPER'.split())
+A, a = new('A-WALL A-DOOR A-GLAZ S-COLUMN A-ROOM-NAME M-DUCT-SUPPLY M-DUCT-RETURN M-DUCT-EXHAUST M-DUCT-TEXT M-SUPPLY-DIFFUSER M-RETURN-GRILLE M-EQPM M-DAMPER'.split())
 E, e = new('E-POWR-PANEL E-POWR-TRAY E-POWR-SOCKET E-LITE-FITTING E-LITE-SWITCH E-LITE-CIRCUIT E-LITE-EMERGENCY-CIRCUIT E-FIRE-ALARM E-TEXT'.split())
 def L(m, p, q, l): m.add_line((p[0]*K, p[1]*K), (q[0]*K, q[1]*K), dxfattribs={'layer': l})
 def strip(m, x0, y0, x1, y1, w, l, ends=False):
@@ -20,6 +20,10 @@ def wall(x0, y0, x1, y1, t, gaps=(), l='A-WALL'):   # gaps: (distance from the s
         b = min(n, c-w/2)
         if b-p > .05: strip(a, x0+ux*p, y0+uy*p, x0+ux*b, y0+uy*b, t, l, True)
         p = c+w/2
+        if w < 1.3 or 2 < w < 2.5:   # a door leaf with its swing: one leaf, or two in a wide opening
+            for s in ((1,) if w < 1.3 else (1, -1)):
+                r = w if w < 1.3 else w/2; h = c-s*w/2; hx, hy = x0+ux*h, y0+uy*h; ang = math.degrees(math.atan2(uy*s, ux*s)); L(a, (hx, hy), (hx-uy*r, hy+ux*r), 'A-DOOR')
+                a0, a1 = (ang, ang+90) if s > 0 else (ang-90, ang); a.add_arc((hx*K, hy*K), r*K, a0, a1, dxfattribs={'layer': 'A-DOOR'})
 def T(m, s, x, y, l, h=.25): m.add_text(s, height=h*K, dxfattribs={'layer': l, 'insert': (x*K, y*K)})
 def blk(d, n, f):
     b = d.blocks.new(n)

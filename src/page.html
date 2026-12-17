@@ -381,7 +381,8 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
       <section>
         <h3>3 · Heights (m above finished floor)</h3>
         <div class="row"><label class="f">Ceiling<input id="lCeil" type="number" step="0.05" value="2.8" style="width:6em"></label><label class="f">Bottom of ducts<input id="lDuct" type="number" step="0.05" value="3.05" style="width:6em"></label></div>
-        <div class="row"><label class="f">Slab above<input id="lSlab" type="number" step="0.05" value="4.2" style="width:6em"></label><label class="f">Cut walls at (0 = full)<input id="lCut" type="number" step="0.1" value="1.2" style="width:6em"></label></div>
+        <div class="row"><label class="f">Slab above<input id="lSlab" type="number" step="0.05" value="4.2" style="width:6em"></label><label class="f">Cut walls at (0 = full)<input id="lCut" type="number" step="0.1" value="1.4" style="width:6em"></label></div>
+        <details class="small"><summary>Sockets, switches, signs, doors</summary><div class="row"><label class="f">Sockets<input id="lHsock" type="number" step="0.05" value="0.45" style="width:6em"></label><label class="f">Switches<input id="lHsw" type="number" step="0.05" value="1.2" style="width:6em"></label></div><div class="row"><label class="f">Fire call points<input id="lHcall" type="number" step="0.05" value="1.1" style="width:6em"></label><label class="f">Exit signs on walls<input id="lHexit" type="number" step="0.05" value="2.3" style="width:6em"></label></div><div class="row"><label class="f">Door height<input id="lHdoor" type="number" step="0.05" value="2.1" style="width:6em"></label></div><p>Saudi Fire Code SBC 801 (907.4.2.2): call points 1.00 to 1.20 m. Saudi Building Code SBC 201 (1010.1.1): exit doors at least 2.00 m clear. The socket, switch and exit sign heights are usual practice: check them against your project specification.</p></details>
       </section>
       <section>
         <h3>4 · What each layer is</h3>
@@ -488,7 +489,7 @@ const host = $('#stage');
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.outputEncoding = THREE.sRGBEncoding;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.82;
 host.prepend(renderer.domElement);
 const lr = new THREE.CSS2DRenderer(); lr.domElement.className = 'labels'; host.insertBefore(lr.domElement, host.children[1]);
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x161b20);
@@ -2473,7 +2474,7 @@ const aSt = (t, bad) => { const e = $('#aStatus'); e.textContent = t || ''; e.st
 function initAsm() {
   if (AS.inited) return; AS.inited = true;
   const host = $('#asmView');
-  aR = new THREE.WebGLRenderer({ antialias: true }); aR.setPixelRatio(Math.min(devicePixelRatio, 2)); aR.outputEncoding = THREE.sRGBEncoding; aR.toneMapping = THREE.ACESFilmicToneMapping; host.prepend(aR.domElement);
+  aR = new THREE.WebGLRenderer({ antialias: true }); aR.setPixelRatio(Math.min(devicePixelRatio, 2)); aR.outputEncoding = THREE.sRGBEncoding; aR.toneMapping = THREE.ACESFilmicToneMapping; aR.toneMappingExposure = 0.82; host.prepend(aR.domElement);
   aScene = new THREE.Scene(); aScene.background = new THREE.Color(0x161b20);
   aScene.environment = new THREE.PMREMGenerator(aR).fromScene(new THREE.RoomEnvironment(), 0.04).texture;
   aScene.add(new THREE.HemisphereLight(0xffffff, 0x2a3440, 0.55)); const sn = new THREE.DirectionalLight(0xffffff, 1); sn.position.set(5, 9, 7); aScene.add(sn);

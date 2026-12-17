@@ -16,7 +16,7 @@ with sync_playwright() as p:
     for _ in range(60):
         pg.wait_for_timeout(1000)
         if pg.inner_text('#lStatus').startswith('Built'): break
-    print('sample button:',pg.inner_text('#lStatus')[:60],'|',pg.input_value('#lProj')); pg.wait_for_timeout(1500); pg.screenshot(path='out/s0.png')
+    print('sample button:',pg.inner_text('#lStatus')[:60],'|',pg.input_value('#lProj')); pg.wait_for_timeout(1500); pg.screenshot(path='out/s0.png'); print(pg.inner_text('#lStats'), pg.inner_text('#lWarn'))
     pg.fill('#lCut','0'); pg.click('#lBuild'); pg.wait_for_timeout(3000)
     if not pg.is_checked('#lCeilOn'): pg.click('#lCeilOn')
     s=pg.evaluate("async()=>{LY.built.root.name='Office floor';const g=await lGlbT(false);const u=new Uint8Array(g);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)}")
