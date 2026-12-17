@@ -91,6 +91,39 @@ PRE={
  'receiver_h':{'type': 'receiver', 'name': 'Receiver (horizontal)', 'size': [0.25, 1], 'params': {'horizontal': True}, 'tip': 'Liquid refrigerant receiver'},
  'boiler_hw':{'type': 'fire_tube_boiler', 'name': 'Hot-water boiler', 'size': [1.6, 3.4], 'params': {'medium': 'hot_water'}, 'tip': 'Three-pass fire-tube boiler for hot water'},
  'exp_diaphragm':{'type': 'expansion_tank', 'name': 'Expansion tank (diaphragm)', 'size': [0.5, 1], 'params': {'kind': 'diaphragm'}, 'tip': 'Diaphragm between the water and the gas'}}
+OVR.update({'genset': {'size': [], 'params': {'cylinders': 12}, 'view': [0.35, 0.45, 1.3]}, 'distribution_board': {'size': [], 'params': {'ways': 8}, 'view': [0.5,0.25,1.2]}, 'vsd': {'size': [0.33], 'params': {}}, 'ups': {'size': [], 'params': {}, 'view': [0.02,0.25,1.3]}, 'battery': {'size': [], 'params': {'volts': 12}}, 'plc_panel': {'size': [0.8, 1.2, 0.3], 'params': {}, 'view': [0.5,0.25,1.2]}, 'energy_meter': {'size': [], 'params': {}}, 'post_insulator': {'size': [], 'params': {'kv': 132}}, 'disconnector': {'size': [], 'params': {'kv': 132}}, 'busbar': {'size': [8], 'params': {'kv': 132}}, 'earthing_grid': {'size': [9, 6], 'params': {}}, 'cable_tray': {'size': [0.3, 0.1, 2], 'params': {}}, 'cable_gland': {'size': [0.025], 'params': {}}, 'junction_box': {'size': [], 'params': {}}, 'power_cable': {'size': [0.05], 'params': {}}, 'cable_drum': {'size': [1.6, 0.9], 'params': {}}, 'pv_array': {'size': [], 'params': {'rows': 2, 'cols': 10}}, 'pv_inverter': {'size': [], 'params': {}}, 'light_fitting': {'size': [], 'params': {'kind': 'panel'}, 'view': [0.6, -0.6, 1.2]}})
+PRE.update({
+ 'genset_4':{'type': 'genset', 'name': 'Generator set, 4 cylinders', 'size': [], 'params': {'cylinders': 4}, 'tip': 'Diesel generator: in line, about 60 kVA; heads, crank and firing order are real', 'view': [0.35, 0.45, 1.3]},
+ 'genset_6':{'type': 'genset', 'name': 'Generator set, 6 cylinders', 'size': [], 'params': {'cylinders': 6}, 'tip': 'Diesel generator: in line, about 500 kVA; heads, crank and firing order are real', 'view': [0.35, 0.45, 1.3]},
+ 'genset_8':{'type': 'genset', 'name': 'Generator set, 8 cylinders', 'size': [], 'params': {'cylinders': 8}, 'tip': 'Diesel generator: V8, about 1000 kVA; heads, crank and firing order are real', 'view': [0.35, 0.45, 1.3]},
+ 'genset_16':{'type': 'genset', 'name': 'Generator set, 16 cylinders', 'size': [], 'params': {'cylinders': 16}, 'tip': 'Diesel generator: V16, about 2000 kVA; heads, crank and firing order are real', 'view': [0.35, 0.45, 1.3]},
+ 'db_single':{'type': 'distribution_board', 'name': 'Consumer unit', 'size': [], 'params': {'kind': 'single'}, 'view': [0.5,0.25,1.2], 'tip': 'Single-phase board: main switch, RCD and MCBs'},
+ 'ups_battery':{'type': 'ups', 'name': 'UPS on battery', 'size': [], 'params': {'mode': 'battery'}, 'view': [0.02,0.25,1.3], 'tip': 'Mains failed: the batteries feed the load'},
+ 'battery_2v':{'type': 'battery', 'name': 'Battery cell (2 V)', 'size': [], 'params': {'volts': 2}, 'tip': 'One lead-acid cell: 4 positive and 5 negative plates'},
+ 'meter_din':{'type': 'energy_meter', 'name': 'Energy meter (DIN rail)', 'size': [], 'params': {'kind': 'din'}, 'tip': 'kWh meter with three ring CTs'},
+ 'disc_double':{'type': 'disconnector', 'name': 'Disconnector, double break', 'size': [], 'params': {'kv': 230, 'kind': 'double_break'}, 'tip': 'The middle insulator turns and opens both ends'},
+ 'post_silicone':{'type': 'post_insulator', 'name': 'Post insulator (silicone)', 'size': [], 'params': {'kv': 132, 'material': 'silicone'}, 'tip': 'Composite insulator: light, sheds salt and dust'},
+ 'busbar_flat':{'type': 'busbar', 'name': 'Copper busbars (LV)', 'size': [], 'params': {'kind': 'flat'}, 'tip': 'L1 L2 L3 N PE with supports and a bolted joint', 'view': [0.4, 0.9, 1]},
+ 'busbar_trunking':{'type': 'busbar', 'name': 'Busbar trunking', 'size': [], 'params': {'kind': 'trunking'}, 'tip': 'Sandwich busduct with joint pack and tap-off box'},
+ 'tray_perforated':{'type': 'cable_tray', 'name': 'Cable tray', 'size': [], 'params': {'kind': 'perforated'}, 'tip': 'Perforated tray'},
+ 'tray_basket':{'type': 'cable_tray', 'name': 'Wire basket', 'size': [], 'params': {'kind': 'basket'}, 'tip': 'Wire-mesh tray'},
+ 'tray_trunking':{'type': 'cable_tray', 'name': 'Cable trunking', 'size': [], 'params': {'kind': 'trunking'}, 'tip': 'Closed trunking with lid'},
+ 'ladder_elbow':{'type': 'cable_tray', 'name': 'Cable ladder elbow', 'size': [], 'params': {'shape': 'elbow'}, 'tip': 'Flat 90° bend'},
+ 'ladder_riser':{'type': 'cable_tray', 'name': 'Cable ladder riser', 'size': [], 'params': {'shape': 'riser'}, 'tip': 'Turns up'},
+ 'ladder_tee':{'type': 'cable_tray', 'name': 'Cable ladder tee', 'size': [], 'params': {'shape': 'tee'}, 'tip': 'Branch'},
+ 'jb_exd':{'type': 'junction_box', 'name': 'Junction box Ex d', 'size': [], 'params': {'kind': 'exd'}, 'tip': 'Flameproof box with threaded cover'},
+ 'cable_mv1':{'type': 'power_cable', 'name': 'MV cable, 1 core', 'size': [], 'params': {'kind': 'mv_1c'}, 'tip': 'XLPE, semiconducting layers, copper screen'},
+ 'cable_mv3':{'type': 'power_cable', 'name': 'MV cable, 3 cores', 'size': [], 'params': {'kind': 'mv_3c'}, 'tip': 'Three screened cores, steel-wire armour'},
+ 'cable_hv':{'type': 'power_cable', 'name': 'HV cable', 'size': [], 'params': {'kind': 'hv_1c'}, 'tip': '132 kV class with lead sheath'},
+ 'cable_control':{'type': 'power_cable', 'name': 'Control cable', 'size': [], 'params': {'kind': 'control'}, 'tip': '12 numbered cores'},
+ 'pv_module':{'type': 'pv_array', 'name': 'Solar module (layers)', 'size': [], 'params': {'kind': 'module'}, 'tip': '144 half cells; the layers come together in the moving-parts animation'},
+ 'light_batten':{'type': 'light_fitting', 'name': 'LED batten', 'size': [], 'params': {'kind': 'batten'}, 'tip': 'Linear light', 'view': [0.6, -0.6, 1.2]},
+ 'light_highbay':{'type': 'light_fitting', 'name': 'LED high bay', 'size': [], 'params': {'kind': 'highbay'}, 'tip': 'For halls above 6 m', 'view': [0.6, -0.6, 1.2]},
+ 'light_flood':{'type': 'light_fitting', 'name': 'LED floodlight', 'size': [], 'params': {'kind': 'flood'}, 'tip': 'Outdoor, IP66'},
+ 'light_street':{'type': 'light_fitting', 'name': 'Street light', 'size': [], 'params': {'kind': 'street'}, 'tip': '8 m pole with LED head'},
+ 'light_bulkhead':{'type': 'light_fitting', 'name': 'Bulkhead light', 'size': [], 'params': {'kind': 'bulkhead'}, 'tip': 'Wall light IP65'},
+ 'light_downlight':{'type': 'light_fitting', 'name': 'Downlight', 'size': [], 'params': {'kind': 'downlight'}, 'tip': 'Recessed ceiling spot', 'view': [0.6, -0.6, 1.2]},
+ 'light_exit':{'type': 'light_fitting', 'name': 'Exit sign', 'size': [], 'params': {'kind': 'exit'}, 'tip': 'Emergency light with battery'}})
 for t,o in OVR.items(): pal[t]=dict({'type':t},**o)
 pal.update(PRE)
 ae=open(S+'ae.html').read().replace('/*PALDEF*/',json.dumps(pal,separators=(',',':')).replace('<','\\u003c')).replace('/*TYPESDOC*/',json.dumps(td.group(1) if td else '').replace('<','\\u003c')).replace('/*MODEL*/',open(S+'model.js').read())
