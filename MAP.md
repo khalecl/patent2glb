@@ -1404,41 +1404,41 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `route` | 4181 |  |
 | `isWaiting` | 4197 |  |
 | `depsOf` | 4198 |  |
-| `inRotor` | 4304 |  |
-| `own` | 4325 |  |
-| `keyList` | 4348 | times in seconds; smooth between keys (ease:"linear" for constant speed); all play in the "Operation" animation (length = last key, or style.cycle) |
-| `smooth` | 4349 |  |
-| `keyVal` | 4350 |  |
-| `keyPose` | 4356 |  |
-| `glbInto` | 4394 | imported-model animations: mode per clip run \| moving \| explode (stretched to that animation's length) \| own (kept as its own animation) \| off |
-| `lerpHex` | 4421 |  |
-| `fluidGeo` | 4424 |  |
-| `along` | 4435 | o: { geo, bands:[{u0,u1,mat}], loops, phase, scaleFn(u), wobble:{amp,freq}, orient } |
-| `tan` | 4440 |  |
-| `uAt` | 4448 |  |
-| `makeBands` | 4487 | colour bands along a route: before u0 colour in, from u0 to u1 a gradient in nb steps, after u1 colour out |
-| `motionList` | 4499 |  |
-| `buildMotion` | 4507 |  |
-| `piv` | 4515 |  |
-| `turnsOf` | 4521 |  |
-| `rotAbout` | 4531 |  |
-| `spin` | 4578 |  |
-| `P2G.arClip` | 4737 | 'run': flows, fans and valves merged into one 12 s loop. |
-| `P2G.addTags` | 4773 | turned to face outward from the model. mode 'full' = "21 · Inlet header", 'num' = "21" plus a legend board beside the model. |
-| `srgb` | 4779 |  |
-| `texCanvas` | 4781 |  |
-| `plate` | 4793 |  |
-| `tagMesh` | 4824 |  |
-| `boxAt` | 4837 |  |
-| `P2G.tagTracks` | 4874 | Position (and show/hide) tracks that carry each baked tag along with its part in `clip`, sampled from the clip itself. |
-| `P2G.arWrap` | 4894 | Wrap the model for AR: sitting on the floor (y = 0), centred, scaled so its longest side is `size` metres (0 = real size). |
-| `P2G.isTemplate` | 4928 | a conveyor with params.from / params.to is the plant-scale gallery template; without them it is the detailed belt conveyor (B.conveyor) |
-| `P2G.expand` | 4929 |  |
-| `num` | 4932 |  |
-| `W` | 4937 | local -> world (turn about +y, then move) |
-| `D` | 4938 | directions |
-| `sub` | 4941 |  |
-| `route` | 4952 |  |
+| `inRotor` | 4305 |  |
+| `own` | 4326 |  |
+| `keyList` | 4349 | times in seconds; smooth between keys (ease:"linear" for constant speed); all play in the "Operation" animation (length = last key, or style.cycle) |
+| `smooth` | 4350 |  |
+| `keyVal` | 4351 |  |
+| `keyPose` | 4357 |  |
+| `glbInto` | 4395 | imported-model animations: mode per clip run \| moving \| explode (stretched to that animation's length) \| own (kept as its own animation) \| off |
+| `lerpHex` | 4422 |  |
+| `fluidGeo` | 4425 |  |
+| `along` | 4436 | o: { geo, bands:[{u0,u1,mat}], loops, phase, scaleFn(u), wobble:{amp,freq}, orient } |
+| `tan` | 4441 |  |
+| `uAt` | 4449 |  |
+| `makeBands` | 4488 | colour bands along a route: before u0 colour in, from u0 to u1 a gradient in nb steps, after u1 colour out |
+| `motionList` | 4500 |  |
+| `buildMotion` | 4508 |  |
+| `piv` | 4516 |  |
+| `turnsOf` | 4522 |  |
+| `rotAbout` | 4532 |  |
+| `spin` | 4579 |  |
+| `P2G.arClip` | 4738 | 'run': flows, fans and valves merged into one 12 s loop. |
+| `P2G.addTags` | 4774 | turned to face outward from the model. mode 'full' = "21 · Inlet header", 'num' = "21" plus a legend board beside the model. |
+| `srgb` | 4780 |  |
+| `texCanvas` | 4782 |  |
+| `plate` | 4794 |  |
+| `tagMesh` | 4825 |  |
+| `boxAt` | 4838 |  |
+| `P2G.tagTracks` | 4875 | Position (and show/hide) tracks that carry each baked tag along with its part in `clip`, sampled from the clip itself. |
+| `P2G.arWrap` | 4895 | Wrap the model for AR: sitting on the floor (y = 0), centred, scaled so its longest side is `size` metres (0 = real size). |
+| `P2G.isTemplate` | 4929 | a conveyor with params.from / params.to is the plant-scale gallery template; without them it is the detailed belt conveyor (B.conveyor) |
+| `P2G.expand` | 4930 |  |
+| `num` | 4933 |  |
+| `W` | 4938 | local -> world (turn about +y, then move) |
+| `D` | 4939 | directions |
+| `sub` | 4942 |  |
+| `route` | 4953 |  |
 
 ## 8. Files
 

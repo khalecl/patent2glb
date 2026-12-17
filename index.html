@@ -4759,6 +4759,7 @@ P2G.build = function (THREE, data, opts) {
     root.updateMatrixWorld(true);
   }
 
+  root.traverse((o) => { if (typeof o.name !== 'string') o.name = ''; });   // the iPhone (USDZ) writer stops on an object without a name
   // ---------- looks: finish, colour, opacity, x-ray ----------
   const style = data.style || {};
   {
