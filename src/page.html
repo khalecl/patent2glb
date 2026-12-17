@@ -368,7 +368,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
       <section>
         <h3>1 · Drawings of one floor</h3>
         <p class="small">Add every drawing of the same floor here. Each one gets its own name and colour mark; untick it to leave it out.</p>
-        <label class="f">Add DWG files (AutoCAD 2000–2018). They are read in your browser and never uploaded.<input type="file" id="lFile" multiple accept=".dwg,.dxf,.pdf"></label>
+        <label class="f">Add DWG or DXF files, and scanned plans of the same floor (PDF, JPG, PNG). They are read in your browser and never uploaded.<input type="file" id="lFile" multiple accept=".dwg,.dxf,.pdf,.jpg,.jpeg,.png,.webp"></label>
         <div id="lDrawings" class="alist"></div>
       </section>
       <section>
@@ -396,6 +396,8 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
           <p class="small">Layers get their role from the layer name and from what is drawn (many parallel lines 90–450 mm apart are walls). Point at a layer to see it in pink on the plan.</p>
           <p class="small">Air-handling units, fan coils, VAV boxes, dampers, chillers, pumps and diffusers are recognised from the block names, the layer or the tag next to them (AHU-01, FCU, VCD, SD-600…).</p>
           <p class="small">Electrical drawings: transformers, RMU, MDB, DB, UPS, generators, VFD and control panels become real parts (a size such as “1000 kVA” next to them is used). Boards and sockets go on the nearest wall, trays become cable ladders under the slab, with drops to the boards. Names such as DB-01, SOCKET, SWITCH 2 GANG, SMOKE DETECTOR, EXIT SIGN are understood; for anything else choose the layer’s role in step 4.</p>
+          <p class="small">Furniture: chairs, tables, sofas, plants and screens are told apart by block name, size and shape.</p>
+          <p class="small">Scanned plans: the scale and the position are found by matching the walls of the DWG with the lines of the picture. Solid grey walls and columns of the scan are built where the DWG has none. If a scan does not line up, press “Line up by hand” and click two points.</p>
           <p class="small">Duct joints follow the SMACNA 500 Pa rectangular duct schedule: S-slip up to 400 mm, 35 mm slide-on flanges to 1524 mm, companion angles above, every 1.2 m.</p>
         </details>
       </section>
@@ -406,7 +408,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
         <div class="lempty" id="lEmpty"><div>
           <h3>Start with the DWG files of one floor</h3>
           <p>HVAC, piping, electrical, lighting and architecture drawings of the same floor can go in together. They are read here in your browser (AutoCAD 2000–2018 DWG) and never uploaded. A 40 MB drawing takes about a minute.</p>
-          <div class="row" style="justify-content:center"><label class="chip go-chip">Choose DWG files<input type="file" id="lFile2" multiple accept=".dwg,.dxf" hidden></label><button type="button" id="lSample">No DWG at hand? Try the sample floor</button></div>
+          <div class="row" style="justify-content:center"><label class="chip go-chip">Choose DWG, PDF or picture files<input type="file" id="lFile2" multiple accept=".dwg,.dxf,.pdf,.jpg,.jpeg,.png,.webp" hidden></label><button type="button" id="lSample">No DWG at hand? Try the sample floor</button></div>
           <p class="small">…or drop the files anywhere on this dark area.</p>
         </div></div></div>
       <div id="lView" hidden style="position:absolute;inset:0"></div>

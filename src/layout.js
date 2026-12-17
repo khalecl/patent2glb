@@ -35,10 +35,17 @@
       const n = Math.max(3, Math.min(48, Math.ceil((a1 - a0) / 0.26))); let p = T(c.x + r * Math.cos(a0), c.y + r * Math.sin(a0));
       for (let i = 1; i <= n; i++) { const a = a0 + ((a1 - a0) * i) / n, q = T(c.x + r * Math.cos(a), c.y + r * Math.sin(a)); seg.push(p[0], p[1], q[0], q[1]); segL.push(L); p = q; }
     };
+    // closed outlines are also kept as a list (layer, first segment, number of segments): walls, columns and tables are often drawn that way
+    const ring = [];
     const poly = (v, closed, T, L) => {
-      if (!v || v.length < 2) return; let p = T(v[0].x, v[0].y);
-      for (let i = 1; i < v.length; i++) { const q = T(v[i].x, v[i].y); seg.push(p[0], p[1], q[0], q[1]); segL.push(L); p = q; }
-      if (closed && v.length > 2) { const q = T(v[0].x, v[0].y); seg.push(p[0], p[1], q[0], q[1]); segL.push(L); }
+      if (!v || v.length < 2) return; const s0 = segL.length, n = v.length, m = closed && (n > 2 || v.some((q) => q.bulge)) ? n : n - 1; let p = T(v[0].x, v[0].y);
+      const to = (x, y) => { const q = T(x, y); seg.push(p[0], p[1], q[0], q[1]); segL.push(L); p = q; };
+      for (let i = 0; i < m; i++) {
+        const A = v[i], C = v[(i + 1) % n], bu = A.bulge || 0;   // bulge = tan(quarter of the arc angle): a curved piece
+        if (Math.abs(bu) > 1e-4) { const th = 4 * Math.atan(bu), dx = C.x - A.x, dy = C.y - A.y, d = Math.hypot(dx, dy), k = Math.max(2, Math.min(32, Math.ceil(Math.abs(th) / 0.3))); if (d > 1e-9) { const h = (1 - bu * bu) / (4 * bu), cx = (A.x + C.x) / 2 - dy * h, cy = (A.y + C.y) / 2 + dx * h, a0 = Math.atan2(A.y - cy, A.x - cx), R = Math.hypot(A.x - cx, A.y - cy); for (let j = 1; j < k; j++) to(cx + R * Math.cos(a0 + (th * j) / k), cy + R * Math.sin(a0 + (th * j) / k)); } }
+        to(C.x, C.y);
+      }
+      if (segL.length - s0 > 2 && (closed || Math.hypot(seg[s0 * 4] - p[0], seg[s0 * 4 + 1] - p[1]) < 1e-6 * (Math.abs(p[0]) + Math.abs(p[1]) + 1))) ring.push([L, s0, segL.length - s0]);
     };
     const clean = (t) => String(t || '').replace(/\\P/g, ' ').replace(/\\[A-Za-z][^;\\]*;/g, '').replace(/[{}]/g, '').replace(/%%[cC]/g, 'Ø').replace(/\s+/g, ' ').trim();
     const hidden = new Set(((db.tables && db.tables.LAYER && db.tables.LAYER.entries) || []).filter((l) => l.frozen || l.off).map((l) => l.name));
@@ -53,7 +60,7 @@
         switch (e.type) {
           case 'ELLIPSE': { const a = e.majorAxisEndPoint || e.majorAxis, k = e.axisRatio || 1, A0 = e.startAngle || 0; let A1 = e.endAngle == null ? Math.PI * 2 : e.endAngle; if (!e.center || !a) break; if (A1 <= A0) A1 += Math.PI * 2; const v = []; for (let i = 0; i <= 24; i++) { const q = A0 + ((A1 - A0) * i) / 24, c = Math.cos(q), s = Math.sin(q); v.push({ x: e.center.x + a.x * c - a.y * k * s, y: e.center.y + a.y * c + a.x * k * s }); } poly(v, false, T, L); break; }
           case 'LINE': { const a = T(e.startPoint.x, e.startPoint.y), b = T(e.endPoint.x, e.endPoint.y); seg.push(a[0], a[1], b[0], b[1]); segL.push(L); break; }
-          case 'LWPOLYLINE': poly(e.vertices, e.flag & 1 || e.closed, T, L); break;
+          case 'LWPOLYLINE': poly(e.vertices, e.flag & 512 || e.closed, T, L); break;   // 512 = closed in the DWG file itself (1 = "has an extrusion")
           case 'POLYLINE2D': case 'POLYLINE3D': poly(e.vertices, e.flag & 1, T, L); break;
           case 'ARC': arc(e.center, e.radius, e.startAngle, e.endAngle, T, L); break;
           case 'CIRCLE': arc(e.center, e.radius, 0, Math.PI * 2, T, L); break;
@@ -63,6 +70,7 @@
             if (p && t) { const q = T(p.x, p.y); txt.push({ L, x: q[0], y: q[1], t: t.slice(0, 120) }); }
             break;
           }
+          case '3DFACE': case 'FACE3D': case '3DSOLID': break;
           case 'INSERT': {
             if (depth > 7 || !e.insertionPoint) break;
             const b = B[e.name], c = Math.cos(e.rotation || 0), s = Math.sin(e.rotation || 0), bp = (b && b.basePoint) || { x: 0, y: 0 }, sx = e.xScale || 1, sy = e.yScale || 1, nc = Math.max(1, Math.min(60, e.columnCount || 1)), nr = Math.max(1, Math.min(60, e.rowCount || 1)), Tp = T;
@@ -72,7 +80,10 @@
               const o = Tc(bp.x, bp.y), ax = Tc(bp.x + 1, bp.y), r = Math.atan2(ax[1] - o[1], ax[0] - o[0]);   // the real direction of the block's own x axis on the plan
               const rec = { L, n: e.name, x: ip[0], y: ip[1], r, p: par, x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity }, me = ins.push(rec) - 1;
               if (!b || !b.entities || !b.entities.length) continue;
-              const s0 = seg.length; rec.s0 = s0 / 4; walk(b.entities, Tc, ln, depth + 1, r, me); rec.s1 = seg.length / 4;
+              const s0 = seg.length; rec.s0 = s0 / 4; walk(b.entities, Tc, ln, depth + 1, r, me);
+              if (b.f3 === undefined) { b.f3 = null; b.entities.forEach((q) => { if (q.type === '3DFACE') Object.values(q).concat(q.corners || q.vertices || []).forEach((c) => { if (c && typeof c === 'object' && isFinite(c.x) && isFinite(c.y) && !('appName' in c)) { if (c === q.extrusionDirection) return; const g = b.f3 || (b.f3 = [Infinity, Infinity, -Infinity, -Infinity]); g[0] = Math.min(g[0], c.x); g[1] = Math.min(g[1], c.y); g[2] = Math.max(g[2], c.x); g[3] = Math.max(g[3], c.y); } }); }); }
+              if (b.f3) { const g = b.f3; rec.f3 = true; poly([{ x: g[0], y: g[1] }, { x: g[2], y: g[1] }, { x: g[2], y: g[3] }, { x: g[0], y: g[3] }], true, Tc, li(ln)); }
+              rec.s1 = seg.length / 4;
               // size and centre measured along the block's own axes (right for blocks turned by any angle)
               let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity; const cr = Math.cos(r), sr = Math.sin(r);
               for (let k = s0; k < seg.length; k += 2) { const x = seg[k], y = seg[k + 1], uu = x * cr + y * sr, vv = -x * sr + y * cr; if (x < rec.x0) rec.x0 = x; if (x > rec.x1) rec.x1 = x; if (y < rec.y0) rec.y0 = y; if (y > rec.y1) rec.y1 = y; if (uu < u0) u0 = uu; if (uu > u1) u1 = uu; if (vv < v0) v0 = vv; if (vv > v1) v1 = vv; }
@@ -87,13 +98,13 @@
     }
     walk(ms, (x, y) => [x, y], null, 0, 0, -1);
     const units = db.header && db.header.INSUNITS;
-    return { layers, seg: Float64Array.from(seg), segL: Uint32Array.from(segL), ins, txt, units };
+    return { layers, seg: Float64Array.from(seg), segL: Uint32Array.from(segL), ins, txt, ring, units };
   };
 
   /* several drawings of the same floor (architecture, HVAC, lighting): one set, layers tagged by drawing, all in the first drawing's units */
   L2G.merge = function (list) {
     if (list.length === 1) return list[0].flat;
-    const u0 = L2G.unitOf(list[0].flat), layers = [], seg = [], segL = [], ins = [], txt = [];
+    const u0 = L2G.unitOf(list[0].flat), layers = [], seg = [], segL = [], ins = [], txt = [], ring = [];
     list.forEach(({ tag, flat }) => {
       const sb = segL.length;
       const k = L2G.unitOf(flat) / u0, base = layers.length, ib = ins.length;
@@ -101,9 +112,10 @@
       for (let i = 0; i < flat.seg.length; i++) seg.push(flat.seg[i] * k);
       flat.segL.forEach((L) => segL.push(L + base));
       flat.ins.forEach((r) => ins.push(Object.assign({}, r, { L: r.L + base, p: r.p >= 0 ? r.p + ib : -1, x: r.x * k, y: r.y * k, x0: r.x0 * k, x1: r.x1 * k, y0: r.y0 * k, y1: r.y1 * k, lw: r.lw * k, lh: r.lh * k, cx: r.cx * k, cy: r.cy * k, s0: r.s0 + sb, s1: r.s1 + sb })));
+      (flat.ring || []).forEach((q) => ring.push([q[0] + base, q[1] + sb, q[2]]));
       flat.txt.forEach((t) => txt.push(Object.assign({}, t, { L: t.L + base, x: t.x * k, y: t.y * k })));
     });
-    return { layers, seg: Float64Array.from(seg), segL: Uint32Array.from(segL), ins, txt, units: list[0].flat.units, u: u0, tagK: (list.find((d) => d.flat.tagK && d.flat.tagK !== 1) || list[0]).flat.tagK };
+    return { layers, seg: Float64Array.from(seg), segL: Uint32Array.from(segL), ins, txt, ring, units: list[0].flat.units, u: u0, tagK: (list.find((d) => d.flat.tagK && d.flat.tagK !== 1) || list[0]).flat.tagK };
   };
 
   /* ---------- 2. roles ---------- */
@@ -111,7 +123,10 @@
     ignore: { label: '—', color: '#3a434c' },
     wall: { label: 'Walls', color: '#e8e2d6', h: 'wall' },
     glazing: { label: 'Glazing / curtain wall', color: '#7fc4ff' },
-    column: { label: 'Columns (closed outlines)', color: '#b8b0a2' },
+    column: { label: 'Columns and concrete core (closed outlines)', color: '#b8b0a2' },
+    facade: { label: 'Façade details, slab edge (building outline only)', color: '#8ea6c8' },
+    solid: { label: 'Solid walls and columns (filled areas)', color: '#d8c7a0' },
+    furniture: { label: 'Furniture', color: '#8fd06a' },
     duct_supply: { label: 'Supply air duct', color: '#4aa3ff', sys: 'supply' },
     duct_return: { label: 'Return air duct', color: '#58c98b', sys: 'return' },
     duct_fresh: { label: 'Fresh air duct', color: '#2fd3d3', sys: 'fresh' },
@@ -142,6 +157,7 @@
     const st = stats || {}, seg = st.seg || 0, ins = st.ins || 0, txt = st.txt || 0;
     if (has(last, /DIM|DEFPOINT|TTB|TLBLK|TITLE|BORDER|VIEWPORT|CLOUD|REV|HATCH|PATT|LEGEND|LEGN|KEY|NOTE|GRID|AXIS|CENTER|LEADER|SYMBOL/)) return has(last, /TEXT|TAG/) && /DUCT|HVAC/.test(n) ? 'tag' : 'ignore';
     const el = /(^|[^A-Z])E[-_]|ELEC|POWR|POWER|^EL[-_]|LITE|LIGHT|FIRE.?ALARM|(^|[^A-Z])FA[-_]/.test(n), word = !/TEXT|TXT|ANNO|TAG|NOTE/.test(last);
+    if (/FURN|(^|[^A-Z])(CHAIRS?|DESKS?|SOFAS?|TABLES?|SEATING)\b/.test(last) && word && (seg || ins) && !/HATCH|DIM/.test(last)) return 'furniture';
     if (word && seg && /TRAY|LADDER|TRUNKING|BUS.?WAY|BUS.?DUCT|BUS.?BAR|RACEWAY/.test(last)) return 'tray';
     if (word && el && (ins || seg) && /PANE?L|(^|[^A-Z])[ESM]*DBS?\b|BOARD|SWGR|SWITCH.?GEAR|TRAFO|XFMR|TRANSFORMER|GENSET|GENERATOR|\bUPS\b|\bMCC\b|E-?EQ[UP]/.test(last) && !/LED|LIGHT.?PANEL/.test(last)) return 'equipment';
     if (word && ins && ((el && /SOCKET|OUTLET|RECEPT|SWCH|SWITCH|FLOOR.?BOX|POWR-(WALL|CLNG|FLOR)|DEVICE/.test(last)) || /SOCKET|SMOKE|DETECTOR|CALL.?POINT|FIRE.?ALARM|DATA.?(OUTLET|POINT)|TELECOM|COMM-(WALL|DEV)/.test(last))) return 'device';
@@ -155,6 +171,9 @@
     if (/FLEX/.test(last) && seg) return 'flex'; if (/DMPR|DAMPER/.test(last) && ins) return 'damper';
     if (/HVAC|DUCT|MECH/.test(n) && /EXST|EXIST/.test(last) && seg && !/TEXT|TXT/.test(last)) return 'duct_mixed';
     if (/\bSLSD|SLSD|\bSAO\b|-SAO-/.test(last)) return 'diffuser_supply'; if (/RLSD|\bRAO\b|-RAO-|-EAO-/.test(last)) return 'diffuser_return'; if (/^VAV$|-VAV\b/.test(last) && seg) return 'equipment';
+    if (n === 'SOLID GREY AREAS' || / \| SOLID GREY AREAS$/.test(n)) return 'solid';
+    if (word && seg && /SLAB.?(EDGE|OUTLINE|LINE)|BUILDING.?(OUTLINE|EDGE|LINE)/.test(last)) return 'facade';
+    if (/GYPS|DRY.?(LIN|WALL)/.test(last) && word && seg && !/CEIL|CLNG|HATCH|PATT/.test(last)) return 'wall';
     if (/OTHER|EXIST/.test(last) && /DUCT/.test(last)) return 'ignore';
     if (has(last, /DUCT.*TEXT|DUCT.*TAG|ACON-.*TEXT|HVAC.*TEXT|DUCT-ANNO/)) return 'tag';
     if (has(last, /(SDFF|SUP-G|SUPPLY.?DIFF|SA-DIFF|DIFFUSER)/)) return ins ? 'diffuser_supply' : 'ignore';
@@ -193,8 +212,8 @@
     return st;
   };
   /* layers that look like double-line walls (many parallel pairs 90–450 mm apart), for drawings whose layer names say nothing */
-  L2G.suggestWalls = function (flat, crop, roles) {
-    const u = L2G.unitOf(flat), byL = new Map(), skip = /CENT(?:ER|RE)|CL(?:E|G)?I?NG|CHANNEL|BEAM|CHILL|GRID|AXIS|SKIN|SCREEN|FUR\b|FURNITURE|PIPE|WATER|CHW|DRAIN|FIRE|SPRN|SPRINK|FURN|FIXT|EQUIP|KITCHEN|DUCT|HVAC|ELEC|LIGHT|CEIL|DIM|TEXT|ANNO|HATCH|PATT|TREE|PLANT|LAND|GRID|TTB|TITLE|FF-|CDR|SOIL|VENT|SUPPORT|CABLE|TRAY|DOOR|STAIR|FLOOR.?FIN|TILE|PAVING/;
+  L2G.suggestWalls = function (flat, crop, roles, facade) {
+    const u = L2G.unitOf(flat), byL = new Map(), skip = /CENT(?:ER|RE)|CL(?:E|G)?I?NG|CHANNEL|BEAM|CHILL|GRID|AXIS|SKIN|SCREEN|FUR\b|FURNITURE|PIPE|WATER|CHW|DRAIN|FIRE|SPRN|SPRINK|FURN|FIXT|EQUIP|KITCHEN|DUCT|HVAC|ELEC|LIGHT|CEIL|DIM|TEXT|ANNO|HATCH|PATT|TREE|PLANT|LAND|GRID|TTB|TITLE|FF-|CDR|SOIL|VENT|SUPPORT|CABLE|TRAY|DOOR|STAIR|STRS|EVTR|ELEV|LIFT|FLOOR.?(FIN|OPEN)|TILE|PAVING|SCREW|GASKET|SEALANT|FASTEN|DETAIL|VIEWPORT/, pen = /\d\.\d\d\W?_[A-Z]$/;   // pen = layers named after a pen width: shop drawings of the façade
     for (let i = 0, k = 0; i < flat.segL.length; i++, k += 4) {
       const x1 = flat.seg[k], y1 = flat.seg[k + 1]; if (x1 < crop[0] || x1 > crop[2] || y1 < crop[1] || y1 > crop[3]) continue;
       const L = flat.segL[i], dx = (flat.seg[k + 2] - x1) * u, dz = (flat.seg[k + 3] - y1) * u, len = Math.hypot(dx, dz); if (len < 0.45) continue;
@@ -202,7 +221,7 @@
     }
     const out = [];
     byL.forEach((S, L) => {
-      const n = flat.layers[L]; if (S.length < 60 || (roles[n] && roles[n] !== 'ignore') || skip.test(n.split('$0$').pop().toUpperCase())) return;
+      const n = flat.layers[L]; if (S.length < 60 || (roles[n] && roles[n] !== 'ignore') || skip.test(n.split('$0$').pop().toUpperCase()) || pen.test(n) !== !!facade) return;
       const P = pairs(S.length > 40000 ? S.slice(0, 40000) : S, 0.09, 0.45, 0.45, { noStacks: true, minOv: 0.4 });
       if (P.length >= Math.max(40, 0.12 * S.length)) out.push(n);
     });
@@ -227,7 +246,7 @@
       if (/TRANSFORMER/.test(n) && !/CURRENT|VOLTAGE/.test(n) || w('TRAFO|XFMR')) return 'transformer'; if (w('GENSET|DG ?SET') || /GENERATOR/.test(n)) return 'genset'; if (w('UPS') || /UNINTERRUPT/.test(n)) return 'ups';
       if (w('RMU|HVSG|MVSG') || /RING ?MAIN|MV ?SWITCH ?GEAR|HV ?SWITCH ?GEAR|13 8 ?KV/.test(n)) return 'mv_board'; if (w('E?MDB|E?SMDB|E?MSB|MCC|MCCP|ATS|LVSG|LVP|SWGR') || /SWITCH ?(GEAR|BOARD)|MAIN ?(DIST|DISTRIBUTION|PANEL|BOARD)|MOTOR ?CONTROL/.test(n)) return 'lv_board';
       if (w('CAPACITOR|PFC|APFC')) return 'cap_bank'; if (w('VFD|VSD')) return 'vsd'; if (w('DDC|PLC|BMS|FACP|MFACP') || /CONTROL ?PANEL|FIRE ?ALARM ?PANEL/.test(n)) return 'ctrl_panel';
-      if (w('E?DB|E?FDB|E?LDB|E?PDB|[A-Z]{1,2} ?DB|LP|PP') || /DISTRIBUTION ?(BOARD|BOX|PANEL)|PANEL ?BOARD|(LIGHTING|POWER|ELEC\w*) ?PANEL/.test(n) && !/LED/.test(n)) return 'db';
+      if (w('E?DB|E?FDB|E?LDB|E?PDB|[A-Z]{1,2} ?DB|[LP]P \\d+') && !/\$0\$P+$/.test(String(name)) || /DISTRIBUTION ?(BOARD|BOX|PANEL)|PANEL ?BOARD|(LIGHTING|POWER|ELEC\w*) ?PANEL/.test(n) && !/LED/.test(n)) return 'db';
       if (/FLOOR ?(BOX|OUTLET|SOCKET)/.test(n)) return 'floor_box'; if (/SOCKET|RECEPTACLE|POWER ?OUTLET|TWIN ?OUTLET/.test(n) || w('SSO|TSO')) return 'socket'; if (/DATA|TELEPHONE|RJ 45/.test(n) && !/DATABASE/.test(n)) return 'data'; if (/SMOKE|(HEAT|FIRE|MULTI) ?DETECT|DETECTOR/.test(n)) return 'smoke'; if (/CALL ?POINT|BREAK ?GLASS/.test(n) || w('MCP')) return 'call_point'; if (/(LIGHT|GANG|WAY) ?SWITCH|SWITCH ?\d? ?(GANG|WAY)|DIMMER/.test(n) || w('SWITCH')) return 'switch';
       if (/EXIT ?(SIGN|LIGHT)/.test(n)) return 'exit'; if (/LUMINAIRE|DOWN ?LIGHT|LED ?PANEL|LIGHT ?FITTING|HIGH ?BAY|BATTEN ?L|TROFFER/.test(n)) return 'light';
     }
@@ -266,6 +285,76 @@
     comp.slice(1).forEach((o) => { if (o.w < 0.01 * tot) return; const gap = Math.max(o.b[0] - B[2], B[0] - o.b[2], o.b[1] - B[3], B[1] - o.b[3]); if (gap > 5) return; B[0] = Math.min(B[0], o.b[0]); B[1] = Math.min(B[1], o.b[1]); B[2] = Math.max(B[2], o.b[2]); B[3] = Math.max(B[3], o.b[3]); });
     const N = [Math.max(crop[0], B[0] * c - m), Math.max(crop[1], B[1] * c - m), Math.min(crop[2], B[2] * c + m), Math.min(crop[3], B[3] * c + m)], A = (q) => (q[2] - q[0]) * (q[3] - q[1]);
     return A(N) < 0.8 * A(crop) ? N : crop;
+  };
+
+  /* ---------- scanned plans (PDF sheet or photo): line up with the drawing, find the solid grey walls and columns ----------
+     img = { w, h, data (RGBA or RGB) }, about 5000 px wide for an A1 sheet */
+  L2G.scan = {
+    // dark pixels (lines) and flat mid-grey pixels (solid fill), as small maps
+    maps(img, lim) { lim = lim || 150;   // lim = how dark a line must be (light grey furniture needs about 232)
+      const w = img.w || img.width, h = img.h || img.height, data = img.data, st = data.length / (w * h), c = 2, iw = Math.ceil(w / c), ih = Math.ceil(h / c), ink = new Float32Array(iw * ih), gc = 3, gw = Math.ceil(w / gc), gh = Math.ceil(h / gc), gr = new Uint8Array(gw * gh);
+      for (let y = 0, k = 0; y < h; y++) for (let x = 0; x < w; x++, k += st) { const r = data[k], g = data[k + 1], b = data[k + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b), L = (r + g + b) / 3; if (mn < lim) ink[(y >> 1) * iw + (x >> 1)] += (lim - mn) / lim / 4; if (L > 105 && L < 224 && mx - mn < 22) gr[((y / gc) | 0) * gw + ((x / gc) | 0)]++; }
+      for (let i = 0; i < ink.length; i++) ink[i] = Math.min(1, ink[i] * 2.5); return { ink, iw, ih, c, gr, gw, gh, gc };
+    },
+    // S = reference lines in metres (y up), mmpp = millimetres of paper per pixel (0 = unknown). Returns M: metres = [a, b, c, d, e, f] · (px, py, 1)
+    align(m, S, w, h, mmpp) {
+      let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, tot = 0; S = S.filter((s) => Math.hypot(s[2] - s[0], s[3] - s[1]) > 0.4); if (S.length < 8) return null; S.forEach((s) => { x0 = Math.min(x0, s[0], s[2]); x1 = Math.max(x1, s[0], s[2]); y0 = Math.min(y0, s[1], s[3]); y1 = Math.max(y1, s[1], s[3]); tot += Math.hypot(s[2] - s[0], s[3] - s[1]); });
+      const W = x1 - x0, Hh = y1 - y0, N = 256, cell = Math.max(w, h) / 200, I = new Float32Array(N * N), cn = new Float32Array(N * N);
+      for (let j = 0; j < m.ih; j++) for (let i = 0; i < m.iw; i++) { const k = ((j * m.c / cell) | 0) * N + ((i * m.c / cell) | 0); I[k] += m.ink[j * m.iw + i]; cn[k]++; } const gx = Math.ceil(w / cell), gy = Math.ceil(h / cell); let mu = 0, va = 0; for (let j = 0; j < gy; j++) for (let i = 0; i < gx; i++) { const k = j * N + i; I[k] = Math.min(0.25, I[k] / (cn[k] || 1)); mu += I[k]; } mu /= gx * gy; for (let j = 0; j < gy; j++) for (let i = 0; i < gx; i++) { const k = j * N + i; I[k] -= mu; va += I[k] * I[k]; } const sd = Math.sqrt(va / (gx * gy)) || 1;
+      // fast Fourier transform, N × N
+      const cs = new Float64Array(N / 2), sn = new Float64Array(N / 2); for (let i = 0; i < N / 2; i++) { cs[i] = Math.cos((2 * Math.PI * i) / N); sn[i] = Math.sin((2 * Math.PI * i) / N); }
+      const f1 = (re, im, o, d, inv) => { for (let i = 1, j = 0; i < N; i++) { let b = N >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b; if (i < j) { const p = o + i * d, q = o + j * d; let z = re[p]; re[p] = re[q]; re[q] = z; z = im[p]; im[p] = im[q]; im[q] = z; } } for (let L = 2; L <= N; L <<= 1) { const H2 = L >> 1, s = N / L; for (let i = 0; i < N; i += L) for (let k = 0; k < H2; k++) { const p = o + (i + k) * d, q = p + H2 * d, c = cs[k * s], z = inv ? sn[k * s] : -sn[k * s], a = re[q] * c - im[q] * z, b = re[q] * z + im[q] * c; re[q] = re[p] - a; im[q] = im[p] - b; re[p] += a; im[p] += b; } } };
+      const f2 = (re, im, inv) => { for (let i = 0; i < N; i++) f1(re, im, i * N, 1, inv); for (let i = 0; i < N; i++) f1(re, im, i, N, inv); };
+      const Ir = Float64Array.from(I), Ii = new Float64Array(N * N); f2(Ir, Ii);
+      const cand = []; if (mmpp > 0) [20, 25, 50, 75, 100, 125, 150, 200, 250, 300, 400, 500].forEach((k) => { for (let f = 0.95; f < 1.045; f += 0.01) cand.push((k * mmpp * f) / 1000); }); const wide = () => { for (let f = 0.2; f < 1.02; f *= 1.012) cand.push(Math.max(W / (w * f), 0)); }; if (!cand.length) wide();   // metres per pixel
+      const best = []; const run = (L) => L.forEach((s) => { const cw = W / s / cell, ch = Hh / s / cell; if (cw > gx * 1.04 || ch > gy * 1.04 || Math.max(cw, ch) < 25) return; const R = new Float64Array(N * N), Ri = new Float64Array(N * N); S.forEach((q) => { const ax = (q[0] - x0) / s / cell, ay = (y1 - q[1]) / s / cell, bx = (q[2] - x0) / s / cell, by = (y1 - q[3]) / s / cell, n = Math.ceil(Math.hypot(bx - ax, by - ay) * 2) + 1; for (let i = 0; i <= n; i++) R[((ay + ((by - ay) * i) / n) | 0) * N + ((ax + ((bx - ax) * i) / n) | 0)] = 1; }); let nr = 0; for (let i = 0; i < R.length; i++) nr += R[i]; f2(R, Ri); for (let i = 0; i < R.length; i++) { const a = Ir[i] * R[i] + Ii[i] * Ri[i], b = Ii[i] * R[i] - Ir[i] * Ri[i]; R[i] = a; Ri[i] = b; } f2(R, Ri, true);
+        let m0 = -1e9, at = 0; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const dx = i > N / 2 ? i - N : i, dy = j > N / 2 ? j - N : j; if (dx < -3 || dy < -3 || dx + cw > gx + 3 || dy + ch > gy + 3) continue; const v = R[j * N + i]; if (v > m0) { m0 = v; at = [dx, dy]; } } if (at) best.push({ v: m0 / (N * N) / sd / Math.sqrt(nr), s, dx: at[0] * cell, dy: at[1] * cell }); }); run(cand); best.sort((a, b) => b.v - a.v); if (!best.length) return null;
+      // fine step: points along the lines, each must fall on a dark pixel
+      const P = [], step = Math.max(0.1, tot / 5000); S.forEach((s) => { const l = Math.hypot(s[2] - s[0], s[3] - s[1]), n = Math.max(1, Math.round(l / step)); for (let i = 0; i < n; i++) { const t = (i + 0.5) / n; P.push([s[0] + (s[2] - s[0]) * t - (x0 + x1) / 2, s[1] + (s[3] - s[1]) * t - (y0 + y1) / 2]); } });
+      const blur = (r) => { const { iw, ih } = m, A = new Float32Array(iw * ih), B = new Float32Array(iw * ih), k = 2 * r + 1; for (let j = 0; j < ih; j++) { let s = 0; for (let i = -r; i < iw; i++) { if (i + r < iw) s += m.ink[j * iw + i + r]; if (i - r - 1 >= 0) s -= m.ink[j * iw + i - r - 1]; if (i >= 0) A[j * iw + i] = s / k; } } for (let i = 0; i < iw; i++) { let s = 0; for (let j = -r; j < ih; j++) { if (j + r < ih) s += A[(j + r) * iw + i]; if (j - r - 1 >= 0) s -= A[(j - r - 1) * iw + i]; if (j >= 0) B[j * iw + i] = s / k; } } return B; };
+      const score = (B, q) => { const c = Math.cos(q[4]), s = Math.sin(q[4]); let v = 0; for (let i = 0; i < P.length; i++) { const X = P[i][0] / q[2], Y = -P[i][1] / q[3], x = ((q[0] + X * c - Y * s) / m.c) | 0, y = ((q[1] + X * s + Y * c) / m.c) | 0; if (x >= 0 && y >= 0 && x < m.iw && y < m.ih) v += Math.min(0.6, B[y * m.iw + x]); } return v / P.length; };
+      const B16 = blur(10), B5 = blur(4), B1 = blur(1), opt = (q, B, d) => { let v = score(B, q); for (let it = 0; it < 60; it++) { let up = false; for (let a = 0; a < 5; a++) for (const g of [-1, 1]) { const z = q.slice(); z[a] += g * d[a]; const e = score(B, z); if (e > v) { v = e; q = z; up = true; } } for (const g of [-1, 1]) { const z = q.slice(); z[2] *= 1 + g * d[5]; z[3] *= 1 + g * d[5]; const e = score(B, z); if (e > v) { v = e; q = z; up = true; } } if (!up) { d = d.map((x) => x / 2); if (d[0] < 0.4) break; } } return { q, v }; };
+      const top = []; best.forEach((b) => { if (top.length < 24 && !top.some((k) => Math.abs(k.s / b.s - 1) < 0.025 && Math.hypot(k.dx - b.dx, k.dy - b.dy) < 5 * cell)) top.push(b); });
+      const avg = (q) => { const ax = Math.max(0, ((q[0] - W / q[2] / 2) / m.c) | 0), bx = Math.min(m.iw, ((q[0] + W / q[2] / 2) / m.c) | 0), ay = Math.max(0, ((q[1] - Hh / q[3] / 2) / m.c) | 0), by = Math.min(m.ih, ((q[1] + Hh / q[3] / 2) / m.c) | 0); let k = 0, s = 0; for (let j = ay; j < by; j += 4) for (let i = ax; i < bx; i += 4) { k++; s += Math.min(0.6, B5[j * m.iw + i]); } return s / (k || 1) + 0.01; };
+      let R0 = null; top.map((b) => { const r = opt([b.dx + W / b.s / 2, b.dy + Hh / b.s / 2, b.s, b.s, 0], B16, [cell, cell, b.s * 0.004, b.s * 0.004, 0.003, 0.006]), a = avg(r.q); return { b, z: (score(B5, r.q) - a) / Math.sqrt(a) }; }).sort((x, y) => y.z - x.z).slice(0, 6).forEach(({ b }) => { const s = b.s, q0 = [b.dx + W / s / 2, b.dy + Hh / s / 2, s, s, 0], d = [cell, cell, s * 0.004, s * 0.004, 0.003, 0.006]; let r = opt(q0, B16, d); r = opt(r.q, B5, d.map((x) => x / 4)); r = opt(r.q, B1, d.map((x) => x / 12)); { const a = avg(r.q); r.z = (r.v - a) / Math.sqrt(a); } if (!R0 || r.z > R0.z) R0 = r; });
+      const q = R0.q; let hit = 0, n = 0, base = 0; { const c = Math.cos(q[4]), s = Math.sin(q[4]); P.forEach((p) => { const X = p[0] / q[2], Y = -p[1] / q[3], x = ((q[0] + X * c - Y * s) / m.c) | 0, y = ((q[1] + X * s + Y * c) / m.c) | 0; if (x < 0 || y < 0 || x >= m.iw || y >= m.ih) return; n++; if (B1[y * m.iw + x] > 0.1) hit++; }); const ax = Math.max(0, (q[0] - W / q[2] / 2) / m.c | 0), bx = Math.min(m.iw, (q[0] + W / q[2] / 2) / m.c | 0), ay = Math.max(0, (q[1] - Hh / q[3] / 2) / m.c | 0), by = Math.min(m.ih, (q[1] + Hh / q[3] / 2) / m.c | 0); let k = 0; for (let j = ay; j < by; j += 3) for (let i = ax; i < bx; i += 3) { k++; if (B1[j * m.iw + i] > 0.1) base++; } base /= k || 1; }
+      // pixels → metres
+      const c = Math.cos(q[4]), s = Math.sin(q[4]), mx = (x0 + x1) / 2, my = (y0 + y1) / 2; return { M: [q[2] * c, q[2] * s, mx - q[2] * (q[0] * c + q[1] * s), q[3] * s, -q[3] * c, my + q[3] * (q[1] * c - q[0] * s)], hit: hit / (n || 1), base, scale: mmpp ? ((q[2] + q[3]) / 2 * 1000) / mmpp : 0, mpp: (q[2] + q[3]) / 2, rot: (q[4] * 180) / Math.PI };
+    },
+    // solid grey areas → outlines in pixels (outer edges and holes)
+    solids(m, mpp) {
+      const { gr, gw, gh, gc } = m, n0 = gc * gc * 0.8, K = gw * gh; let g = new Uint8Array(K); for (let i = 0; i < K; i++) g[i] = gr[i] >= n0 ? 1 : 0;
+      const pass = (a, v, r) => { let s = a; for (let k = 0; k < r; k++) { const o = s.slice(); for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) { const q = j * gw + i; if (s[q] === v) continue; if ((i && s[q - 1] === v) || (i < gw - 1 && s[q + 1] === v) || (j && s[q - gw] === v) || (j < gh - 1 && s[q + gw] === v)) o[q] = v; } s = o; } return s; };
+      const px = mpp * gc, r = Math.max(1, Math.round(0.06 / px)); g = pass(pass(g, 1, 1), 0, 1); g = pass(pass(g, 0, r), 1, r);   // close pin holes, then drop text and lines thinner than ~15 cm
+      const id = new Int32Array(K).fill(-1), A = []; for (let s = 0; s < K; s++) { if (!g[s] || id[s] >= 0) continue; const st = [s]; let n = 0, e = 0; id[s] = A.length; while (st.length) { const k = st.pop(), i = k % gw; n++; [[i > 0, k - 1], [i < gw - 1, k + 1], [k >= gw, k - gw], [k < K - gw, k + gw]].forEach(([ok, q]) => { if (!ok || !g[q]) { e++; return; } if (id[q] < 0) { id[q] = A.length; st.push(q); } }); } A.push({ n, e }); }
+      for (let i = 0; i < K; i++) if (g[i]) { const a = A[id[i]]; if (a.n * px * px < 0.09 || (2 * a.n * px) / (a.e * 0.9) < 0.1) g[i] = 0; }
+      const nxt = new Map(), P = (i, j) => j * (gw + 1) + i, put = (a, b) => { const l = nxt.get(a); if (l) l.push(b); else nxt.set(a, [b]); }, G = (i, j) => i >= 0 && j >= 0 && i < gw && j < gh && g[j * gw + i]; for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) { if (!g[j * gw + i]) continue; if (!G(i, j - 1)) put(P(i, j), P(i + 1, j)); if (!G(i + 1, j)) put(P(i + 1, j), P(i + 1, j + 1)); if (!G(i, j + 1)) put(P(i + 1, j + 1), P(i, j + 1)); if (!G(i - 1, j)) put(P(i, j + 1), P(i, j)); }
+      const simp = (Q, e) => { const keep = new Uint8Array(Q.length), st = [[0, Q.length - 1]]; keep[0] = keep[Q.length - 1] = 1; while (st.length) { const [a, b] = st.pop(), p = Q[a], q = Q[b], l = Math.hypot(q[0] - p[0], q[1] - p[1]); let m1 = 0, k = -1; for (let i = a + 1; i < b; i++) { const d = l < 1e-9 ? Math.hypot(Q[i][0] - p[0], Q[i][1] - p[1]) : Math.abs((q[0] - p[0]) * (Q[i][1] - p[1]) - (q[1] - p[1]) * (Q[i][0] - p[0])) / l; if (d > m1) { m1 = d; k = i; } } if (m1 > e) { keep[k] = 1; st.push([a, k], [k, b]); } } return Q.filter((_, i) => keep[i]); };
+      const out = []; while (nxt.size) { const s = nxt.keys().next().value, Q = []; let k = s; do { Q.push([(k % (gw + 1)) * gc, Math.floor(k / (gw + 1)) * gc]); const l = nxt.get(k); if (!l) break; const q = l.pop(); if (!l.length) nxt.delete(k); k = q; } while (k !== s); if (Q.length < 8) continue; let f = 0, m1 = 0; Q.forEach((p, i) => { const d = Math.hypot(p[0] - Q[0][0], p[1] - Q[0][1]); if (d > m1) { m1 = d; f = i; } }); const e = Math.max(1.3 * gc, 0.05 / mpp), R = simp(Q.slice(0, f + 1), e).slice(0, -1).concat(simp(Q.slice(f).concat([Q[0]]), e).slice(0, -1)); if (R.length >= 4) { const S2 = this.square(R, 0.13 / mpp); if (S2) out.push(S2); } }
+      // paper folds: a thin strip that touches the sheet edge, and every thin strip on the same line
+      const bb = (Q) => [0, 1].flatMap((k) => [Math.min(...Q.map((p) => p[k])), Math.max(...Q.map((p) => p[k]))]), W = gw * gc, H = gh * gc, e = 0.006 * W, thin = 0.25 / mpp, folds = [], B = out.map(bb);
+      B.forEach((b) => { if (b[1] - b[0] < thin && (b[2] < e || b[3] > H - e)) folds.push([0, (b[0] + b[1]) / 2]); if (b[3] - b[2] < thin && (b[0] < e || b[1] > W - e)) folds.push([2, (b[2] + b[3]) / 2]); });
+      return out.filter((_, i) => { const b = B[i]; return !folds.some(([k, c]) => b[k + 1] - b[k] < thin && Math.abs((b[k] + b[k + 1]) / 2 - c) < thin); });
+    },
+    // box (in pixels) around the largest group of solids, so the key plan, the legend and the title block are left out
+    area(loops, gap) {
+      const B = loops.map((Q) => [0, 1].flatMap((k) => [Math.min(...Q.map((p) => p[k])), Math.max(...Q.map((p) => p[k]))])), done = new Set(); let best = null, bn = 0;
+      B.forEach((_, i) => { if (done.has(i)) return; const st = [i], g = []; done.add(i); while (st.length) { const a = B[st.pop()]; g.push(a); B.forEach((b, j) => { if (!done.has(j) && Math.max(b[0] - a[1], a[0] - b[1], 0) < gap && Math.max(b[2] - a[3], a[2] - b[3], 0) < gap) { done.add(j); st.push(j); } }); } const n = g.reduce((s, b) => s + (b[1] - b[0] + b[3] - b[2]), 0); if (g.length > 3 && n > bn) { bn = n; best = [Math.min(...g.map((b) => b[0])), Math.max(...g.map((b) => b[1])), Math.min(...g.map((b) => b[2])), Math.max(...g.map((b) => b[3]))]; } });
+      return best;
+    },
+    // edges close to horizontal or vertical on the sheet are made exactly so; steps smaller than e disappear
+    square(R, e) {
+      const n = R.length; let E = R.map((a, i) => { const b = R[(i + 1) % n], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy); return { a, b, l, k: Math.abs(dy) < 0.36 * Math.abs(dx) ? 'H' : Math.abs(dx) < 0.36 * Math.abs(dy) ? 'V' : 'O' }; });
+      const grp = (E) => { const G = []; E.forEach((q) => { const g = G[G.length - 1]; if (g && g.k === q.k && q.k !== 'O') g.e.push(q); else G.push({ k: q.k, e: [q] }); }); if (G.length > 2 && G[0].k === G[G.length - 1].k && G[0].k !== 'O') { const l = G.pop(); G[0].e = l.e.concat(G[0].e); } G.forEach((g) => { g.l = g.e.reduce((s, q) => s + q.l, 0); const j = g.k === 'H' ? 1 : 0; g.c = g.e.reduce((s, q) => s + (q.l * (q.a[j] + q.b[j])) / 2, 0) / (g.l || 1); g.a = g.e[0].a; g.b = g.e[g.e.length - 1].b; }); return G; };
+      let G = grp(E); for (let it = 0; it < 12; it++) { if (G.length <= 4) break; let m = -1; G.forEach((g, i) => { if (g.l < e && (m < 0 || g.l < G[m].l)) m = i; }); if (m < 0) break; E = G.flatMap((g, i) => (i === m ? [] : g.e)); G = grp(E); }
+      for (let it = 0; it < 60; it++) { if (G.length <= 4) break; let m = -1; G.forEach((g, i) => { if (g.l < e && (m < 0 || g.l < G[m].l)) m = i; }); if (m < 0) break; E = G.flatMap((g, i) => (i === m ? [] : g.e)); G = grp(E); }
+      if (G.length < 3) return null; const out = []; G.forEach((g, i) => { const h = G[(i + 1) % G.length], p = g.b, q = h.a;
+        if (g.k === 'H' && h.k === 'V') out.push([h.c, g.c]); else if (g.k === 'V' && h.k === 'H') out.push([g.c, h.c]); else if (g.k === h.k && g.k !== 'O') { const x = (p[0] + q[0]) / 2, y = (p[1] + q[1]) / 2; if (g.k === 'H') out.push([x, g.c], [x, h.c]); else out.push([g.c, y], [h.c, y]); } else if (g.k === 'H') out.push([q[0], g.c]); else if (g.k === 'V') out.push([g.c, q[1]]); else if (h.k === 'H') out.push([p[0], h.c]); else if (h.k === 'V') out.push([h.c, p[1]]); else out.push([(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]); });
+      return out.length >= 3 ? out : null;
+    },
+    // a drawing made of the solid outlines, in the drawing unit of the reference (u metres)
+    flat(loops, M, u) { const seg = [], segL = [], ring = []; loops.forEach((Q) => { const p = Q.map(([x, y]) => [(M[0] * x + M[1] * y + M[2]) / u, (M[3] * x + M[4] * y + M[5]) / u]); ring.push([0, segL.length, p.length]); p.forEach((a, i) => { const b = p[(i + 1) % p.length]; seg.push(a[0], a[1], b[0], b[1]); segL.push(0); }); }); return { layers: ['Solid grey areas'], seg: Float64Array.from(seg), segL: Uint32Array.from(segL), ins: [], txt: [], ring, units: 0, u, tagK: 1 }; },
+    ref(flat, crop, roles) { const u = L2G.unitOf(flat), S = []; let len = 0; for (let i = 0, k = 0; i < flat.segL.length; i++, k += 4) { const n = flat.layers[flat.segL[i]]; if (!/^(wall|column|glazing|facade)$/.test(roles[n] || '')) continue; const a = flat.seg; if (a[k] < crop[0] || a[k] > crop[2] || a[k + 1] < crop[1] || a[k + 1] > crop[3]) continue; len += Math.hypot(a[k + 2] - a[k], a[k + 3] - a[k + 1]) * u; S.push([a[k] * u, a[k + 1] * u, a[k + 2] * u, a[k + 3] * u]); } return len < 80 ? [] : S; }   // too few walls: grid and furniture alone can match one bay off, so the user lines it up by hand
   };
 
   /* ---------- 3. parallel-pair finder (double-line walls and ducts) ---------- */
@@ -401,7 +490,7 @@
     }
     const near = (x, y, R, re) => { let b = null, bd = R / u; flat.txt.forEach((q) => { const d = Math.hypot(q.x - x, q.y - y); if (d < bd && re.test(q.t)) { bd = d; b = q; } }); return b; };
     const DEV = { socket: 1, switch: 1, data: 1, floor_box: 1, smoke: 1, call_point: 1 }, ELK = { transformer: 1, genset: 1, ups: 1, mv_board: 1, lv_board: 1, cap_bank: 1, vsd: 1, ctrl_panel: 1, db: 1 }, insBy = {}, KR = { socket: 'device', switch: 'device', data: 'device', floor_box: 'device', smoke: 'device', call_point: 'device', exit: 'light', light: 'light', return: 'diffuser_return', supply: 'diffuser_supply', linear: 'diffuser_supply', swirl: 'diffuser_supply' }, kindOf = flat.ins.map((r) => L2G.blockKind(r.n));
-    const effRole = (i) => { const r = flat.ins[i], ro = roleOf(r.L), k = kindOf[i]; if (ro === 'device') return ELK[k] ? 'equipment' : ro; if (!k || cfg.blocks === false) return ro; if (ro === 'light' && (DEV[k] || ELK[k])) return DEV[k] ? 'device' : 'equipment'; if (/^(light|sprinkler|room|tag|wall|glazing|column|pipe|flex)/.test(ro)) return ro; if (ro === 'damper') return 'equipment'; if ((k === 'linear' || k === 'swirl') && ro === 'diffuser_return') return ro; return KR[k] || 'equipment'; };
+    const effRole = (i) => { const r = flat.ins[i], ro = roleOf(r.L), k = kindOf[i]; if (ro === 'device') return ELK[k] ? 'equipment' : ro; if (!k || cfg.blocks === false) return ro; if (ro === 'light' && (DEV[k] || ELK[k])) return DEV[k] ? 'device' : 'equipment'; if (/^(light|sprinkler|room|tag|wall|glazing|column|solid|furniture|pipe|flex)/.test(ro)) return ro; if (ro === 'damper') return 'equipment'; if ((k === 'linear' || k === 'swirl') && ro === 'diffuser_return') return ro; return KR[k] || 'equipment'; };
     flat.ins.forEach((r, i) => {
       const ro = effRole(i); if (ro === 'ignore' || !inC(r.x, r.y)) return;
       for (let p = r.p; p != null && p >= 0; p = flat.ins[p].p) { const q = effRole(p); if (q === ro || (q === 'equipment' && kindOf[p])) return; }   // nested inside a block that is already used
@@ -424,6 +513,12 @@
           for (let k = 0; k < 4; k++) { const s = S[k], t = S[(k + 1) % 4]; this.quad(p(s[0], s[1], y0), p(t[0], t[1], y0), p(t[0], t[1], y1), p(s[0], s[1], y1), n[k]); }
           this.quad(p(A[0], A[1], y1), p(Bq[0], Bq[1], y1), p(C[0], C[1], y1), p(D[0], D[1], y1), [0, 1, 0]);
           this.quad(p(D[0], D[1], y0), p(C[0], C[1], y0), p(Bq[0], Bq[1], y0), p(A[0], A[1], y0), [0, -1, 0]);
+        },
+        // flat polygon with holes → prism (points [x, z])
+        prism(P0, holes, y0, y1) {
+          const V = (a) => a.map((p) => new THREE.Vector2(p[0], -p[1])), A = V(P0), Hs = (holes || []).map(V); if (THREE.ShapeUtils.isClockWise(A)) A.reverse(); Hs.forEach((h) => { if (!THREE.ShapeUtils.isClockWise(h)) h.reverse(); });
+          const all = A.concat(...Hs), F = THREE.ShapeUtils.triangulateShape(A, Hs); F.forEach((f) => { [[f, y1, 1], [[f[0], f[2], f[1]], y0, -1]].forEach(([g, y, s]) => { g.forEach((i) => { P.push(all[i].x, y, -all[i].y); N.push(0, s, 0); I.push(v++); }); }); });
+          [A, ...Hs].forEach((L) => L.forEach((a, i) => { const b = L[(i + 1) % L.length], dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy); if (l < 1e-5) return; this.quad([a.x, y0, -a.y], [b.x, y0, -b.y], [b.x, y1, -b.y], [a.x, y1, -a.y], [dy / l, 0, dx / l]); })); this.count++;
         },
         // quad with its own normal
         q4(a, b, c, d) { const e = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], f = [d[0] - a[0], d[1] - a[1], d[2] - a[2]]; let n = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]], l = Math.hypot(...n); if (l < 1e-12) { const g = [c[0] - a[0], c[1] - a[1], c[2] - a[2]]; n = [e[1] * g[2] - e[2] * g[1], e[2] * g[0] - e[0] * g[2], e[0] * g[1] - e[1] * g[0]]; l = Math.hypot(...n); if (l < 1e-12) return; } this.quad(a, b, c, d, n.map((x) => x / l)); },
@@ -449,7 +544,7 @@
       ceiling: M({ color: 0xf4f3ef, transparent: (cfg.ceilingOpacity || 0.18) < 1, opacity: cfg.ceilingOpacity || 0.18, depthWrite: (cfg.ceilingOpacity || 0.18) >= 0.6, side: THREE.DoubleSide }),
       supply: M({ color: 0x8fb4d9, metalness: 0.6, roughness: 0.4, transparent: true, opacity: 0.62, side: THREE.DoubleSide }), return: M({ color: 0x9cc7a8, metalness: 0.55, roughness: 0.45, transparent: true, opacity: 0.62, side: THREE.DoubleSide }), fresh: M({ color: 0x8fd0d0, metalness: 0.55, roughness: 0.45, transparent: true, opacity: 0.62, side: THREE.DoubleSide }), exhaust: M({ color: 0xd2b98a, metalness: 0.55, roughness: 0.45, transparent: true, opacity: 0.62, side: THREE.DoubleSide }),
       flange: M({ color: 0x6c7680, metalness: 0.8, roughness: 0.35 }), flex: M({ color: 0x8e979f, metalness: 0.7, roughness: 0.4, side: THREE.DoubleSide }), diffS: M({ color: 0xf4f6f8, metalness: 0.3, roughness: 0.4, side: THREE.DoubleSide }), diffR: M({ color: 0xd9dde0, metalness: 0.3, roughness: 0.5, side: THREE.DoubleSide }),
-      light: M({ color: 0xfff3d6, emissive: 0xffe7b0, emissiveIntensity: 1.0, roughness: 0.4 }), equip: M({ color: 0x8f98a1, metalness: 0.5, roughness: 0.5 }), fitting: M({ color: 0xf4f5f4, metalness: 0.2, roughness: 0.45 }), tray: M({ color: 0xc3c9ce, metalness: 0.75, roughness: 0.4 }), power: M({ color: 0x2c3036, roughness: 0.6 }), powerR: M({ color: 0xc9732c, roughness: 0.6 }), sprink: M({ color: 0xc0392b, metalness: 0.4, roughness: 0.5 })
+      light: M({ color: 0xfff3d6, emissive: 0xffe7b0, emissiveIntensity: 1.0, roughness: 0.4 }), equip: M({ color: 0x8f98a1, metalness: 0.5, roughness: 0.5 }), fitting: M({ color: 0xf4f5f4, metalness: 0.2, roughness: 0.45 }), tray: M({ color: 0xc3c9ce, metalness: 0.75, roughness: 0.4 }), power: M({ color: 0x2c3036, roughness: 0.6 }), powerR: M({ color: 0xc9732c, roughness: 0.6 }), wood: M({ color: 0xb98e62, roughness: 0.6 }), fabric: M({ color: 0x4c5f73, roughness: 0.95 }), sofa: M({ color: 0x8a7f76, roughness: 0.95 }), steelF: M({ color: 0x9aa2a9, metalness: 0.7, roughness: 0.35 }), leaf: M({ color: 0x4f8a45, roughness: 0.9 }), pot: M({ color: 0xd8d3c8, roughness: 0.8 }), screen: M({ color: 0x15191d, roughness: 0.25 }), sprink: M({ color: 0xc0392b, metalness: 0.4, roughness: 0.5 })
     };
     const root = new THREE.Group(); root.name = cfg.title || 'Floor layout';
     const gShell = new THREE.Group(), gCeil = new THREE.Group(), gDuct = new THREE.Group();
@@ -472,9 +567,9 @@
     if (!G2.length) gl.filter((s) => s.len > 0.8).forEach((s) => { mGlass.box(s.ax, s.az, s.bx, s.bz, 0.03, 0, Math.min(cut, H.ceiling)); pts.push([s.ax, s.az], [s.bx, s.bz]); });
     stats.glazing = mGlass.count;
     // columns: closed loops become prisms (bounding box of each connected loop)
-    const mCol = Mesh('Columns', mats.column); stats.columns = 0;
+    const mCol = Mesh('Columns', mats.column), colBox = []; stats.columns = 0;
     (function () {
-      const cs = (byRole.column || []).filter((s) => s.len < 2.5); if (!cs.length) return;
+      const cs = (byRole.column || []).filter((s) => s.len < 2.5);
       const keyP = (x, z) => Math.round(x * 50) + ',' + Math.round(z * 50), adj = new Map(), seen = new Set();
       cs.forEach((s, i) => { [keyP(s.ax, s.az), keyP(s.bx, s.bz)].forEach((k) => { if (!adj.has(k)) adj.set(k, []); adj.get(k).push(i); }); });
       cs.forEach((s, i) => {
@@ -482,17 +577,35 @@
         while (st.length) { const c = st.pop(); loop.push(cs[c]); [keyP(cs[c].ax, cs[c].az), keyP(cs[c].bx, cs[c].bz)].forEach((k) => adj.get(k).forEach((j) => { if (!seen.has(j)) { seen.add(j); st.push(j); } })); }
         let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity; loop.forEach((q) => { x0 = Math.min(x0, q.ax, q.bx); x1 = Math.max(x1, q.ax, q.bx); z0 = Math.min(z0, q.az, q.bz); z1 = Math.max(z1, q.az, q.bz); });
         const w = x1 - x0, d = z1 - z0; if (loop.length < 3 || w < 0.15 || d < 0.15 || w > 2.5 || d > 2.5) return;
-        mCol.box(x0, (z0 + z1) / 2, x1, (z0 + z1) / 2, d, 0, Math.min(cut, H.slabAbove)); stats.columns++; pts.push([x0, z0], [x1, z1]);
+        loop.forEach((q) => (q.col = true)); if (colBox.some((c) => Math.abs(c[0] - x0) < 0.1 && Math.abs(c[1] - x1) < 0.1 && Math.abs(c[2] - z0) < 0.1 && Math.abs(c[3] - z1) < 0.1)) return; colBox.push([x0, x1, z0, z1]); mCol.box(x0, (z0 + z1) / 2, x1, (z0 + z1) / 2, d, 0, Math.min(cut, H.slabAbove)); stats.columns++; pts.push([x0, z0], [x1, z1]);
       });
     })();
+    { const rest = (byRole.column || []).filter((s) => !s.col), Wc = rest.length > 3 ? pairs(rest, 0.12, 0.85, 0.3, { noStacks: true, minOv: 0.25 }) : []; Wc.forEach((p) => { mCore.box(p.x0, p.z0, p.x1, p.z1, p.w, 0, Math.min(cut, H.slabAbove)); wallLines.push(p); pts.push([p.x0, p.z0], [p.x1, p.z1]); stats.walls++; }); }
+    // filled areas (solid grey on a scanned plan): exact shape, an outline inside another one is a hole
+    const hull0 = stats.walls > 30 ? hull2(pts) : null;   // marks outside the walls of the drawing (sections, key plan) are not part of the floor
+    const solids = nest(ringsOf('solid', 0.02)).filter((q) => { if (hull0 && !inPoly(hull0, q.p.reduce((s, p) => s + p[0], 0) / q.p.length, q.p.reduce((s, p) => s + p[1], 0) / q.p.length)) return false; let n = 0, c = 0, x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; q.p.forEach((p) => { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[1]); }); const st = Math.max(0.1, Math.sqrt(((x1 - x0) * (z1 - z0)) / 6000)); for (let x = x0 + st / 2; x < x1; x += st) for (let z = z0 + st / 2; z < z1; z += st) { if (!inPoly(q.p, x, z) || q.h.some((h) => inPoly(h, x, z))) continue; n++; if (colBox.some((k) => x > k[0] - 0.05 && x < k[1] + 0.05 && z > k[2] - 0.05 && z < k[3] + 0.05) || wallLines.some((p) => { const dx = p.x1 - p.x0, dz = p.z1 - p.z0, l = Math.hypot(dx, dz), a = ((x - p.x0) * dx + (z - p.z0) * dz) / l, b = Math.abs((x - p.x0) * dz - (z - p.z0) * dx) / l; return a > -p.w / 2 - 0.05 && a < l + p.w / 2 + 0.05 && b < p.w / 2 + 0.06; })) c++; } return n && c < 0.6 * n; });
+    stats.solid = solids.length; if (solids.length) { const mS = Mesh('Solid walls and columns', mats.core); solids.forEach((q) => { mS.prism(q.p, q.h, 0, Math.min(cut, H.slabAbove)); q.p.forEach((a, i) => { const b = q.p[(i + 1) % q.p.length]; pts.push(a); if (Math.hypot(b[0] - a[0], b[1] - a[1]) > 0.4) wallLines.push({ x0: a[0], z0: a[1], x1: b[0], z1: b[1], w: 0.02 }); }); q.h.forEach((h) => h.forEach((a, i) => { const b = h[(i + 1) % h.length]; if (Math.hypot(b[0] - a[0], b[1] - a[1]) > 0.4) wallLines.push({ x0: a[0], z0: a[1], x1: b[0], z1: b[1], w: 0.02 }); })); }); add(gShell, mS); }
+    function ringsOf(role, minA, skip) { const out = []; (flat.ring || []).forEach(([L, s0, n]) => { if (roleOf(L) !== role || n < 3 || (skip && skip(s0))) return; const p = []; for (let i = 0; i < n; i++) p.push([X(flat.seg[(s0 + i) * 4]), Z(flat.seg[(s0 + i) * 4 + 1])]); if (!inC(flat.seg[s0 * 4], flat.seg[s0 * 4 + 1])) return; const q = p.filter((a, i) => { const b = p[(i + 1) % n]; return Math.hypot(a[0] - b[0], a[1] - b[1]) > 1e-4; }); if (q.length < 3) return; let a = 0; q.forEach((c, i) => { const d = q[(i + 1) % q.length]; a += c[0] * d[1] - d[0] * c[1]; }); a = Math.abs(a / 2); if (a >= minA) out.push({ p: q, a, s0, n }); }); return out.sort((a, b) => b.a - a.a); }
+    function inPoly(P, x, z) { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < ((P[j][0] - P[i][0]) * (z - P[i][1])) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; }
+    function nest(R) { const top = []; R.forEach((q) => { const o = R.filter((k) => k.a > q.a * 1.0001 && inPoly(k.p, q.p[0][0], q.p[0][1])); q.d = o.length; q.up = o[o.length - 1]; q.h = []; if (q.d % 2 === 0) top.push(q); else q.up.h.push(q.p); }); return top; }
     // slab and ceiling: convex hull of the building lines (falls back to the area box)
     if (pts.length < 6) Object.keys(byRole).forEach((r) => { const a = byRole[r], st = Math.max(1, Math.floor(a.length / 4000)); for (let i = 0; i < a.length; i += st) pts.push([a[i].ax, a[i].az]); });
-    let hull = hull2(pts); if (hull.length < 3) hull = [[X(crop[0]), Z(crop[1])], [X(crop[2]), Z(crop[1])], [X(crop[2]), Z(crop[3])], [X(crop[0]), Z(crop[3])]];
-    const plate = wallLines.length >= 12 ? outline(wallLines.concat(G2, G2.length ? [] : gl.filter((s) => s.len > 0.8).map((s) => ({ x0: s.ax, z0: s.az, x1: s.bx, z1: s.bz, w: 0.1 })))) : null, shape = (plate ? plate.polys : [hull]).map((P) => new THREE.Shape(P.map((p) => new THREE.Vector2(p[0], -p[1]))));
+    const bare = !stats.walls && !stats.glazing; let hull = hull2(pts); if (hull.length < 3 || (bare && cfg.floorPic)) hull = [[X(crop[0]), Z(crop[1])], [X(crop[2]), Z(crop[1])], [X(crop[2]), Z(crop[3])], [X(crop[0]), Z(crop[3])]];
+    const edge = pairs(byRole.facade || [], 0.09, 0.45, 0.45, { noStacks: true, minOv: 0.4 }).concat((byRole.facade || []).filter((s) => s.len > 2.5).map((s) => ({ x0: s.ax, z0: s.az, x1: s.bx, z1: s.bz, w: 0.02 }))); edge.forEach((p) => pts.push([p.x0, p.z0], [p.x1, p.z1]));
+    colBox.forEach((c) => edge.push({ x0: c[0], z0: (c[2] + c[3]) / 2, x1: c[1], z1: (c[2] + c[3]) / 2, w: c[3] - c[2] }));
+    const plate = !bare && wallLines.length >= 12 ? outline(wallLines.concat(edge, G2, G2.length ? [] : gl.filter((s) => s.len > 0.8).map((s) => ({ x0: s.ax, z0: s.az, x1: s.bx, z1: s.bz, w: 0.1 })))) : null, shape = (plate ? plate.polys : [hull]).map((P) => new THREE.Shape(P.map((p) => new THREE.Vector2(p[0], -p[1]))));
+    // the outer edge of the floor: glass wherever no wall, column or glazing is drawn within reach (curtain walls are often drawn as thin details only)
+    stats.facade = 0; if (plate && cfg.facade !== false && wallLines.length > 30) {
+      const cell = 1, g = new Map(), put = (x0, z0, x1, z1) => { const n = Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 0.3); for (let i = 0; i <= n; i++) { const x = x0 + ((x1 - x0) * i) / Math.max(1, n), z = z0 + ((z1 - z0) * i) / Math.max(1, n), k = Math.floor(x / cell) + ',' + Math.floor(z / cell); (g.get(k) || g.set(k, []).get(k)).push([x, z]); } }; wallLines.forEach((p) => put(p.x0, p.z0, p.x1, p.z1)); G2.forEach((p) => put(p.x0, p.z0, p.x1, p.z1)); colBox.forEach((c) => put(c[0], (c[2] + c[3]) / 2, c[1], (c[2] + c[3]) / 2)); if (!G2.length) gl.filter((s) => s.len > 0.8).forEach((s) => put(s.ax, s.az, s.bx, s.bz));
+      const busy = (x, z) => { const i = Math.floor(x / cell), j = Math.floor(z / cell); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if ((g.get((i + a) + ',' + (j + b)) || []).some((q) => Math.hypot(q[0] - x, q[1] - z) < 0.75)) return true; return false; };
+      plate.polys.forEach((P) => P.forEach((a, i) => { const b = P[(i + 1) % P.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / 0.25)); let s = -1; for (let k = 0; k <= n; k++) { const t0 = (k + 0.5) / n, free = k < n && !busy(a[0] + (b[0] - a[0]) * t0, a[1] + (b[1] - a[1]) * t0); if (free && s < 0) s = k; if (!free && s >= 0) { const f0 = Math.max(0, s - 3) / n, f1 = Math.min(n, k + 3) / n; if (((k - s) * l) / n > 0.5) { mGlass.box(a[0] + (b[0] - a[0]) * f0, a[1] + (b[1] - a[1]) * f0, a[0] + (b[0] - a[0]) * f1, a[1] + (b[1] - a[1]) * f1, 0.04, 0, Math.min(cut, H.ceiling)); stats.facade += (f1 - f0) * l; } s = -1; } } })); stats.facade = Math.round(stats.facade);
+    }
     const slabG = new THREE.ExtrudeGeometry(shape, { depth: H.slab, bevelEnabled: false }); slabG.rotateX(-Math.PI / 2); slabG.translate(0, -H.slab, 0);
     const slab = new THREE.Mesh(slabG, mats.slab); slab.name = 'Floor slab'; gShell.add(slab);
     const ceilG = new THREE.ShapeGeometry(shape); ceilG.rotateX(-Math.PI / 2); ceilG.translate(0, H.ceiling, 0);
     const ceil = new THREE.Mesh(ceilG, mats.ceiling); ceil.name = 'Suspended ceiling'; ceil.userData.ceiling = true; const ceilPart = new THREE.Group(); ceilPart.name = 'Suspended ceiling and grid'; gCeil.add(ceilPart); ceilPart.add(ceil);
+    // the scanned plan printed on the floor: cfg.floorPic = { tex, box: [x0, y0, x1, y1] in metres of the drawing }
+    if (cfg.floorPic) { const g = new THREE.ShapeGeometry(shape), p = g.attributes.position, uv = g.attributes.uv, B = cfg.floorPic.box; for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) + cx * u - B[0]) / (B[2] - B[0]), (p.getY(i) + cy * u - B[1]) / (B[3] - B[1])); g.rotateX(-Math.PI / 2); g.translate(0, 0.006, 0); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: cfg.floorPic.tex, roughness: 0.75, metalness: 0 })); m.name = 'Plan printed on the floor'; gShell.add(m); }
     add(gShell, mWall); add(gShell, mCore); add(gShell, mGlass); add(gShell, mCol);
     // 600 mm floor tiles and ceiling grid, clipped to the floor plate
     if (cfg.grids !== false) {
@@ -581,10 +694,12 @@
     lineTerminals(); flexDrawn(); connectTerminals(); add(gDuct, flexMesh);
     stats.diffusers = diffs.length;
     const mFr = Mesh('Light fitting bodies', mats.fitting), gLt = new THREE.Group(); gLt.name = 'Exit signs and special lights'; gCeil.add(gLt); stats.lightKinds = {};
-    (insBy.light || []).forEach((r) => lightFitting(place(r, /60|PANEL|RECESS|TROFFER/i.test(r.n) ? 0.6 : /EXIT/i.test(r.n) ? 0.35 : 0.15, 3)));
+    const outside = (x, z) => plate && ![[0, 0], [1.2, 0], [-1.2, 0], [0, 1.2], [0, -1.2]].some(([a, b]) => plate.has(x + a, z + b));   // legends and details next to the plan
+    (insBy.light || []).filter((r) => !outside(X(r.x), Z(r.y))).forEach((r) => lightFitting(place(r, /60|PANEL|RECESS|TROFFER/i.test(r.n) ? 0.6 : /EXIT/i.test(r.n) ? 0.35 : 0.15, 3)));
+    byRole.light_linear = (byRole.light_linear || []).filter((s) => !outside((s.ax + s.bx) / 2, (s.az + s.bz) / 2));
     (byRole.light_linear || []).filter((s) => s.len > 0.3).forEach((s) => mLt.box(s.ax, s.az, s.bx, s.bz, 0.06, H.ceiling - 0.05, H.ceiling - 0.005));
     stats.lights = Object.values(stats.lightKinds).reduce((a, n) => a + n, 0) + (byRole.light_linear || []).filter((s) => s.len > 0.3).length;
-    const gEq = new THREE.Group(); gEq.name = 'Equipment (real parts)'; gDuct.add(gEq); const eqTracks = [], eqParts = []; const trays = cableTrays(); placeEquipment(); placeDevices();
+    const gEq = new THREE.Group(); gEq.name = 'Equipment (real parts)'; gDuct.add(gEq); const eqTracks = [], eqParts = []; const trays = cableTrays(); placeEquipment(); placeDevices(); placeFurniture();
     stats.equipment = eq.length; stats.parts = eqParts.length;
     (insBy.sprinkler || []).forEach((r) => { const x = X(r.x), z = Z(r.y); mSp.box(x - 0.025, z, x + 0.025, z, 0.05, H.ceiling - 0.06, H.ceiling + 0.15); });
     add(gCeil, mDS); add(gCeil, mDR); add(gCeil, mFr); add(gCeil, mLt); add(gDuct, mEq); add(gCeil, mSp);
@@ -670,7 +785,7 @@
     if (stats.lights) legend.push(['#fff3d6', 'Glowing panels and spots — light fittings']);
     const box = new THREE.Box3().setFromObject(root);
     const elec = stats.trays || stats.devices || gPow.children.length || stats.lights; if (!stats.ducts && !stats.pipes && !(elec && !tags.length)) warn.push(tags.length ? 'No ducts were found, but the drawing has ' + tags.length + ' duct sizes in its texts. In step 4, point at the layers until the ducts light up in pink, set that layer to “Supply air duct”, and build again.' : 'No ducts were found. If this is an HVAC drawing, set its duct layer in step 4 and build again.');
-    if (!stats.walls && !stats.glazing && !stats.columns) warn.push('No walls were found. Add the architecture drawing of the same floor, or set the wall layer in step 4.');
+    if (!stats.walls && !stats.glazing && !stats.columns && !stats.solid) warn.push('No walls were found. Add the architecture drawing of the same floor, or set the wall layer in step 4.');
     if (stats.unknownUnits) warn.push(stats.unknownUnits + ' equipment blocks have names I do not know; they are shown as plain boxes.');
     if (stats.flex) warn.push(stats.flex + ' short flexible ducts were added to join diffusers to the nearest duct (not drawn in the file).');
     return { eqParts, root, clips, labels, stats, warn, runs, legend, groups: { shell: gShell, ceiling: gCeil, ducts: gDuct, flows, ceil: ceilPart, equipment: gEq, boards: gPow, devices: gDev }, box, crop, heights: H };
@@ -945,6 +1060,42 @@
     }
     // cables from the nearest tray down to a board
     function trayDrop(o, y0, T) { let b = null; T.forEach((q) => { const s = Math.max(0, Math.min(q.len, (o.x - q.ax) * q.ux + (o.z - q.az) * q.uz)), x = q.ax + q.ux * s, z = q.az + q.uz * s, d = Math.hypot(o.x - x, o.z - z); if (d < (b ? b.d : 3.5)) b = { d, x, z, y: q.y, w: q.w, ux: q.ux, uz: q.uz }; }); if (!b || b.y < y0) return; const mT = Mesh('Cable drop', mats.tray), mC = Mesh('Cables of the drop', mats.power), w = 0.15; mT.box(o.x - w / 2, o.z, o.x + w / 2, o.z, 0.012, y0, b.y + 0.02); mC.box(o.x - w / 2 + 0.02, o.z + 0.016, o.x + w / 2 - 0.02, o.z + 0.016, 0.024, y0, b.y + 0.05); if (b.d > 0.05) { const k = (o.x - b.x) * b.ux + (o.z - b.z) * b.uz, cx2 = b.x + b.ux * k, cz2 = b.z + b.uz * k; [[o.x, o.z, cx2, cz2], [cx2 + b.ux * Math.sign(k) * w / 2, cz2 + b.uz * Math.sign(k) * w / 2, b.x, b.z]].forEach(([p, q, e, g]) => { if (Math.hypot(p - e, q - g) < 0.06) return; mT.box(p, q, e, g, w, b.y, b.y + 0.012); mC.box(p, q, e, g, w - 0.04, b.y + 0.012, b.y + 0.04); }); } add(gDuct, mT); add(gDuct, mC); }
+    // furniture: blocks by name, size and shape; loose closed outlines become tables and counters
+    function placeFurniture() {
+      stats.furniture = {}; const B = insBy.furniture || []; if (!B.length && !(byRole.furniture || []).length) return; const gF = new THREE.Group(); gF.name = 'Furniture'; gShell.add(gF);
+      const mW = Mesh('Table tops', mats.wood), mFa = Mesh('Chairs', mats.fabric), mSo = Mesh('Sofas and armchairs', mats.sofa), mSt = Mesh('Furniture legs', mats.steelF), mLe = Mesh('Plants', mats.leaf), mPo = Mesh('Plant pots', mats.pot), mSc = Mesh('Screens', mats.screen), n1 = (k) => (stats.furniture[k] = (stats.furniture[k] || 0) + 1), cov = [], T = [], Ch = [], cutF = Infinity;
+      const drum = (mb, x, z, d, y0, y1, d2) => mb.loft([[y0, d], [y1, d2 || d]].map(([y, q]) => ({ x, y, z, nx: 1, nz: 0, up: [0, 0, 1], w: q, h: q })), true);
+      const it = B.filter((r) => r.lw > 0 && r.lh > 0).map((r) => {
+        cov.push([r.s0, r.s1]); const c = Math.cos(r.r), s = Math.sin(r.r), o = { r, x: X(r.cx), z: Z(r.cy), w: r.lw * u, d: r.lh * u, n: r.s1 - r.s0, N: ' ' + String(r.n).split('$0$').pop().toUpperCase().replace(/[^A-Z0-9]+/g, ' ') + ' ', ux: c, uz: -s }; // u = the block's x axis on the floor, v = (uz, -ux) its y axis
+        // is it the same when mirrored? (chairs and sofas are, plants are not); where is most of the ink (the back of a chair)?
+        const Q = new Set(), pt = []; for (let i = r.s0; i < r.s1 && pt.length < 6000; i++) { const k = i * 4, x0 = flat.seg[k] - r.cx, y0 = flat.seg[k + 1] - r.cy, x1 = flat.seg[k + 2] - r.cx, y1 = flat.seg[k + 3] - r.cy, m = Math.max(1, Math.min(60, Math.ceil((Math.hypot(x1 - x0, y1 - y0) * u) / 0.03))); for (let j = 0; j < m; j++) { const x = x0 + ((x1 - x0) * (j + 0.5)) / m, y = y0 + ((y1 - y0) * (j + 0.5)) / m, a = (x * c + y * s) * u, b = (-x * s + y * c) * u; pt.push([a, b]); Q.add(Math.round(a / 0.04) + ',' + Math.round(b / 0.04)); } }
+        const hit = (a, b) => { const i = Math.round(a / 0.04), j = Math.round(b / 0.04); for (let p = -1; p <= 1; p++) for (let q = -1; q <= 1; q++) if (Q.has((i + p) + ',' + (j + q))) return 1; return 0; }; let A = 0, C = 0, ma = 0, mb = 0; pt.forEach(([a, b]) => { A += hit(-a, b); C += hit(a, -b); ma += a; mb += b; }); const m = pt.length || 1; o.su = A / m; o.sv = C / m; o.ma = ma / m; o.mb = mb / m; return o;
+      }).filter((o) => Math.max(o.w, o.d) > 0.25 && Math.max(o.w, o.d) < 8);
+      it.forEach((o) => {
+        const l = Math.max(o.w, o.d), q = Math.min(o.w, o.d), sy = Math.max(o.su, o.sv), N = o.N, few = o.n <= 12, has = (re) => re.test(N);
+        o.k = has(/CHAIR|STOOL|SEAT\b/) ? 'chair' : has(/SOFA|COUCH|LOUNGE/) ? 'sofa' : has(/PLANT|TREE|FLOWER|POT\b/) ? 'plant' : has(/TABLE|DESK|\bTBL|COUNTER/) ? 'table' : has(/\bTV\b|SCREEN|MONITOR/) ? 'screen' : has(/CABINET|LOCKER|SHEL[FV]|CUPBOARD|WARDROBE|CREDENZA|STORAGE/) ? 'cabinet' : has(/PRINTER|FRIDGE|COPIER/) ? 'cabinet' : o.r.f3 && l < 0.85 ? 'chair'
+          : q < 0.28 ? (l > 0.7 ? 'screen' : null) : l <= 0.95 ? (o.n <= 48 && (few || (l - q < 0.04 && o.n >= 20)) ? 'table' : sy < 0.83 ? 'plant' : l > 0.73 && q > 0.65 ? 'armchair' : 'chair') : l < 1.3 && !few && sy < 0.83 ? 'plant' : l >= 1.3 && q >= 0.6 && q <= 1.15 && o.n > 25 && sy > 0.88 && l < 4 ? 'sofa' : 'table';
+        if (o.k === 'table' || o.k === 'cabinet') T.push(o);
+      });
+      // loose outlines
+      cov.sort((a, b) => a[0] - b[0]); const inBlk = (i) => { let a = 0, b = cov.length - 1; while (a <= b) { const m = (a + b) >> 1; if (i < cov[m][0]) b = m - 1; else if (i >= cov[m][1]) a = m + 1; else return true; } return false; };
+      const R = ringsOf('furniture', 0.08, inBlk), done = []; R.forEach((q) => { if (q.a > 40 || done.some((k) => inPoly(k.p, q.p[0][0], q.p[0][1]) || Math.abs(k.a - q.a) < 0.02 * q.a && Math.hypot(k.p[0][0] - q.p[0][0], k.p[0][1] - q.p[0][1]) < 0.05)) return; done.push(q); let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; q.p.forEach((p) => { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[1]); }); let per = 0; q.p.forEach((p, i) => { const b = q.p[(i + 1) % q.p.length]; per += Math.hypot(b[0] - p[0], b[1] - p[1]); }); const thick = (2 * q.a) / per; if (Math.min(x1 - x0, z1 - z0) < 0.12 || thick < 0.1) return; const hi = per / 2 > 3.2 && thick < 0.75; if (hi) { mW.prism(q.p, null, 1.0, 1.04); mPo.prism(q.p.map((p) => p), null, 0, 1.0); n1('counter'); } else { mW.prism(q.p, null, 0.71, 0.74); drum(mSt, (x0 + x1) / 2, (z0 + z1) / 2, 0.08, 0, 0.71); n1('table'); } T.push({ x: (x0 + x1) / 2, z: (z0 + z1) / 2, w: x1 - x0, d: z1 - z0, ux: 1, uz: 0 }); });
+      it.forEach((o) => {
+        const c = o.ux, s = o.uz, at = (a, b) => [o.x + c * a + s * b, o.z + s * a - c * b], bar = (mb, a0, a1, b, w, y0, y1) => { const p = at(a0, b), q = at(a1, b); mb.box(p[0], p[1], q[0], q[1], w, y0, y1); }, w = o.w, d = o.d; if (!o.k) return;
+        if (o.k === 'table' || o.k === 'cabinet') { if (o.k === 'cabinet') { bar(mW, -w / 2, w / 2, 0, d, 0, Math.min(w, d) > 0.75 ? 1.2 : 0.9); } else if (Math.abs(w - d) < 0.05 && o.n >= 20 && w < 1.9) { drum(mW, o.x, o.z, w, w < 0.75 ? 0.46 : 0.71, w < 0.75 ? 0.49 : 0.74); drum(mSt, o.x, o.z, 0.07, 0, w < 0.75 ? 0.46 : 0.71); drum(mSt, o.x, o.z, w * 0.55, 0, 0.02); } else { bar(mW, -w / 2, w / 2, 0, d, 0.71, 0.74); [-1, 1].forEach((g) => { const a = g * (w / 2 - Math.min(0.5, w * 0.14)); if (w >= d) { bar(mSt, a - 0.03, a + 0.03, 0, d * 0.7, 0, 0.71); } else { bar(mSt, -w * 0.35, w * 0.35, g * (d / 2 - Math.min(0.5, d * 0.14)), 0.06, 0, 0.71); } }); } n1(o.k); return; }
+        if (o.k === 'plant') { const g = Math.min(w, d); drum(mPo, o.x, o.z, g * 0.42, 0, 0.42, g * 0.52); for (let i = 0; i < 9; i++) { const a = i * 2.4, rr = g * (0.16 + 0.03 * (i % 3)), y = 0.55 + (i % 4) * 0.2, x = o.x + rr * Math.cos(a), z = o.z + rr * Math.sin(a), q = g * 0.34; mLe.loft([[y - 0.14, 0.03], [y, q], [y + 0.12, q * 0.75], [y + 0.24, 0.03]].map(([yy, k]) => ({ x, y: yy, z, nx: 1, nz: 0, up: [0, 0, 1], w: k, h: k })), true, false); } n1('plant'); return; }
+        if (o.k === 'screen') { const L = Math.max(w, d), A = w >= d, p = A ? [at(-L / 2, 0), at(L / 2, 0)] : [at(0, -L / 2), at(0, L / 2)], hh = Math.min(1.1, L * 0.56); mSc.box(p[0][0], p[0][1], p[1][0], p[1][1], 0.05, 1.5 - hh / 2, 1.5 + hh / 2); n1('screen'); return; }
+        // seats: which way do they look? along the mirror axis, towards the nearest table, else away from the side with most lines
+        let best = null; T.forEach((k) => { const dx = o.x - k.x, dz = o.z - k.z, a = dx * k.ux + dz * k.uz, b = dx * k.uz - dz * k.ux, ca = Math.max(-k.w / 2, Math.min(k.w / 2, a)), cb = Math.max(-k.d / 2, Math.min(k.d / 2, b)), px = k.x + k.ux * ca + k.uz * cb, pz = k.z + k.uz * ca - k.ux * cb, l = Math.hypot(px - o.x, pz - o.z); if (l < (best ? best.l : 0.95) && Math.min(k.w, k.d) > 0.45) best = { l, x: px - o.x, z: pz - o.z }; });
+        let f = null; const Ax = [c, s], Ay = [s, -c], cand = o.k === 'sofa' ? (w >= d ? [Ay] : [Ax]) : Math.abs(o.su - o.sv) < 0.04 ? [Ax, Ay] : o.su > o.sv ? [Ay] : [Ax];
+        if (best && best.l > 0.02) { let m = 0; cand.forEach((a) => { const k = a[0] * best.x + a[1] * best.z; if (Math.abs(k) > Math.abs(m)) { m = k; f = k > 0 ? a : [-a[0], -a[1]]; } }); if (Math.abs(m) < 0.3 * best.l) f = null; }
+        if (!f) { let m = -1; cand.forEach((a) => { const k = a === Ax ? o.ma : o.mb; if (Math.abs(k) > m) { m = Math.abs(k); f = k > 0 ? [-a[0], -a[1]] : a; } }); }
+        const along = Math.abs(f[0] * c + f[1] * s) > 0.7, W = along ? d : w, D = along ? w : d, g = [-f[1], f[0]], B2 = (mb, a0, a1, b0, b1, y0, y1) => { const bm = (b0 + b1) / 2; mb.box(o.x + g[0] * a0 + f[0] * bm, o.z + g[1] * a0 + f[1] * bm, o.x + g[0] * a1 + f[0] * bm, o.z + g[1] * a1 + f[1] * bm, b1 - b0, y0, y1); };
+        if (o.k === 'chair') { const a = Math.min(0.5, W * 0.84) / 2, b = Math.min(0.5, D * 0.84) / 2; B2(mFa, -a, a, -b, b, 0.42, 0.49); B2(mFa, -a, a, -b - 0.03, -b + 0.04, 0.52, 0.92); B2(mSt, -0.025, 0.025, -0.025, 0.025, 0.05, 0.42); B2(mSt, -a, a, -0.02, 0.02, 0.02, 0.05); B2(mSt, -0.02, 0.02, -b, b, 0.02, 0.05); n1('chair'); }
+        else { const a = W / 2, b = D / 2, t = Math.min(0.2, W * 0.12); B2(mSo, -a, a, -b, b, 0.08, 0.4); B2(mSo, -a, a, -b, -b + 0.2, 0.4, 0.78); B2(mSo, -a, -a + t, -b, b, 0.4, 0.6); B2(mSo, a - t, a, -b, b, 0.4, 0.6); n1(o.k); }
+      });
+      [mW, mFa, mSo, mSt, mLe, mPo, mSc].forEach((m) => add(gF, m));
+    }
     function bake(P2G, p) {
       let b; try { b = P2G.build(THREE, { parts: [Object.assign({ id: 'x', label: '', pos: [0, 0, 0] }, p)], flows: {} }); } catch (e) { warn.push(p.type + ': ' + e.message); return null; } b.root.updateMatrixWorld(true);
       const clip = b.clips.find((c) => c.name === 'FlueGas'), tr = new Map(); if (clip) clip.tracks.forEach((k) => { const m = /^(.+)\.quaternion$/.exec(k.name); if (m) tr.set(m[1], k); });
