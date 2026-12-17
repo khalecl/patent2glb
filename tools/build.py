@@ -14,7 +14,7 @@ ex7=json.dumps(json.load(open(os.path.join(ROOT,'examples','eaf-operating-cycle.
 ex9=json.dumps(json.load(open(os.path.join(ROOT,'examples','eaf-detailed.json'))),separators=(',',':'),ensure_ascii=False).replace('<','\\u003c')
 ex8=json.dumps(json.load(open(os.path.join(ROOT,'examples','dri-plant.json'))),separators=(',',':'),ensure_ascii=False).replace('<','\\u003c')
 EXX={}
-for k,f in (('whr','eaf-heat-recovery.json'),('lp','ladle-preheater.json'),('ca','compressed-air.json'),('site','plant-q-site.json'),('lfc','ladle-caster.json'),('sub','plant-substation.json'),('lib','parts-library.json')):
+for k,f in (('whr','eaf-heat-recovery.json'),('lp','ladle-preheater.json'),('ca','compressed-air.json'),('site','plant-q-site.json'),('lfc','ladle-caster.json'),('sub','plant-substation.json'),('chain','power-chain.json'),('lib','parts-library.json')):
     fp=os.path.join(ROOT,'examples',f)
     if os.path.exists(fp): EXX[k]=json.load(open(fp))
 exx=json.dumps(EXX,separators=(',',':'),ensure_ascii=False).replace('<','\\u003c')
@@ -124,6 +124,17 @@ PRE.update({
  'light_bulkhead':{'type': 'light_fitting', 'name': 'Bulkhead light', 'size': [], 'params': {'kind': 'bulkhead'}, 'tip': 'Wall light IP65'},
  'light_downlight':{'type': 'light_fitting', 'name': 'Downlight', 'size': [], 'params': {'kind': 'downlight'}, 'tip': 'Recessed ceiling spot', 'view': [0.6, -0.6, 1.2]},
  'light_exit':{'type': 'light_fitting', 'name': 'Exit sign', 'size': [], 'params': {'kind': 'exit'}, 'tip': 'Emergency light with battery'}})
+OVR.update({'sf6_breaker': {'size': [], 'params': {'kv': 132}, 'view': [0.8, 0.25, 1.2]}, 'gis_bay': {'size': [], 'params': {}, 'view': [0.15, 0.2, 1.3]}, 'synchronous_generator': {'size': [], 'params': {'kva': 5000, 'kv': 13.8, 'poles': 4}, 'view': [-0.6, 0.5, 1.2]}, 'wind_turbine': {'size': [], 'params': {}, 'view': [-0.9, 0.12, 0.9]}, 'acb': {'size': [], 'params': {'poles': 3}, 'view': [1, 0.45, 1]}, 'mccb': {'size': [], 'params': {'poles': 3}, 'view': [0.8, 0.4, 1.1]}, 'current_transformer': {'size': [], 'params': {}, 'view': [0.7, 0.4, 1]}, 'voltage_transformer': {'size': [], 'params': {'kv': 13.8}, 'view': [0.6, 0.4, 1.1]}, 'surge_protector': {'size': [], 'params': {}, 'view': [0.6, 0.4, 1.1]}})
+PRE.update({
+ 'sf6_dead':{'type': 'sf6_breaker', 'name': 'SF6 breaker, dead tank', 'size': [], 'params': {'kv': 132, 'kind': 'dead_tank'}, 'tip': 'Interrupter in an earthed tank, ring CTs at the bushings', 'view': [0.6, 0.4, 1.2]},
+ 'generator_6p':{'type': 'synchronous_generator', 'name': 'Generator, 6 poles', 'size': [], 'params': {'poles': 6}, 'tip': '1200 rpm at 60 Hz: six salient poles', 'view': [-0.6, 0.5, 1.2]},
+ 'nacelle':{'type': 'wind_turbine', 'name': 'Wind turbine nacelle', 'size': [], 'params': {'kind': 'nacelle'}, 'tip': '1.5 MW direct drive: magnets outside, no gearbox', 'view': [-0.45, 0.25, 1.2]},
+ 'acb_4p':{'type': 'acb', 'name': 'ACB, 4 poles, fixed', 'size': [], 'params': {'poles': 4, 'amps': 3200, 'drawout': False}, 'tip': '3200 A with neutral pole', 'view': [1, 0.45, 1]},
+ 'mccb_4p':{'type': 'mccb', 'name': 'MCCB, 4 poles', 'size': [], 'params': {'poles': 4}, 'tip': 'N, L1, L2, L3', 'view': [0.8, 0.4, 1.1]},
+ 'mccb_expl':{'type': 'mccb', 'name': 'MCCB, exploded', 'size': [], 'params': {'poles': 4, 'exploded': True}, 'tip': 'Cover, mechanism, chutes, trip unit and contacts pulled apart', 'view': [1.2, 0.4, 0.8]},
+ 'ct_split':{'type': 'current_transformer', 'name': 'CT, split core', 'size': [], 'params': {'kind': 'split_core'}, 'tip': 'Opens, so the busbar is not cut', 'view': [0.7, 0.4, 1]},
+ 'ct_ring':{'type': 'current_transformer', 'name': 'CT, small ring', 'size': [], 'params': {'kind': 'ring'}, 'tip': '0.333 V output with two leads', 'view': [0.7, 0.4, 1]},
+ 'spd_1ph':{'type': 'surge_protector', 'name': 'Surge protector, 1 phase', 'size': [], 'params': {'phases': 1}, 'tip': 'T1 + T2 and N–PE gap', 'view': [0.6, 0.4, 1.1]}})
 for t,o in OVR.items(): pal[t]=dict({'type':t},**o)
 pal.update(PRE)
 ae=open(S+'ae.html').read().replace('/*PALDEF*/',json.dumps(pal,separators=(',',':')).replace('<','\\u003c')).replace('/*TYPESDOC*/',json.dumps(td.group(1) if td else '').replace('<','\\u003c')).replace('/*MODEL*/',open(S+'model.js').read())

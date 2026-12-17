@@ -1,0 +1,2701 @@
+{
+ "meta": {
+  "title": "Power chain: from the 132 kV line to the motor",
+  "source": "Generic teaching model, not a real site. IEC equipment, 60 Hz, 132 / 13.8 / 0.4 kV. Currents calculated with I = S / (√3 · U).",
+  "units": "m",
+  "notes": "Distances between the bays are shortened. Three phases are drawn separately in the switchyard and as one cable indoors. Earthing, protection wiring and fences are left out.",
+  "exNote": "Follow the power: 132 kV line, disconnector, SF6 breaker, main transformer, 13.8 kV switchgear, auxiliary transformer, 400 V board, variable-speed drive, motor and pump. Use “Show only” for one stage.",
+  "key": [
+   [
+    "#ff5a4d",
+    "132 kV, three phases"
+   ],
+   [
+    "#ff9d2e",
+    "13.8 kV"
+   ],
+   [
+    "#ffd23f",
+    "400 V, 60 Hz"
+   ],
+   [
+    "#a98bff",
+    "Drive output: variable voltage and frequency"
+   ],
+   [
+    "#39a0ff",
+    "Pumped water"
+   ]
+  ]
+ },
+ "parts": [
+  {
+   "id": "yard",
+   "type": "box",
+   "label": "132 kV switchyard",
+   "ref": "",
+   "size": [
+    29,
+    0.2,
+    10
+   ],
+   "pos": [
+    1.5,
+    -0.1,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "finish": "concrete"
+  },
+  {
+   "id": "room",
+   "type": "box",
+   "label": "Electrical room and pump area",
+   "ref": "",
+   "size": [
+    20.4,
+    0.2,
+    6
+   ],
+   "pos": [
+    26.2,
+    -0.1,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "finish": "concrete"
+  },
+  {
+   "id": "gantry_a",
+   "type": "box",
+   "label": "Line gantry",
+   "ref": "",
+   "size": [
+    0.35,
+    8.4,
+    0.35
+   ],
+   "pos": [
+    -7,
+    4.2,
+    -4.2
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "finish": "steel"
+  },
+  {
+   "id": "gantry_b",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.35,
+    8.4,
+    0.35
+   ],
+   "pos": [
+    -7,
+    4.2,
+    4.2
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "finish": "steel"
+  },
+  {
+   "id": "gantry_beam",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.4,
+    0.4,
+    8.75
+   ],
+   "pos": [
+    -7,
+    8.2,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "finish": "steel"
+  },
+  {
+   "id": "ins_in_L1",
+   "type": "post_insulator",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -7.2,
+    8.2,
+    -2.8
+   ],
+   "connections": [],
+   "params": {
+    "kv": 132,
+    "material": "silicone",
+    "labels": false
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ]
+  },
+  {
+   "id": "ins_out_L1",
+   "type": "post_insulator",
+   "label": "Tension insulators",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -6.8,
+    8.2,
+    -2.8
+   ],
+   "connections": [],
+   "params": {
+    "kv": 132,
+    "material": "silicone",
+    "labels": false
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    -90
+   ]
+  },
+  {
+   "id": "line_L1",
+   "type": "pipe",
+   "label": "Incoming 132 kV line",
+   "ref": "",
+   "size": [
+    0.05
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -13,
+      8.6,
+      -2.8
+     ],
+     [
+      -8.7,
+      8.2,
+      -2.8
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.08,
+    "flanges": false,
+    "open": "start"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "finish": "aluminium",
+   "color": "#c9ced3"
+  },
+  {
+   "id": "jump_L1",
+   "type": "pipe",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.04
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -8.7,
+      8.2,
+      -2.8
+     ],
+     [
+      -8.2,
+      7.6,
+      -2.8
+     ],
+     [
+      -7,
+      7.35,
+      -2.8
+     ],
+     [
+      -5.8,
+      7.6,
+      -2.8
+     ],
+     [
+      -5.3,
+      8.2,
+      -2.8
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.3,
+    "flanges": false
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "finish": "aluminium",
+   "color": "#c9ced3"
+  },
+  {
+   "id": "drop_L1",
+   "type": "pipe",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.04
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -5.3,
+      8.2,
+      -2.8
+     ],
+     [
+      -3.3,
+      5.9,
+      -2.8
+     ],
+     [
+      -1.28,
+      4.4,
+      -2.8
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.5,
+    "flanges": false
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "finish": "aluminium",
+   "color": "#c9ced3"
+  },
+  {
+   "id": "to_cb_L1",
+   "type": "pipe",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.04
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      1.28,
+      4.4,
+      -2.8
+     ],
+     [
+      2.7,
+      4.12,
+      -2.275
+     ],
+     [
+      4.11,
+      4.26,
+      -1.75
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.4,
+    "flanges": false
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "finish": "aluminium",
+   "color": "#c9ced3"
+  },
+  {
+   "id": "to_tx_L1",
+   "type": "pipe",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.04
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      4.91,
+      5.81,
+      -1.75
+     ],
+     [
+      7.2,
+      4.75,
+      -1.505
+     ],
+     [
+      9.1,
+      4.3,
+      -1.26
+     ],
+     [
+      9.44,
+      3.78,
+      -1.26
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.25,
+    "flanges": false
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "finish": "aluminium",
+   "color": "#c9ced3"
+  },
+  {
+   "id": "ins_in_L2",
+   "type": "post_insulator",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -7.2,
+    8.2,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "kv": 132,
+    "material": "silicone",
+    "labels": false
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ]
+  },
+  {
+   "id": "ins_out_L2",
+   "type": "post_insulator",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -6.8,
+    8.2,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "kv": 132,
+    "material": "silicone",
+    "labels": false
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    -90
+   ]
+  },
+  {
+   "id": "line_L2",
+   "type": "pipe",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.05
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -13,
+      8.6,
+      0
+     ],
+     [
+      -8.7,
+      8.2,
+      0
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.08,
+    "flanges": false,
+    "open": "start"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "finish": "aluminium",
+   "color": "#c9ced3"
+  },
+  {
+   "id": "jump_L2",
+   "type": "pipe",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.04
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -8.7,
+      8.2,
+      0
+     ],
+     [
+      -8.2,
+      7.6,
+      0
+     ],
+     [
+      -7,
+      7.35,
+      0
+     ],
+     [
+      -5.8,
+      7.6,
+      0
+     ],
+     [
+      -5.3,
+      8.2,
+      0
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.3,
+    "flanges": false
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "finish": "aluminium",
+   "color": "#c9ced3"
+  },
+  {
+   "id": "drop_L2",
+   "type": "pipe",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.04
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -5.3,
+      8.2,
+      0
+     ],
+     [
+      -3.3,
+      5.9,
+      0
+     ],
+     [
+      -1.28,
+      4.4,
+      0
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.5,
+    "flanges": false
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "finish": "aluminium",
+   "color": "#c9ced3"
+  },
+  {
+   "id": "to_cb_L2",
+   "type": "pipe",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.04
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      1.28,
+      4.4,
+      0
+     ],
+     [
+      2.7,
+      4.12,
+      0.0
+     ],
+     [
+      4.11,
+      4.26,
+      0
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.4,
+    "flanges": false
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "finish": "aluminium",
+   "color": "#c9ced3"
+  },
+  {
+   "id": "to_tx_L2",
+   "type": "pipe",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.04
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      4.91,
+      5.81,
+      0
+     ],
+     [
+      7.2,
+      4.75,
+      0.0
+     ],
+     [
+      9.1,
+      4.3,
+      0
+     ],
+     [
+      9.44,
+      3.78,
+      0
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.25,
+    "flanges": false
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "finish": "aluminium",
+   "color": "#c9ced3"
+  },
+  {
+   "id": "ins_in_L3",
+   "type": "post_insulator",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -7.2,
+    8.2,
+    2.8
+   ],
+   "connections": [],
+   "params": {
+    "kv": 132,
+    "material": "silicone",
+    "labels": false
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ]
+  },
+  {
+   "id": "ins_out_L3",
+   "type": "post_insulator",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -6.8,
+    8.2,
+    2.8
+   ],
+   "connections": [],
+   "params": {
+    "kv": 132,
+    "material": "silicone",
+    "labels": false
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    -90
+   ]
+  },
+  {
+   "id": "line_L3",
+   "type": "pipe",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.05
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -13,
+      8.6,
+      2.8
+     ],
+     [
+      -8.7,
+      8.2,
+      2.8
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.08,
+    "flanges": false,
+    "open": "start"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "finish": "aluminium",
+   "color": "#c9ced3"
+  },
+  {
+   "id": "jump_L3",
+   "type": "pipe",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.04
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -8.7,
+      8.2,
+      2.8
+     ],
+     [
+      -8.2,
+      7.6,
+      2.8
+     ],
+     [
+      -7,
+      7.35,
+      2.8
+     ],
+     [
+      -5.8,
+      7.6,
+      2.8
+     ],
+     [
+      -5.3,
+      8.2,
+      2.8
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.3,
+    "flanges": false
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "finish": "aluminium",
+   "color": "#c9ced3"
+  },
+  {
+   "id": "drop_L3",
+   "type": "pipe",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.04
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -5.3,
+      8.2,
+      2.8
+     ],
+     [
+      -3.3,
+      5.9,
+      2.8
+     ],
+     [
+      -1.28,
+      4.4,
+      2.8
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.5,
+    "flanges": false
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "finish": "aluminium",
+   "color": "#c9ced3"
+  },
+  {
+   "id": "to_cb_L3",
+   "type": "pipe",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.04
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      1.28,
+      4.4,
+      2.8
+     ],
+     [
+      2.7,
+      4.12,
+      2.275
+     ],
+     [
+      4.11,
+      4.26,
+      1.75
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.4,
+    "flanges": false
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "finish": "aluminium",
+   "color": "#c9ced3"
+  },
+  {
+   "id": "to_tx_L3",
+   "type": "pipe",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.04
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      4.91,
+      5.81,
+      1.75
+     ],
+     [
+      7.2,
+      4.75,
+      1.505
+     ],
+     [
+      9.1,
+      4.3,
+      1.26
+     ],
+     [
+      9.44,
+      3.78,
+      1.26
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.25,
+    "flanges": false
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "finish": "aluminium",
+   "color": "#c9ced3"
+  },
+  {
+   "id": "disconnector",
+   "type": "disconnector",
+   "label": "Disconnector with earth switch, 132 kV",
+   "ref": "",
+   "size": [],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "kv": 132
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "sf6_breaker",
+   "type": "sf6_breaker",
+   "label": "SF6 circuit breaker, live tank, 132 kV",
+   "ref": "",
+   "size": [],
+   "pos": [
+    4.6,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "kv": 132
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "tx_base",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    2.6,
+    0.3,
+    4.8
+   ],
+   "pos": [
+    10,
+    0.15,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "finish": "concrete"
+  },
+  {
+   "id": "main_tx",
+   "type": "transformer",
+   "label": "Main transformer 132 / 13.8 kV, 25 MVA",
+   "ref": "",
+   "size": [
+    4.2,
+    2.8,
+    2.0
+   ],
+   "pos": [
+    10,
+    1.75,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "kva": 25000
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    -90,
+    0
+   ]
+  },
+  {
+   "id": "floor_mv",
+   "type": "box",
+   "label": "Raised floor: cables below",
+   "ref": "",
+   "size": [
+    3.6,
+    0.08,
+    2.2
+   ],
+   "pos": [
+    17,
+    0.6599999999999999,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "finish": "steel"
+  },
+  {
+   "id": "floor_mv_leg1",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.08,
+    0.62,
+    0.08
+   ],
+   "pos": [
+    15.28,
+    0.31,
+    -1.0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "finish": "steel"
+  },
+  {
+   "id": "floor_mv_leg2",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.08,
+    0.62,
+    0.08
+   ],
+   "pos": [
+    18.72,
+    0.31,
+    -1.0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "finish": "steel"
+  },
+  {
+   "id": "floor_mv_leg3",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.08,
+    0.62,
+    0.08
+   ],
+   "pos": [
+    15.28,
+    0.31,
+    1.0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "finish": "steel"
+  },
+  {
+   "id": "floor_mv_leg4",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.08,
+    0.62,
+    0.08
+   ],
+   "pos": [
+    18.72,
+    0.31,
+    1.0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "finish": "steel"
+  },
+  {
+   "id": "floor_lv",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    3.0,
+    0.08,
+    2.2
+   ],
+   "pos": [
+    27,
+    0.6599999999999999,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "finish": "steel"
+  },
+  {
+   "id": "floor_lv_leg1",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.08,
+    0.62,
+    0.08
+   ],
+   "pos": [
+    25.58,
+    0.31,
+    -1.0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "finish": "steel"
+  },
+  {
+   "id": "floor_lv_leg2",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.08,
+    0.62,
+    0.08
+   ],
+   "pos": [
+    28.42,
+    0.31,
+    -1.0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "finish": "steel"
+  },
+  {
+   "id": "floor_lv_leg3",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.08,
+    0.62,
+    0.08
+   ],
+   "pos": [
+    25.58,
+    0.31,
+    1.0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "finish": "steel"
+  },
+  {
+   "id": "floor_lv_leg4",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.08,
+    0.62,
+    0.08
+   ],
+   "pos": [
+    28.42,
+    0.31,
+    1.0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "finish": "steel"
+  },
+  {
+   "id": "mv_board",
+   "type": "switchgear",
+   "label": "13.8 kV switchgear",
+   "ref": "",
+   "size": [
+    3.0,
+    2.3,
+    1.4
+   ],
+   "pos": [
+    17,
+    1.8499999999999999,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "kind": "mv",
+    "panels": 4,
+    "names": [
+     "Incomer",
+     "Aux. transformer",
+     "Feeder",
+     "Spare"
+    ],
+    "open": 2
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mv_cable_1",
+   "type": "pipe",
+   "label": "13.8 kV cable (three phases drawn as one)",
+   "ref": "",
+   "size": [
+    0.09
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      10.2,
+      3.2,
+      0
+     ],
+     [
+      9.83,
+      3.34,
+      0
+     ],
+     [
+      9.83,
+      3.34,
+      2.75
+     ],
+     [
+      12.6,
+      3.34,
+      2.75
+     ],
+     [
+      12.6,
+      0.3,
+      2.75
+     ],
+     [
+      15.875,
+      0.3,
+      2.75
+     ],
+     [
+      15.875,
+      0.3,
+      -0.14
+     ],
+     [
+      15.875,
+      0.7,
+      -0.14
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.25,
+    "flanges": false
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "finish": "aluminium",
+   "color": "#c0392b"
+  },
+  {
+   "id": "aux_base",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    2.8,
+    0.1,
+    2.6
+   ],
+   "pos": [
+    22,
+    0.05,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "finish": "concrete"
+  },
+  {
+   "id": "aux_tx",
+   "type": "transformer",
+   "label": "Auxiliary transformer 13.8 / 0.4 kV, 1600 kVA",
+   "ref": "",
+   "size": [
+    2.2,
+    1.8,
+    1.3
+   ],
+   "pos": [
+    22,
+    1.0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "kva": 1600
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mv_cable_2",
+   "type": "pipe",
+   "label": "13.8 kV feeder to the auxiliary transformer",
+   "ref": "",
+   "size": [
+    0.06
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      16.625,
+      0.7,
+      -0.14
+     ],
+     [
+      16.625,
+      0.3,
+      -0.14
+     ],
+     [
+      16.625,
+      0.3,
+      1.7
+     ],
+     [
+      22,
+      0.3,
+      1.7
+     ],
+     [
+      22,
+      2.85,
+      1.7
+     ],
+     [
+      22,
+      2.85,
+      0.36
+     ],
+     [
+      22,
+      2.36,
+      0.36
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.2,
+    "flanges": false
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "finish": "aluminium",
+   "color": "#c0392b"
+  },
+  {
+   "id": "lv_board",
+   "type": "switchgear",
+   "label": "400 V main board",
+   "ref": "",
+   "size": [
+    2.4,
+    2.2,
+    0.8
+   ],
+   "pos": [
+    27,
+    1.8,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "kind": "lv",
+    "panels": 4,
+    "names": [
+     "Incomer ACB",
+     "VSD feeder",
+     "Lighting DB",
+     "Spare"
+    ],
+    "open": 3
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "lv_bus",
+   "type": "pipe",
+   "label": "400 V busbar trunking",
+   "ref": "",
+   "size": [
+    0.14
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      22,
+      1.9,
+      -0.13
+     ],
+     [
+      22,
+      3.5,
+      -0.2
+     ],
+     [
+      26.1,
+      3.5,
+      -0.2
+     ],
+     [
+      26.1,
+      2.9,
+      -0.2
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.15,
+    "flanges": false
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "finish": "aluminium",
+   "color": "#b87333"
+  },
+  {
+   "id": "vsd_frame",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    0.75,
+    2.4,
+    0.06
+   ],
+   "pos": [
+    31,
+    1.2,
+    -0.21
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "finish": "steel"
+  },
+  {
+   "id": "vsd",
+   "type": "vsd",
+   "label": "Variable-speed drive",
+   "ref": "",
+   "size": [
+    0.33
+   ],
+   "pos": [
+    31,
+    1.35,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "waves": false
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "lv_cable",
+   "type": "pipe",
+   "label": "400 V, 60 Hz cable",
+   "ref": "",
+   "size": [
+    0.05
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      26.7,
+      0.7,
+      -0.08
+     ],
+     [
+      26.7,
+      0.3,
+      -0.08
+     ],
+     [
+      26.7,
+      0.3,
+      0.5
+     ],
+     [
+      30.9,
+      0.3,
+      0.5
+     ],
+     [
+      30.9,
+      0.3,
+      0.02
+     ],
+     [
+      30.9,
+      1.35,
+      0.02
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.12,
+    "flanges": false
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "finish": "aluminium",
+   "color": "#3a3f45"
+  },
+  {
+   "id": "set_base",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    2.6,
+    0.3,
+    0.9
+   ],
+   "pos": [
+    34.0,
+    0.15,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "finish": "steel"
+  },
+  {
+   "id": "motor",
+   "type": "motor",
+   "label": "Induction motor 110 kW, 4 poles",
+   "ref": "",
+   "size": [],
+   "pos": [
+    33.45,
+    0.62,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "kw": 110
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "motor_cable",
+   "type": "pipe",
+   "label": "Screened motor cable (PWM)",
+   "ref": "",
+   "size": [
+    0.045
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      31.1,
+      1.35,
+      0.02
+     ],
+     [
+      31.1,
+      0.45,
+      0.02
+     ],
+     [
+      31.1,
+      0.45,
+      0.7
+     ],
+     [
+      33.2,
+      0.45,
+      0.7
+     ],
+     [
+      33.2,
+      0.62,
+      0.5
+     ],
+     [
+      33.2,
+      0.62,
+      0.3
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.06,
+    "flanges": false
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "finish": "aluminium",
+   "color": "#5a4b8a"
+  },
+  {
+   "id": "pump",
+   "type": "pump",
+   "label": "Pump driven by the motor",
+   "ref": "",
+   "size": [],
+   "pos": [
+    34.71,
+    0.62,
+    0
+   ],
+   "connections": [],
+   "params": {},
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "id": "coupling",
+   "type": "cylinder",
+   "label": "Coupling",
+   "ref": "",
+   "size": [
+    0.16,
+    0.14
+   ],
+   "pos": [
+    34.17,
+    0.62,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "x"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "finish": "steel"
+  },
+  {
+   "id": "suction",
+   "type": "pipe",
+   "label": "Water in",
+   "ref": "",
+   "size": [
+    0.15
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      36.4,
+      0.62,
+      0
+     ],
+     [
+      34.96,
+      0.62,
+      0
+     ]
+    ],
+    "material": "pipe",
+    "flanges": true,
+    "open": "start"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "discharge",
+   "type": "pipe",
+   "label": "Water out",
+   "ref": "",
+   "size": [
+    0.11
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      34.71,
+      0.94,
+      -0.22
+     ],
+     [
+      34.71,
+      2.2,
+      -0.22
+     ],
+     [
+      36.4,
+      2.2,
+      -0.22
+     ]
+    ],
+    "material": "pipe",
+    "flanges": true,
+    "bendRadius": 0.2,
+    "open": "end"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "flows": {
+  "gas": [],
+  "water": [
+   {
+    "name": "132 kV, L1",
+    "kind": "electric_current",
+    "points": [
+     [
+      -13,
+      8.6,
+      -2.8
+     ],
+     [
+      -8.7,
+      8.2,
+      -2.8
+     ],
+     [
+      -8.2,
+      7.6,
+      -2.8
+     ],
+     [
+      -7,
+      7.35,
+      -2.8
+     ],
+     [
+      -5.8,
+      7.6,
+      -2.8
+     ],
+     [
+      -5.3,
+      8.2,
+      -2.8
+     ],
+     [
+      -3.3,
+      5.9,
+      -2.8
+     ],
+     [
+      -1.28,
+      4.4,
+      -2.8
+     ],
+     [
+      0,
+      4.38,
+      -2.8
+     ],
+     [
+      1.28,
+      4.4,
+      -2.8
+     ],
+     [
+      2.7,
+      4.12,
+      -2.275
+     ],
+     [
+      4.11,
+      4.26,
+      -1.75
+     ],
+     [
+      4.6,
+      4.26,
+      -1.75
+     ],
+     [
+      4.6,
+      5.7,
+      -1.75
+     ],
+     [
+      4.91,
+      5.81,
+      -1.75
+     ],
+     [
+      7.2,
+      4.75,
+      -1.505
+     ],
+     [
+      9.1,
+      4.3,
+      -1.26
+     ],
+     [
+      9.44,
+      3.78,
+      -1.26
+     ]
+    ],
+    "color": "#ff5a4d",
+    "radius": 0.07,
+    "spacing": 0.7
+   },
+   {
+    "name": "132 kV, L2",
+    "kind": "electric_current",
+    "points": [
+     [
+      -13,
+      8.6,
+      0
+     ],
+     [
+      -8.7,
+      8.2,
+      0
+     ],
+     [
+      -8.2,
+      7.6,
+      0
+     ],
+     [
+      -7,
+      7.35,
+      0
+     ],
+     [
+      -5.8,
+      7.6,
+      0
+     ],
+     [
+      -5.3,
+      8.2,
+      0
+     ],
+     [
+      -3.3,
+      5.9,
+      0
+     ],
+     [
+      -1.28,
+      4.4,
+      0
+     ],
+     [
+      0,
+      4.38,
+      0
+     ],
+     [
+      1.28,
+      4.4,
+      0
+     ],
+     [
+      2.7,
+      4.12,
+      0.0
+     ],
+     [
+      4.11,
+      4.26,
+      0
+     ],
+     [
+      4.6,
+      4.26,
+      0
+     ],
+     [
+      4.6,
+      5.7,
+      0
+     ],
+     [
+      4.91,
+      5.81,
+      0
+     ],
+     [
+      7.2,
+      4.75,
+      0.0
+     ],
+     [
+      9.1,
+      4.3,
+      0
+     ],
+     [
+      9.44,
+      3.78,
+      0
+     ]
+    ],
+    "color": "#ff5a4d",
+    "radius": 0.07,
+    "spacing": 0.7
+   },
+   {
+    "name": "132 kV, L3",
+    "kind": "electric_current",
+    "points": [
+     [
+      -13,
+      8.6,
+      2.8
+     ],
+     [
+      -8.7,
+      8.2,
+      2.8
+     ],
+     [
+      -8.2,
+      7.6,
+      2.8
+     ],
+     [
+      -7,
+      7.35,
+      2.8
+     ],
+     [
+      -5.8,
+      7.6,
+      2.8
+     ],
+     [
+      -5.3,
+      8.2,
+      2.8
+     ],
+     [
+      -3.3,
+      5.9,
+      2.8
+     ],
+     [
+      -1.28,
+      4.4,
+      2.8
+     ],
+     [
+      0,
+      4.38,
+      2.8
+     ],
+     [
+      1.28,
+      4.4,
+      2.8
+     ],
+     [
+      2.7,
+      4.12,
+      2.275
+     ],
+     [
+      4.11,
+      4.26,
+      1.75
+     ],
+     [
+      4.6,
+      4.26,
+      1.75
+     ],
+     [
+      4.6,
+      5.7,
+      1.75
+     ],
+     [
+      4.91,
+      5.81,
+      1.75
+     ],
+     [
+      7.2,
+      4.75,
+      1.505
+     ],
+     [
+      9.1,
+      4.3,
+      1.26
+     ],
+     [
+      9.44,
+      3.78,
+      1.26
+     ]
+    ],
+    "color": "#ff5a4d",
+    "radius": 0.07,
+    "spacing": 0.7
+   },
+   {
+    "name": "13.8 kV, main",
+    "kind": "electric_current",
+    "points": [
+     [
+      10.2,
+      3.2,
+      0
+     ],
+     [
+      9.83,
+      3.34,
+      0
+     ],
+     [
+      9.83,
+      3.34,
+      2.75
+     ],
+     [
+      12.6,
+      3.34,
+      2.75
+     ],
+     [
+      12.6,
+      0.3,
+      2.75
+     ],
+     [
+      15.875,
+      0.3,
+      2.75
+     ],
+     [
+      15.875,
+      0.3,
+      -0.14
+     ],
+     [
+      15.875,
+      0.7,
+      -0.14
+     ],
+     [
+      15.875,
+      2.4,
+      -0.14
+     ],
+     [
+      16.625,
+      2.4,
+      -0.14
+     ],
+     [
+      16.625,
+      0.7,
+      -0.14
+     ]
+    ],
+    "color": "#ff9d2e",
+    "radius": 0.055,
+    "spacing": 0.45
+   },
+   {
+    "name": "13.8 kV, auxiliary",
+    "kind": "electric_current",
+    "points": [
+     [
+      16.625,
+      0.7,
+      -0.14
+     ],
+     [
+      16.625,
+      0.3,
+      -0.14
+     ],
+     [
+      16.625,
+      0.3,
+      1.7
+     ],
+     [
+      22,
+      0.3,
+      1.7
+     ],
+     [
+      22,
+      2.85,
+      1.7
+     ],
+     [
+      22,
+      2.85,
+      0.36
+     ],
+     [
+      22,
+      2.36,
+      0.36
+     ]
+    ],
+    "color": "#ff9d2e",
+    "radius": 0.05,
+    "spacing": 0.4
+   },
+   {
+    "name": "400 V, 60 Hz",
+    "kind": "electric_current",
+    "points": [
+     [
+      22,
+      1.9,
+      -0.13
+     ],
+     [
+      22,
+      3.5,
+      -0.2
+     ],
+     [
+      26.1,
+      3.5,
+      -0.2
+     ],
+     [
+      26.1,
+      2.9,
+      -0.2
+     ],
+     [
+      26.1,
+      2.2,
+      -0.2
+     ],
+     [
+      26.7,
+      2.2,
+      -0.08
+     ],
+     [
+      26.7,
+      0.7,
+      -0.08
+     ],
+     [
+      26.7,
+      0.3,
+      -0.08
+     ],
+     [
+      26.7,
+      0.3,
+      0.5
+     ],
+     [
+      30.9,
+      0.3,
+      0.5
+     ],
+     [
+      30.9,
+      0.3,
+      0.02
+     ],
+     [
+      30.9,
+      1.35,
+      0.02
+     ]
+    ],
+    "color": "#ffd23f",
+    "radius": 0.045,
+    "spacing": 0.3
+   },
+   {
+    "name": "drive output",
+    "kind": "electric_current",
+    "points": [
+     [
+      31.1,
+      1.35,
+      0.02
+     ],
+     [
+      31.1,
+      0.45,
+      0.02
+     ],
+     [
+      31.1,
+      0.45,
+      0.7
+     ],
+     [
+      33.2,
+      0.45,
+      0.7
+     ],
+     [
+      33.2,
+      0.62,
+      0.5
+     ],
+     [
+      33.2,
+      0.62,
+      0.3
+     ]
+    ],
+    "color": "#a98bff",
+    "radius": 0.03,
+    "spacing": 0.12
+   },
+   {
+    "name": "pumped water",
+    "kind": "water",
+    "points": [
+     [
+      36.4,
+      0.62,
+      0
+     ],
+     [
+      34.75,
+      0.62,
+      0
+     ],
+     [
+      34.71,
+      0.94,
+      -0.22
+     ],
+     [
+      34.71,
+      2.2,
+      -0.22
+     ],
+     [
+      36.4,
+      2.2,
+      -0.22
+     ]
+    ],
+    "color": "#39a0ff",
+    "radius": 0.035,
+    "spacing": 0.14
+   }
+  ]
+ },
+ "topics": [
+  {
+   "id": "hv",
+   "name": "132 kV: line, disconnector, breaker",
+   "note": "The overhead line ends at the gantry. The disconnector gives a visible open gap for safe work but must not break load current. The SF6 circuit breaker does that: it opens under load or fault, and gas blown through the nozzle puts out the arc. Full load of the 25 MVA transformer at 132 kV is only 109 A.",
+   "parts": [
+    "yard",
+    "gantry_a",
+    "gantry_b",
+    "gantry_beam",
+    "ins_in_L1",
+    "ins_out_L1",
+    "line_L1",
+    "jump_L1",
+    "drop_L1",
+    "to_cb_L1",
+    "to_tx_L1",
+    "ins_in_L2",
+    "ins_out_L2",
+    "line_L2",
+    "jump_L2",
+    "drop_L2",
+    "to_cb_L2",
+    "to_tx_L2",
+    "ins_in_L3",
+    "ins_out_L3",
+    "line_L3",
+    "jump_L3",
+    "drop_L3",
+    "to_cb_L3",
+    "to_tx_L3",
+    "disconnector",
+    "sf6_breaker"
+   ],
+   "flows": [
+    "132 kV, L1",
+    "132 kV, L2",
+    "132 kV, L3"
+   ]
+  },
+  {
+   "id": "tx",
+   "name": "Main transformer 132 / 13.8 kV",
+   "note": "The main transformer steps the voltage down about 9.6 times, so the current goes up by the same factor: from 109 A to 1046 A at 25 MVA.",
+   "parts": [
+    "to_tx_L1",
+    "to_tx_L2",
+    "to_tx_L3",
+    "tx_base",
+    "main_tx",
+    "mv_cable_1"
+   ],
+   "flows": [
+    "132 kV, L1",
+    "132 kV, L2",
+    "132 kV, L3",
+    "13.8 kV, main"
+   ]
+  },
+  {
+   "id": "mv",
+   "name": "13.8 kV switchgear",
+   "note": "The incomer panel feeds the busbars along the top of the board. Each outgoing panel has its own breaker on a truck that can be drawn out, with current transformers and protection relays. One feeder goes to the auxiliary transformer.",
+   "parts": [
+    "floor_mv",
+    "floor_mv_leg1",
+    "floor_mv_leg2",
+    "floor_mv_leg3",
+    "floor_mv_leg4",
+    "mv_board",
+    "mv_cable_1",
+    "mv_cable_2"
+   ],
+   "flows": [
+    "13.8 kV, main",
+    "13.8 kV, auxiliary"
+   ]
+  },
+  {
+   "id": "lv",
+   "name": "0.4 kV: auxiliary transformer and main board",
+   "note": "The 1600 kVA transformer delivers up to 2309 A at 400 V. An air circuit breaker protects the board; moulded-case breakers protect the outgoing feeders.",
+   "parts": [
+    "floor_lv",
+    "floor_lv_leg1",
+    "floor_lv_leg2",
+    "floor_lv_leg3",
+    "floor_lv_leg4",
+    "aux_base",
+    "aux_tx",
+    "mv_cable_2",
+    "lv_board",
+    "lv_bus",
+    "lv_cable"
+   ],
+   "flows": [
+    "13.8 kV, auxiliary",
+    "400 V, 60 Hz"
+   ]
+  },
+  {
+   "id": "drive",
+   "name": "Variable-speed drive, motor and pump",
+   "note": "The drive turns 60 Hz AC into DC and then into a new AC voltage with the frequency the pump needs. The motor follows that frequency. At full load a 110 kW motor takes about 192 A (efficiency 95 %, power factor 0.87). For a pump, 80 % speed needs only about half the power (0.8³ = 0.51).",
+   "parts": [
+    "room",
+    "vsd_frame",
+    "vsd",
+    "lv_cable",
+    "set_base",
+    "motor",
+    "motor_cable",
+    "pump",
+    "coupling",
+    "suction",
+    "discharge"
+   ],
+   "flows": [
+    "400 V, 60 Hz",
+    "drive output",
+    "pumped water"
+   ]
+  }
+ ],
+ "style": {}
+}
