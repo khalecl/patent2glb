@@ -34,27 +34,29 @@ box('whb', 'Waste heat boiler (WHB): gas flows down past tube banks', '6', [4.0,
 for k, y in enumerate((12.5, 9.5, 6.5)):
     part(f'bank{k+1}', 'finned_coil', 'Tube banks (evaporator, then economizer)' if k == 0 else '', '7' if k == 0 else '', [3.4, 2.0, 2.6], (WX, y, OZ), {'passes': 6, 'circuits': 3, 'tubeOD': 0.09, 'finOD': 0.16, 'finPitch': 0.2}, 'carbon_steel', [3.0, 0, 0])
 pipe('whbin', '', '', 1.6, [(15.0, 15.0, OZ), (WX, 15.0, OZ)], 'water_cooled', [2.4, 0, 0], flanges=False)
-pipe('whbout', 'Off-gas to the bag filter (about 200 °C)', '8', 1.4, [(WX, 3.0, OZ), (WX, 1.6, OZ), (WX + 4.0, 1.6, OZ), (27.0, 1.6, OZ)], 'carbon_steel', [3.8, 0, 0])
-box('bagf', 'Bag filter and fan (not drawn in detail)', '', [5, 7, 4], (30.0, 3.5, OZ), None, [4.2, 0, 0], color='#9aa7b4', opacity=0.2)
+pipe('whbout', 'Off-gas to the bag filter (about 200 °C)', '8', 1.4, [(WX, 3.0, OZ), (WX, 1.6, OZ), (WX + 4.0, 1.6, OZ), (24.6, 1.6, OZ), (24.6, 3.43, OZ), (26.87, 3.43, OZ)], 'carbon_steel', [3.8, 0, 0])
+part('bagf', 'baghouse', 'Bag filter (pulse-jet)', '', [5, 7, 4], (30.0, 0, OZ), {'duct': 1.4}, None, [4.2, 0, 0])
 
 # ---------- 3. steam drum, circulation, feedwater ----------
 DY = 19.0
-part('drum', 'boiler', 'Steam drum (water and steam separate here)', '9', [1.6, 6.0], (15.5, DY, OZ), {'axis': 'x'}, 'painted_grey', [0, 2.0, 0])
+part('drum', 'boiler', 'Steam drum (water and steam separate here)', '9', [1.6, 6.0], (15.5, DY, OZ), {'axis': 'x', 'kind': 'drum'}, None, [0, 2.0, 0])
 for k, (x0, y0) in enumerate(((10.0, 7.9), (13.0, 10.0), (WX - 0.8, 15.0), (WX + 0.8, 13.0))):
     pipe(f'riser{k+1}', 'Risers (steam-water mixture up to the drum)' if k == 0 else '', '10' if k == 0 else '', 0.22, [(x0, y0, OZ + 0.95), (x0, DY - 0.5, OZ + 0.95), (min(max(x0, 12.8), 18.2), DY - 0.5, OZ + 0.5)], 'carbon_steel', [0, 1.4, 0.6], flanges=False, color='#e8893a')
-pipe('downcomer', 'Downcomer (water from the drum to the pumps)', '11', 0.3, [(12.9, DY, OZ - 0.6), (11.0, DY, OZ - 0.6), (11.0, 0.9, OZ - 0.6), (11.0, 0.9, 3.0)], 'carbon_steel', [0, 0, 1.2], color='#2f6fd6')
+pipe('downcomer', 'Downcomer (water from the drum to the pumps)', '11', 0.3, [(13.42, DY - 0.96, OZ), (13.42, DY - 1.7, OZ), (11.0, DY - 1.7, OZ - 0.6), (11.0, 0.9, OZ - 0.6), (11.0, 0.9, 3.0)], 'carbon_steel', [0, 0, 1.2], color='#2f6fd6')
 part('circp', 'pump', 'Forced circulation pump', '12', [], (11.0, 0.7, 3.6), {'kind': 'end_suction', 'impeller': 0.4}, None, [0, 0, 1.4])
 pipe('circout', 'Pump to the boiler tubes (inlet headers)', '', 0.26, [(11.6, 1.2, 3.6), (12.4, 1.2, 3.6), (12.4, 1.2, OZ + 1.0), (12.4, 6.2, OZ + 1.0)], 'carbon_steel', [0, 0, 1.0], color='#2f6fd6')
-part('fwtank', 'boiler', 'Feedwater tank and deaerator', '13', [1.8, 5.0], (21.0, 2.2, 5.0), {'axis': 'x'}, 'painted_grey', [0, 0, 1.4])
-pipe('fwline', 'Feedwater to the drum', '', 0.16, [(18.5, 2.2, 5.0), (16.0, 2.2, 5.0), (16.0, 2.2, OZ + 1.6), (16.0, DY + 0.9, OZ + 1.6), (16.0, DY + 0.9, OZ)], 'carbon_steel', [0, 0, 1.0], color='#2f6fd6')
+part('fwtank', 'deaerator', 'Feedwater tank and deaerator (steam boils the oxygen out of the water)', '13', [1.8, 5.0], (21.0, 0, 5.0), {}, None, [0, 0, 1.4])
+FWL = [(22.0, 0.81, 5.0), (22.0, 0.35, 5.0), (22.0, 0.35, 6.3), (16.0, 0.35, 6.3), (16.0, 0.35, OZ + 1.6), (16.0, DY + 1.4, OZ + 1.6), (15.62, DY + 1.4, OZ), (15.62, DY + 0.96, OZ)]
+pipe('fwline', 'Feedwater to the drum', '', 0.16, FWL, 'carbon_steel', [0, 0, 1.0], color='#2f6fd6')
 
 # ---------- 4. steam accumulator and users ----------
 AZ = -7.0
-pipe('steam1', 'Saturated steam to the accumulator', '14', 0.35, [(17.5, DY + 0.8, OZ), (19.5, DY + 0.8, OZ), (19.5, DY + 0.8, AZ), (19.5, 5.4, AZ), (21.0, 4.6, AZ)], 'insulation', [0, 0, -1.4], color='#e9eef2')
-part('accu', 'boiler', 'Steam accumulator (Ruths type): stores steam as hot water under pressure, evens out the peaks', '15', [3.2, 12.0], (27.5, 3.2, AZ), {'axis': 'x'}, 'painted_grey', [0, 0, -2.2])
+ST1 = [(17.32, DY + 0.96, OZ), (17.32, DY + 1.6, OZ), (19.5, DY + 1.6, OZ), (19.5, DY + 1.6, AZ - 0.32), (19.5, 6.8, AZ - 0.32), (23.6, 6.8, AZ - 0.32), (23.6, 5.12, AZ - 0.32)]   # drum -> accumulator
+pipe('steam1', 'Saturated steam to the accumulator', '14', 0.35, ST1, 'insulation', [0, 0, -1.4], color='#e9eef2')
+part('accu', 'boiler', 'Steam accumulator (Ruths type): stores steam as hot water under pressure, evens out the peaks', '15', [3.2, 12.0], (27.5, 3.2, AZ), {'axis': 'x', 'kind': 'accumulator', 'cutaway': 'half'}, None, [0, 0, -2.2])
 for k, x in enumerate((24.0, 31.0)):
     box(f'saddle{k+1}', 'Saddles' if k == 0 else '', '', [0.8, 1.6, 2.6], (x, 0.8, AZ), 'concrete', [0, 0, -2.2])
-pipe('steam2', 'Steady steam to the users (steam main)', '16', 0.3, [(33.5, 3.2, AZ), (36.0, 3.2, AZ), (36.0, 3.2, AZ + 3.0), (47.5, 3.2, AZ + 3.0)], 'insulation', [0, 0, -1.4], color='#e9eef2')
+pipe('steam2', 'Steady steam to the users (steam main)', '16', 0.3, [(31.4, 5.12, AZ - 0.32), (31.4, 6.4, AZ - 0.32), (36.0, 6.4, AZ), (36.0, 3.2, AZ), (36.0, 3.2, AZ + 3.0), (47.5, 3.2, AZ + 3.0)], 'insulation', [0, 0, -1.4], color='#e9eef2')
 box('users', 'Other steam users: vacuum degasser, building heating, or a steam turbine-generator', '17', [5, 5, 5], (50.0, 2.5, AZ + 3.0), None, [1.4, 0, -1.4], color='#9aa7b4', opacity=0.22)
 
 # ---------- 4b. one steam user in detail: steam heater, steam traps, condensate return ----------
@@ -76,7 +78,7 @@ part('condp', 'pump', 'Condensate pump (from a small collecting tank, not drawn)
 pipe('cond2', 'Condensate to the pump', '', 0.05, [], 'carbon_steel', [0, 0, 0.8], color='#2f6fd6', **{'from': 'trap1.out', 'to': 'condp.suction'})
 pipe('dripout', '', '', 0.04, [], 'carbon_steel', [0, 0, -0.8], color='#2f6fd6', **{'from': 'driptrap.out', 'to': 'condp.suction'})
 pipe('condret', 'Condensate return to the feedwater tank (hot, clean water: saves fuel, water and treatment chemicals)', '30', 0.08, [], 'insulation', [0, 0.6, 0], color='#5aa0ff',
-     **{'from': 'condp.discharge', 'to': [21.0, 3.1, 5.0], 'via': [[47.4, 4.0, 5.0], [21.0, 4.0, 5.0]]}, open='end')
+     **{'from': 'condp.discharge', 'to': [21.41, 4.76, 4.91], 'via': [[47.4, 5.4, 5.0], [21.41, 5.4, 4.91]]})
 
 # ---------- 5. hot DRI charging ----------
 DX = -30.0
@@ -100,10 +102,10 @@ route('off-gas through the ECS and the boiler', 'off_gas', [(0.6, 3.0, -0.3), (1
       OFF, OFFC, follow='on', radius=0.3, spacing=1.0)
 for k, (x0, y0) in enumerate(((10.0, 7.9), (13.0, 10.0), (WX - 0.8, 15.0), (WX + 0.8, 13.0))):
     route(f'steam-water mixture rising {k+1}', 'steam', [(x0, y0, OZ + 0.95), (x0, DY - 0.5, OZ + 0.95), (min(max(x0, 12.8), 18.2), DY - 0.5, OZ + 0.5)], WARM, STEAM, follow='on', radius=0.09, spacing=0.5)
-route('boiler water circulating', 'water', [(12.9, DY, OZ - 0.6), (11.0, DY, OZ - 0.6), (11.0, 0.9, OZ - 0.6), (11.0, 0.9, 3.0), (11.0, 0.9, 3.6), (11.6, 1.2, 3.6), (12.4, 1.2, 3.6), (12.4, 1.2, OZ + 1.0), (12.4, 6.2, OZ + 1.0)], WATER, radius=0.11, spacing=0.6)
-route('feedwater', 'water', [(18.5, 2.2, 5.0), (16.0, 2.2, 5.0), (16.0, 2.2, OZ + 1.6), (16.0, DY + 0.9, OZ + 1.6), (16.0, DY + 0.9, OZ)], WATER, radius=0.07, spacing=0.6)
-route('steam into the accumulator (only while the furnace runs)', 'steam', [(17.5, DY + 0.8, OZ), (19.5, DY + 0.8, OZ), (19.5, DY + 0.8, AZ), (19.5, 5.4, AZ), (21.0, 4.6, AZ), (23.0, 3.4, AZ)], STEAM, follow='on', radius=0.14, spacing=0.7)
-route('steady steam to the users', 'steam', [(33.5, 3.2, AZ), (36.0, 3.2, AZ), (36.0, 3.2, AZ + 3.0), (47.5, 3.2, AZ + 3.0), (48.5, 3.2, AZ + 3.0)], STEAM, radius=0.12, spacing=0.7)
+route('boiler water circulating', 'water', [(13.42, DY - 0.96, OZ), (13.42, DY - 1.7, OZ), (11.0, DY - 1.7, OZ - 0.6), (11.0, 0.9, OZ - 0.6), (11.0, 0.9, 3.0), (11.0, 0.9, 3.6), (11.6, 1.2, 3.6), (12.4, 1.2, 3.6), (12.4, 1.2, OZ + 1.0), (12.4, 6.2, OZ + 1.0)], WATER, radius=0.11, spacing=0.6)
+route('feedwater', 'water', FWL, WATER, radius=0.07, spacing=0.6)
+route('steam into the accumulator (only while the furnace runs)', 'steam', ST1 + [(23.6, 2.6, AZ)], STEAM, follow='on', radius=0.14, spacing=0.7)
+route('steady steam to the users', 'steam', [(31.4, 5.12, AZ - 0.32), (31.4, 6.4, AZ - 0.32), (36.0, 6.4, AZ), (36.0, 3.2, AZ), (36.0, 3.2, AZ + 3.0), (47.5, 3.2, AZ + 3.0), (48.5, 3.2, AZ + 3.0)], STEAM, radius=0.12, spacing=0.7)
 
 
 def proute(name, kind, ids, color, colorOut=None, **kw):

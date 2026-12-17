@@ -831,38 +831,121 @@
    "opacity": 0.16
   },
   {
-   "id": "ctower1",
-   "type": "revolve",
-   "label": "Cooling towers (EAF and caster cooling water)",
-   "ref": "13",
-   "size": [],
+   "id": "aircomp1",
+   "type": "screw_compressor",
+   "label": "Air compressors",
+   "ref": "",
+   "size": [
+    2.6,
+    2.0,
+    1.8
+   ],
    "pos": [
-    24,
+    -8.6,
+    1.0,
+    32.4
+   ],
+   "connections": [],
+   "params": {
+    "kw": 90
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "aircomp2",
+   "type": "screw_compressor",
+   "label": "",
+   "ref": "",
+   "size": [
+    2.6,
+    2.0,
+    1.8
+   ],
+   "pos": [
+    -8.6,
+    1.0,
+    35.6
+   ],
+   "connections": [],
+   "params": {
+    "kw": 90
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "airrx",
+   "type": "tank",
+   "label": "Air receiver",
+   "ref": "",
+   "size": [
+    1.5,
+    2.4
+   ],
+   "pos": [
+    -5.2,
+    2.15,
+    34
+   ],
+   "connections": [],
+   "params": {
+    "kind": "receiver",
+    "legs": 0.95
+   },
+   "finish": "painted_blue",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "airdry",
+   "type": "air_dryer",
+   "label": "Air dryer",
+   "ref": "",
+   "size": [
+    1.5
+   ],
+   "pos": [
+    -3.0,
     0,
     34
    ],
    "connections": [],
    "params": {
-    "axis": "y",
-    "stations": [
-     [
-      0,
-      4.5,
-      4.2
-     ],
-     [
-      7,
-      3.6,
-      3.4
-     ],
-     [
-      9,
-      3.9,
-      3.7
-     ]
-    ]
+    "kind": "refrigerated"
    },
-   "finish": "concrete",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "ctower1",
+   "type": "cooling_tower",
+   "label": "Cooling towers (EAF and caster cooling water)",
+   "ref": "13",
+   "size": [
+    7,
+    7,
+    8
+   ],
+   "pos": [
+    24,
+    0.25,
+    34
+   ],
+   "connections": [],
+   "params": {},
    "explode": [
     0,
     0,
@@ -871,37 +954,21 @@
   },
   {
    "id": "ctower2",
-   "type": "revolve",
+   "type": "cooling_tower",
    "label": "",
    "ref": "",
-   "size": [],
+   "size": [
+    7,
+    7,
+    8
+   ],
    "pos": [
     33,
-    0,
+    0.25,
     34
    ],
    "connections": [],
-   "params": {
-    "axis": "y",
-    "stations": [
-     [
-      0,
-      4.5,
-      4.2
-     ],
-     [
-      7,
-      3.6,
-      3.4
-     ],
-     [
-      9,
-      3.9,
-      3.7
-     ]
-    ]
-   },
-   "finish": "concrete",
+   "params": {},
    "explode": [
     0,
     0,
@@ -934,6 +1001,150 @@
    ],
    "color": "#9aa7b4",
    "opacity": 0.16
+  },
+  {
+   "id": "wpump1",
+   "type": "pump",
+   "label": "Cooling-water pumps",
+   "ref": "",
+   "size": [],
+   "pos": [
+    10.2,
+    0.8,
+    32.2
+   ],
+   "connections": [],
+   "params": {
+    "kind": "end_suction",
+    "impeller": 0.6
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "wmot1",
+   "type": "motor",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    12.3,
+    0.8,
+    32.2
+   ],
+   "connections": [],
+   "params": {
+    "kw": 75
+   },
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "wpump2",
+   "type": "pump",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    10.2,
+    0.8,
+    34.0
+   ],
+   "connections": [],
+   "params": {
+    "kind": "end_suction",
+    "impeller": 0.6
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "wmot2",
+   "type": "motor",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    12.3,
+    0.8,
+    34.0
+   ],
+   "connections": [],
+   "params": {
+    "kw": 75
+   },
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "wpump3",
+   "type": "pump",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    10.2,
+    0.8,
+    35.8
+   ],
+   "connections": [],
+   "params": {
+    "kind": "end_suction",
+    "impeller": 0.6
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "wmot3",
+   "type": "motor",
+   "label": "",
+   "ref": "",
+   "size": [],
+   "pos": [
+    12.3,
+    0.8,
+    35.8
+   ],
+   "connections": [],
+   "params": {
+    "kw": 75
+   },
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
   },
   {
    "id": "M5",
@@ -2062,7 +2273,17 @@
     "drtower",
     "asu",
     "airhouse",
-    "pumphouse"
+    "pumphouse",
+    "aircomp1",
+    "aircomp2",
+    "airrx",
+    "airdry",
+    "wpump1",
+    "wpump2",
+    "wpump3",
+    "wmot1",
+    "wmot2",
+    "wmot3"
    ],
    "see": [
     "substation",

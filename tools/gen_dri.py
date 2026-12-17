@@ -92,33 +92,32 @@ part('airpre', 'finned_coil', 'Combustion air preheater (air to about 675 °C)',
 part('feedpre', 'finned_coil', 'Feed gas preheater (feed gas to about 540 °C)', '26', [8.6, 2.6, 5.0], (46, 6.6, 0),
      {'passes': 6, 'circuits': 3, 'tubeOD': 0.16, 'finOD': 0.3, 'finPitch': 0.35}, None, [4, -1.5, 6])
 pipe('stackduct', 'Cooled flue gas duct', '', 2.2, [(51.2, 5.5, 0), (57.8, 5.5, 0)], 'carbon_steel', [6, 0, 0])
-part('hotfan', 'blower', 'Hot fan (ejector) pulling the flue gas', '27', [3.0, 1.4], (54.5, 3.2, 1.8), {'axis': 'z'}, 'painted_grey', [6, 0, 3])
+part('hotfan', 'blower', 'Hot fan (ejector) pulling the flue gas', '27', [3.0, 1.4], (54.5, 3.2, 1.8), {'axis': 'z', 'base': 3.2}, 'painted_grey', [6, 0, 3])
 part('stack', 'revolve', 'Stack (cooled flue gas out)', '28', [], (58, 0, 0), {'axis': 'y', 'stations': [[0, 2.3, 1.9], [46, 1.6, 1.3]]}, 'galvanized', [8, 0, 0])
 
 # ---------- top gas: offtake, scrubber, compressors, fuel ----------
 SX, SZ = -18.0, 9.0
 pipe('topgas', 'Top gas offtake (gas leaves the shaft at about 350–400 °C)', '29', 1.8,
-     [(-1.6, 42.4, 0), (-7, 42.4, 0), (-7, 42.4, SZ), (-13, 42.4, SZ), (-13, 3.0, SZ), (SX + 2.5, 3.0, SZ)], 'carbon_steel', [-3, 2, 2], bend=2.0)
-part('scrubber', 'revolve', 'Top gas scrubber (water washes out dust and steam)', '30', [], (SX, 0, SZ),
-     {'axis': 'y', 'cutaway': CUT, 'stations': [[0, 2.6, 2.45], [14, 2.6, 2.45], [15.5, 1.0, 0.85], [16.2, 1.0, 0.85]]}, 'stainless', [-6, 0, 3])
-pipe('cleangas', 'Clean top gas header', '31', 1.6, [(SX, 16.2, SZ), (SX, 18.5, SZ), (SX, 18.5, 14.5), (2.0, 18.5, 14.5), (2.0, 2.2, 14.5)], 'carbon_steel', [-3, 2, 4], bend=1.8)
+     [(-1.6, 42.4, 0), (-7, 42.4, 0), (-7, 42.4, SZ), (-22.8, 42.4, SZ), (-22.8, 5.86, SZ), (SX - 2.53, 5.86, SZ)], 'carbon_steel', [-3, 2, 2], bend=2.0)
+part('scrubber', 'packed_column', 'Top gas scrubber (water washes out dust and steam)', '30', [3.8, 16.0], (SX, 0, SZ), {'packing': 'random', 'beds': 1}, None, [-6, 0, 3])
+pipe('cleangas', 'Clean top gas header', '31', 1.6, [(SX, 16.63, SZ), (SX, 18.5, SZ), (SX, 18.5, 14.5), (2.0, 18.5, 14.5), (2.0, 2.2, 14.5)], 'carbon_steel', [-3, 2, 4], bend=1.8)
 part('comps', 'array', 'Process gas compressors (about 2/3 of the top gas)', '32', [], (5.0, 1.7, 14.5),
-     {'of': {'type': 'blower', 'size': [2.6, 1.2], 'params': {'axis': 'z'}}, 'count': 3, 'step': [3.6, 0, 0]}, 'painted_grey', [0, 0, 5])
+     {'of': {'type': 'blower', 'size': [2.6, 1.2], 'params': {'axis': 'z', 'base': 1.7}}, 'count': 3, 'step': [3.6, 0, 0]}, 'painted_grey', [0, 0, 5])
 pipe('procgas', 'Process gas line (to natural gas mixing)', '33', 1.3, [(2.0, 2.2, 14.5), (13.5, 2.2, 14.5), (13.5, 3.6, 12.4), (49.0, 3.6, 12.4), (49.0, 3.6, 5.0)], 'carbon_steel', [0, 0, 5], open='end')
 pipe('fuelgas', 'Top gas fuel to the reformer burners (about 1/3)', '34', 0.9, [(2.0, 18.5, 14.5), (12.5, 18.5, 14.5), (12.5, 1.55, 2.4), (RX1 - 1.0, 1.55, 2.4)], 'painted_green', [0, 0, 6], bend=1.2)
 pipe('ngline', 'Natural gas supply', '35', 0.5, [(62, 0.8, 17), (16, 0.8, 17)], 'safety_yellow', [0, 0, 3], open='start')
 pipe('ngmix', 'Natural gas mixed into the process gas (= feed gas)', '', 0.4, [(30, 0.8, 17), (30, 3.6, 12.4)], 'safety_yellow', [0, 0, 3])
 pipe('feedhot', 'Hot feed gas to the reformer', '36', 1.1, [(42.0, 6.6, -4.6), (40.0, 6.6, -4.6), (40.0, 1.6, -4.6), (RX1 + 2.0, 1.6, 0)], 'insulation', [2, 0, -3])
-part('airblower', 'blower', 'Main air blower (combustion air)', '37', [2.6, 1.2], (55.0, 1.6, 10.0), {'axis': 'z'}, 'painted_grey', [5, 0, 3])
-pipe('airin', 'Combustion air duct to the preheater', '', 1.4, [(55.0, 1.6, 10.0), (55.0, 1.6, -6.0), (49.0, 1.6, -6.0), (49.0, 11.6, -6.0), (49.0, 11.6, -4.2)], 'galvanized', [5, 0, -3])
+part('airblower', 'blower', 'Main air blower (combustion air)', '37', [2.6, 1.2], (55.0, 1.6, 10.0), {'axis': 'z', 'base': 1.6}, 'painted_grey', [5, 0, 3])
+pipe('airin', 'Combustion air duct to the preheater', '', 1.4, [(56.88, 2.35, 10.0), (62.0, 2.35, 10.0), (62.0, 2.35, -6.0), (49.0, 2.35, -6.0), (49.0, 11.6, -6.0), (49.0, 11.6, -4.2)], 'galvanized', [5, 0, -3])
 pipe('airhot', 'Hot combustion air to the burners', '38', 1.4, [(41.6, 11.6, -3.8), (40.6, 11.6, -6.2), (40.6, 1.55, -6.2), (RX1 - 1.0, 1.55, -2.4), (RX0 + 1.0, 1.55, -2.4)], 'insulation', [2, 0, -4], bend=1.4)
 
 # ---------- cooling gas loop (cold DRI) ----------
 CX, CZ = -11.0, -9.0
-pipe('coolout', 'Cooling gas out of the cone', '39', 1.0, [(-2.3, 20.5, 0), (-7.5, 20.5, 0), (-7.5, 20.5, CZ), (CX + 2.0, 20.5, CZ), (CX + 2.0, 3.0, CZ), (CX + 1.7, 3.0, CZ)], 'carbon_steel', [-3, 0, -3], bend=1.2)
-part('coolscrub', 'revolve', 'Cooling gas scrubber', '40', [], (CX, 0, CZ), {'axis': 'y', 'cutaway': CUT, 'stations': [[0, 1.7, 1.55], [10, 1.7, 1.55], [11, 0.7, 0.55], [11.6, 0.7, 0.55]]}, 'stainless', [-5, 0, -4])
-part('coolcomp', 'blower', 'Cooling gas compressor', '41', [2.2, 1.0], (-4.5, 1.5, -12.0), {'axis': 'z'}, 'painted_grey', [-2, 0, -5])
-pipe('coolin', 'Cooling gas back into the cone (with some natural gas)', '42', 0.8, [(CX, 11.6, CZ), (CX, 13.0, CZ), (-4.5, 13.0, CZ), (-4.5, 13.0, -2.6), (-1.0, 13.0, -0.6)], 'carbon_steel', [-2, 0, -4], bend=1.0)
+pipe('coolout', 'Cooling gas out of the cone', '39', 1.0, [(-2.3, 20.5, 0), (-7.5, 20.5, 0), (-7.5, 20.5, CZ), (-14.6, 20.5, CZ), (-14.6, 4.01, CZ), (CX - 1.73, 4.01, CZ)], 'carbon_steel', [-3, 0, -3], bend=1.2)
+part('coolscrub', 'packed_column', 'Cooling gas scrubber', '40', [2.6, 11.5], (CX, 0, CZ), {'packing': 'random', 'beds': 1}, None, [-5, 0, -4])
+part('coolcomp', 'blower', 'Cooling gas compressor', '41', [2.2, 1.0], (-4.5, 1.5, -12.0), {'axis': 'z', 'base': 1.5}, 'painted_grey', [-2, 0, -5])
+pipe('coolin', 'Cooling gas back into the cone (with some natural gas)', '42', 0.8, [(CX, 11.93, CZ), (CX, 13.0, CZ), (-4.5, 13.0, CZ), (-4.5, 13.0, -2.6), (-1.0, 13.0, -0.6)], 'carbon_steel', [-2, 0, -4], bend=1.0)
 
 # ---------- products ----------
 conv('cdriconv', 'Cold DRI (CDRI) conveyor', '43', (0, 7.4, -2.0), (0, 27.6, -40.0), 1.2, [0, -1, -4], color='#45484d', kw=37)
@@ -138,16 +137,16 @@ RED, TOP, PROC, FUEL, NG, AIR, AIRH, FLUE, FLUEC, COOL, COOLW, OX, DRI, HOT = '#
 route('reducing gas', 'reducing_gas', [(RX1 - 0.4, 11.7, 0), (RX0 - 0.5, 11.7, 0), (8.0, 11.7, 0), (8.0, YB, 0), (4.4, YB, 0), (3.9, YB, 2.0), (2.6, YB, 3.4)], RED, radius=0.32, spacing=1.6)
 for k, (x0, z0) in enumerate(((2.3, 3.2), (0.0, 3.0), (-2.3, 3.2))):
     route(f'gas rising through the pellets {k+1}', 'reducing_gas', [(x0 * 1.05, YB, z0 * 1.05), (x0 * 0.75, YB + 0.8, z0 * 0.85), (x0 * 0.55, 35, z0 * 0.7), (x0 * 0.35, 41.0, z0 * 0.55), (-0.6, 42.4, 0.3), (-1.6, 42.4, 0)], RED, TOP, radius=0.15, spacing=1.4)
-route('top gas', 'top_gas', [(-1.6, 42.4, 0), (-7, 42.4, 0), (-7, 42.4, SZ), (-13, 42.4, SZ), (-13, 3.0, SZ), (SX + 1.0, 3.0, SZ), (SX, 5.0, SZ), (SX, 15.8, SZ)], TOP, PROC, radius=0.34, spacing=1.9)
-route('process gas', 'process_gas', [(SX, 16.2, SZ), (SX, 18.5, SZ), (SX, 18.5, 14.5), (2.0, 18.5, 14.5), (2.0, 2.2, 14.5), (13.5, 2.2, 14.5), (13.5, 3.6, 12.4), (49.0, 3.6, 12.4), (49.0, 3.6, 4.4), (49.0, 6.6, 0), (43.0, 6.6, 0), (42.0, 6.6, -4.6), (40.0, 6.6, -4.6), (40.0, 1.6, -4.6), (RX1 + 2.0, 1.6, 0), (RX0 + 1.0, 1.6, 0)], PROC, radius=0.3, spacing=2.8)
+route('top gas', 'top_gas', [(-1.6, 42.4, 0), (-7, 42.4, 0), (-7, 42.4, SZ), (-22.8, 42.4, SZ), (-22.8, 5.86, SZ), (SX - 1.0, 5.86, SZ), (SX, 7.0, SZ), (SX, 15.8, SZ)], TOP, PROC, radius=0.34, spacing=1.9)
+route('process gas', 'process_gas', [(SX, 16.63, SZ), (SX, 18.5, SZ), (SX, 18.5, 14.5), (2.0, 18.5, 14.5), (2.0, 2.2, 14.5), (13.5, 2.2, 14.5), (13.5, 3.6, 12.4), (49.0, 3.6, 12.4), (49.0, 3.6, 4.4), (49.0, 6.6, 0), (43.0, 6.6, 0), (42.0, 6.6, -4.6), (40.0, 6.6, -4.6), (40.0, 1.6, -4.6), (RX1 + 2.0, 1.6, 0), (RX0 + 1.0, 1.6, 0)], PROC, radius=0.3, spacing=2.8)
 for k, x in enumerate((RX0 + 1.0 + 1.47 * 2, RX0 + 1.0 + 1.47 * 7, RX0 + 1.0 + 1.47 * 12)):
     route(f'reforming in a catalyst tube {k+1}', 'process_gas', [(x, 2.2, 1.5), (x, 11.2, 1.5), (x, 11.7, 0.6)], PROC, RED, radius=0.16, spacing=0.9)
 route('top gas fuel', 'fuel_gas', [(2.0, 18.5, 14.5), (12.5, 18.5, 14.5), (12.5, 1.55, 2.4), (RX1 - 1.0, 1.55, 2.4)], FUEL, radius=0.26, spacing=2.2)
 route('natural gas', 'fuel_gas', [(62, 0.8, 17), (30, 0.8, 17), (30, 3.6, 12.4)], NG, radius=0.22, spacing=2.0)
 route('natural gas enrichment', 'fuel_gas', [(30, 0.8, 17), (10.5, 0.8, 17), (10.5, 20, 0.0), (8.8, 20, 0.0)], NG, radius=0.2, spacing=2.0)
-route('combustion air', 'air', [(55.0, 1.6, 11.5), (55.0, 1.6, -6.0), (49.0, 1.6, -6.0), (49.0, 11.6, -6.0), (49.0, 11.6, 0), (43.0, 11.6, 0), (42.0, 11.6, -4.6), (40.6, 11.6, -6.2), (40.6, 1.55, -6.2), (RX1 - 1.0, 1.55, -2.4), (RX0 + 1.0, 1.55, -2.4)], AIR, AIRH, radius=0.3, spacing=2.3)
+route('combustion air', 'air', [(55.0, 1.6, 9.0), (55.0, 1.9, 10.0), (56.88, 2.35, 10.0), (62.0, 2.35, 10.0), (62.0, 2.35, -6.0), (49.0, 2.35, -6.0), (49.0, 11.6, -6.0), (49.0, 11.6, 0), (43.0, 11.6, 0), (42.0, 11.6, -4.6), (40.6, 11.6, -6.2), (40.6, 1.55, -6.2), (RX1 - 1.0, 1.55, -2.4), (RX0 + 1.0, 1.55, -2.4)], AIR, AIRH, radius=0.3, spacing=2.3)
 route('reformer flue gas', 'exhaust', [(RX0 + 2, 4.5, 1.5), (26, 8.5, 1.5), (RX1 - 1, 10.0, 1.0), (39.6, 12.4, 0), (42.5, 13.2, 0), (46, 12.8, 1.2), (48.5, 9.0, 1.2), (50.2, 5.5, 0.6), (54, 5.5, 0), (58, 5.5, 0), (58, 46, 0)], FLUE, FLUEC, radius=0.42, spacing=2.0)
-route('cooling gas loop', 'cooling_gas', [(-1.0, 13.0, -0.6), (-0.6, 15, 1.0), (-1.2, 18.5, 1.6), (-2.3, 20.5, 0), (-7.5, 20.5, 0), (-7.5, 20.5, CZ), (CX + 2.0, 20.5, CZ), (CX + 2.0, 3.0, CZ), (CX + 1.0, 3.0, CZ), (CX, 5, CZ), (CX, 11.6, CZ), (CX, 13.0, CZ), (-4.5, 13.0, CZ), (-4.5, 13.0, -2.6), (-1.0, 13.0, -0.6)], COOL, COOLW, radius=0.2, spacing=1.7)
+route('cooling gas loop', 'cooling_gas', [(-1.0, 13.0, -0.6), (-0.6, 15, 1.0), (-1.2, 18.5, 1.6), (-2.3, 20.5, 0), (-7.5, 20.5, 0), (-7.5, 20.5, CZ), (-14.6, 20.5, CZ), (-14.6, 4.01, CZ), (CX - 0.8, 4.01, CZ), (CX, 5, CZ), (CX, 11.93, CZ), (CX, 13.0, CZ), (-4.5, 13.0, CZ), (-4.5, 13.0, -2.6), (-1.0, 13.0, -0.6)], COOL, COOLW, radius=0.2, spacing=1.7)
 for k, xo in enumerate((-0.9, 0.9)):
     route(f'pellets moving down {k+1}', 'burden', [(xo * 0.3, 50.5, 0), (xo * 0.3, 44.8, 0.2), (xo, 41.2, 1.9), (xo, 30, 2.2), (xo * 0.8, 24, 2.0), (xo * 0.3, 14, 0.5), (0, 11, 0), (0, 9.2, 0)], OX, DRI, radius=0.14, spacing=1.1)
 route('cold DRI to storage', 'burden', [(0, 9.2, 0), (0, 8.2, -2.0), (0, 28.3, -40.0), (0, 25.5, -43.0)], DRI, radius=0.22, spacing=1.7)

@@ -8,6 +8,9 @@ for x in ['cartridge','bag','sand']: a('filter '+x,'filter_vessel',kind=x)
 a('fin-fan forced','fin_fan_cooler');a('fin-fan induced','fin_fan_cooler',draft='induced');a('kettle','kettle_reboiler')
 for x in ['cone_roof','floating_roof','sphere','bullet']: a('tank '+x,'storage_tank',kind=x)
 for x in ['gear','lobe','progressive_cavity','diaphragm']: a('pump '+x,'pd_pump',kind=x)
+for x in ['shell','drum','accumulator']: a('boiler '+x,'boiler',[1.6,6],kind=x,cutaway='half')
+a('receiver','tank',[1.0,1.8],kind='receiver',legs=0.6);a('tank cut','tank',[1.0,1.8],cutaway='half',level=0.4);a('fan','fan',[1.0]);a('blower x','blower',[1.0,0.45],axis='x',base=0.8);a('blower z open','blower',[1.0,0.45],axis='z',cutaway=True)
+a('baghouse','baghouse');a('baghouse closed','baghouse',[5,7,4],cutaway=False,duct=1.4);a('stack','stack');a('vessel legs','vessel',legs=True,cutaway=100);a('compressors','compressor_group')
 a('ejector','steam_ejector');a('decanter','decanter');a('spray dryer','spray_dryer')
 
 

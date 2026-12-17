@@ -108,13 +108,17 @@ for s in (-1, 1):
     box(f'lidrail{"ab"[s > 0]}', 'Lid car runway' if s < 0 else '', '', [12.0, 0.4, 0.4], ((XV + XV2) / 2, 6.85, s * 3.6), 'painted_grey', [0, 1.2, 0])
     for x in (XV - 3.2, XV2 + 3.2):
         box(f'lidcol{"ab"[s > 0]}{int(x)}', '', '', [0.4, 6.65, 0.4], (x, 3.325, s * 3.6), 'painted_grey', [0, 0, 0])
-pipe('vacline', 'Vacuum line (gas pulled out of the tank)', '', 0.9, [(XV, 4.5, -2.8), (XV, 4.5, -7.0), (XV + 2.0, 4.5, -8.0), (XV + 2.0, 8.3, -8.0)], 'carbon_steel', [0, 0, -1.2])
-pipe('vacline2', '', '', 0.9, [(XV2, 4.5, -2.8), (XV2, 4.5, -7.0), (XV + 2.4, 4.5, -8.0)], 'carbon_steel', [0, 0, -1.2])
+pipe('vacline', 'Vacuum line (gas pulled out of the tank)', '', 0.9, [(XV, 4.5, -2.8), (XV, 4.5, -7.0), (XV + 1.0, 4.5, -8.0), (XV + 1.0, 8.6, -8.0), (XV + 2.0, 8.6, -8.0)], 'carbon_steel', [0, 0, -1.2])
+pipe('vacline2', '', '', 0.9, [(XV2, 4.5, -2.8), (XV2, 4.5, -7.0), (XV + 1.4, 4.5, -8.0)], 'carbon_steel', [0, 0, -1.2])
 for k in range(3):
     part(f'ej{k+1}', 'revolve', 'Steam ejector pumps: high-speed steam drags the gas out (a steam user)' if k == 0 else '', '10' if k == 0 else '', [],
-         (XV + 2.0 + 2.2 * k, 8.6 + 0.5 * k, -8.0), {'axis': 'x', 'stations': [[0, 0.35, 0.25], [0.6, 0.2, 0.12], [1.8, 0.45, 0.35]]}, 'stainless', [0, 0.6, -1.2])
-box('cond', 'Water-ring pump / condenser: cools the steam and gas, the water goes to treatment', '11', [2.2, 2.6, 2.2], (XV + 9.8, 8.4, -8.0), 'painted_blue', [0, 0, -1.2])
-pipe('ejsteam', 'Motive steam to the ejectors (from the plant steam main: can be recovered steam)', '12', 0.25, [(XV + 13.5, 11.0, -8.0), (XV + 1.2, 11.0, -8.0), (XV + 1.2, 8.6, -8.0), (XV + 2.0, 8.6, -8.0)], 'insulation', [0, 0.8, -1.2], color='#e9eef2', open='start')
+         (XV + 2.0 + 2.2 * k, 8.6 + 0.5 * k, -8.0), {'axis': 'x', 'stations': [[0, 0.5, 0.36], [0.06, 0.5, 0.36], [0.07, 0.4, 0.36], [0.3, 0.4, 0.36], [0.75, 0.2, 0.15], [1.0, 0.2, 0.15], [1.75, 0.4, 0.36], [1.76, 0.5, 0.36], [1.82, 0.5, 0.36]]}, 'stainless', [0, 0.6, -1.2])
+for k in range(2):
+    pipe(f'ejlink{k+1}', '', '', 0.6, [(XV + 3.82 + 2.2 * k, 8.6 + 0.5 * k, -8.0), (XV + 4.2 + 2.2 * k, 9.1 + 0.5 * k, -8.0)], 'stainless', [0, 0.6, -1.2], flanges=False, bend=0.05)
+part('cond', 'surface_condenser', 'Condenser: cools the steam and gas, the water goes to treatment (a water-ring pump takes the last gas out)', '11', [3.2], (XV + 10.2, 6.8, -8.0), {}, None, [0, 0, -1.2])
+pipe('ejcond', '', '', 0.7, [(XV + 8.2, 9.6, -8.0), (XV + 10.2, 9.6, -8.21), (XV + 10.2, 9.11, -8.21)], 'stainless', [0, 0.3, -1.2], bend=0.4)
+part('condfr', 'structure', '', '', [4.4, 6.7, 2.2], (XV + 10.2, 3.35, -8.2), {'kind': 'frame', 'bays': [1, 1], 'levels': 2, 'member': 0.2, 'deck': True}, None, [0, 0, -1.2])
+pipe('ejsteam', 'Motive steam to the ejectors (from the plant steam main: can be recovered steam)', '12', 0.25, [(XV + 13.5, 11.0, -8.0), (XV + 2.18, 11.0, -8.0), (XV + 2.18, 9.0, -8.0)], 'insulation', [0, 0.8, -1.2], color='#e9eef2', open='start')
 pipe('argon2', 'Argon through the tank wall to the ladle plug', '', 0.05, [(XV + 3.6, 0.2, 1.6), (XV + 2.0, 0.2, 1.6), (XV + 0.9, 0.35, 0.6)], 'painted_green', [0, -0.6, 0], flanges=False, color='#7ad1a6', open=['start', 'end'])
 mark('vac', 'Under vacuum (marker)', (XV, 6, 0), [[0, 0], [36.5, 0], [37, 1], [44.6, 1], [45, 0]])
 
@@ -174,8 +178,8 @@ route('argon stirring, station 1', 'process_gas', [(XA + 0.9, 0.8, -1.2), (XA + 
 route('argon stirring, station 2', 'process_gas', [(XB + 0.6, 1.4, -0.4), (XB + 0.5, 4.2, -0.2)], AR, follow='lfon2', radius=0.07, spacing=0.25)
 route('alloys and lime into the ladle', 'burden', [(XA - 3.2, 8.3, -3.4), (XA - 3.2, 7.4, -3.4), (XA - 0.9, 6.0, -0.9), (XA - 0.4, 4.6, -0.4)], ALLOY, follow='alloy', radius=0.1, spacing=0.3)
 route('argon stirring under vacuum', 'process_gas', [(XV + 0.9, 0.35, 0.6), (XV + 0.6, 0.9, 0.4), (XV + 0.5, 3.7, 0.2)], AR, follow='vac', radius=0.07, spacing=0.25)
-route('gas pulled out of the tank', 'process_gas', [(XV, 4.5, -1.6), (XV, 4.5, -7.0), (XV + 2.0, 4.5, -8.0), (XV + 2.0, 8.6, -8.0), (XV + 8.7, 9.6, -8.0)], VAC, follow='vac', radius=0.14, spacing=0.6)
-route('motive steam', 'steam', [(XV + 13.5, 11.0, -8.0), (XV + 1.2, 11.0, -8.0), (XV + 1.2, 8.6, -8.0), (XV + 2.0, 8.6, -8.0), (XV + 8.7, 9.6, -8.0)], STEAM, follow='vac', radius=0.12, spacing=0.5)
+route('gas pulled out of the tank', 'process_gas', [(XV, 4.5, -1.6), (XV, 4.5, -7.0), (XV + 1.0, 4.5, -8.0), (XV + 1.0, 8.6, -8.0), (XV + 2.0, 8.6, -8.0), (XV + 8.2, 9.6, -8.0), (XV + 10.2, 9.6, -8.2), (XV + 10.2, 9.1, -8.2)], VAC, follow='vac', radius=0.14, spacing=0.6)
+route('motive steam', 'steam', [(XV + 13.5, 11.0, -8.0), (XV + 2.18, 11.0, -8.0), (XV + 2.18, 8.6, -8.0), (XV + 8.2, 9.6, -8.0)], STEAM, follow='vac', radius=0.12, spacing=0.5)
 route('steel from the ladle into the tundish', 'molten_steel', [(XT, 14.5, 0), (XT, 13.0, 0)], STEEL, follow='casting', radius=0.08, spacing=0.15)
 for i, z in enumerate(ZS):
     route(f'steel into mould {i+1}', 'molten_steel', [(XT, 12.6, z * 0.4), (XT, 12.4, z), (XT, 11.6, z), (XT, YM + 0.1, z)], STEEL, follow='casting', radius=0.06, spacing=0.15)
@@ -191,7 +195,7 @@ KEY = [[STEEL, 'Liquid steel'], [AR, 'Argon bubbles from the porous plug (stirri
 LFPARTS = ['car1', 'car2', 'rail1a', 'rail1b', 'rail2a', 'rail2b', 'ladle', 'ladlest', 'ladletr1', 'ladletr2', 'ladlesg', 'ladle2', 'ladle2st', 'ladle2tr1', 'ladle2tr2', 'ladle2sg',
            'roof1', 'roof2', 'fume1', 'fume2', 'post', 'gantry', 'arm', 'el1', 'el2', 'el3', 'holder1', 'holder2', 'holder3', 'arc1', 'arc2', 'arc3', 'lftx', 'lfbus', 'alloybin', 'alloychute', 'argon1',
            'lfon1', 'lfon2', 'alloy', 'power']
-VDPARTS = ['tank1', 'tank2', 'lid', 'lidcar', 'lidraila', 'lidrailb', 'vacline', 'vacline2', 'ej1', 'ej2', 'ej3', 'cond', 'ejsteam', 'argon2', 'vac', 'ladle', 'ladlest', 'ladletr1', 'ladletr2', 'ladlesg',
+VDPARTS = ['tank1', 'tank2', 'lid', 'lidcar', 'lidraila', 'lidrailb', 'vacline', 'vacline2', 'ej1', 'ej2', 'ej3', 'cond', 'ejcond', 'ejlink1', 'ejlink2', 'condfr', 'ejsteam', 'argon2', 'vac', 'ladle', 'ladlest', 'ladletr1', 'ladletr2', 'ladlesg',
            'bridge', 'trolley', 'ropes', 'hook', 'beam', 'lhooka', 'lhookb']
 CPARTS = ['column', 'turret', 'castladle', 'castladlest', 'castladletr1', 'castladletr2', 'castladlesg', 'newladle', 'newladlest', 'newladletr1', 'newladletr2', 'newladlesg', 'shroud', 'tundish', 'tundlid',
           'spray', 'wsu1', 'wsu2', 'torch', 'runout', 'rollers', 'casting'] + [f'{a}{i+1}' for a in ('sen', 'mould', 'strand', 'cutflame', 'billet') for i in range(4)]

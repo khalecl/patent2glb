@@ -18,14 +18,16 @@ for k, z in enumerate((-2.2, 1.6)):
     n = k + 1
     part(f'comp{n}', 'screw_compressor', f'Rotary screw compressor {n} (enclosed package, load/unload control)', '1' if k == 0 else '', [2.6, 2.0, 1.8], (-11.0, 1.0, z), {'kw': 55}, None, [0, 0, -1.6 if k == 0 else 1.6])
     part(f'cfan{n}', 'fan', f'Package cooling fan {n}', '', [1.0], (-11.4, 2.05, z), {'axis': 'y', 'blades': 5}, None, [0, 0.6, -1.6 if k == 0 else 1.6])
-    pipe(f'cdis{n}', 'Compressor discharge (after the built-in aftercooler)' if k == 0 else '', '', 0.16, [(-9.7, 1.6, z), (-8.8, 1.6, z), (-8.8, 2.6, z), (-8.8, 2.6, -0.6), (-7.9, 2.6, -0.6)], 'carbon_steel', [0, 0, -0.8 if k == 0 else 0.8])
-part('wetrx', 'tank', 'Wet air receiver (storage, first water drop-out)', '3', [1.5, 2.6], (-7.1, 1.85, -0.6), {}, 'painted_grey', [0, 0, -1.2])
+    pipe(f'cdis{n}', 'Compressor discharge (after the built-in aftercooler)' if k == 0 else '', '', 0.16, [(-9.7, 1.6, z), (-8.8, 1.6, z), (-8.8, 2.6, z), (-8.8, 2.6, -0.6), (-8.04, 2.6, -0.6)], 'carbon_steel', [0, 0, -0.8 if k == 0 else 0.8])
+RXO = [(-6.158, 2.8, -0.6), (-5.6, 2.8, -0.6), (-5.6, 2.8, 0.9), (-6.6, 2.8, 0.9), (-6.6, 1.26, 0.9), (-5.86, 1.26, 0.9)]          # receiver -> dryer inlet
+DRO = [(-5.86, 1.11, 0.66), (-6.2, 1.11, 0.66), (-6.2, 1.11, 0.25), (-3.0, 1.11, 0.25), (-3.0, 1.11, 0.9), (-3.0, HY, 0.9), (-2.5, HY, 0)]   # dryer outlet -> filter -> header
+part('wetrx', 'tank', 'Wet air receiver (storage, first water drop-out)', '3', [1.5, 2.4], (-7.1, 2.15, -0.6), {'kind': 'receiver', 'legs': 0.95, 'cutaway': 'half', 'level': 0.06, 'nozzles': [{'name': 'air_in', 'y': 0.375, 'angle': 180, 'd': 0.16}, {'name': 'air_out', 'y': 0.5417, 'angle': 0, 'd': 0.16}]}, 'painted_grey', [0, 0, -1.2])
 part('drain', 'valve', 'Timer drain valve (opens every few minutes, loses air each time)', 'L4', [0.025], (-7.1, 0.3, -0.6), {'kind': 'ball', 'operator': 'motor', 'open': 0}, None, [0, -0.4, -1.2])
-pipe('rxout', 'Receiver outlet', '', 0.16, [(-6.35, 2.8, -0.6), (-5.6, 2.8, -0.6), (-5.6, 2.8, 0.9), (-5.2, 2.8, 0.9)], 'carbon_steel', [0, 0, 0])
-box('dryer', 'Refrigerated air dryer', '4', [1.4, 1.8, 1.2], (-4.5, 0.9, 0.9), 'painted_grey', [0, 0, 1.2])
-part('filter', 'revolve', 'Line filter', '5', [], (-3.3, 2.2, 0.9), {'axis': 'y', 'stations': [[0, 0.16, 0], [0.7, 0.16, 0]]}, 'stainless', [0, 0, 1.2])
-pipe('dryout', 'Dry air to the header', '', 0.16, [(-3.8, 1.6, 0.9), (-3.3, 1.6, 0.9), (-3.3, 2.2, 0.9), (-3.3, 2.9, 0.9), (-3.3, HY, 0.9), (-2.5, HY, 0)], 'carbon_steel', [0, 0, 0])
-part('pg1', 'sensor', 'Pressure gauge at the compressors (discharge pressure)', 'P1', [0.5, 0.06], (-3.3, HY + 0.25, 0.9), {'axis': 'y'}, None, [0, 0.4, 0])
+pipe('rxout', 'Receiver outlet', '', 0.16, RXO, 'carbon_steel', [0, 0, 0])
+part('dryer', 'air_dryer', 'Refrigerated air dryer (cools the air to about 3 °C; the water drops out)', '4', [1.5], (-4.7, 0, 0.9), {'kind': 'refrigerated'}, None, [0, 0, 1.2])
+part('filter', 'revolve', 'Line filter', '5', [], (-3.0, 2.2, 0.9), {'axis': 'y', 'stations': [[0, 0.05, 0], [0.03, 0.11, 0], [0.12, 0.15, 0], [0.5, 0.155, 0], [0.51, 0.21, 0], [0.56, 0.21, 0], [0.57, 0.17, 0], [0.68, 0.16, 0], [0.74, 0.09, 0]]}, 'stainless', [0, 0, 1.2])
+pipe('dryout', 'Dry air to the header', '', 0.16, DRO, 'carbon_steel', [0, 0, 0])
+part('pg1', 'sensor', 'Pressure gauge at the compressors (discharge pressure)', 'P1', [0.5, 0.06], (-3.0, HY + 0.25, 0.9), {'axis': 'y'}, None, [0, 0.4, 0])
 box('seq', 'Central sequencer (stages the compressors on one pressure signal)', '6', [0.6, 1.0, 0.3], (-9.0, 1.4, 4.2), 'painted_grey', [0, 0, 0.8])
 
 # ---------- distribution header ----------
@@ -39,11 +41,12 @@ DROPS = [(2.0, 'Bag filter pulse-jet cleaning (EAF fume plant)'), (8.0, 'Pneumat
 for k, (x, lab) in enumerate(DROPS):
     n = k + 1
     pipe(f'drop{n}', 'Drop to the user (from the top of the header)' if k == 0 else '', '', 0.1, [(x, HY + 0.1, 0), (x, HY + 0.45, 0), (x, HY + 0.45, 1.2), (x, 1.6, 1.2)], 'carbon_steel', [0, 0, 0.6])
-    box(f'frl{n}', 'Filter-regulator-lubricator (FRL) set' if k == 0 else f'FRL set ({n})', '8' if k == 0 else '', [0.35, 0.5, 0.25], (x, 1.35, 1.2), 'painted_grey', [0, 0, 0.6])
+    part(f'frl{n}', 'array', 'Filter-regulator-lubricator (FRL) set' if k == 0 else f'FRL set ({n})', '8' if k == 0 else '', [], (x - 0.13, 1.35, 1.2),
+         {'of': {'type': 'revolve', 'params': {'axis': 'y', 'stations': [[-0.25, 0.02, 0], [-0.23, 0.05, 0], [-0.02, 0.055, 0], [-0.01, 0.068, 0], [0.1, 0.068, 0], [0.11, 0.04, 0], [0.22, 0.04, 0], [0.24, 0.02, 0]]}}, 'count': 3, 'step': [0.13, 0, 0]}, 'painted_grey', [0, 0, 0.6])
 # users
-box('bagfilter', DROPS[0][1], '9', [2.4, 3.0, 1.6], (2.0, 1.5, 3.0), 'painted_grey', [0, 0, 1.4])
-pipe('pulsehdr', 'Pulse-air header and diaphragm valves', '', 0.22, [(1.0, 3.1, 2.4), (3.0, 3.1, 2.4)], 'carbon_steel', [0, 0, 1.4], flanges=False)
-pipe('u1line', '', '', 0.08, [(2.0, 1.1, 1.2), (2.0, 0.6, 1.2), (2.0, 0.6, 2.0), (1.2, 0.6, 2.0), (1.2, 3.1, 2.2)], 'carbon_steel', [0, 0, 1.0])
+part('bagfilter', 'baghouse', DROPS[0][1], '9', [2.4, 3.4, 1.6], (2.0, 0, 3.2), {}, None, [0, 0, 1.4])
+PULSE = [(2.0, 1.1, 1.2), (2.0, 0.8, 1.2), (0.45, 0.8, 1.2), (0.45, 3.03, 1.2), (0.45, 3.03, 2.064), (0.776, 3.03, 2.064)]
+pipe('u1line', '', '', 0.08, PULSE, 'carbon_steel', [0, 0, 1.0])
 part('valvebody', 'valve', DROPS[1][1] + ': process valve with a pneumatic actuator', '10', [0.15], (8.0, 0.62, 2.6), {'kind': 'butterfly', 'operator': 'actuator'}, None, [0, 0, 1.4])
 pipe('u2line', '', '', 0.06, [(8.0, 1.1, 1.2), (8.0, 1.0, 2.0), (8.0, 1.1, 2.6)], 'carbon_steel', [0, 0, 1.0], flanges=False)
 pipe('hose', DROPS[2][1] + ': rubber hose', '11', 0.06, [(14.0, 1.1, 1.2), (14.0, 0.5, 1.6), (14.8, 0.3, 2.6), (15.6, 0.9, 3.2)], 'rubber', [0, 0, 1.2], flanges=False, bend=0.4)
@@ -64,13 +67,13 @@ mark('drainopen', 'Drain open (marker)', (-7.1, 0.2, -0.6), [[0, 0], [2.0, 0], [
 
 # ---------- flows ----------
 for k, z in enumerate((-2.2, 1.6)):
-    route(f'air from compressor {k+1}', 'air', [(-11.5, 1.6, z), (-9.7, 1.6, z), (-8.8, 1.6, z), (-8.8, 2.6, z), (-8.8, 2.6, -0.6), (-7.9, 2.6, -0.6), (-7.1, 2.6, -0.6)], AIR, radius=0.09, spacing=0.45)
-route('air through the receiver, dryer and filter', 'air', [(-7.1, 2.6, -0.6), (-6.35, 2.8, -0.6), (-5.6, 2.8, -0.6), (-5.6, 2.8, 0.9), (-5.2, 2.8, 0.9), (-4.5, 1.6, 0.9), (-3.8, 1.6, 0.9), (-3.3, 1.6, 0.9), (-3.3, HY, 0.9), (-2.5, HY, 0)], AIR, radius=0.09, spacing=0.45)
+    route(f'air from compressor {k+1}', 'air', [(-11.5, 1.6, z), (-9.7, 1.6, z), (-8.8, 1.6, z), (-8.8, 2.6, z), (-8.8, 2.6, -0.6), (-8.04, 2.6, -0.6), (-7.1, 2.6, -0.6)], AIR, radius=0.09, spacing=0.45)
+route('air through the receiver, dryer and filter', 'air', [(-7.1, 2.6, -0.6)] + RXO + [(-4.7, 1.2, 0.9)] + DRO, AIR, radius=0.09, spacing=0.45)
 route('air along the header', 'air', [(-2.5, HY, 0), (22.5, HY, 0)], AIR, radius=0.1, spacing=0.5)
 for k, (x, lab) in enumerate(DROPS):
     route(f'air to user {k+1}', 'air', [(x, HY + 0.1, 0), (x, HY + 0.45, 0), (x, HY + 0.45, 1.2), (x, 1.1, 1.2)], USE, follow='prod' if k < 3 else None, radius=0.07, spacing=0.35)
 W_last = route('blow-off tube (blows all the time)', 'air', [(20.0, 1.1, 1.2), (20.0, 1.0, 1.9), (20.0, 0.8, 2.6), (20.0, 0.5, 3.6), (20.0, 0.3, 4.4)], USE, radius=0.07, spacing=0.3)
-route('pulse-jet air', 'air', [(2.0, 1.1, 1.2), (2.0, 0.6, 1.2), (2.0, 0.6, 2.0), (1.2, 0.6, 2.0), (1.2, 3.1, 2.2), (1.2, 3.1, 2.4), (3.0, 3.1, 2.4)], USE, follow='prod', radius=0.07, spacing=0.35)
+route('pulse-jet air', 'air', PULSE + [(3.2, 3.03, 2.064)], USE, follow='prod', radius=0.07, spacing=0.35)
 route('air to the valve actuator', 'air', [(8.0, 1.1, 1.2), (8.0, 1.0, 2.0), (8.0, 1.1, 2.6)], USE, follow='prod', radius=0.06, spacing=0.3)
 route('air to the tool', 'air', [(14.0, 1.1, 1.2), (14.0, 0.5, 1.6), (14.8, 0.3, 2.6), (15.6, 0.9, 3.2)], USE, follow='prod', radius=0.06, spacing=0.3)
 for ref, lab, pos, pts in LEAKS:
@@ -96,10 +99,10 @@ TOPICS = [
      'key': [[AIR, 'Compressed air: compressors → receiver → dryer → filter → header']]},
     {'id': 'demand', 'name': 'Demand side: users and wasteful uses',
      'note': 'Reduce the demand first: every scfm not used saves compressor power, and a smaller demand may need fewer compressors. Open tubes waste air; a 1/8-inch open tube at 100 psig uses about 26 scfm, and an air-saver nozzle on it about 9 scfm (Energy Management Handbook §22.9.2). Shut air off automatically (solenoid valves) when a line stops. Each drop leaves from the top of the header so water in the main does not run into the tools.',
-     'parts': ['header', 'drop1', 'drop2', 'drop3', 'drop4', 'frl1', 'frl2', 'frl3', 'frl4', 'bagfilter', 'pulsehdr', 'u1line', 'valvebody', 'u2line', 'hose', 'tool', 'bench', 'blowtube', 'pg2', 'prod'],
+     'parts': ['header', 'drop1', 'drop2', 'drop3', 'drop4', 'frl1', 'frl2', 'frl3', 'frl4', 'bagfilter', 'u1line', 'valvebody', 'u2line', 'hose', 'tool', 'bench', 'blowtube', 'pg2', 'prod'],
      'see': ['header'],
      'flows': ['air to user 1', 'air to user 2', 'air to user 3', 'air to user 4', 'blow-off tube (blows all the time)', 'pulse-jet air', 'air to the valve actuator', 'air to the tool'],
-     'explode': {'bagfilter': [0, 0, 1.6], 'pulsehdr': [0, 0, 1.6], 'valvebody': [0, 0, 1.6], 'tool': [0, 0, 1.4], 'bench': [0, 0, 1.4], 'hose': [0, 0, 1.2], 'blowtube': [0, 0, 1.2]},
+     'explode': {'bagfilter': [0, 0, 1.6], 'valvebody': [0, 0, 1.6], 'tool': [0, 0, 1.4], 'bench': [0, 0, 1.4], 'hose': [0, 0, 1.2], 'blowtube': [0, 0, 1.2]},
      'key': [[USE, 'Air used by the plant (stops at 14 s, when production stops) — except the open blow-off tube, which never stops']]},
 ]
 

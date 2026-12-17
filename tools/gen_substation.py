@@ -46,13 +46,13 @@ part('meter', 'box', 'Revenue meter and power-quality analyser at the point of c
 pipe('hvbus', 'HV busbar', '', 0.16, [(-36.0, 8.0, 0), (-32.0, 8.0, 0), (-32.0, 8.0, -6.0)], 'aluminium', [0, 0, 0], flanges=False, color='#c9ced3')
 pipe('hvbus2', '', '', 0.16, [(-32.0, 8.0, 0), (-32.0, 8.0, 6.0)], 'aluminium', [0, 0, 0], flanges=False, color='#c9ced3')
 for k, z in enumerate(ZB):
-    insulator(f'ds{k+1}', 'Disconnector (isolates the bay for work)' if k == 0 else '', '4' if k == 0 else '', -30.0, z, 7.4, top=[1.6, 0.25, 0.3])
-    insulator(f'cb{k+1}', 'HV circuit breaker (SF6)' if k == 0 else '', '5' if k == 0 else '', -26.5, z, 7.4, top=[0.6, 1.0, 0.6])
-    box(f'cbbox{k+1}', '', '', [0.9, 1.2, 0.7], (-26.5, 1.4, z + 0.8), 'galvanized', [0, 0, 0])
+    part(f'ds{k+1}', 'disconnector', 'Disconnector (isolates the bay for work)' if k == 0 else '', '4' if k == 0 else '', [], (-30.0, 0, z), {'kv': 230, 'poles': 1}, None, [0, 0, 0])
+    part(f'cb{k+1}', 'sf6_breaker', 'HV circuit breaker (SF6)' if k == 0 else '', '5' if k == 0 else '', [], (-26.5, 0, z), {'kv': 230, 'poles': 1}, None, [0, 0, 0])
     part(f'mtx{k+1}', 'transformer', 'Main transformers, HV to 33 kV (industry examples: 80–150 MVA each)' if k == 0 else '', '6' if k == 0 else '', [5.0, 4.5, 4.0], (-19.0, 2.25, z),
          {'kva': 120000}, None, [0, 0, z * 0.2], rot=[0, -90, 0])
-    pipe(f'hvdrop{k+1}', '', '', 0.12, [], 'aluminium', [0, 0, 0], flanges=False, color='#c9ced3', **{'from': [-26.5, 8.0, z], 'to': f'mtx{k+1}'})
-    pipe(f'hvspan{k+1}', '', '', 0.12, [(-32.0, 8.0, z), (-26.5, 8.0, z)], 'aluminium', [0, 0, 0], flanges=False, color='#c9ced3')
+    pipe(f'hvdrop{k+1}', '', '', 0.12, [], 'aluminium', [0, 0, 0], flanges=False, color='#c9ced3', **{'from': [-26.11, 7.47, z], 'to': f'mtx{k+1}'})
+    pipe(f'hvspan{k+1}', '', '', 0.12, [(-32.0, 8.0, z), (-31.86, 5.21, z)], 'aluminium', [0, 0, 0], flanges=False, color='#c9ced3', bend=0.05)
+    pipe(f'hvlink{k+1}', '', '', 0.12, [(-28.14, 5.21, z), (-27.12, 5.21, z)], 'aluminium', [0, 0, 0], flanges=False, color='#c9ced3')
 CAB = {}
 for k, (z, px) in enumerate(zip(ZB, (PX[0], PX[11]))):
     CAB[k] = [(-15.6, 3.8, z), (-14.6, 3.8, z), (-14.6, 0.15, z), (-11.0, 0.15, z), (-11.0, 0.15, -0.5), (px, 0.15, -0.5), (px, 0.5, -0.5)]
@@ -62,7 +62,7 @@ for k, (z, px) in enumerate(zip(ZB, (PX[0], PX[11]))):
 box('room', 'Switch room (air-conditioned: switchgear and drives)', '7', [16.0, 5.0, 12.0], (-2.0, 2.5, 0), None, [0, 0, 0], color='#9aa7b4', opacity=0.12)
 part('mvsg', 'switchgear', '33 kV switchboard, two bus sections with a bus coupler', '8', [12.0, 2.3, 1.6], (-2.0, 1.15, 0), {'panels': 12, 'kind': 'mv', 'names': NAMES, 'open': 1}, None, [0, 0, 1.4])
 for k, (x, lab) in enumerate(((-6.5, 'Variable-speed drive: fume fan'), (-4.5, 'Variable-speed drive: cooling-water pump'), (-2.5, 'Variable-speed drive: compressor'))):
-    part(f'vfd{k+1}', 'box', lab, '9' if k == 0 else '', [1.6, 2.2, 0.8], (x, 1.1, -4.6), {'dial': True}, None, [0, 0, -1.2])
+    part(f'vfd{k+1}', 'vsd', lab, '9' if k == 0 else '', [0.8], (x, 0.15, -4.8), {'waves': False}, None, [0, 0, -1.2])
 part('lvtx', 'transformer', 'LV transformer 33 kV / 400 V (dry type)', '10', [2.0, 2.2, 1.4], (1.5, 1.1, -4.4), {'kva': 2500, 'kind': 'dry'}, None, [0, 0, -1.2])
 part('lvsg', 'switchgear', 'LV switchboard (400 V): lighting, small motors, offices', '11', [3.0, 2.2, 0.8], (-2.5, 1.1, 4.2), {'panels': 3, 'kind': 'lv', 'names': ['Incomer (ACB)', 'Feeders 1', 'Feeders 2']}, None, [0, 0, 1.2])
 part('apfc', 'capacitor_bank', 'Power-factor correction bank on the 400 V network (background correction)', '12', [0.8, 2.0, 0.6], (0.4, 1.0, 4.2), {'steps': 6, 'kvar': 100}, None, [0, 0, 1.2])
@@ -101,11 +101,11 @@ pipe('fsvc', 'SVC feeder (reactors)', '', 0.2, SVCF, 'copper', [0, -0.4, 0], fla
 pipe('ffilt', 'Filter feeder', '', 0.2, FILT, 'copper', [0, -0.4, 0], flanges=False, color='#2b2b2b')
 
 # =========================================================== 5. big motors with variable-speed drives ==========================
-part('idfan', 'blower', 'Fume extraction ID fan (the biggest motor in a melt shop; several MW)', '21', [3.0, 1.4], (32.0, 3.0, 1.0), {'axis': 'z'}, 'painted_grey', [1.0, 0, 0])
+part('idfan', 'blower', 'Fume extraction ID fan (the biggest motor in a melt shop; several MW)', '21', [3.0, 1.4], (32.0, 3.0, 1.0), {'axis': 'z', 'turn': 90, 'motor': False, 'base': 3.0}, 'painted_grey', [1.0, 0, 0])
 part('fanmotor', 'motor', 'Fan motor (on a variable-speed drive)', '22', [], (32.0, 3.0, 4.2), {'kw': 2500}, None, [1.0, 0, 1.0], rot=[0, 90, 0])
 pipe('fanduct', 'Duct from the bag filter (the gas the fan pulls)', '', 1.6, [(32.0, 3.0, -9.0), (32.0, 3.0, 0.28)], 'carbon_steel', [1.0, 0, -1.0], open='start')
 part('damper', 'valve', 'Inlet damper: the old way to turn the flow down (throttles, wastes energy); left fully open with a drive', '23', [1.5], (32.0, 3.0, -5.0), {'kind': 'butterfly', 'operator': 'actuator'}, None, [1.4, 0, -1.0], rot=[0, 90, 0])
-pipe('stack', 'To the stack', '', 1.2, [(33.26, 4.5, 1.0), (33.26, 14.0, 1.0)], 'carbon_steel', [1.0, 1.0, 0], open='end')
+pipe('stack', 'To the stack', '', 1.2, [(31.13, 5.18, 1.0), (31.13, 14.0, 1.0)], 'carbon_steel', [1.0, 1.0, 0], open='end')
 part('cwpump', 'pump', 'Cooling-water pump (on a variable-speed drive)', '24', [], (32.0, 1.0, -13.0), {'kind': 'split_case', 'impeller': 0.6}, None, [1.0, 0, 0])
 part('cwmotor', 'motor', 'Pump motor', '', [], (34.6, 1.0, -13.0), {'kw': 400}, None, [1.6, 0, 0], rot=[0, 180, 0])
 part('comp', 'screw_compressor', 'Plant air compressor (on a variable-speed drive)', '25', [2.6, 2.0, 1.8], (26.0, 1.0, 1.5), {'kw': 250}, None, [0, 0, 1.4])
@@ -124,7 +124,7 @@ mark('eafon', 'Arcs burning (marker)', (20, 8, -12), ON)
 
 # =========================================================== flows =============================================================
 for k, z in enumerate(ZB):
-    route(f'grid power, bay {k+1}', 'electric_current', [(-54.0, 11.3, 0), (-40.0, 11.3, 0), (-36.0, 8.0, 0), (-32.0, 8.0, 0), (-32.0, 8.0, z), (-30.0, 8.0, z), (-26.5, 8.0, z), (-22.6, 6.2, z), (-19.0, 4.6, z), (-15.6, 3.8, z)] + CAB[k][1:], EL, radius=0.14, spacing=1.0)
+    route(f'grid power, bay {k+1}', 'electric_current', [(-54.0, 11.3, 0), (-40.0, 11.3, 0), (-36.0, 8.0, 0), (-32.0, 8.0, 0), (-32.0, 8.0, z), (-31.86, 5.25, z), (-28.14, 5.25, z), (-27.12, 5.25, z), (-26.3, 7.5, z), (-22.6, 6.2, z), (-19.0, 4.6, z), (-15.6, 3.8, z)] + CAB[k][1:], EL, radius=0.14, spacing=1.0)
 route('EAF feeder (only while the arcs burn)', 'electric_current', FEED['eaf'] + FEED['eaf2'] + [(20.0, 4.6, -12.0), (22.6, 3.6, -12.0), (27.0, 3.6, -12.0), (29.0, 6.0, -12.0)], EL, follow='eafon', radius=0.16, spacing=0.8)
 route('ladle furnace feeder', 'electric_current', FEED['lf'] + [(21.9, 2.8, -5.5), (26.0, 2.8, -5.5)], EL, radius=0.12, spacing=1.0)
 route('reactive power from the SVC (follows the arc)', 'electric_current', list(reversed(SVCF)), REACT, follow='eafon', radius=0.14, spacing=0.8)
@@ -132,10 +132,10 @@ route('reactive power from the filters (always)', 'electric_current', list(rever
 for k in ('fan', 'pump', 'comp'):
     route(f'drive power: {k}', 'electric_current', MOT[k] + MOT[k + '2'], EL, radius=0.08, spacing=0.9)
 route('LV network', 'electric_current', [(PX[9], 0.5, -0.5), (PX[9], 0.15, -0.5), (PX[9], 0.15, -3.4), (1.5, 0.15, -3.4), (1.5, 0.4, -3.6), (2.3, 0.4, -4.4), (3.6, 0.4, -4.4), (3.6, 0.15, -4.4), (3.6, 0.15, 4.2), (-1.0, 0.15, 4.2), (-1.0, 0.4, 4.2)], EL, radius=0.07, spacing=0.8)
-route('fume gas through the fan', 'off_gas', [(32.0, 3.0, -9.0), (32.0, 3.0, 0.3), (32.0, 3.0, 1.0), (33.26, 3.9, 1.0), (33.26, 14.0, 1.0)], AIR, radius=0.3, spacing=1.2)
+route('fume gas through the fan', 'off_gas', [(32.0, 3.0, -9.0), (32.0, 3.0, 0.3), (32.0, 3.0, 1.0), (31.13, 4.6, 1.0), (31.13, 14.0, 1.0)], AIR, radius=0.3, spacing=1.2)
 
 KEY = [[EL, 'Electric power (three phases drawn as one line)'], [REACT, 'Reactive power supplied by the SVC and the filters'], [AIR, 'Fume gas pulled by the ID fan']]
-GRID = ['gcola', 'gcolb', 'gbeam', 'line', 'ctvt', 'ctvtp', 'ctvtt', 'meter', 'hvbus', 'hvbus2'] + [f'{a}{k}{b}' for k in (1, 2) for a, b in (('ds', ''), ('ds', 'p'), ('ds', 't'), ('cb', ''), ('cb', 'p'), ('cb', 't'), ('cbbox', ''), ('mtx', ''), ('hvdrop', ''), ('inc', ''))]
+GRID = ['gcola', 'gcolb', 'gbeam', 'line', 'ctvt', 'ctvtp', 'ctvtt', 'meter', 'hvbus', 'hvbus2'] + [f'{a}{k}{b}' for k in (1, 2) for a, b in (('ds', ''), ('cb', ''), ('hvlink', ''), ('mtx', ''), ('hvdrop', ''), ('inc', ''))]
 TOPICS = [
     {'id': 'grid', 'name': 'Grid connection and main transformers',
      'note': 'Power comes from the grid at high voltage. The utility meters it at the point of common coupling (PCC), where its power-quality limits apply. Breakers and disconnectors protect and isolate each bay, and two main transformers step the voltage down to the plant’s 33 kV bus. Industry examples collected for this course: incoming lines of 115–345 kV in North America (132 kV at InfraBuild Sydney); main transformers of 80–150 MVA each; Nucor Steel Indiana has two 345 kV feeds and six transformers to 34.5 kV, with one bus kept for the EAF and ladle furnace. The bill is read here. Besides energy (kWh), many tariffs charge for peak demand (kW) and some for reactive demand (kVAR) (Energy Management Handbook (2018), utility rates chapter, p. 622).',

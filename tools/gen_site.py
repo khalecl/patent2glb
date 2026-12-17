@@ -56,9 +56,16 @@ meter('T1', 'T1 Billet weighing (tonnes of good product: the bottom line of ever
 building('asu', 'Oxygen plant (air separation unit)', '11', [14, 6, 10], (8, 3, -34))
 box('coldbox', 'Cold box', '', [3, 18, 3], (12, 9, -34), 'painted_grey', [0, 0, 0])
 building('airhouse', 'Compressed air house', '12', [10, 5, 8], (-6, 2.5, 34))
+for k in range(2):
+    part(f'aircomp{k+1}', 'screw_compressor', 'Air compressors' if k == 0 else '', '', [2.6, 2.0, 1.8], (-8.6, 1.0, 32.4 + 3.2 * k), {'kw': 90}, None, [0, 0, 0])
+part('airrx', 'tank', 'Air receiver', '', [1.5, 2.4], (-5.2, 2.15, 34), {'kind': 'receiver', 'legs': 0.95}, 'painted_blue', [0, 0, 0])
+part('airdry', 'air_dryer', 'Air dryer', '', [1.5], (-3.0, 0, 34), {'kind': 'refrigerated'}, None, [0, 0, 0])
 for k, x in enumerate((24, 33)):
-    part(f'ctower{k+1}', 'revolve', 'Cooling towers (EAF and caster cooling water)' if k == 0 else '', '13' if k == 0 else '', [], (x, 0, 34), {'axis': 'y', 'stations': [[0, 4.5, 4.2], [7, 3.6, 3.4], [9, 3.9, 3.7]]}, 'concrete', [0, 0, 1.0])
+    part(f'ctower{k+1}', 'cooling_tower', 'Cooling towers (EAF and caster cooling water)' if k == 0 else '', '13' if k == 0 else '', [7, 7, 8], (x, 0.25, 34), {}, None, [0, 0, 1.0])
 building('pumphouse', 'Water treatment and pump house', '', [8, 4, 6], (12, 2, 34))
+for k in range(3):
+    part(f'wpump{k+1}', 'pump', 'Cooling-water pumps' if k == 0 else '', '', [], (10.2, 0.8, 32.2 + 1.8 * k), {'kind': 'end_suction', 'impeller': 0.6}, None, [0, 0, 0])
+    part(f'wmot{k+1}', 'motor', '', '', [], (12.3, 0.8, 32.2 + 1.8 * k), {'kw': 75}, None, [0, 0, 0], rot=[0, 180, 0])
 meter('M5', 'M5 Utilities electricity sub-meter (oxygen, air, water)', 'M5', (0, 0.9, 24))
 meter('W1', 'W1 Make-up water meter', 'W1', (16.5, 0.9, 29))
 
@@ -107,7 +114,7 @@ TOPICS = [
      'key': [[DATA, 'Meter readings to the EnMS'], ['#ffe14d', 'Meters: M electricity, G natural gas, O oxygen, W water, D and T production tonnes']]},
     {'id': 'elec', 'name': 'Electricity',
      'note': 'In a gas DRI-EAF plant electricity goes mostly to the EAF (M2); the ladle furnace, the DR plant (compressors and fans) and the utilities (oxygen, compressed air, water pumps) take the rest. Compare each area’s share with its own production to find where kWh/t can fall.',
-     'parts': ['substation', 'gridtx1', 'gridtx2', 'M1', 'M2', 'M3', 'M4', 'M5', 'hvline', 'eaf', 'lf', 'drtower', 'asu', 'airhouse', 'pumphouse'],
+     'parts': ['substation', 'gridtx1', 'gridtx2', 'M1', 'M2', 'M3', 'M4', 'M5', 'hvline', 'eaf', 'lf', 'drtower', 'asu', 'airhouse', 'pumphouse', 'aircomp1', 'aircomp2', 'airrx', 'airdry', 'wpump1', 'wpump2', 'wpump3', 'wmot1', 'wmot2', 'wmot3'],
      'see': ['substation', 'asu', 'airhouse', 'pumphouse'],
      'flows': ['electricity to the EAF', 'electricity to the DR plant', 'electricity to the ladle furnace', 'electricity to the utilities', 'electricity to the oxygen plant'],
      'explode': {}, 'key': [KEY[0]]},

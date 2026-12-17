@@ -196,15 +196,14 @@ for k,(z,lab) in enumerate(((6.0,'Cooling water pump (duty)'),(7.4,'Cooling wate
     part(f'cwp{k+1}','pump',lab,'43' if k==0 else '',[],(PX,PY,z),{'kind':'end_suction','impeller':0.45},None,explode=[0,0,0])
     part(f'cwm{k+1}','motor','Pump motor (IEC frame 250M, about 55 kW)' if k==0 else 'Pump motor (2)','',[],(PX+1.5,PY,z),{'frame':'250M'},None,explode=[0.8,0,0],rot=[0,180,0])
     part(f'cwpad{k+1}','box','','',[1.2,0.25,0.6],(PX+1.5,0.325,z),{'plain':True},'carbon_steel',explode=[0.8,0,0])
-part('cwsuct','pipe','Suction header (from the tower basin)','',[0.3],(0,0,0),{'points':[[-10.2,PY,8.0],[-9.8,PY,8.0],[-9.8,PY,6.0],[PX-0.37,PY,6.0]],'material':'steel','bendRadius':0.35},None,explode=[-0.8,0,0],color='#2f6fd6')
+CWS=[[-14.95,0.85,9.44],[-15.5,0.85,9.44],[-15.5,PY,11.0],[-9.8,PY,11.0],[-9.8,PY,6.0],[PX-0.37,PY,6.0]]
+part('cwsuct','pipe','Suction header (from the tower basin)','',[0.3],(0,0,0),{'points':CWS,'material':'steel','bendRadius':0.35},None,explode=[-0.8,0,0],color='#2f6fd6')
 part('cwsuct2','pipe','','',[0.3],(0,0,0),{'points':[[-9.8,PY,7.4],[PX-0.37,PY,7.4]],'material':'steel','flanges':False},None,explode=[-0.8,0,0],color='#2f6fd6')
 part('cwdis2','pipe','','',[0.26],(0,0,0),{'points':[[PX,1.18,7.73],[PX,1.75,7.73],[PX,1.75,6.33]],'material':'steel','bendRadius':0.3},None,explode=[0,0.6,0],color='#2f6fd6')
-part('cwtower','revolve','Cooling tower (gives the furnace heat to the air)','44',[],(-12.0,0,8.6),{'axis':'y','cutaway':CUT,'stations':[[0,2.0,1.85],[2.6,1.55,1.4],[3.8,1.75,1.6]]},'concrete',explode=[-2.5,0,2.0])
-part('cwfill','revolve','Fill (water spreads over it and meets the rising air)','',[],(-12.0,1.1,8.6),{'axis':'y','cutaway':CUT,'stations':[[0,1.6,0],[1.3,1.45,0]]},None,explode=[-2.5,0,2.0],opacity=0.35,color='#8fa3b0')
-part('cwstack','revolve','Fan stack','',[],(-12.0,3.8,8.6),{'axis':'y','cutaway':CUT,'stations':[[0,1.62,1.52],[0.9,1.62,1.52]]},'galvanized',explode=[-2.5,1.2,2.0])
-part('cwfan','fan','Cooling tower fan (pulls air up through the falling water)','47b',[2.8],(-12.0,4.25,8.6),{'axis':'y','blades':6},None,explode=[-2.5,1.6,2.0])
+part('cwtower','cooling_tower','Cooling tower (gives the furnace heat to the air): warm water sprays over the fill, the fan pulls air up through it','44',[3.6,3.6,4.9],(-12.6,0.6,8.6),{},None,explode=[-2.5,0,2.0])
+part('cwtplinth','box','','',[3.6,0.35,3.6],(-12.6,0.175,8.6),{'plain':True},'concrete',explode=[-2.5,0,2.0])
 part('cwsupply','pipe','Supply main (cold water to the furnace)','45',[0.32],(0,0,0),{'points':[[PX,1.18,6.33],[PX,1.75,6.33],[PX,1.75,5.0],[-4.8,1.75,4.4],[-3.4,2.44,2.3]],'material':'steel','bendRadius':0.5},None,explode=[-1.0,-0.4,1.0],color='#2f6fd6')
-part('cwreturn','pipe','Return main (warm water back to the tower)','46',[0.32],(0,0,0),{'points':[[-3.4,4.58,2.3],[-5.2,4.58,4.6],[-10.2,4.58,7.6],[-10.2,3.2,7.6],[-10.6,3.2,7.8]],'material':'steel','bendRadius':0.5},None,explode=[-1.0,0.6,1.0],color='#d5603a')
+part('cwreturn','pipe','Return main (warm water back to the tower)','46',[0.32],(0,0,0),{'points':[[-3.4,4.58,2.3],[-5.2,4.58,4.6],[-10.5,4.58,6.2],[-14.65,4.58,6.2],[-14.65,0.25,6.2],[-14.65,0.25,7.17],[-14.65,0.6,7.17]],'material':'steel','bendRadius':0.5},None,explode=[-1.0,0.6,1.0],color='#d5603a')
 
 # ---------- 4. off-gas line (Karbowniczek Figs 7.2, 7.5, 7.6; Fruehan Fig. 10.50(f)) ----------
 OZ=-1.25
@@ -222,7 +221,7 @@ for k,zz in enumerate((OZ-1.2,OZ+1.2)):
          {'of':{'type':'revolve','params':{'axis':'y','stations':[[0,0.2,0],[5.0,0.2,0]]}},'count':8,'step':[1.2,0,0]},'galvanized',explode=[0,0,0])
 part('hoppers','array','Dust hoppers','',[],(29.7,0.9,OZ),{'of':{'type':'revolve','params':{'axis':'y','stations':[[0,0.25,0],[1.6,1.5,0]]}},'count':3,'step':[3.3,0,0]},'carbon_steel',explode=[0,-0.6,0])
 part('fanduct','pipe','Clean gas duct to the fans','',[1.2],(0,0,0),{'points':[[38.0,5.5,OZ],[39.3,5.5,OZ],[39.3,1.5,OZ],[41.8,1.5,OZ]],'material':'steel','bendRadius':0.8},'carbon_steel',explode=[0,0,0])
-part('idfans','array','Induced-draft fans (they pull the whole system)','52',[],(40.6,1.5,OZ-1.4),{'of':{'type':'blower','size':[2.2,1.0],'params':{'axis':'z'}},'count':2,'step':[0,0,2.8]},'painted_grey',explode=[0,0,0])
+part('idfans','array','Induced-draft fans (they pull the whole system)','52',[],(40.6,1.5,OZ-1.4),{'of':{'type':'blower','size':[2.2,1.0],'params':{'axis':'z','base':1.5}},'count':2,'step':[0,0,2.8]},'painted_grey',explode=[0,0,0])
 part('chimney','revolve','Chimney (max about 120 °C)','53',[],(43.0,0,OZ),{'axis':'y','stations':[[0,1.3,1.1],[22,1.05,0.85]]},'galvanized',explode=[0,0,0])
 part('canopy','box','Canopy hood: catches charging and tapping fume (max 110 °C)','54',[12.0,1.4,10.0],(0,22.0,-1.0),{'plain':True},'painted_grey',explode=[0,0,0],opacity=0.55)
 part('canopyduct','pipe','Canopy-hood duct','',[1.5],(0,0,0),{'points':[[6.0,22.4,OZ],[24.0,22.4,OZ],[24.0,3.9,OZ]],'material':'steel','bendRadius':1.0},'galvanized',explode=[0,0,0])
@@ -263,8 +262,8 @@ for k,(a,b) in enumerate(((165,265),(275,385))):
         s0,s1=(a,b) if j%2==0 else (b,a); pts+=arcpts(r,roofy(r),s0,s1,6)
     pts.append(P3(3.6,roofy(3.6),s1))
     W.append({'name':f'cooling water, roof circuit {k+1}','kind':'cold_water','points':pts,'follow':'roof','color':BLUE,'colorOut':WARM,'bands':2,'radius':0.07,'spacing':0.7})
-W.append({'name':'cooling water supply main','kind':'cold_water','points':[[-12.0,0.5,8.6],[-10.2,PY,8.0],[-9.8,PY,8.0],[-9.8,PY,6.0],[PX-0.37,PY,6.0],[PX,PY,6.0],[PX,1.18,6.33],[PX,1.75,6.33],[PX,1.75,5.0],[-4.8,1.75,4.4],[-3.4,2.44,2.3]],'color':BLUE,'radius':0.1,'spacing':0.6})
-W.append({'name':'cooling water return main','kind':'cold_water','points':[[-3.4,4.58,2.3],[-5.2,4.58,4.6],[-10.2,4.58,7.6],[-10.2,3.2,7.6],[-10.6,3.2,7.8],[-12.0,3.0,8.6]],'color':WARM,'radius':0.1,'spacing':0.6})
+W.append({'name':'cooling water supply main','kind':'cold_water','points':CWS+[[PX,PY,6.0],[PX,1.18,6.33],[PX,1.75,6.33],[PX,1.75,5.0],[-4.8,1.75,4.4],[-3.4,2.44,2.3]],'color':BLUE,'radius':0.1,'spacing':0.6})
+W.append({'name':'cooling water return main','kind':'cold_water','points':[[-3.4,4.58,2.3],[-5.2,4.58,4.6],[-10.5,4.58,6.2],[-14.65,4.58,6.2],[-14.65,0.25,6.2],[-14.65,0.25,7.17],[-14.65,0.6,7.17]],'color':WARM,'radius':0.1,'spacing':0.6})
 W.append({'name':'water falling through the tower','kind':'cold_water','points':[[-12.0,3.0,8.6],[-12.0,0.4,8.6]],'color':WARM,'colorOut':BLUE,'bands':3,'radius':0.09,'spacing':0.35})
 for k,a in enumerate((200,320,80)):
     W.append({'name':f'air up through the tower {k+1}','kind':'air','points':[P3(2.6,0.6,a),P3(2.0,0.6,a),P3(0.9,2.0,a),[0,3.6,0],[0,6.4,0]],'color':'#d9f0ff','radius':0.12,'spacing':0.6})
@@ -297,10 +296,10 @@ TOPICS=[
   'key':[['#a8835c','Slag: thin at first, then foamed about 3× thicker so it covers the arcs'],['#cfefff','Oxygen from the two oxygen lances (into the steel)'],['#1d1d1f','Carbon (coal) from the carbon lance (into the slag): with the oxygen it makes CO bubbles'],['#c2461a','Slag pouring out of the door into the slag pot (back tilt)'],['#ff7410','Molten steel']]},
  {'id':'water','name':'Cooling water (panels and roof)',
   'note':'Water-cooled panels line the wall above the slag line, and the roof is made of water-cooled tubes. Each panel and each roof circuit has its own water in and out: in at the bottom, out at the top. About 9% of the furnace energy (about 54 kWh/t) leaves in this water. The water comes back 8–17 °C warmer and gives the heat to the air in the cooling tower. The walls are see-through here so you can see the water inside the panels.',
-  'parts':['walls','headers','wsupring','wretring','roof','hoses','elbow','doorframe','cwplinth','cwp1','cwp2','cwm1','cwm2','cwpad1','cwpad2','cwsuct','cwsuct2','cwdis2','cwtower','cwfill','cwstack','cwfan','cwsupply','cwreturn'],
+  'parts':['walls','headers','wsupring','wretring','roof','hoses','elbow','doorframe','cwplinth','cwp1','cwp2','cwm1','cwm2','cwpad1','cwpad2','cwsuct','cwsuct2','cwdis2','cwtower','cwtplinth','cwsupply','cwreturn'],
   'see':['walls'],
   'flows':PANELS+[n for n in FLOW_NAMES if n.startswith('air up') or n.startswith('water falling')],
-  'explode':{'wsupring':[0,-0.7,0],'wretring':[0,0.7,0],'roof':[0,1.8,0],'hoses':[0,1.8,0],'elbow':[0,1.8,0],'cwsupply':[-0.8,-0.4,0.8],'cwreturn':[-0.8,0.6,0.8],'cwm1':[1.0,0,0],'cwm2':[1.0,0,0],'cwpad1':[1.0,0,0],'cwpad2':[1.0,0,0],'cwtower':[-2.5,0,2.0],'cwfill':[-2.5,0,2.0],'cwstack':[-2.5,1.2,2.0],'cwfan':[-2.5,1.8,2.0]},
+  'explode':{'wsupring':[0,-0.7,0],'wretring':[0,0.7,0],'roof':[0,1.8,0],'hoses':[0,1.8,0],'elbow':[0,1.8,0],'cwsupply':[-0.8,-0.4,0.8],'cwreturn':[-0.8,0.6,0.8],'cwm1':[1.0,0,0],'cwm2':[1.0,0,0],'cwpad1':[1.0,0,0],'cwpad2':[1.0,0,0],'cwtower':[-2.5,0,2.0],'cwtplinth':[-2.5,0,2.0]},
   'key':[[BLUE,'Cold water in (supply ring at the bottom, roof circuits from the edge)'],[WARM,'Warm water out (8–17 °C warmer) to the return ring and the cooling tower'],['#4a5058','Water-cooled panels, roof tubes and the off-gas elbow']]},
  {'id':'offgas','name':'Off-gas line (4th hole to chimney)',
   'note':'Numbers from Karbowniczek Fig. 7.2 (a 160 t furnace); here the gas flows only while the power is on (4–28.5 s). At the 4th hole the gas is up to 1700 °C with up to 30% CO (500–1000 Nm³/min). Air pulled in at the gap burns the CO in the post-combustion chamber (max 1000 °C, CO about 0, 2000–2500 Nm³/min). The long duct cools the gas below 350 °C; canopy-hood gas (max 110 °C) joins it; the bag filter takes out the dust; the fans send about 20,000 Nm³/min (max 120 °C) up the chimney. About 22% of the furnace energy (about 132 kWh/t) leaves this way.',

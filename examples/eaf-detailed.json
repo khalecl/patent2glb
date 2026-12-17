@@ -5595,14 +5595,24 @@
    "params": {
     "points": [
      [
-      -10.2,
+      -14.95,
+      0.85,
+      9.44
+     ],
+     [
+      -15.5,
+      0.85,
+      9.44
+     ],
+     [
+      -15.5,
       0.7,
-      8.0
+      11.0
      ],
      [
       -9.8,
       0.7,
-      8.0
+      11.0
      ],
      [
       -9.8,
@@ -5706,136 +5716,50 @@
   },
   {
    "id": "cwtower",
-   "type": "revolve",
-   "label": "Cooling tower (gives the furnace heat to the air)",
+   "type": "cooling_tower",
+   "label": "Cooling tower (gives the furnace heat to the air): warm water sprays over the fill, the fan pulls air up through it",
    "ref": "44",
-   "size": [],
+   "size": [
+    3.6,
+    3.6,
+    4.9
+   ],
    "pos": [
-    -12.0,
+    -12.6,
+    0.6,
+    8.6
+   ],
+   "connections": [],
+   "params": {},
+   "explode": [
+    -2.5,
     0,
+    2.0
+   ]
+  },
+  {
+   "id": "cwtplinth",
+   "type": "box",
+   "label": "",
+   "ref": "",
+   "size": [
+    3.6,
+    0.35,
+    3.6
+   ],
+   "pos": [
+    -12.6,
+    0.175,
     8.6
    ],
    "connections": [],
    "params": {
-    "axis": "y",
-    "cutaway": 100,
-    "stations": [
-     [
-      0,
-      2.0,
-      1.85
-     ],
-     [
-      2.6,
-      1.55,
-      1.4
-     ],
-     [
-      3.8,
-      1.75,
-      1.6
-     ]
-    ]
+    "plain": true
    },
    "finish": "concrete",
    "explode": [
     -2.5,
     0,
-    2.0
-   ]
-  },
-  {
-   "id": "cwfill",
-   "type": "revolve",
-   "label": "Fill (water spreads over it and meets the rising air)",
-   "ref": "",
-   "size": [],
-   "pos": [
-    -12.0,
-    1.1,
-    8.6
-   ],
-   "connections": [],
-   "params": {
-    "axis": "y",
-    "cutaway": 100,
-    "stations": [
-     [
-      0,
-      1.6,
-      0
-     ],
-     [
-      1.3,
-      1.45,
-      0
-     ]
-    ]
-   },
-   "explode": [
-    -2.5,
-    0,
-    2.0
-   ],
-   "opacity": 0.35,
-   "color": "#8fa3b0"
-  },
-  {
-   "id": "cwstack",
-   "type": "revolve",
-   "label": "Fan stack",
-   "ref": "",
-   "size": [],
-   "pos": [
-    -12.0,
-    3.8,
-    8.6
-   ],
-   "connections": [],
-   "params": {
-    "axis": "y",
-    "cutaway": 100,
-    "stations": [
-     [
-      0,
-      1.62,
-      1.52
-     ],
-     [
-      0.9,
-      1.62,
-      1.52
-     ]
-    ]
-   },
-   "finish": "galvanized",
-   "explode": [
-    -2.5,
-    1.2,
-    2.0
-   ]
-  },
-  {
-   "id": "cwfan",
-   "type": "fan",
-   "label": "Cooling tower fan (pulls air up through the falling water)",
-   "ref": "47b",
-   "size": [
-    2.8
-   ],
-   "pos": [
-    -12.0,
-    4.25,
-    8.6
-   ],
-   "connections": [],
-   "params": {
-    "axis": "y",
-    "blades": 6
-   },
-   "explode": [
-    -2.5,
-    1.6,
     2.0
    ]
   },
@@ -5918,19 +5842,29 @@
       4.6
      ],
      [
-      -10.2,
+      -10.5,
       4.58,
-      7.6
+      6.2
      ],
      [
-      -10.2,
-      3.2,
-      7.6
+      -14.65,
+      4.58,
+      6.2
      ],
      [
-      -10.6,
-      3.2,
-      7.8
+      -14.65,
+      0.25,
+      6.2
+     ],
+     [
+      -14.65,
+      0.25,
+      7.17
+     ],
+     [
+      -14.65,
+      0.6,
+      7.17
      ]
     ],
     "material": "steel",
@@ -6462,7 +6396,8 @@
       1.0
      ],
      "params": {
-      "axis": "z"
+      "axis": "z",
+      "base": 1.5
      }
     },
     "count": 2,
@@ -9033,19 +8968,24 @@
     "kind": "cold_water",
     "points": [
      [
-      -12.0,
-      0.5,
-      8.6
+      -14.95,
+      0.85,
+      9.44
      ],
      [
-      -10.2,
+      -15.5,
+      0.85,
+      9.44
+     ],
+     [
+      -15.5,
       0.7,
-      8.0
+      11.0
      ],
      [
       -9.8,
       0.7,
-      8.0
+      11.0
      ],
      [
       -9.8,
@@ -9107,24 +9047,29 @@
       4.6
      ],
      [
-      -10.2,
+      -10.5,
       4.58,
-      7.6
+      6.2
      ],
      [
-      -10.2,
-      3.2,
-      7.6
+      -14.65,
+      4.58,
+      6.2
      ],
      [
-      -10.6,
-      3.2,
-      7.8
+      -14.65,
+      0.25,
+      6.2
      ],
      [
-      -12.0,
-      3.0,
-      8.6
+      -14.65,
+      0.25,
+      7.17
+     ],
+     [
+      -14.65,
+      0.6,
+      7.17
      ]
     ],
     "color": "#e8893a",
@@ -9759,9 +9704,7 @@
     "cwsuct2",
     "cwdis2",
     "cwtower",
-    "cwfill",
-    "cwstack",
-    "cwfan",
+    "cwtplinth",
     "cwsupply",
     "cwreturn"
    ],
@@ -9843,19 +9786,9 @@
      0,
      2.0
     ],
-    "cwfill": [
+    "cwtplinth": [
      -2.5,
      0,
-     2.0
-    ],
-    "cwstack": [
-     -2.5,
-     1.2,
-     2.0
-    ],
-    "cwfan": [
-     -2.5,
-     1.8,
      2.0
     ]
    },
