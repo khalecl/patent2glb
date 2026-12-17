@@ -135,6 +135,13 @@ PRE.update({
  'ct_split':{'type': 'current_transformer', 'name': 'CT, split core', 'size': [], 'params': {'kind': 'split_core'}, 'tip': 'Opens, so the busbar is not cut', 'view': [0.7, 0.4, 1]},
  'ct_ring':{'type': 'current_transformer', 'name': 'CT, small ring', 'size': [], 'params': {'kind': 'ring'}, 'tip': '0.333 V output with two leads', 'view': [0.7, 0.4, 1]},
  'spd_1ph':{'type': 'surge_protector', 'name': 'Surge protector, 1 phase', 'size': [], 'params': {'phases': 1}, 'tip': 'T1 + T2 and N–PE gap', 'view': [0.6, 0.4, 1.1]}})
+OVR.update({'surge_arrester': {'size': [], 'params': {'kv': 132}, 'view': [0.9, 0.3, 1.2]}, 'wiring_device': {'size': [], 'params': {'kind': 'socket'}, 'view': [0.5, 0.4, 1.1]}})
+PRE.update({
+ 'switch_wall':{'type': 'wiring_device', 'name': 'Light switch', 'size': [], 'params': {'kind': 'switch', 'gangs': 2}, 'tip': 'Wall switch, 1 to 4 gangs', 'view': [0.5, 0.4, 1.1]},
+ 'data_outlet':{'type': 'wiring_device', 'name': 'Data outlet', 'size': [], 'params': {'kind': 'data'}, 'tip': '2 × RJ45', 'view': [0.5, 0.4, 1.1]},
+ 'floor_box':{'type': 'wiring_device', 'name': 'Floor box', 'size': [], 'params': {'kind': 'floor_box'}, 'tip': 'Power and data in the floor, lid opens', 'view': [0.5, 0.4, 1.1]},
+ 'smoke_det':{'type': 'wiring_device', 'name': 'Smoke detector', 'size': [], 'params': {'kind': 'smoke_detector'}, 'tip': 'Ceiling detector', 'view': [0.5, -0.6, 1.1]},
+ 'call_point':{'type': 'wiring_device', 'name': 'Fire call point', 'size': [], 'params': {'kind': 'call_point'}, 'tip': 'Manual fire alarm', 'view': [0.5, 0.4, 1.1]}})
 for t,o in OVR.items(): pal[t]=dict({'type':t},**o)
 pal.update(PRE)
 ae=open(S+'ae.html').read().replace('/*PALDEF*/',json.dumps(pal,separators=(',',':')).replace('<','\\u003c')).replace('/*TYPESDOC*/',json.dumps(td.group(1) if td else '').replace('<','\\u003c')).replace('/*MODEL*/',open(S+'model.js').read())

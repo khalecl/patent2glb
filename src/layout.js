@@ -127,8 +127,10 @@
     diffuser_return: { label: 'Return / exhaust grilles (blocks)', color: '#9ee6b8' },
     light: { label: 'Light fittings (blocks)', color: '#ffd36b' },
     light_linear: { label: 'Linear lights (lines)', color: '#ffe9a8' },
-    equipment: { label: 'HVAC equipment, FCUs (blocks)', color: '#ff9a62' },
-    cable: { label: 'Lighting circuits (cable lines)', color: '#ffb347' },
+    equipment: { label: 'Equipment: HVAC units, electrical boards (blocks)', color: '#ff9a62' },
+    tray: { label: 'Cable trays, ladders, busbar trunking', color: '#c9a6ff' },
+    device: { label: 'Sockets, switches, detectors (blocks)', color: '#7fe0c8' },
+    cable: { label: 'Circuits: lighting and power (cable lines)', color: '#ffb347' },
     cable_emergency: { label: 'Emergency lighting circuits', color: '#ff4d4d' },
     sprinkler: { label: 'Sprinklers (blocks)', color: '#ff6b6b' },
     tag: { label: 'Duct tags (text)', color: '#c7a6ff' },
@@ -139,6 +141,11 @@
     const n = String(name).toUpperCase().split(' | ').pop(), last = n.split('$0$').pop();
     const st = stats || {}, seg = st.seg || 0, ins = st.ins || 0, txt = st.txt || 0;
     if (has(last, /DIM|DEFPOINT|TTB|TLBLK|TITLE|BORDER|VIEWPORT|CLOUD|REV|HATCH|PATT|LEGEND|LEGN|KEY|NOTE|GRID|AXIS|CENTER|LEADER|SYMBOL/)) return has(last, /TEXT|TAG/) && /DUCT|HVAC/.test(n) ? 'tag' : 'ignore';
+    const el = /(^|[^A-Z])E[-_]|ELEC|POWR|POWER|^EL[-_]|LITE|LIGHT|FIRE.?ALARM|(^|[^A-Z])FA[-_]/.test(n), word = !/TEXT|TXT|ANNO|TAG|NOTE/.test(last);
+    if (word && seg && /TRAY|LADDER|TRUNKING|BUS.?WAY|BUS.?DUCT|BUS.?BAR|RACEWAY/.test(last)) return 'tray';
+    if (word && el && (ins || seg) && /PANE?L|(^|[^A-Z])[ESM]*DBS?\b|BOARD|SWGR|SWITCH.?GEAR|TRAFO|XFMR|TRANSFORMER|GENSET|GENERATOR|\bUPS\b|\bMCC\b|E-?EQ[UP]/.test(last) && !/LED|LIGHT.?PANEL/.test(last)) return 'equipment';
+    if (word && ins && ((el && /SOCKET|OUTLET|RECEPT|SWCH|SWITCH|FLOOR.?BOX|POWR-(WALL|CLNG|FLOR)|DEVICE/.test(last)) || /SOCKET|SMOKE|DETECTOR|CALL.?POINT|FIRE.?ALARM|DATA.?(OUTLET|POINT)|TELECOM|COMM-(WALL|DEV)/.test(last))) return 'device';
+    if (word && ins && el && /LITE|LUMIN/.test(last) && !/CIRC|CTRL/.test(last)) return 'light';
     if (/CL(?:E|G)?I?NG\b|CEIL|CENT(?:ER|RE) ?LINE|FURN|BEAM|CHANNEL/.test(last)) return 'ignore';
     if (seg && !/TEXT|TXT|ANNO|ARROW|INSU|SUPPORT|FIRE|VALVE|DUCT|TAG/.test(last)) {
       if (/CDR|CONDENSATE|CONP|COND.*(DRAIN|PIPE)|DRAIN.*AC\b/.test(last)) return 'pipe_drain';
@@ -215,6 +222,15 @@
   /* what a block is, from its name (works whatever layer it sits on); null = the name says nothing */
   L2G.blockKind = function (name) {
     const n = ' ' + String(name || '').split('$0$').pop().toUpperCase().replace(/([A-Z])(\d)/g, '$1 $2').replace(/(\d)([A-Z])/g, '$1 $2').replace(/[^A-Z0-9]+/g, ' ') + ' ', w = (re) => new RegExp(' (' + re + ') ').test(n);
+    // electrical equipment, small devices and lights
+    if (!/DOOR|WINDOW|DIFFUS|DAMPER/.test(n)) {
+      if (/TRANSFORMER/.test(n) && !/CURRENT|VOLTAGE/.test(n) || w('TRAFO|XFMR')) return 'transformer'; if (w('GENSET|DG ?SET') || /GENERATOR/.test(n)) return 'genset'; if (w('UPS') || /UNINTERRUPT/.test(n)) return 'ups';
+      if (w('RMU|HVSG|MVSG') || /RING ?MAIN|MV ?SWITCH ?GEAR|HV ?SWITCH ?GEAR|13 8 ?KV/.test(n)) return 'mv_board'; if (w('E?MDB|E?SMDB|E?MSB|MCC|MCCP|ATS|LVSG|LVP|SWGR') || /SWITCH ?(GEAR|BOARD)|MAIN ?(DIST|DISTRIBUTION|PANEL|BOARD)|MOTOR ?CONTROL/.test(n)) return 'lv_board';
+      if (w('CAPACITOR|PFC|APFC')) return 'cap_bank'; if (w('VFD|VSD')) return 'vsd'; if (w('DDC|PLC|BMS|FACP|MFACP') || /CONTROL ?PANEL|FIRE ?ALARM ?PANEL/.test(n)) return 'ctrl_panel';
+      if (w('E?DB|E?FDB|E?LDB|E?PDB|[A-Z]{1,2} ?DB|LP|PP') || /DISTRIBUTION ?(BOARD|BOX|PANEL)|PANEL ?BOARD|(LIGHTING|POWER|ELEC\w*) ?PANEL/.test(n) && !/LED/.test(n)) return 'db';
+      if (/FLOOR ?(BOX|OUTLET|SOCKET)/.test(n)) return 'floor_box'; if (/SOCKET|RECEPTACLE|POWER ?OUTLET|TWIN ?OUTLET/.test(n) || w('SSO|TSO')) return 'socket'; if (/DATA|TELEPHONE|RJ 45/.test(n) && !/DATABASE/.test(n)) return 'data'; if (/SMOKE|(HEAT|FIRE|MULTI) ?DETECT|DETECTOR/.test(n)) return 'smoke'; if (/CALL ?POINT|BREAK ?GLASS/.test(n) || w('MCP')) return 'call_point'; if (/(LIGHT|GANG|WAY) ?SWITCH|SWITCH ?\d? ?(GANG|WAY)|DIMMER/.test(n) || w('SWITCH')) return 'switch';
+      if (/EXIT ?(SIGN|LIGHT)/.test(n)) return 'exit'; if (/LUMINAIRE|DOWN ?LIGHT|LED ?PANEL|LIGHT ?FITTING|HIGH ?BAY|BATTEN ?L|TROFFER/.test(n)) return 'light';
+    }
     if (w('F?AHU|PAU|MAU|RTU|ERV|HRU') || /AIR ?HANDL/.test(n)) return 'ahu';
     if (/CASSETTE/.test(n)) return 'cassette'; if (w('FCU|FC') || /FAN ?COIL/.test(n)) return 'fcu'; if (w('VAV|CAV|VAVR|FPB')) return 'vav';
     if (w('FD|FSD|SFD|MFD|MSFD|MFSD') || /FIRE ?DAMP/.test(n)) return 'fire_damper'; if (w('M?VCD|VD|MD|MVD|NRD|BDD') || /DAMPER/.test(n)) return 'damper';
@@ -384,8 +400,8 @@
       (byRole[r] = byRole[r] || []).push({ i, ax, az, bx, bz, dx, dz, len, ux: dx / len, uz: dz / len, L: flat.segL[i] });
     }
     const near = (x, y, R, re) => { let b = null, bd = R / u; flat.txt.forEach((q) => { const d = Math.hypot(q.x - x, q.y - y); if (d < bd && re.test(q.t)) { bd = d; b = q; } }); return b; };
-    const insBy = {}, KR = { return: 'diffuser_return', supply: 'diffuser_supply', linear: 'diffuser_supply', swirl: 'diffuser_supply' }, kindOf = flat.ins.map((r) => L2G.blockKind(r.n));
-    const effRole = (i) => { const r = flat.ins[i], ro = roleOf(r.L), k = kindOf[i]; if (!k || cfg.blocks === false) return ro; if (/^(light|sprinkler|room|tag|wall|glazing|column|pipe|flex)/.test(ro)) return ro; if (ro === 'damper') return 'equipment'; if ((k === 'linear' || k === 'swirl') && ro === 'diffuser_return') return ro; return KR[k] || 'equipment'; };
+    const DEV = { socket: 1, switch: 1, data: 1, floor_box: 1, smoke: 1, call_point: 1 }, ELK = { transformer: 1, genset: 1, ups: 1, mv_board: 1, lv_board: 1, cap_bank: 1, vsd: 1, ctrl_panel: 1, db: 1 }, insBy = {}, KR = { socket: 'device', switch: 'device', data: 'device', floor_box: 'device', smoke: 'device', call_point: 'device', exit: 'light', light: 'light', return: 'diffuser_return', supply: 'diffuser_supply', linear: 'diffuser_supply', swirl: 'diffuser_supply' }, kindOf = flat.ins.map((r) => L2G.blockKind(r.n));
+    const effRole = (i) => { const r = flat.ins[i], ro = roleOf(r.L), k = kindOf[i]; if (ro === 'device') return ELK[k] ? 'equipment' : ro; if (!k || cfg.blocks === false) return ro; if (ro === 'light' && (DEV[k] || ELK[k])) return DEV[k] ? 'device' : 'equipment'; if (/^(light|sprinkler|room|tag|wall|glazing|column|pipe|flex)/.test(ro)) return ro; if (ro === 'damper') return 'equipment'; if ((k === 'linear' || k === 'swirl') && ro === 'diffuser_return') return ro; return KR[k] || 'equipment'; };
     flat.ins.forEach((r, i) => {
       const ro = effRole(i); if (ro === 'ignore' || !inC(r.x, r.y)) return;
       for (let p = r.p; p != null && p >= 0; p = flat.ins[p].p) { const q = effRole(p); if (q === ro || (q === 'equipment' && kindOf[p])) return; }   // nested inside a block that is already used
@@ -433,12 +449,12 @@
       ceiling: M({ color: 0xf4f3ef, transparent: (cfg.ceilingOpacity || 0.18) < 1, opacity: cfg.ceilingOpacity || 0.18, depthWrite: (cfg.ceilingOpacity || 0.18) >= 0.6, side: THREE.DoubleSide }),
       supply: M({ color: 0x8fb4d9, metalness: 0.6, roughness: 0.4, transparent: true, opacity: 0.62, side: THREE.DoubleSide }), return: M({ color: 0x9cc7a8, metalness: 0.55, roughness: 0.45, transparent: true, opacity: 0.62, side: THREE.DoubleSide }), fresh: M({ color: 0x8fd0d0, metalness: 0.55, roughness: 0.45, transparent: true, opacity: 0.62, side: THREE.DoubleSide }), exhaust: M({ color: 0xd2b98a, metalness: 0.55, roughness: 0.45, transparent: true, opacity: 0.62, side: THREE.DoubleSide }),
       flange: M({ color: 0x6c7680, metalness: 0.8, roughness: 0.35 }), flex: M({ color: 0x8e979f, metalness: 0.7, roughness: 0.4, side: THREE.DoubleSide }), diffS: M({ color: 0xf4f6f8, metalness: 0.3, roughness: 0.4, side: THREE.DoubleSide }), diffR: M({ color: 0xd9dde0, metalness: 0.3, roughness: 0.5, side: THREE.DoubleSide }),
-      light: M({ color: 0xfff3d6, emissive: 0xffe7b0, emissiveIntensity: 1.0, roughness: 0.4 }), equip: M({ color: 0x8f98a1, metalness: 0.5, roughness: 0.5 }), sprink: M({ color: 0xc0392b, metalness: 0.4, roughness: 0.5 })
+      light: M({ color: 0xfff3d6, emissive: 0xffe7b0, emissiveIntensity: 1.0, roughness: 0.4 }), equip: M({ color: 0x8f98a1, metalness: 0.5, roughness: 0.5 }), fitting: M({ color: 0xf4f5f4, metalness: 0.2, roughness: 0.45 }), tray: M({ color: 0xc3c9ce, metalness: 0.75, roughness: 0.4 }), power: M({ color: 0x2c3036, roughness: 0.6 }), powerR: M({ color: 0xc9732c, roughness: 0.6 }), sprink: M({ color: 0xc0392b, metalness: 0.4, roughness: 0.5 })
     };
     const root = new THREE.Group(); root.name = cfg.title || 'Floor layout';
     const gShell = new THREE.Group(), gCeil = new THREE.Group(), gDuct = new THREE.Group();
     gShell.name = 'Floor, walls and glazing'; gCeil.name = 'Ceiling, lights and diffusers'; gDuct.name = 'Ducts and equipment';
-    root.add(gShell, gCeil, gDuct);
+    root.add(gShell, gCeil, gDuct); const gPow = new THREE.Group(), gDev = new THREE.Group(); gPow.name = 'Electrical boards (real parts)'; gDev.name = 'Sockets, switches, detectors'; gShell.add(gPow, gDev);
     const add = (grp, mb) => { const m = mb.mesh(); if (m) grp.add(m); return m; };
     const labels = [];
 
@@ -472,7 +488,7 @@
     // slab and ceiling: convex hull of the building lines (falls back to the area box)
     if (pts.length < 6) Object.keys(byRole).forEach((r) => { const a = byRole[r], st = Math.max(1, Math.floor(a.length / 4000)); for (let i = 0; i < a.length; i += st) pts.push([a[i].ax, a[i].az]); });
     let hull = hull2(pts); if (hull.length < 3) hull = [[X(crop[0]), Z(crop[1])], [X(crop[2]), Z(crop[1])], [X(crop[2]), Z(crop[3])], [X(crop[0]), Z(crop[3])]];
-    const plate = wallLines.length >= 12 ? outline(wallLines) : null, shape = (plate ? plate.polys : [hull]).map((P) => new THREE.Shape(P.map((p) => new THREE.Vector2(p[0], -p[1]))));
+    const plate = wallLines.length >= 12 ? outline(wallLines.concat(G2, G2.length ? [] : gl.filter((s) => s.len > 0.8).map((s) => ({ x0: s.ax, z0: s.az, x1: s.bx, z1: s.bz, w: 0.1 })))) : null, shape = (plate ? plate.polys : [hull]).map((P) => new THREE.Shape(P.map((p) => new THREE.Vector2(p[0], -p[1]))));
     const slabG = new THREE.ExtrudeGeometry(shape, { depth: H.slab, bevelEnabled: false }); slabG.rotateX(-Math.PI / 2); slabG.translate(0, -H.slab, 0);
     const slab = new THREE.Mesh(slabG, mats.slab); slab.name = 'Floor slab'; gShell.add(slab);
     const ceilG = new THREE.ShapeGeometry(shape); ceilG.rotateX(-Math.PI / 2); ceilG.translate(0, H.ceiling, 0);
@@ -564,17 +580,14 @@
     [['diffuser_supply', mDS, 'S'], ['diffuser_return', mDR, 'R']].forEach(([ro, mb, k]) => (insBy[ro] || []).forEach((r) => { if (!r.kind && (!(r.lw > 0) || Math.max(r.lw, r.lh) * u < 0.28 || Math.min(r.lw, r.lh) * u < 0.14 || Math.max(r.lw, r.lh) > 1.6 * Math.min(r.lw, r.lh))) return; for (let q = r.s0; q < r.s1; q++) owned.add(q); const d = place(r, 0.6, 3.5); terminal(mb, Object.assign(d, { k, kind: k === 'R' ? (d.w / d.d > 3.5 || d.d / d.w > 3.5 ? 'linear' : 'return') : r.kind === 'swirl' ? 'swirl' : r.kind === 'linear' || d.w / d.d > 3.5 || d.d / d.w > 3.5 ? 'linear' : /ROUND|CIRC/i.test(r.n) ? 'round' : 'square' })); diffs.push(d); }));
     lineTerminals(); flexDrawn(); connectTerminals(); add(gDuct, flexMesh);
     stats.diffusers = diffs.length;
-    (insBy.light || []).forEach((r) => {
-      let [w, d] = bb(r, 0.15, 3); const x = isFinite(r.x1) ? X((r.x0 + r.x1) / 2) : X(r.x), z = isFinite(r.y1) ? Z((r.y0 + r.y1) / 2) : Z(r.y);
-      if (Math.max(w, d) < 0.3) { w = d = Math.max(0.1, Math.min(w, d)); }
-      mLt.box(x - w / 2, z, x + w / 2, z, d, H.ceiling - 0.04, H.ceiling - 0.005);
-    });
+    const mFr = Mesh('Light fitting bodies', mats.fitting), gLt = new THREE.Group(); gLt.name = 'Exit signs and special lights'; gCeil.add(gLt); stats.lightKinds = {};
+    (insBy.light || []).forEach((r) => lightFitting(place(r, /60|PANEL|RECESS|TROFFER/i.test(r.n) ? 0.6 : /EXIT/i.test(r.n) ? 0.35 : 0.15, 3)));
     (byRole.light_linear || []).filter((s) => s.len > 0.3).forEach((s) => mLt.box(s.ax, s.az, s.bx, s.bz, 0.06, H.ceiling - 0.05, H.ceiling - 0.005));
-    stats.lights = mLt.count;
-    const gEq = new THREE.Group(); gEq.name = 'Equipment (real parts)'; gDuct.add(gEq); const eqTracks = [], eqParts = []; placeEquipment();
+    stats.lights = Object.values(stats.lightKinds).reduce((a, n) => a + n, 0) + (byRole.light_linear || []).filter((s) => s.len > 0.3).length;
+    const gEq = new THREE.Group(); gEq.name = 'Equipment (real parts)'; gDuct.add(gEq); const eqTracks = [], eqParts = []; const trays = cableTrays(); placeEquipment(); placeDevices();
     stats.equipment = eq.length; stats.parts = eqParts.length;
     (insBy.sprinkler || []).forEach((r) => { const x = X(r.x), z = Z(r.y); mSp.box(x - 0.025, z, x + 0.025, z, 0.05, H.ceiling - 0.06, H.ceiling + 0.15); });
-    add(gCeil, mDS); add(gCeil, mDR); add(gCeil, mLt); add(gDuct, mEq); add(gCeil, mSp);
+    add(gCeil, mDS); add(gCeil, mDR); add(gCeil, mFr); add(gCeil, mLt); add(gDuct, mEq); add(gCeil, mSp);
     // lighting circuits: the drawn circuit lines become cables lying just above the ceiling, linking the fittings
     const cab = [];
     [['cable', M({ color: 0xf0a020, roughness: 0.6 }), 'Lighting cables'], ['cable_emergency', M({ color: 0xd63a3a, roughness: 0.6 }), 'Emergency lighting cables']].forEach(([ro, mt, nm], k) => {
@@ -583,7 +596,7 @@
       segs.forEach((q) => { mb.box(q.ax, q.az, q.bx, q.bz, 0.025, y - 0.0125, y + 0.0125); cab.push({ q, y, k }); });
       add(gCeil, mb);
     });
-    stats.cables = cab.length;
+    stats.cables = cab.length; trays.forEach((q) => cab.push({ q, y: q.y + 0.06, k: 2 }));
     // room names
     const rooms = (txtBy.room || []).filter((t) => t.t.length >= 3 && /[A-Za-z]{3}/.test(t.t) && !/\b(FFL|SSL|FCL|SFL)\b/i.test(t.t)).slice(0, 400);
     rooms.forEach((t) => labels.push({ text: t.t, pos: [X(t.x), 1.2, Z(t.y)], kind: 'room' }));
@@ -631,11 +644,11 @@
     });
     // electricity: small sparks running along the circuit cables
     if (cab.length) {
-      const sg = new THREE.SphereGeometry(1, 6, 4), sm = [new THREE.MeshBasicMaterial({ color: 0xffe066 }), new THREE.MeshBasicMaterial({ color: 0xff8080 })];
+      const sg = new THREE.SphereGeometry(1, 6, 4), sm = [new THREE.MeshBasicMaterial({ color: 0xffe066 }), new THREE.MeshBasicMaterial({ color: 0xff8080 }), new THREE.MeshBasicMaterial({ color: 0xffd23f })];
       const tot = cab.reduce((a, c) => a + c.q.len, 0), every = Math.max(1.2, tot / 500); let acc = 0;
       cab.forEach((c) => {
         acc += c.q.len; while (acc >= every) { acc -= every; const f0 = Math.max(0, 1 - acc / c.q.len - 0.5 * every / c.q.len), f1 = Math.min(1, f0 + Math.min(1, every / c.q.len));
-          const m = new THREE.Mesh(sg, sm[c.k]); m.scale.setScalar(0.03); m.name = 'electricity'; flows.add(m);
+          const m = new THREE.Mesh(sg, sm[c.k]); m.scale.setScalar(c.k === 2 ? 0.045 : 0.03); m.name = 'electricity'; flows.add(m);
           const v = [c.q.ax + (c.q.bx - c.q.ax) * f0, c.y, c.q.az + (c.q.bz - c.q.az) * f0, c.q.ax + (c.q.bx - c.q.ax) * f1, c.y, c.q.az + (c.q.bz - c.q.az) * f1];
           m.position.set(v[0], v[1], v[2]); tracks.push(new THREE.VectorKeyframeTrack(m.uuid + '.position', [0, Tf], v)); }
       });
@@ -652,14 +665,15 @@
     if (diffs.some((d) => d.k === 'R')) legend.push(['#9ee6b8', 'Light-green puffs rising — room air drawn into return grilles']);
     if (stats.flex) legend.push(['#8e979f', 'Grey ribbed hoses — flexible ducts between duct and diffuser']);
     if (cab.some((c) => !c.k)) legend.push(['#f0a020', 'Orange lines above the ceiling — lighting cables; yellow sparks = current']);
-    if (cab.some((c) => c.k)) legend.push(['#d63a3a', 'Red lines — emergency lighting cables']);
+    if (stats.trays) legend.push(['#ffd23f', 'Metal ladders under the slab — cable trays; yellow sparks = power going to the boards']); if (gPow.children.length) legend.push(['#e8e8e4', 'Cabinets on floor and walls — electrical boards, transformer, UPS']);
+    if (cab.some((c) => c.k === 1)) legend.push(['#d63a3a', 'Red lines — emergency lighting cables']);
     if (stats.lights) legend.push(['#fff3d6', 'Glowing panels and spots — light fittings']);
     const box = new THREE.Box3().setFromObject(root);
-    if (!stats.ducts && !stats.pipes) warn.push(tags.length ? 'No ducts were found, but the drawing has ' + tags.length + ' duct sizes in its texts. In step 4, point at the layers until the ducts light up in pink, set that layer to “Supply air duct”, and build again.' : 'No ducts were found. If this is an HVAC drawing, set its duct layer in step 4 and build again.');
+    const elec = stats.trays || stats.devices || gPow.children.length || stats.lights; if (!stats.ducts && !stats.pipes && !(elec && !tags.length)) warn.push(tags.length ? 'No ducts were found, but the drawing has ' + tags.length + ' duct sizes in its texts. In step 4, point at the layers until the ducts light up in pink, set that layer to “Supply air duct”, and build again.' : 'No ducts were found. If this is an HVAC drawing, set its duct layer in step 4 and build again.');
     if (!stats.walls && !stats.glazing && !stats.columns) warn.push('No walls were found. Add the architecture drawing of the same floor, or set the wall layer in step 4.');
     if (stats.unknownUnits) warn.push(stats.unknownUnits + ' equipment blocks have names I do not know; they are shown as plain boxes.');
     if (stats.flex) warn.push(stats.flex + ' short flexible ducts were added to join diffusers to the nearest duct (not drawn in the file).');
-    return { eqParts, root, clips, labels, stats, warn, runs, legend, groups: { shell: gShell, ceiling: gCeil, ducts: gDuct, flows, ceil: ceilPart, equipment: gEq }, box, crop, heights: H };
+    return { eqParts, root, clips, labels, stats, warn, runs, legend, groups: { shell: gShell, ceiling: gCeil, ducts: gDuct, flows, ceil: ceilPart, equipment: gEq, boards: gPow, devices: gDev }, box, crop, heights: H };
 
     /* ---------- helpers of build (hoisted) ---------- */
     // equipment drawn with plain lines (no block): touching lines on an equipment layer, named by the layer or the text inside
@@ -667,7 +681,7 @@
       const own = new Set(); flat.ins.forEach((r) => { if (r.role === 'equipment' && r.p < 0) for (let q = r.s0; q < r.s1; q++) own.add(q); });
       const S = (byRole.equipment || []).filter((s) => !own.has(s.i)), out = []; if (!S.length) return out;
       const by = new Map(); S.forEach((s) => { if (!by.has(s.L)) by.set(s.L, []); by.get(s.L).push(s); });
-      by.forEach((G, L) => { const lk = L2G.blockKind(flat.layers[L]); clusters(G, 0.12).forEach((c) => { const a = Math.max(c.w, c.d), b = Math.min(c.w, c.d); if (c.n < 3 || a < 0.45 || b < 0.2 || a > 12) return; const x = c.x / u + cx, y = cy - c.z / u, inT = flat.txt.find((q) => { const dx = X(q.x) - c.x, dz = Z(q.y) - c.z; return Math.abs(dx * c.ux + dz * c.uz) < c.w / 2 + 0.2 && Math.abs(-dx * c.uz + dz * c.ux) < c.d / 2 + 0.2 && /AHU|FCU|VAV|CAV|BCU/i.test(q.t); }), k = (inT && (L2G.blockKind(inT.t) || (/BCU/i.test(inT.t) && 'fcu'))) || lk; if (c.n < 4 && !inT) return; if (k === 'ahu' && a < 1.5) return; if (k === 'vav' && a > 4) return; out.push({ n: '', L, x, y, cx: x, cy: y, lw: c.w / u, lh: c.d / u, r: Math.atan2(-c.uz, c.ux), kind: k, label: inT && inT.t, drawn: true }); }); });
+      by.forEach((G, L) => { const lk = L2G.blockKind(flat.layers[L]); clusters(G, 0.12).forEach((c) => { const a = Math.max(c.w, c.d), b = Math.min(c.w, c.d); if (c.n < 3 || a < 0.3 || b < 0.08 || a > 12) return; const x = c.x / u + cx, y = cy - c.z / u, inT = flat.txt.find((q) => { const dx = X(q.x) - c.x, dz = Z(q.y) - c.z; return Math.abs(dx * c.ux + dz * c.uz) < c.w / 2 + 0.2 && Math.abs(-dx * c.uz + dz * c.ux) < c.d / 2 + 0.2 && (/AHU|FCU|VAV|CAV|BCU/i.test(q.t) || ELK[L2G.blockKind(q.t)]); }), k = (inT && (L2G.blockKind(inT.t) || (/BCU/i.test(inT.t) && 'fcu'))) || lk; if (!ELK[k] && (a < 0.45 || b < 0.2)) return; if (c.n < 4 && !inT) return; if (k === 'ahu' && a < 1.5) return; if (k === 'vav' && a > 4) return; out.push({ n: '', L, x, y, cx: x, cy: y, lw: c.w / u, lh: c.d / u, r: Math.atan2(-c.uz, c.ux), kind: k, label: inT && inT.t, drawn: true }); }); });
       return out;
     }
     // slot diffusers and grilles drawn as long parallel lines (flow arrows around them are skipped)
@@ -799,8 +813,8 @@
     // what each equipment block is, where it stands and which way it faces
     function equipmentList() {
       const out = []; (insBy.equipment || []).concat(lineEquipment()).forEach((r) => {
-        if (!r.kind) { const q = near(isFinite(r.cx) ? r.cx : r.x, isFinite(r.cy) ? r.cy : r.y, 1, /\b(AHU|FCU|VAV|CAV|FAHU|BCU|ACCU|PUMP)\b/i); if (q) { r.kind = L2G.blockKind(q.t); r.label = q.t; } else if (r.drawn) return; else if (r.lw > 0 && Math.min(r.lw, r.lh) * u < 0.16 && Math.max(r.lw, r.lh) * u < 1.6 && nearRun(X(isFinite(r.cx) ? r.cx : r.x), Z(isFinite(r.cy) ? r.cy : r.y), null, 0.4)) r.kind = 'damper'; }   // a thin mark across a duct
-        const o = place(r, 1, 14), k = r.kind || (/UNIT|AHU/i.test(r.n) && o.sized && Math.max(o.w, o.d) > 2.4 && Math.min(o.w, o.d) > 0.7 ? 'ahu' : null); o.k = k; { const q = r.label ? { t: r.label } : k && !/damper/.test(k) ? near(isFinite(r.cx) ? r.cx : r.x, isFinite(r.cy) ? r.cy : r.y, 1.4, new RegExp('\\b' + k.toUpperCase() + '[- ]?\\w*\\d', 'i')) : null, w = q && /[A-Z.\d-]*(?:AHU|FCU|VAV|CAV)[- ]?[\w-]+/i.exec(q.t); o.name = w ? w[0] : String(r.n || '').split('$0$').pop().replace(/^(\*|A\$C).*/, ''); }
+        if (!r.kind) { const q = near(isFinite(r.cx) ? r.cx : r.x, isFinite(r.cy) ? r.cy : r.y, 1, /\b(AHU|FCU|VAV|CAV|FAHU|BCU|ACCU|PUMP|[A-Z]{0,3}DB|MCC|UPS|ATS|RMU|TRANSFORMER|GENERATOR)\b/i); if (q) { r.kind = L2G.blockKind(q.t); r.label = q.t; } else if (r.drawn) return; else if (r.lw > 0 && Math.min(r.lw, r.lh) * u < 0.16 && Math.max(r.lw, r.lh) * u < 1.6 && nearRun(X(isFinite(r.cx) ? r.cx : r.x), Z(isFinite(r.cy) ? r.cy : r.y), null, 0.4)) r.kind = 'damper'; }   // a thin mark across a duct
+        const o = place(r, 1, 14), k = r.kind || (/UNIT|AHU/i.test(r.n) && o.sized && Math.max(o.w, o.d) > 2.4 && Math.min(o.w, o.d) > 0.7 ? 'ahu' : null); o.k = k; { const ER = { db: /\b[A-Z]{0,3}DB[ -]?[\w./-]*\d/i, lv_board: /\b(E?S?MDB|E?MSB|MCC|ATS)[ -]?[\w./-]*/i, transformer: /\b(TR|TX|TRANSFORMER)[ -]?\d+/i, ups: /\bUPS[ -]?[\w./-]*/i, genset: /\b(DG|GEN\w*)[ -]?\d+/i, mv_board: /\b(RMU|HV|MV)[ -]?[\w./-]*/i, ctrl_panel: /\b(DDC|BMS|PLC|M?FACP)[ -]?[\w./-]*/i }[r.kind]; const q = r.label ? { t: r.label } : ER ? near(isFinite(r.cx) ? r.cx : r.x, isFinite(r.cy) ? r.cy : r.y, /transformer|genset/.test(k) ? 2.6 : 1.6, ER) : k && !/damper/.test(k) ? near(isFinite(r.cx) ? r.cx : r.x, isFinite(r.cy) ? r.cy : r.y, 1.4, new RegExp('\\b' + k.toUpperCase() + '[- ]?\\w*\\d', 'i')) : null, w = q && (ER || /[A-Z.\d-]*(?:AHU|FCU|VAV|CAV)[- ]?[\w-]+/i).exec(q.t); if (ELK[k]) { const kq = near(isFinite(r.cx) ? r.cx : r.x, isFinite(r.cy) ? r.cy : r.y, 2.5, /\d\s*(kVA|MVA)\b/i), m = kq && /([\d.,]+)\s*(k|M)VA/i.exec(kq.t); if (m) o.kva = parseFloat(m[1].replace(',', '')) * (/m/i.test(m[2]) ? 1000 : 1); } o.name = w ? w[0].trim() : String(r.n || '').split('$0$').pop().replace(/^(\*|A\$C).*/, ''); if (ELK[k] && !/\d/.test(o.name)) o.name = ''; }
         if (k === 'damper' || k === 'fire_damper') { const q = nearRun(X(r.x), Z(r.y), null, 1.2); if (!q) return; if (q.r.gaps.some((g) => Math.abs(g[0] - q.s) < 0.4)) return; const L = k === 'damper' ? 0.22 : 0.36; if (q.r.len < L + 0.1) return; o.run = q; o.L = L; const s = Math.max(L / 2 + 0.02, Math.min(q.r.len - L / 2 - 0.02, q.s)); o.s = s; q.r.gaps.push([s, L]); }
         if (o.k && !/damper/.test(o.k)) { const tw = out.find((e) => e.k === o.k && Math.hypot(e.x - o.x, e.z - o.z) < 0.5 * Math.max(0.3, Math.min(o.w, o.d, e.w, e.d))); if (tw) { if ((o.name || '').length > (tw.name || '').length) tw.name = o.name; return; } }   // the same unit drawn twice (an xref and its copy)
         out.push(o); });
@@ -863,7 +877,7 @@
       const P2G = cfg.P2G || (typeof window !== 'undefined' && window.P2G) || G.P2G, cache = {}; let anim = 0; stats.unknownUnits = 0; stats.kinds = {};
       const face = (o, sy, ax) => { const q = nearRun(o.x, o.z, sy, 12); if (!q) return 1; return Math.sign((q.px - o.x) * Math.cos(ax) - (q.pz - o.z) * Math.sin(ax)) || 1; };
       eq.forEach((o) => {
-        const long = Math.max(o.w, o.d), short = Math.min(o.w, o.d), aL = o.w >= o.d ? o.a : o.a + Math.PI / 2; let p = null, y = 0, rot = 0, nm = '';
+        const long = Math.max(o.w, o.d), short = Math.min(o.w, o.d), aL = o.w >= o.d ? o.a : o.a + Math.PI / 2; let p = null, y = 0, rot = 0, nm = '', top = null, wall = null;
         if (o.k === 'ahu') { const W = o.sized ? Math.max(0.6, short) : 1.4, Hc = Math.max(0.7, Math.min(2.2, W)); let sec = ['mixing', 'filter', 'bag_filter', 'cooling_coil', 'fan']; if (o.sized && long < 2.6) sec = ['filter', 'cooling_coil', 'fan']; else if (long > 5.6) sec = ['mixing', 'filter', 'bag_filter', 'cooling_coil', 'heating_coil', 'humidifier', 'fan']; p = { type: 'ahu', size: [W, Hc, o.sized ? long : 4], params: { sections: sec } }; rot = o.rot !== undefined ? o.rot : face(o, ['supply', 'fresh'], aL) > 0 ? aL : aL + Math.PI; nm = 'Air-handling unit'; }
         else if (o.k === 'fcu') { p = { type: 'fcu', size: [o.sized ? Math.max(0.5, Math.min(2.2, long)) : 1.1], params: {} }; rot = aL - Math.PI / 2; if (face(o, ['supply'], rot) < 0) rot += Math.PI; y = H.ductBottom + 0.16; nm = 'Fan-coil unit'; }
         else if (o.k === 'cassette') { p = { type: 'fcu', size: [o.sized ? Math.min(1.2, long) : 0.95], params: { kind: 'cassette' } }; rot = o.a; y = H.ceiling - 0.005; nm = 'Cassette unit'; }
@@ -873,14 +887,64 @@
         else if (o.k === 'boiler') { p = { type: 'fire_tube_boiler', size: [Math.max(0.6, Math.min(3, short * 0.8)), Math.max(1.5, long * 0.7)], params: {} }; rot = aL; nm = 'Boiler'; }
         else if (o.k === 'cooling_tower') { const b = o.sized ? Math.max(1.2, short) : 2.5; p = { type: 'cooling_tower', size: [o.sized ? long : b, b, b * 1.2], params: {} }; rot = aL; nm = 'Cooling tower'; }
         else if (o.k === 'pump') { p = { type: 'pump', size: [], params: {} }; rot = aL; nm = 'Pump'; }
-        const kn = nm || 'Other unit'; stats.kinds[kn] = (stats.kinds[kn] || 0) + 1;
-        if (o.k !== 'damper' && o.k !== 'fire_damper') labels.push({ text: nm ? nm + (o.name && o.name.length < 22 ? (new RegExp('FCU|AHU|VAV').test(o.name) ? ' ' : ' · ') + o.name : '') : o.name || 'Unit', pos: [o.x, y + (o.k === 'ahu' ? p.size[1] + 0.35 : 0.6) + (p ? 0 : H.ductBottom), o.z], kind: 'duct', unit: true });
+        else if (ELK[o.k]) {
+          const K = o.k, wl = wallAt(o.x, o.z, K === 'db' || K === 'vsd' || K === 'ctrl_panel' ? 0.9 : 0), aw = aL; let W = Math.max(0.3, o.sized ? long : 0.8), D = Math.max(0.15, o.sized ? short : 0.6); const inside = roofed(o.x, o.z); wall = wl;
+          const away = wallAt(o.x, o.z, 4), fr = away ? Math.sign(Math.sin(aw) * away.nx + Math.cos(aw) * away.nz) || 1 : 1; rot = wl ? Math.atan2(wl.nx, wl.nz) : fr > 0 ? aw : aw + Math.PI;
+          if (wl) { o.x = wl.x; o.z = wl.z; }
+          const out = (d) => { if (wl) { o.x += wl.nx * d; o.z += wl.nz * d; } };
+          if (K === 'db') { p = { type: 'distribution_board', size: [], params: { ways: W > 0.75 ? 12 : 8 } }; out(0.075); y = 0.95; top = 0.85; nm = 'Distribution board'; }
+          else if (K === 'vsd') { p = { type: 'vsd', size: [0.33], params: { waves: false } }; out(0.17); y = 1; top = 1; nm = 'Variable-speed drive'; }
+          else if (K === 'ctrl_panel') { p = { type: 'plc_panel', size: [Math.min(1, Math.max(0.6, W)), 1.2, 0.3], params: {} }; out(0.15); y = 0.7; top = 1.35; nm = /FACP/i.test(o.n) ? 'Fire alarm panel' : 'Control panel'; }
+          else if (K === 'lv_board' || K === 'mv_board') { const lv = K === 'lv_board', hh = lv ? 2.2 : 2.3; if (!o.sized) { W = lv ? 2.4 : 2.25; D = lv ? 0.8 : 1.2; } p = { type: 'switchgear', size: [W, hh, Math.max(0.4, D)], params: { kind: lv ? 'lv' : 'mv', panels: Math.max(1, Math.round(W / (lv ? 0.7 : 0.75))) } }; y = hh / 2; top = hh / 2 + 0.2; nm = lv ? (/MCC/i.test(o.n + o.name) ? 'Motor control centre' : /SMDB/i.test(o.n + o.name) ? 'Sub-main board' : 'Main low-voltage board') : 'MV switchgear'; }
+          else if (K === 'transformer') { const kva = o.kva || 1000, kq = Math.pow(kva / 1000, 0.3); if (!o.sized) { W = 1.8 * kq; D = 1.1 * kq; } const hh = Math.min(1.8 * kq, inside ? H.slabAbove - 1 : 9); p = { type: 'transformer', size: [W, hh, D], params: inside ? { kva, kind: 'dry' } : { kva } }; y = hh / 2 + 0.05; top = hh / 2 + 0.4; nm = 'Transformer' + (o.kva ? ' ' + o.kva + ' kVA' : ''); }
+          else if (K === 'genset') { const kva = o.kva || (o.sized ? (long < 2.6 ? 100 : long < 3.4 ? 400 : long < 4.2 ? 1000 : 1500) : 1000); p = { type: 'genset', size: [], params: { cylinders: kva <= 120 ? 4 : kva <= 600 ? 6 : kva <= 1100 ? 8 : kva <= 1600 ? 12 : 16 } }; top = 2.3; nm = 'Generator set' + (o.kva ? ' ' + o.kva + ' kVA' : ''); }
+          else if (K === 'ups') { p = { type: 'ups', size: [], params: {} }; top = 2.2; nm = 'UPS'; }
+          else { p = { type: 'capacitor_bank', size: [W, 2, D], params: {} }; y = 1; top = 1.2; nm = 'Capacitor bank'; }
+          if (trays.length && !/transformer|genset/.test(K)) trayDrop(o, y + top - (/board/.test(K) ? 0.2 : 0.15), trays);
+        }
+        const kn = (nm || 'Other unit').replace(/ [\d.]+ kVA$/, ''); stats.kinds[kn] = (stats.kinds[kn] || 0) + 1;
+        if (o.k !== 'damper' && o.k !== 'fire_damper') labels.push({ text: nm ? nm + (o.name && o.name.length < 22 ? (new RegExp('FCU|AHU|VAV|DB|UPS|MCC').test(o.name) ? ' ' : ' · ') + o.name : '') : o.name || 'Unit', pos: [o.x, y + (top != null ? top : o.k === 'ahu' ? p.size[1] + 0.35 : 0.6) + (p ? 0 : H.ductBottom), o.z], kind: ELK[o.k] ? 'board' : 'duct', unit: true });
         if (!p || !P2G || !P2G.TYPES.includes(p.type)) { if (!nm) stats.unknownUnits++; mEq.box(o.x - (o.w / 2) * Math.cos(o.a), o.z + (o.w / 2) * Math.sin(o.a), o.x + (o.w / 2) * Math.cos(o.a), o.z - (o.w / 2) * Math.sin(o.a), o.d, H.ductBottom, H.ductBottom + 0.38); return; }
         const key = JSON.stringify([p.type, p.size.map((v) => Math.round(v * 50) / 50), p.params]); p.size = p.size.map((v) => Math.round(v * 1000) / 1000); let c = cache[key]; if (!c) c = cache[key] = bake(P2G, p); if (!c) return; const g = new THREE.Group(); g.name = nm + (o.name ? ' ' + o.name : ''); g.position.set(o.x, y, o.z); g.rotation.y = rot; c.st.forEach((m) => g.add(new THREE.Mesh(m.geometry, m.material)));
-        c.mv.forEach((q) => { const h = new THREE.Group(); q.parent.decompose(h.position, h.quaternion, h.scale); const n = new THREE.Group(); n.name = q.name; n.position.copy(q.pos); n.quaternion.copy(q.quat); n.scale.copy(q.scale); q.ms.forEach((m) => n.add(new THREE.Mesh(m.geometry, m.material))); h.add(n); g.add(h); if (anim < 40) { eqTracks.T = q.T; eqTracks.push(new THREE.QuaternionKeyframeTrack(n.uuid + '.quaternion', q.track.times, q.track.values)); } }); anim += c.mv.length; gEq.add(g);
+        c.mv.forEach((q) => { const h = new THREE.Group(); q.parent.decompose(h.position, h.quaternion, h.scale); const n = new THREE.Group(); n.name = q.name; n.position.copy(q.pos); n.quaternion.copy(q.quat); n.scale.copy(q.scale); q.ms.forEach((m) => n.add(new THREE.Mesh(m.geometry, m.material))); h.add(n); g.add(h); if (anim < 40) { eqTracks.T = q.T; eqTracks.push(new THREE.QuaternionKeyframeTrack(n.uuid + '.quaternion', q.track.times, q.track.values)); } }); anim += c.mv.length; (ELK[o.k] ? gPow : gEq).add(g);
         eqParts.push({ type: p.type, label: g.name, size: p.size, pos: [o.x, y, o.z].map((v) => Math.round(v * 1000) / 1000), rot: [0, Math.round((rot * 1800) / Math.PI) / 10, 0], params: p.params });
       });
     }
+    // the wall face nearest to a point: where a board or a socket is fixed, and the direction it looks
+    function wallAt(x, z, max) { let b = null; wallLines.forEach((p) => { const dx = p.x1 - p.x0, dz = p.z1 - p.z0, l2 = dx * dx + dz * dz; if (l2 < 0.04) return; const s = Math.max(0, Math.min(1, ((x - p.x0) * dx + (z - p.z0) * dz) / l2)), px = p.x0 + dx * s, pz = p.z0 + dz * s, l = Math.sqrt(l2), g = Math.sign((x - px) * -dz + (z - pz) * dx) || 1, nx = (-dz / l) * g, nz = (dx / l) * g, d = Math.hypot(x - px, z - pz) - p.w / 2; if (d < (b ? b.d : max)) b = { d, nx, nz, x: px + (nx * p.w) / 2, z: pz + (nz * p.w) / 2 }; }); return b; }
+    // inside the building? (walls on at least three of the four sides)
+    function roofed(x, z) { let n = 0; [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([a, b]) => { if (wallLines.some((p) => { const X0 = p.x0 - x, Z0 = p.z0 - z, X1 = p.x1 - x, Z1 = p.z1 - z, c0 = X0 * b - Z0 * a, c1 = X1 * b - Z1 * a; if (c0 * c1 > 0 || c0 === c1) return false; const f = c0 / (c0 - c1); return (X0 + (X1 - X0) * f) * a + (Z0 + (Z1 - Z0) * f) * b > 0; })) n++; }); return n >= 3; }
+    // light fittings with frame, glowing face and driver; exit signs and high bays from the catalogue
+    function lightFitting(o) {
+      const y = H.ceiling, n = String(o.n || ''), long = Math.max(o.w, o.d), short = Math.min(o.w, o.d), a = o.w >= o.d ? o.a : o.a + Math.PI / 2, c = Math.cos(a), s = -Math.sin(a), kd = /EXIT/i.test(n) ? 'exit' : /HIGH ?_?-?BAY/i.test(n) ? 'highbay' : long > 0.45 && short < 0.22 ? 'batten' : short >= 0.25 ? 'panel' : 'downlight';
+      stats.lightKinds[kd] = (stats.lightKinds[kd] || 0) + 1; const bar = (mb, u0, u1, v, w, y0, y1) => mb.box(o.x + c * u0 - s * v, o.z + s * u0 + c * v, o.x + c * u1 - s * v, o.z + s * u1 + c * v, w, y0, y1), drum = (mb, dia, y0, y1) => mb.loft([y0, y1].map((yy) => ({ x: o.x, y: yy, z: o.z, nx: 1, nz: 0, up: [0, 0, 1], w: dia, h: dia })), true);
+      if (kd === 'exit' || kd === 'highbay') { const wl = kd === 'exit' && wallAt(o.x, o.z, 0.6); const rot = wl ? Math.atan2(wl.nx, wl.nz) : -Math.atan2(s, c), g = instance({ type: 'light_fitting', size: [], params: { kind: kd, beam: false } }, 'Light ' + kd); if (g) { g.position.set(o.x, kd === 'exit' ? y - 0.42 : H.slabAbove - 0.6, o.z); g.rotation.y = rot; gLt.add(g); } return; }
+      if (kd === 'panel') { const f = 0.018, L = long / 2, D = short / 2; bar(mFr, -L, L, D - f / 2, f, y - 0.012, y + 0.03); bar(mFr, -L, L, -D + f / 2, f, y - 0.012, y + 0.03); bar(mFr, -L, -L + f, 0, short - 2 * f, y - 0.012, y + 0.03); bar(mFr, L - f, L, 0, short - 2 * f, y - 0.012, y + 0.03); bar(mLt, -L + f, L - f, 0, short - 2 * f, y - 0.006, y + 0.004); bar(mFr, -0.12, 0.12, 0, 0.05, y + 0.05, y + 0.085); }
+      else if (kd === 'batten') { const w = Math.max(0.05, short); bar(mFr, -long / 2, long / 2, 0, w, y - 0.03, y); bar(mLt, -long / 2 + 0.02, long / 2 - 0.02, 0, w * 0.8, y - 0.055, y - 0.03); }
+      else { const d = Math.max(0.09, Math.min(0.25, long)); drum(mFr, d, y - 0.006, y + 0.004); drum(mLt, d * 0.76, y - 0.009, y - 0.005); drum(mFr, d * 0.7, y + 0.004, y + 0.09); }
+    }
+    function instance(p, nm) { const P2G = cfg.P2G || (typeof window !== 'undefined' && window.P2G) || G.P2G; if (!P2G || !P2G.TYPES.includes(p.type)) return null; const key = JSON.stringify(p), C = instance.c && instance.r === root ? instance.c : (instance.r = root, instance.c = {}), b = C[key] || (C[key] = bake(P2G, p)); if (!b) return null; const g = new THREE.Group(); g.name = nm; b.st.forEach((m) => g.add(new THREE.Mesh(m.geometry, m.material))); return g; }
+    // sockets, switches, data outlets, call points on the nearest wall; floor boxes in the floor; detectors on the ceiling
+    function placeDevices() {
+      stats.devices = 0; const DN = { socket: 'Socket outlet', switch: 'Light switch', data: 'Data outlet', floor_box: 'Floor box', smoke: 'Smoke detector', call_point: 'Fire alarm call point' };
+      (insBy.device || []).forEach((r) => {
+        let k = DEV[r.kind] ? r.kind : null; const n = ' ' + String(r.n).toUpperCase().replace(/[^A-Z0-9]+/g, ' ') + ' ', ln = flat.layers[r.L]; if (!k && / (SD|HD|MSD) /.test(n)) k = 'smoke'; if (!k) { const q = L2G.blockKind(ln); k = DEV[q] ? q : /SWCH/i.test(ln) ? 'switch' : /POWR|POWER|RECEPT|OUTLET/i.test(ln) ? 'socket' : /ALARM|DETECT/i.test(ln) ? 'smoke' : null; } if (!k) return;
+        const o = place(r, 0.15, 1.2), wl = k === 'smoke' || k === 'floor_box' ? null : wallAt(o.x, o.z, 0.7); if (!wl && k === 'socket') k = 'floor_box'; if (!wl && (k === 'switch' || k === 'data' || k === 'call_point')) return; const gm = /(\d) ?G(ANG)?\b/i.exec(n), g = instance({ type: 'wiring_device', size: [], params: Object.assign({ kind: k === 'smoke' ? 'smoke_detector' : k }, k === 'switch' ? { gangs: gm ? +gm[1] : 1 } : k === 'floor_box' ? { open: false } : {}) }, DN[k]); if (!g) return;
+        const hy = Math.min(k === 'switch' || k === 'call_point' ? 1.2 : 0.4, cut - 0.06); if (wl) { g.position.set(wl.x, hy, wl.z); g.rotation.y = Math.atan2(wl.nx, wl.nz); } else { g.position.set(o.x, k === 'smoke' ? H.ceiling : 0.004, o.z); g.rotation.y = o.a; } if (k === 'floor_box') g.position.y = 0.01;
+        (k === 'smoke' ? gLt : gDev).add(g); stats.devices++; stats.kinds[DN[k]] = (stats.kinds[DN[k]] || 0) + 1; });
+    }
+    // cable trays: two parallel lines (or one closed strip) become a ladder with cables, joined at corners and tees, under the slab
+    function cableTrays() {
+      stats.trays = 0; stats.trayLen = 0; const S = byRole.tray || []; if (!S.length) return []; const R = pairs(S.filter((s) => s.len > 1.2), 0.05, 1.05, 0.3, {}).concat(pairs(S, 0.05, 1.05, 0.3, {})).map((p) => ({ x0: p.x0, z0: p.z0, x1: p.x1, z1: p.z1, w: p.w })); const ln = (q) => Math.hypot(q.x1 - q.x0, q.z1 - q.z0);
+      // the same stretch found twice (inner lines of the rungs): keep the widest
+      const T = []; R.sort((a, b) => b.w - a.w).forEach((q) => { const l = ln(q), ux = (q.x1 - q.x0) / l, uz = (q.z1 - q.z0) / l; if (l < q.w * 0.6 || T.some((k) => { const L = ln(k), vx = (k.x1 - k.x0) / L, vz = (k.z1 - k.z0) / L; if (Math.abs(ux * vz - uz * vx) > 0.1) return false; const mx = (q.x0 + q.x1) / 2 - k.x0, mz = (q.z0 + q.z1) / 2 - k.z0, a = mx * vx + mz * vz; return Math.abs(-mx * vz + mz * vx) < k.w / 2 && a > -0.05 && a < L + 0.05; })) return; T.push(Object.assign(q, { ux, uz, e0: false, e1: false })); });
+      T.forEach((q) => [0, 1].forEach((e) => { const x = e ? q.x1 : q.x0, z = e ? q.z1 : q.z0, dx = e ? q.ux : -q.ux, dz = e ? q.uz : -q.uz; let best = null; T.forEach((k) => { if (k === q) return; const cr = dx * k.uz - dz * k.ux; if (Math.abs(cr) < 0.3) return; const gx = k.x0 - x, gz = k.z0 - z, s = (gx * k.uz - gz * k.ux) / cr, v = (gx * dz - gz * dx) / cr, m = Math.max(q.w, k.w) * 1.3 + 0.25; if (s < -k.w || s > m || v < -m || v > ln(k) + m) return; if (!best || s < best.s) best = { s, k }; }); if (best) { const s = best.s + best.k.w / 2; if (e) { q.x1 += dx * s; q.z1 += dz * s; } else { q.x0 += dx * s; q.z0 += dz * s; } } }));
+      const mT = Mesh('Cable trays', mats.tray), mC = Mesh('Power cables', mats.power), mO = Mesh('Power cables, orange', mats.powerR); let y = H.slabAbove - 0.55; runs.forEach((d) => { if (T.some((q) => Math.min(q.x0, q.x1) - q.w < Math.max(d.x0, d.x1) + d.w / 2 && Math.max(q.x0, q.x1) + q.w > Math.min(d.x0, d.x1) - d.w / 2 && Math.min(q.z0, q.z1) - q.w < Math.max(d.z0, d.z1) + d.w / 2 && Math.max(q.z0, q.z1) + q.w > Math.min(d.z0, d.z1) - d.w / 2)) y = Math.max(y, d.y1 + 0.06); }); y = Math.min(y, H.slabAbove - 0.16);
+      T.forEach((q) => { q.ax = q.x0; q.az = q.z0; q.bx = q.x1; q.bz = q.z1; q.len = ln(q); q.y = y; const n = [-q.uz, q.ux], at = (s, v) => [q.x0 + q.ux * s + n[0] * v, q.z0 + q.uz * s + n[1] * v], bar = (mb, s0, s1, v, w, y0, y1) => { const A = at(s0, v), B = at(s1, v); mb.box(A[0], A[1], B[0], B[1], w, y0, y1); }, hw = q.w / 2; [-1, 1].forEach((g) => bar(mT, 0, q.len, g * (hw - 0.006), 0.012, y, y + 0.09)); for (let s = 0.15; s < q.len; s += 0.3) bar(mT, s - 0.015, s + 0.015, 0, q.w - 0.024, y + 0.008, y + 0.022); const m = Math.max(1, Math.min(7, Math.floor((q.w - 0.05) / 0.055))); for (let i = 0; i < m; i++) bar(i % 4 === 2 ? mO : mC, 0, q.len, (i - (m - 1) / 2) * 0.05, 0.028, y + 0.023, y + 0.051); for (let s = 0.75; s < q.len; s += 1.5) [-1, 1].forEach((g) => bar(mT, s - 0.005, s + 0.005, g * (hw + 0.012), 0.01, y - 0.02, H.slabAbove)); for (let s = 0.75; s < q.len; s += 1.5) bar(mT, s - 0.02, s + 0.02, 0, q.w + 0.06, y - 0.025, y); stats.trays++; stats.trayLen += q.len; });
+      stats.trayLen = Math.round(stats.trayLen); add(gDuct, mT); add(gDuct, mC); add(gDuct, mO); return T;
+    }
+    // cables from the nearest tray down to a board
+    function trayDrop(o, y0, T) { let b = null; T.forEach((q) => { const s = Math.max(0, Math.min(q.len, (o.x - q.ax) * q.ux + (o.z - q.az) * q.uz)), x = q.ax + q.ux * s, z = q.az + q.uz * s, d = Math.hypot(o.x - x, o.z - z); if (d < (b ? b.d : 3.5)) b = { d, x, z, y: q.y, w: q.w, ux: q.ux, uz: q.uz }; }); if (!b || b.y < y0) return; const mT = Mesh('Cable drop', mats.tray), mC = Mesh('Cables of the drop', mats.power), w = 0.15; mT.box(o.x - w / 2, o.z, o.x + w / 2, o.z, 0.012, y0, b.y + 0.02); mC.box(o.x - w / 2 + 0.02, o.z + 0.016, o.x + w / 2 - 0.02, o.z + 0.016, 0.024, y0, b.y + 0.05); if (b.d > 0.05) { const k = (o.x - b.x) * b.ux + (o.z - b.z) * b.uz, cx2 = b.x + b.ux * k, cz2 = b.z + b.uz * k; [[o.x, o.z, cx2, cz2], [cx2 + b.ux * Math.sign(k) * w / 2, cz2 + b.uz * Math.sign(k) * w / 2, b.x, b.z]].forEach(([p, q, e, g]) => { if (Math.hypot(p - e, q - g) < 0.06) return; mT.box(p, q, e, g, w, b.y, b.y + 0.012); mC.box(p, q, e, g, w - 0.04, b.y + 0.012, b.y + 0.04); }); } add(gDuct, mT); add(gDuct, mC); }
     function bake(P2G, p) {
       let b; try { b = P2G.build(THREE, { parts: [Object.assign({ id: 'x', label: '', pos: [0, 0, 0] }, p)], flows: {} }); } catch (e) { warn.push(p.type + ': ' + e.message); return null; } b.root.updateMatrixWorld(true);
       const clip = b.clips.find((c) => c.name === 'FlueGas'), tr = new Map(); if (clip) clip.tracks.forEach((k) => { const m = /^(.+)\.quaternion$/.exec(k.name); if (m) tr.set(m[1], k); });

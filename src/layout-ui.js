@@ -169,7 +169,7 @@ function build3D() {
   if (LY.built) { lScene.remove(LY.built.root); LY.built.root.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); lLbl.forEach((l) => l.obj.remove(l.o)); }
   const r = L2G.build(THREE, LY.flat, cfg); LY.built = r; lScene.add(r.root);
   lLbl = []; const anchor = new THREE.Group(); r.root.add(anchor);
-  r.labels.forEach((l) => { const d = document.createElement('div'); d.className = 'lbl' + (l.kind === 'room' ? ' sub' : ''); d.textContent = l.text; if (l.title) d.title = l.title; const o = new THREE.CSS2DObject(d); o.position.set(...l.pos); (l.kind === 'duct' ? r.groups.ducts : r.groups.shell).add(o); lLbl.push({ el: d, obj: o, o, pri: l.kind === 'duct' ? 1000 : 10, dy: 0 }); });
+  r.labels.forEach((l) => { const d = document.createElement('div'); d.className = 'lbl' + (l.kind === 'room' ? ' sub' : ''); d.textContent = l.text; if (l.title) d.title = l.title; const o = new THREE.CSS2DObject(d); o.position.set(...l.pos); (l.kind === 'duct' ? r.groups.ducts : r.groups.shell).add(o); lLbl.push({ el: d, obj: o, o, pri: l.kind === 'board' ? 1200 : l.kind === 'duct' ? 1000 : 10, dy: 0 }); });
   lMixer = new THREE.AnimationMixer(r.root); lActions = {}; r.clips.forEach((c) => (lActions[c.name] = lMixer.clipAction(c)));
   lSync(); r.groups.ceil.visible = $('#lCeilOn').checked; lLR.domElement.style.display = $('#lLabels').checked ? '' : 'none';
   const sz = r.box.getSize(new THREE.Vector3()), c = r.box.getCenter(new THREE.Vector3()), dir = new THREE.Vector3(0.3, 0.8, 0.75).normalize();
@@ -180,7 +180,7 @@ function build3D() {
   const s = r.stats; $('#lWarn').innerHTML = ''; r.warn.forEach((w) => { const e = document.createElement('li'); e.textContent = w; $('#lWarn').appendChild(e); }); $('#lWarn').hidden = !r.warn.length;
   showKey('#lLegend', r.legend);
   const pl = (n, one, many) => (n ? [n + ' ' + (n === 1 ? one : many)] : []);
-  $('#lStats').textContent = [...pl(s.walls, 'wall piece', 'wall pieces'), ...pl(s.glazing, 'glazing panel', 'glazing panels'), ...pl(s.columns, 'column', 'columns'), ...(s.ducts ? [`${s.ducts} duct runs (${s.ductTagged} sized from their tags, ${s.bod} at their BOD level)`] : []), ...pl(s.fittings, 'duct fitting', 'elbows, reducers and branches'), ...pl((s.flex || 0) + (s.flexDrawn || 0), 'flexible duct', 'flexible ducts'), ...(s.pipes ? [`${s.pipeLen} m of pipe in ${s.pipes} runs`] : []), ...pl(s.pipeFittings, 'pipe fitting', 'pipe elbows and tees'), ...pl(s.risers, 'riser', 'risers'), ...pl(s.valves, 'valve', 'valves and strainers'), ...pl(s.diffusers, 'diffuser or grille', 'diffusers and grilles'), ...pl(s.lights, 'light fitting', 'light fittings'), ...pl(s.cables, 'cable piece', 'cable pieces'), ...Object.entries(s.kinds || {}).map(([k, n]) => n + ' × ' + k.replace(/^[A-Z](?=[a-z])/, (q) => q.toLowerCase())), `built in ${((performance.now() - t0) / 1000).toFixed(1)} s`].join(' · ');
+  $('#lStats').textContent = [...pl(s.walls, 'wall piece', 'wall pieces'), ...pl(s.glazing, 'glazing panel', 'glazing panels'), ...pl(s.columns, 'column', 'columns'), ...(s.ducts ? [`${s.ducts} duct runs (${s.ductTagged} sized from their tags, ${s.bod} at their BOD level)`] : []), ...pl(s.fittings, 'duct fitting', 'elbows, reducers and branches'), ...pl((s.flex || 0) + (s.flexDrawn || 0), 'flexible duct', 'flexible ducts'), ...(s.pipes ? [`${s.pipeLen} m of pipe in ${s.pipes} runs`] : []), ...pl(s.pipeFittings, 'pipe fitting', 'pipe elbows and tees'), ...pl(s.risers, 'riser', 'risers'), ...pl(s.valves, 'valve', 'valves and strainers'), ...pl(s.diffusers, 'diffuser or grille', 'diffusers and grilles'), ...pl(s.lights, 'light fitting', 'light fittings'), ...pl(s.cables, 'cable piece', 'cable pieces'), ...(s.trays ? [`${s.trayLen} m of cable tray`] : []), ...Object.entries(s.kinds || {}).map(([k, n]) => n + ' × ' + k.replace(/^[A-Z](?=[a-z])/, (q) => q.toLowerCase())), `built in ${((performance.now() - t0) / 1000).toFixed(1)} s`].join(' · ');
   lSt('Built. Check the model, change roles or heights and build again, then download the .glb.');
 }
 function lSync() {
@@ -192,9 +192,9 @@ function showTab(t) { $('#lPlanWrap').hidden = t !== 'plan'; $('#lView').hidden 
 function lGlb(noEq) {
   return new Promise((res, rej) => {
     const r = LY.built; if (!r) return rej(new Error('Build the 3D model first.'));
-    const keep = r.groups.flows.visible, E = r.groups.equipment, par = E.parent; r.groups.flows.visible = true; if (noEq) par.remove(E);
+    const keep = r.groups.flows.visible, Q = [r.groups.equipment, r.groups.boards].map((E) => [E, E.parent]); r.groups.flows.visible = true; if (noEq) Q.forEach(([E, par]) => par.remove(E));
     lMixer.stopAllAction(); r.root.updateMatrixWorld(true);
-    new THREE.GLTFExporter().parse(r.root, (b) => { r.groups.flows.visible = keep; if (noEq) par.add(E); lSync(); res(b); }, (e) => { r.groups.flows.visible = keep; if (noEq) par.add(E); lSync(); rej(e); }, { binary: true, animations: noEq ? r.clips.filter((c) => c.name !== 'Equipment') : r.clips, onlyVisible: true });
+    new THREE.GLTFExporter().parse(r.root, (b) => { r.groups.flows.visible = keep; if (noEq) Q.forEach(([E, par]) => par.add(E)); lSync(); res(b); }, (e) => { r.groups.flows.visible = keep; if (noEq) Q.forEach(([E, par]) => par.add(E)); lSync(); rej(e); }, { binary: true, animations: noEq ? r.clips.filter((c) => c.name !== 'Equipment') : r.clips, onlyVisible: true });
   });
 }
 const lName = () => ($('#lProj').value.trim() ? $('#lProj').value.trim() : LY.drawings[0] ? LY.drawings[0].name.replace(/\.(dwg|dxf)$/i, '') : 'floor').replace(/[^\w.-]+/g, '_').slice(0, 60);
@@ -206,7 +206,7 @@ $('#lay').addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLay(
 async function addDrawings(files) {
   for (const f of files) {
     if (/\.pdf$/i.test(f.name)) { lSt(f.name + ': a scanned PDF has no lines to read — please use the DWG of the same sheet.', true); continue; }
-    try { lSt(f.name + ': loading the DWG reader…'); $('#lEmpty').querySelector('p').textContent = 'Reading ' + f.name + '… (the status is shown at the bottom left)'; const t0 = performance.now(); const flat = await readDrawing(f); const tag = /CHW|CHILL|PIPE|PIPING|PLUMB/i.test(f.name) ? 'Piping' : /FIRE|SPRINK/i.test(f.name) ? 'Firefighting' : /HVA|HVAC|MECH|DUCT/i.test(f.name) ? 'HVAC' : /LIGHT|ELE|ELEC/i.test(f.name) ? 'Lighting' : /ARC|ARCH/i.test(f.name) ? 'Architecture' : 'Drawing ' + (LY.drawings.length + 1);
+    try { lSt(f.name + ': loading the DWG reader…'); $('#lEmpty').querySelector('p').textContent = 'Reading ' + f.name + '… (the status is shown at the bottom left)'; const t0 = performance.now(); const flat = await readDrawing(f); const tag = /CHW|CHILL|PIPE|PIPING|PLUMB/i.test(f.name) ? 'Piping' : /FIRE|SPRINK/i.test(f.name) ? 'Firefighting' : /HVA|HVAC|MECH|DUCT/i.test(f.name) ? 'HVAC' : /POWER|ELE|ELEC/i.test(f.name) ? 'Electrical' : /LIGHT/i.test(f.name) ? 'Lighting' : /ARC|ARCH/i.test(f.name) ? 'Architecture' : 'Drawing ' + (LY.drawings.length + 1);
       LY.drawings.push({ name: f.name, tag: LY.drawings.some((d) => d.tag === tag) ? tag + ' ' + (LY.drawings.length + 1) : tag, flat }); const c0 = LY.crop; lMerge(); lTouch(); const D = LY.drawings[LY.drawings.length - 1]; if (/^Drawing/.test(D.tag)) { const sum = (re) => LY.own.reduce((s, q, i) => s + (q.d === D && re.test(D.roles[q.n] || '') ? LY.stats[i].seg + 20 * LY.stats[i].ins : 0), 0), mep = [['Ducts', sum(/^(duct|flex)/)], ['Piping', sum(/^pipe/)], ['Lighting', sum(/^(light|cable)/)], ['Firefighting', sum(/^sprinkler/)]].sort((x, y) => y[1] - x[1])[0], g = mep[1] > 60 ? mep[0] : sum(/^(wall|glazing|column)/) ? 'Architecture' : ''; if (g) { D.tag = LY.drawings.some((d) => d !== D && d.tag === g) ? g + ' ' + LY.drawings.length : g; renderDrawings(); renderLayers(); } } const cN = L2G.autoCrop(flat), k = flat.u / LY.drawings[0].flat.u, apart = lOn().length > 1 && c0 && (cN[0] * k > c0[2] || cN[2] * k < c0[0] || cN[1] * k > c0[3] || cN[3] * k < c0[1]);
       if (apart) { lSt(`${f.name} lies somewhere else than the first drawing, so it is not the same floor or not the same origin. For another floor, press New / clear at the top.`, true); continue; }
       lSt(`${f.name} read in ${((performance.now() - t0) / 1000).toFixed(1)} s. Check the area (orange box) and the layer roles, then Build 3D.`);
@@ -221,7 +221,11 @@ $('#lFile2').addEventListener('change', async (e) => { await addDrawings(Array.f
   ['dragleave', 'drop'].forEach((t) => w.addEventListener(t, () => w.classList.remove('over')));
   w.addEventListener('drop', (e) => { e.preventDefault(); addDrawings(Array.from(e.dataTransfer.files || [])); });
 })();
-$('#lSample').addEventListener('click', () => { closeLay(); loadFloor(); });
+$('#lSample').addEventListener('click', async () => {   // a made-up floor: the two drawings are read like any other file, then built
+  const b = $('#lSample'), names = ['office-floor-hvac.dxf', 'office-floor-electrical.dxf']; b.disabled = true;
+  try { const F = []; for (const n of names) { lSt('Loading the sample drawing ' + n + '…'); const r = await fetch('examples/' + n); if (!r.ok) throw new Error('the sample drawings could not be loaded (' + r.status + '). Open the GitHub Pages version.'); F.push(new File([await r.blob()], n)); } await addDrawings(F); if (LY.drawings.length >= 2) { if (!$('#lProj').value) $('#lProj').value = 'Sample office floor'; build3D(); } } catch (e) { lSt(String((e && e.message) || e), true); }
+  b.disabled = false;
+});
 $('#lFilter').addEventListener('input', renderLayers);
 $('#lAuto').addEventListener('click', () => { if (!LY.flat) return; LY.crop = L2G.refineCrop(LY.flat, L2G.autoCrop(LY.flat), LY.roles); LY.stats = L2G.layerStats(LY.flat, LY.crop); fitPlan(); drawPlan(); showCrop(); renderLayers(); });
 $('#lBox').addEventListener('click', () => { LY.drawBox = !LY.drawBox; $('#lBox').classList.toggle('on', LY.drawBox); showTab('plan'); lSt(LY.drawBox ? 'Drag a box around the floor on the plan (Shift+drag also works at any time).' : ''); });

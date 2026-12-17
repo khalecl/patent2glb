@@ -85,7 +85,7 @@
    "id": "gantry_a",
    "type": "box",
    "label": "Line gantry",
-   "ref": "",
+   "ref": "1",
    "size": [
     0.35,
     8.4,
@@ -419,13 +419,18 @@
       -1.75
      ],
      [
+      6.35,
+      4.95,
+      -1.75
+     ],
+     [
       7.2,
-      4.75,
-      -1.505
+      4.32,
+      -1.75
      ],
      [
       9.1,
-      4.3,
+      4.2,
       -1.26
      ],
      [
@@ -706,13 +711,18 @@
       0
      ],
      [
+      6.35,
+      4.95,
+      0
+     ],
+     [
       7.2,
-      4.75,
-      0.0
+      4.32,
+      0
      ],
      [
       9.1,
-      4.3,
+      4.2,
       0
      ],
      [
@@ -993,13 +1003,18 @@
       1.75
      ],
      [
+      6.35,
+      4.95,
+      1.75
+     ],
+     [
       7.2,
-      4.75,
-      1.505
+      4.32,
+      1.75
      ],
      [
       9.1,
-      4.3,
+      4.2,
       1.26
      ],
      [
@@ -1024,7 +1039,7 @@
    "id": "disconnector",
    "type": "disconnector",
    "label": "Disconnector with earth switch, 132 kV",
-   "ref": "",
+   "ref": "2",
    "size": [],
    "pos": [
     0,
@@ -1045,7 +1060,7 @@
    "id": "sf6_breaker",
    "type": "sf6_breaker",
    "label": "SF6 circuit breaker, live tank, 132 kV",
-   "ref": "",
+   "ref": "3",
    "size": [],
    "pos": [
     4.6,
@@ -1055,6 +1070,28 @@
    "connections": [],
    "params": {
     "kv": 132
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "arrester",
+   "type": "surge_arrester",
+   "label": "Surge arresters: protect the transformer",
+   "ref": "4",
+   "size": [],
+   "pos": [
+    7.2,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "kv": 132,
+    "poles": 3
    },
    "explode": [
     0,
@@ -1092,7 +1129,7 @@
    "id": "main_tx",
    "type": "transformer",
    "label": "Main transformer 132 / 13.8 kV, 25 MVA",
-   "ref": "",
+   "ref": "5",
    "size": [
     4.2,
     2.8,
@@ -1382,7 +1419,7 @@
    "id": "mv_board",
    "type": "switchgear",
    "label": "13.8 kV switchgear",
-   "ref": "",
+   "ref": "6",
    "size": [
     3.0,
     2.3,
@@ -1510,7 +1547,7 @@
    "id": "aux_tx",
    "type": "transformer",
    "label": "Auxiliary transformer 13.8 / 0.4 kV, 1600 kVA",
-   "ref": "",
+   "ref": "7",
    "size": [
     2.2,
     1.8,
@@ -1599,7 +1636,7 @@
    "id": "lv_board",
    "type": "switchgear",
    "label": "400 V main board",
-   "ref": "",
+   "ref": "8",
    "size": [
     2.4,
     2.2,
@@ -1707,7 +1744,7 @@
    "id": "vsd",
    "type": "vsd",
    "label": "Variable-speed drive",
-   "ref": "",
+   "ref": "9",
    "size": [
     0.33
    ],
@@ -1815,7 +1852,7 @@
    "id": "motor",
    "type": "motor",
    "label": "Induction motor 110 kW, 4 poles",
-   "ref": "",
+   "ref": "10",
    "size": [],
    "pos": [
     33.45,
@@ -1895,7 +1932,7 @@
    "id": "pump",
    "type": "pump",
    "label": "Pump driven by the motor",
-   "ref": "",
+   "ref": "11",
    "size": [],
    "pos": [
     34.71,
@@ -2104,13 +2141,18 @@
       -1.75
      ],
      [
+      6.35,
+      4.95,
+      -1.75
+     ],
+     [
       7.2,
-      4.75,
-      -1.505
+      4.32,
+      -1.75
      ],
      [
       9.1,
-      4.3,
+      4.2,
       -1.26
      ],
      [
@@ -2203,13 +2245,18 @@
       0
      ],
      [
+      6.35,
+      4.95,
+      0
+     ],
+     [
       7.2,
-      4.75,
-      0.0
+      4.32,
+      0
      ],
      [
       9.1,
-      4.3,
+      4.2,
       0
      ],
      [
@@ -2302,13 +2349,18 @@
       1.75
      ],
      [
+      6.35,
+      4.95,
+      1.75
+     ],
+     [
       7.2,
-      4.75,
-      1.505
+      4.32,
+      1.75
      ],
      [
       9.1,
-      4.3,
+      4.2,
       1.26
      ],
      [
@@ -2616,11 +2668,12 @@
   {
    "id": "tx",
    "name": "Main transformer 132 / 13.8 kV",
-   "note": "The main transformer steps the voltage down about 9.6 times, so the current goes up by the same factor: from 109 A to 1046 A at 25 MVA.",
+   "note": "The main transformer steps the voltage down about 9.6 times, so the current goes up by the same factor: from 109 A to 1046 A at 25 MVA. Surge arresters stand right in front of it: at normal voltage they insulate, but a lightning surge passes through their zinc-oxide blocks to earth instead of breaking the transformer winding.",
    "parts": [
     "to_tx_L1",
     "to_tx_L2",
     "to_tx_L3",
+    "arrester",
     "tx_base",
     "main_tx",
     "mv_cable_1"

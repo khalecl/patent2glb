@@ -35,7 +35,8 @@ The course page and the AR pages are **only on GitHub Pages**. The artifact hold
 | `lp` | Ladle preheater with recuperator (2 topics) | `tools/gen_ladle.py` | `examples/ladle-preheater.json` | yes |
 | `ca` | Compressed air with leaks (3 topics) | `tools/gen_air.py` | `examples/compressed-air.json` | yes |
 | `site` | Plant Q site overview with meters (3 topics) | `tools/gen_site.py` | `examples/plant-q-site.json` | yes |
-| `floor` | Office floor, HVAC and lighting | `tools/layout_glb.js` | `examples/office-floor.glb` | – |
+| `floor` | Office floor, HVAC, power and lighting (made-up) | `tools/gen_office_dxf.py` → Layout → GLB, walls not cut, ceiling on | `examples/office-floor.glb` | – |
+| `chain` | Power chain, 132 kV line to motor | – | `examples/power-chain.json` | – |
 
 `whr`, `lp`, `ca` and `site` use the shared helpers in `tools/gen_common.py`.
 
