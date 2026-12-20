@@ -1,50 +1,80 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Electric arc furnace (EAF) — detailed: DRI-fed heat — Off-gas line (4th hole to chimney) — AR</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14181d"><title>Electric arc furnace (EAF) — detailed: DRI-fed heat — Off-gas line (4th hole to chimney) — AR</title>
 <script>self.ModelViewerElement=self.ModelViewerElement||{};self.ModelViewerElement.meshoptDecoderLocation="https://cdn.jsdelivr.net/npm/meshoptimizer@0.22.0/meshopt_decoder.js";</script>
 <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.1.0/dist/model-viewer.min.js"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#14181d;color:#e9edf1}
-header{padding:14px 16px 6px}h1{font-size:19px;margin:0 0 4px}.sub{color:#a9b4bf;font-size:14px;margin:0}
-model-viewer{width:100%;height:62vh;min-height:320px;background:#1d232a;--poster-color:#1d232a}
-.bar{display:flex;gap:8px;flex-wrap:wrap;padding:10px 16px}button,.btn{font:inherit;border:1px solid #3a4652;background:#222a33;color:#e9edf1;border-radius:10px;padding:9px 14px;text-decoration:none}
-button.on{background:#ff6a2a;border-color:#ff6a2a;color:#111}#arBtn{position:absolute;z-index:2;left:50%;bottom:16px;transform:translateX(-50%);background:#ff6a2a;color:#111;border:0;font-weight:600;padding:12px 20px;border-radius:24px;box-shadow:0 2px 10px #0008}
-main{padding:0 16px 24px}p{margin:8px 0}.small{font-size:13px;color:#a9b4bf}ul.key{list-style:none;padding:0;margin:8px 0}ul.key li{display:flex;gap:8px;align-items:flex-start;margin:4px 0;font-size:14px}
-ul.key i{flex:0 0 14px;height:14px;border-radius:50%;margin-top:3px}#msg{color:#ffb38a}details{margin-top:10px}
-.wrap{position:relative}#side{position:absolute;top:8px;right:8px;bottom:84px;width:min(46%,300px);overflow:auto;background:#14181dd9;border:1px solid #3a4652;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.35}#side ol{list-style:none;margin:0;padding:0}#side li{margin:3px 0}#side b{display:inline-block;min-width:22px;color:#ffb000}.lab{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.lab span{color:#a9b4bf;font-size:14px}button.sm{padding:6px 10px;font-size:14px}#arSize{position:absolute;left:8px;right:8px;bottom:8px;z-index:3;background:#14181df2;border:1px solid #3a4652;border-radius:12px;padding:10px 12px;text-align:center}#arSize p{margin:4px 0 8px}#arSize div{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}#arSize button{margin:4px}#arGo{background:#ff6a2a;color:#111;border:0;font-weight:600}#arX{background:none;border:0;color:#a9b4bf}
-#load{position:absolute;left:0;right:0;top:45%;text-align:center;color:#a9b4bf;font-size:15px;pointer-events:none}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;background:#14181d;color:#e9edf1;font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top))}
+header a{color:#a9b4bf;text-decoration:none;font-size:22px;line-height:1;padding:4px 6px}h1{font-size:17px;margin:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wrap{position:relative}model-viewer{display:block;width:100%;height:calc(100svh - 150px);min-height:300px;background:radial-gradient(#2a323b,#1a1f25);--poster-color:transparent}
+#arBtn{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:#ff6a2a;color:#111;border:0;font:600 16px system-ui,sans-serif;padding:13px 22px;border-radius:28px;box-shadow:0 3px 12px #000a;white-space:nowrap}
+#load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#a9b4bf;font-size:15px;pointer-events:none;text-align:center;padding:20px}
+#hint{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#000a;color:#e9edf1;font-size:13px;padding:6px 12px;border-radius:16px;pointer-events:none;transition:opacity .6s;white-space:nowrap}
+.bar{display:flex;gap:8px;padding:10px 12px;overflow-x:auto;scrollbar-width:none}.bar::-webkit-scrollbar{display:none}
+.seg{display:flex;background:#222a33;border:1px solid #3a4652;border-radius:12px;overflow:hidden;flex:0 0 auto}
+button{font:inherit;color:#e9edf1;background:#222a33;border:1px solid #3a4652;border-radius:12px;min-height:44px;padding:0 14px;flex:0 0 auto}
+.seg button{border:0;border-radius:0;background:none}.seg button+button{border-left:1px solid #3a4652}button.on,.seg button.on{background:#ff6a2a;color:#111;border-color:#ff6a2a}
+main{padding:4px 14px calc(24px + env(safe-area-inset-bottom))}#msg{color:#ffb38a;margin:6px 0}#msg:empty{display:none}
+details{border-top:1px solid #2a323b;padding:10px 0}summary{cursor:pointer;font-weight:600;min-height:32px;list-style:none}summary::after{content:" ▾";color:#a9b4bf}details[open] summary::after{content:" ▴"}
+ol.parts{list-style:none;margin:8px 0 0;padding:0;columns:2 220px;column-gap:16px}ol.parts li{break-inside:avoid;padding:4px 0;font-size:14px;display:flex;gap:8px}ol.parts b{flex:0 0 auto;min-width:26px;height:22px;padding:0 5px;border-radius:11px;background:#ffb000;color:#14181d;font-size:12px;text-align:center;line-height:22px}
+ul.key{list-style:none;padding:0;margin:8px 0}ul.key li{display:flex;gap:8px;margin:5px 0;font-size:14px}ul.key i{flex:0 0 14px;height:14px;border-radius:50%;margin-top:3px}
+.small{font-size:13px;color:#a9b4bf}a{color:#9ccfff}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:9;background:#1d232a;border-top:1px solid #3a4652;border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px #0008}
+#sheet p{margin:0 0 10px;font-weight:600}#sheet .row{display:flex;gap:8px;flex-wrap:wrap}#sheet .row button{flex:1 1 30%}#sheet .go{background:#ff6a2a;color:#111;border:0;font-weight:600;width:100%;margin-top:10px}
+@media (orientation:landscape) and (max-height:500px){model-viewer{height:calc(100svh - 70px)}header{display:none}}
 </style></head><body>
-<header><h1>Electric arc furnace (EAF) — detailed: DRI-fed heat — Off-gas line (4th hole to chimney)</h1><p class="sub">Turn it with one finger, zoom with two (zoom in to look inside). <b>X-ray</b> makes the outer shells see-through.<span id="arHint" hidden> Tap <b>View in your space</b> to put it on a table.</span></p></header>
-<div class="wrap"><model-viewer id="mv" src="model.glb?v=6fbd0b01367e6b54" ios-src="explode.usdz" ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" camera-controls touch-action="pan-y"
-  autoplay animation-name="Exploded view" shadow-intensity="1" exposure="1.05" min-camera-orbit="auto auto 0.02m" max-camera-orbit="auto auto 4m" interaction-prompt="auto" alt="Electric arc furnace (EAF) — detailed: DRI-fed heat — Off-gas line (4th hole to chimney)">
-  <div slot="ar-button" style="display:none"></div>
-</model-viewer><button id="arBtn" type="button" hidden>View in your space (AR)</button><div id="arSize" hidden><p>How big on the table?</p><div><button type="button" data-f="0.5">30 cm</button><button type="button" data-f="1">60 cm</button><button type="button" data-f="110.132">Real size (66.1 m)</button></div><p id="arWait" class="small"></p><button type="button" id="arGo" hidden>Start AR</button><button type="button" id="arX" class="small">Cancel</button></div><div id="load">Loading the model (3 MB)…</div><div id="side" hidden><ol><li><b>17</b> Water-cooled off-gas elbow (4th hole)</li><li><b>18</b> Air gap + sliding sleeve: outside air is pulled in here</li><li><b>47</b> Post-combustion chamber: CO burns to CO2 (max 1000 °C, CO about 0)</li><li><b>48</b> Water-cooled duct (first section)</li><li><b>49</b> Off-gas duct (100–300 m in a real shop; shortened): gas cools to below 350 °C</li><li><b>50</b> Mixing point: primary gas meets the canopy-hood gas</li><li><b>51</b> Bag filter (baghouse): dust is caught on fabric bags</li><li><b>52</b> Induced-draft fans (they pull the whole system)</li><li><b>53</b> Chimney (max about 120 °C)</li><li><b>54</b> Canopy hood: catches charging and tapping fume (max 110 °C)</li></ol></div></div>
-<div class="bar"><button id="bExp" class="on" type="button">Exploded view</button><button id="bRun" type="button">Running</button><button id="bPause" type="button">Pause</button><button id="bXray" type="button">X-ray</button></div>
-<div class="bar lab"><span>Labels:</span><button class="sm" id="lOn" type="button">On the parts</button><button class="sm" id="lSide" type="button">List at the side</button><button class="sm on" id="lOff" type="button">Off</button></div>
-<main>
-<p id="msg" role="status"></p><p class="small" id="saved"></p>
-<p>Numbers from Karbowniczek Fig. 7.2 (a 160 t furnace); here the gas flows only while the power is on (4–28.5 s). At the 4th hole the gas is up to 1700 °C with up to 30% CO (500–1000 Nm³/min). Air pulled in at the gap burns the CO in the post-combustion chamber (max 1000 °C, CO about 0, 2000–2500 Nm³/min). The long duct cools the gas below 350 °C; canopy-hood gas (max 110 °C) joins it; the bag filter takes out the dust; the fans send about 20,000 Nm³/min (max 120 °C) up the chimney. About 22% of the furnace energy (about 132 kWh/t) leaves this way.</p>
-<ul class="key"><li><i style="background:#ff7a1a"></i>Off-gas: up to 1700 °C and 30% CO at the 4th hole, cooled to about 120 °C at the chimney (orange → grey)</li><li><i style="background:#9ed8ff"></i>Outside air pulled in at the gap: it burns the CO</li><li><i style="background:#c9c0b2"></i>Canopy-hood fume from deslagging and tapping</li></ul>
-<p class="small">The label switch works on this screen and in Android AR. iPhone: AR opens in Apple's viewer with the labels on the parts and shows the exploded view (14.1 MB to download); Running plays here on screen. Android: AR needs Chrome and Google Play Services for AR (ARCore); file 3 MB. Choose 30 cm, 60 cm or real size when you start AR; you can still pinch to resize.</p>
-<details><summary class="small">Sources</summary><p class="small">Generic 3-electrode AC furnace with eccentric bottom tapping (EBT). Layout and movements follow M. Karbowniczek, Electric Arc Furnace Steelmaking (CRC, 2021), ch. 3 and 9, and The Making, Shaping and Treating of Steel, 11th ed., Steelmaking and Refining Volume (AISE, 1998), ch. 10. Added details follow Karbowniczek Figs 3.3–3.5 and 3.34–3.38 (roof), 3.17–3.19 (wall panels), 5.5–5.6 (door lances), 7.2 and 7.5–7.6 (off-gas line), 10.1 (heat balance) and Fruehan Figs 10.50 and 10.64, with the 5th hole and DRI feed from Fruehan §10.1.1.12 and Kieush et al., Metals 2024. Energy numbers: course manual, Day 1 Section 2.5. Not a specific maker&#x27;s furnace.</p></details>
-<p class="small">Short link: <a href="https://khalecl.github.io/patent2glb/ar/eafd" style="color:#9ccfff">khalecl.github.io/patent2glb/ar/eafd</a></p>
+<header><a href="../../" aria-label="All models">‹</a><h1>Electric arc furnace (EAF) — detailed: DRI-fed heat — Off-gas line (4th hole to chimney)</h1></header>
+<div class="wrap"><model-viewer id="mv" src="model.glb?v=d5e57fee9f818828" ios-src="model.usdz?v=d5e57fee9f818828" ar ar-modes="scene-viewer webxr quick-look" ar-placement="floor" ar-scale="auto"
+  camera-controls touch-action="none" animation-name="Still" shadow-intensity="0.8" exposure="1.05" interpolation-decay="120"
+  min-camera-orbit="auto auto 0.05m" max-camera-orbit="auto auto 4m" interaction-prompt="none" alt="Electric arc furnace (EAF) — detailed: DRI-fed heat — Off-gas line (4th hole to chimney)">
+  <div slot="ar-button" style="display:none"></div><div slot="progress-bar"></div>
+</model-viewer><div id="load">Loading the model (2 MB)…</div><div id="hint">One finger: turn · Two fingers: zoom</div><button id="arBtn" type="button" hidden>View in your room</button></div>
+<div class="bar"><div class="seg"><button id="aStill" class="on" type="button">Still</button><button id="aExp" type="button">Exploded</button><button id="aRun" type="button">Running</button></div>
+<button id="bNum" type="button">Numbers</button><button id="bXray" type="button" hidden>X-ray</button></div>
+<main><p id="msg" role="status"></p>
+<details><summary>Parts (10)</summary><ol class="parts"><li><b>17</b>Water-cooled off-gas elbow (4th hole)</li><li><b>18</b>Air gap + sliding sleeve: outside air is pulled in here</li><li><b>47</b>Post-combustion chamber: CO burns to CO2 (max 1000 °C, CO about 0)</li><li><b>48</b>Water-cooled duct (first section)</li><li><b>49</b>Off-gas duct (100–300 m in a real shop; shortened): gas cools to below 350 °C</li><li><b>50</b>Mixing point: primary gas meets the canopy-hood gas</li><li><b>51</b>Bag filter (baghouse): dust is caught on fabric bags</li><li><b>52</b>Induced-draft fans (they pull the whole system)</li><li><b>53</b>Chimney (max about 120 °C)</li><li><b>54</b>Canopy hood: catches charging and tapping fume (max 110 °C)</li></ol></details>
+<details><summary>About this model</summary><p>Numbers from Karbowniczek Fig. 7.2 (a 160 t furnace); here the gas flows only while the power is on (4–28.5 s). At the 4th hole the gas is up to 1700 °C with up to 30% CO (500–1000 Nm³/min). Air pulled in at the gap burns the CO in the post-combustion chamber (max 1000 °C, CO about 0, 2000–2500 Nm³/min). The long duct cools the gas below 350 °C; canopy-hood gas (max 110 °C) joins it; the bag filter takes out the dust; the fans send about 20,000 Nm³/min (max 120 °C) up the chimney. About 22% of the furnace energy (about 132 kWh/t) leaves this way.</p><ul class="key"><li><i style="background:#ff7a1a"></i>Off-gas: up to 1700 °C and 30% CO at the 4th hole, cooled to about 120 °C at the chimney (orange → grey)</li><li><i style="background:#9ed8ff"></i>Outside air pulled in at the gap: it burns the CO</li><li><i style="background:#c9c0b2"></i>Canopy-hood fume from deslagging and tapping</li></ul>
+<p class="small">AR: iPhone opens Apple's viewer (13 MB). Android opens Google's viewer and needs Google Play Services for AR (ARCore); file 2 MB. In AR the model stands still and has no labels; use Numbers and the parts list here.</p>
+<p class="small" id="saved"></p><p class="small">Sources: Generic 3-electrode AC furnace with eccentric bottom tapping (EBT). Layout and movements follow M. Karbowniczek, Electric Arc Furnace Steelmaking (CRC, 2021), ch. 3 and 9, and The Making, Shaping and Treating of Steel, 11th ed., Steelmaking and Refining Volume (AISE, 1998), ch. 10. Added details follow Karbowniczek Figs 3.3–3.5 and 3.34–3.38 (roof), 3.17–3.19 (wall panels), 5.5–5.6 (door lances), 7.2 and 7.5–7.6 (off-gas line), 10.1 (heat balance) and Fruehan Figs 10.50 and 10.64, with the 5th hole and DRI feed from Fruehan §10.1.1.12 and Kieush et al., Metals 2024. Energy numbers: course manual, Day 1 Section 2.5. Not a specific maker&#x27;s furnace.</p><p class="small">Short link: <a href="https://khalecl.github.io/patent2glb/ar/eafd">khalecl.github.io/patent2glb/ar/eafd</a></p></details>
 </main>
+<div id="sheet" hidden><p>How big in your room?</p><div class="row"><button type="button" data-f="0.5">30 cm</button><button type="button" data-f="1">60 cm</button><button type="button" data-f="100">Real size<br><span class="small">60.0 m</span></button></div>
+<button type="button" class="go" id="sGo" hidden>Start AR</button><p class="small" id="sWait" style="font-weight:400;margin-top:8px"></p><button type="button" id="sX" style="width:100%;background:none;border:0;color:#a9b4bf">Cancel</button></div>
 <script>
-const mv=document.getElementById('mv'),bE=document.getElementById('bExp'),bR=document.getElementById('bRun'),bP=document.getElementById('bPause'),msg=document.getElementById('msg');
-function pick(run){mv.animationName=run?'Running':'Exploded view';bE.classList.toggle('on',!run);bR.classList.toggle('on',run);mv.play();bP.textContent='Pause';}
-bE.onclick=()=>pick(false);bR.onclick=()=>pick(true);
-bP.onclick=()=>{if(mv.paused){mv.play();bP.textContent='Pause';}else{mv.pause();bP.textContent='Play';}};
-mv.addEventListener('ar-status',(e)=>{if(e.detail.status==='failed')msg.textContent='AR could not start on this phone. You can still turn and zoom the model here.';});
-mv.addEventListener('error',()=>{document.getElementById('load').textContent='The model could not be loaded. Check the connection and reload the page.';});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('../../sw.js').catch(()=>{});
-async function savedNote(){try{const c=await caches.open('p2g-ar-v1');const hit=await c.match(new URL('model.glb?v=6fbd0b01367e6b54',location.href).href);
-  document.getElementById('saved').textContent=hit?'Saved on this phone: next time it opens straight away, even without internet.':'';}catch(e){}}
-const HASRUN=false;const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-const arBox=document.getElementById('arSize'),arWait=document.getElementById('arWait'),arGo=document.getElementById('arGo');let usdzCache={};
+const $=(i)=>document.getElementById(i),mv=$('mv'),msg=$('msg');
+const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),isAndroid=/Android/i.test(navigator.userAgent);
+const A={aStill:'Still',aExp:'Exploded view',aRun:'Running'};
+Object.keys(A).forEach(k=>$(k).onclick=()=>{Object.keys(A).forEach(j=>$(j).classList.toggle('on',j===k));mv.animationName=A[k];mv.currentTime=0;
+  if(k==='aStill')mv.pause();else mv.play(k==='aExp'?{repetitions:1}:{});});
+setTimeout(()=>{$('hint').style.opacity=0;},4000);
+mv.addEventListener('error',()=>{$('load').textContent='The model could not be loaded. Check the connection and reload the page.';});
+let nums=[],xrM=[],xrO=new Map(),xr=false,numOn=false;
+mv.addEventListener('load',()=>{$('load').remove();
+  nums=mv.model.materials.filter(m=>m.name==='numbers'||m.name==='number leader');$('bNum').hidden=!nums.length;showNums(false);
+  xrM=mv.model.materials.filter(m=>/ ~xr$/.test(m.name));xrM.forEach(m=>xrO.set(m,[m.getAlphaMode(),m.pbrMetallicRoughness.baseColorFactor.slice()]));$('bXray').hidden=!xrM.length;
+  $('arBtn').hidden=false;setTimeout(savedNote,1500);});
+function showNums(on){numOn=on;$('bNum').classList.toggle('on',on);nums.forEach(m=>{const c=m.pbrMetallicRoughness.baseColorFactor;m.setAlphaMode('MASK');m.setAlphaCutoff(0.5);m.pbrMetallicRoughness.setBaseColorFactor([c[0],c[1],c[2],on?1:0]);});}
+$('bNum').onclick=()=>showNums(!numOn);
+$('bXray').onclick=()=>{xr=!xr;$('bXray').classList.toggle('on',xr);xrM.forEach(m=>{const [mode,c]=xrO.get(m);if(xr){m.setAlphaMode('BLEND');m.pbrMetallicRoughness.setBaseColorFactor([c[0],c[1],c[2],Math.min(c[3],0.2)]);}else{m.setAlphaMode(mode);m.pbrMetallicRoughness.setBaseColorFactor(c);}});};
+const NOAR='AR does not start on this phone. On Android it needs Chrome and "Google Play Services for AR" from the Play Store. You can still turn and zoom the model here.';
+mv.addEventListener('ar-status',(e)=>{if(e.detail.status==='failed')msg.textContent=NOAR;});
+// iPhone: size choice (the page rewrites the size in the file); Android: Google's viewer, pinch to resize there
+const sheet=$('sheet'),sWait=$('sWait'),sGo=$('sGo');let cache={};
+$('arBtn').onclick=()=>{msg.textContent='';
+  if(isIOS){sheet.hidden=false;sWait.textContent='';sGo.hidden=true;return;}
+  if(isAndroid&&!mv.canActivateAR){msg.textContent=NOAR;return;}
+  if(!isAndroid&&!mv.canActivateAR){msg.textContent='AR works on a phone. Open this page on an iPhone or Android phone (scan the code on the models page).';return;}
+  mv.activateAR();};
+$('sX').onclick=()=>{sheet.hidden=true;};
+sheet.querySelectorAll('button[data-f]').forEach(bt=>bt.onclick=async()=>{const f=+bt.dataset.f,base='model.usdz?v=d5e57fee9f818828';
+  if(f===1){mv.iosSrc=base;sheet.hidden=true;mv.activateAR();return;}
+  sWait.textContent='Preparing…';sGo.hidden=true;
+  try{mv.iosSrc=await sized(base,f);sWait.textContent='';sGo.hidden=false;}catch(err){sWait.textContent='Could not resize. Use 60 cm and pinch to resize.';}});
+sGo.onclick=()=>{sheet.hidden=true;mv.activateAR();};
 function crc32(u){let c,t=crc32.t;if(!t){t=crc32.t=new Uint32Array(256);for(let n=0;n<256;n++){c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c;}}c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=t[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
 function fmt9(f){return f<10?f.toFixed(7):f<100?f.toFixed(6):f<1000?f.toFixed(5):f.toFixed(4);}
-async function sizedUSDZ(url,f){   // rewrite the ARsize scale (1.0000001) in model.usda in place, then fix the zip checksums
-  const key=url+'|'+f;if(usdzCache[key])return usdzCache[key];
+async function sized(url,f){   // rewrite the ARsize scale (1.0000001) in model.usda in place, then fix the zip checksums
+  const key=url+'|'+f;if(cache[key])return cache[key];
   const b=new Uint8Array(await (await fetch(url)).arrayBuffer()),dv=new DataView(b.buffer);
   const nl=dv.getUint16(26,true),el=dv.getUint16(28,true),sz=dv.getUint32(18,true),st=30+nl+el;
   if(new TextDecoder().decode(b.subarray(30,30+nl))!=='model.usda'||dv.getUint16(8,true)!==0)throw new Error('unexpected file');
@@ -54,28 +84,8 @@ async function sizedUSDZ(url,f){   // rewrite the ARsize scale (1.0000001) in mo
   const crc=crc32(b.subarray(st,st+sz));dv.setUint32(14,crc,true);
   let e=b.length-22;while(e>0&&dv.getUint32(e,true)!==0x06054b50)e--;let c=dv.getUint32(e+16,true);const ne=dv.getUint16(e+10,true);
   for(let k=0;k<ne;k++){const n2=dv.getUint16(c+28,true);if(new TextDecoder().decode(b.subarray(c+46,c+46+n2))==='model.usda'){dv.setUint32(c+16,crc,true);break;}c+=46+n2+dv.getUint16(c+30,true)+dv.getUint16(c+32,true);}
-  return usdzCache[key]=URL.createObjectURL(new Blob([b],{type:'model/vnd.usdz+zip'}));}
-const arB=document.getElementById('arBtn');new MutationObserver(()=>{arB.style.visibility=arBox.hidden?'':'hidden';}).observe(arBox,{attributes:true,attributeFilter:['hidden']});
-arB.onclick=()=>{arBox.hidden=false;arWait.textContent='';arGo.hidden=true;};
-document.getElementById('arX').onclick=()=>{arBox.hidden=true;};
-arBox.querySelectorAll('button[data-f]').forEach(bt=>bt.onclick=async()=>{const f=+bt.dataset.f;
-  if(!isIOS){mv.scale=f+' '+f+' '+f;arBox.hidden=true;mv.activateAR();return;}
-  const base=mv.animationName==='Running'&&HASRUN?'run.usdz':'explode.usdz';
-  if(f===1){mv.iosSrc=base;arBox.hidden=true;mv.activateAR();return;}
-  arWait.textContent='Preparing the AR file…';arGo.hidden=true;
-  try{mv.iosSrc=await sizedUSDZ(base,f);arWait.textContent='Ready.';arGo.hidden=false;}catch(err){arWait.textContent='Could not resize ('+err.message+'). Use 60 cm and pinch to resize.';}});
-arGo.onclick=()=>{arBox.hidden=true;mv.activateAR();};
-mv.addEventListener('ar-status',(e)=>{if(e.detail.status==='not-presenting')mv.scale='1 1 1';});
-let labMats=[],orig=new Map(),xrMats=[],xrOrig=new Map(),xr=false;
-mv.addEventListener('load',()=>{document.getElementById('load').remove();document.getElementById('arBtn').hidden=!mv.canActivateAR;setTimeout(savedNote,1500);if(mv.canActivateAR)document.getElementById('arHint').hidden=false;
-  labMats=mv.model.materials.filter(m=>m.name==='labels'||m.name==='label leader'||m.name==='numbers'||m.name==='number leader');
-  labMats.forEach(m=>orig.set(m,m.pbrMetallicRoughness.baseColorFactor.slice()));labels(cur);
-  xrMats=mv.model.materials.filter(m=>/ ~xr$/.test(m.name));xrMats.forEach(m=>xrOrig.set(m,[m.getAlphaMode(),m.pbrMetallicRoughness.baseColorFactor.slice()]));
-  document.getElementById('bXray').hidden=!xrMats.length;});
-document.getElementById('bXray').onclick=()=>{xr=!xr;document.getElementById('bXray').classList.toggle('on',xr);
-  xrMats.forEach(m=>{const [mode,c]=xrOrig.get(m);if(xr){m.setAlphaMode('BLEND');m.pbrMetallicRoughness.setBaseColorFactor([c[0],c[1],c[2],Math.min(c[3],0.2)]);}else{m.setAlphaMode(mode);m.pbrMetallicRoughness.setBaseColorFactor(c);}});};
-const lOn=document.getElementById('lOn'),lSide=document.getElementById('lSide'),lOff=document.getElementById('lOff'),side=document.getElementById('side');
-let cur='off';function labels(mode){cur=mode;labMats.forEach(m=>{const num=/^number/.test(m.name),show=num?mode==='side':mode==='on';const c=orig.get(m);m.setAlphaMode('MASK');m.setAlphaCutoff(0.5);m.pbrMetallicRoughness.setBaseColorFactor([c[0],c[1],c[2],show?1:0]);});
-  side.hidden=mode!=='side';[[lOn,'on'],[lSide,'side'],[lOff,'off']].forEach(([b,k])=>b.classList.toggle('on',k===mode));}
-lOn.onclick=()=>labels('on');lSide.onclick=()=>labels('side');lOff.onclick=()=>labels('off');
+  return cache[key]=URL.createObjectURL(new Blob([b],{type:'model/vnd.usdz+zip'}));}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('../../sw.js').catch(()=>{});
+async function savedNote(){try{const c=await caches.open('p2g-ar-v1');const hit=await c.match(new URL('model.glb?v=d5e57fee9f818828',location.href).href);
+  $('saved').textContent=hit?'Saved on this phone: next time it opens straight away, even offline.':'';}catch(e){}}
 </script></body></html>

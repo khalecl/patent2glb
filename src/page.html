@@ -2378,7 +2378,29 @@ async function makeARGLB(size, labels) {
   const scene = arGLBWrap(THREE, b, size);
   return new Promise((res, rej) => new THREE.GLTFExporter().parse(scene, (buf) => res(new Blob([buf], { type: 'model/gltf-binary' })), rej, { binary: true, animations: [ce, cr] }));
 }
-window.P2G_AR = { makeUSDZ, makeARGLB };
+// Phone pages (tools/make_ar.py): clean model, no name tags. Number badges on numbered parts only, saved hidden
+// (alpha 0) so Android's own AR viewer shows a clean model; the page turns them on. First clip "Still" holds the
+// assembled pose, because Android's viewer plays the first animation on its own.
+async function makePhoneGLB(size) {
+  const b = P2G.build(THREE, viewData(), { finSpacing: 2, xrayMark: true });
+  P2G.addTags(THREE, b, { mode: 'num', title: '', noBoard: true, onlyRefs: true });
+  const seen = new Set(); b.root.traverse((o) => { if (!o.isMesh) return; const m = o.material; if (!m || seen.has(m)) return; seen.add(m);
+    if (m.name === 'labels' || (/^label /.test(m.name) && m.name !== 'label leader')) { m.name = 'numbers'; m.transparent = false; m.alphaTest = 0.5; m.opacity = 0; }
+    else if (m.name === 'label leader') { m.name = 'number leader'; m.alphaTest = 0.5; m.opacity = 0; } });
+  const ce = P2G.arClip(THREE, b, 'explode'), cr = P2G.arClip(THREE, b, 'run'); ce.name = 'Exploded view'; cr.name = 'Running';
+  const scene = arGLBWrap(THREE, b, size);
+  const st = new THREE.AnimationClip('Still', 1, [new THREE.VectorKeyframeTrack(b.root.uuid + '.scale', [0, 1], [1, 1, 1, 1, 1, 1])]);
+  return new Promise((res, rej) => new THREE.GLTFExporter().parse(scene, (buf) => res(new Blob([buf], { type: 'model/gltf-binary' })), rej, { binary: true, animations: [st, ce, cr] }));
+}
+async function makePhoneUSDZ(size) {   // iPhone: still model, no labels; ARsize node lets the page set 30 cm / 60 cm / real size
+  const T = await import('three'), { USDZExporter } = await import('three/addons/exporters/USDZExporter.js');
+  const b = P2G.build(T, viewData(), { finSpacing: 2 });
+  const scene = P2G.arWrap(T, b, size);
+  const top = new T.Group(), sizer = new T.Group(); sizer.name = 'ARsize'; sizer.scale.setScalar(1.0000001); sizer.add(scene); top.add(sizer); top.updateMatrixWorld(true);
+  const buf = await new USDZExporter().parseAsync(top, { quickLookCompatible: true });
+  return new Blob([buf], { type: 'model/vnd.usdz+zip' });
+}
+window.P2G_AR = { makeUSDZ, makeARGLB, makePhoneGLB, makePhoneUSDZ };
 async function prepareGLB() {
   const key = 'glb|' + JSON.stringify(data) + '|' + arSize() + '|' + arLabels();
   if (arState.glb && arState.glbKey === key) return arState.glb;

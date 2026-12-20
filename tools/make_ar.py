@@ -1,4 +1,4 @@
-"""Make the short-link AR pages: ar/<id>/index.html + model.glb (Android, 3D view) + explode.usdz / run.usdz (iPhone),
+"""Make the short-link AR pages: ar/<id>/index.html + model.glb (Android and the 3D view) + model.usdz (iPhone, still model),
 and ar/index.html (all models with QR codes, for printing).
 Run after tools/build.py:  python3 tools/make_ar.py [id ...]     (no ids = all in MODELS)
 Uses Playwright + Chromium (swiftshader) to run the real page, so the files match what the tool itself exports.
@@ -13,7 +13,7 @@ from playwright.async_api import async_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 PUBLIC = 'https://khalecl.github.io/patent2glb/'
 MV = 'https://cdn.jsdelivr.net/npm/@google/model-viewer@4.1.0/dist/model-viewer.min.js'   # 4.2-4.4 throw on a scale change (needed for the AR size choice)
-SIZE, LABELS = 0.6, 'full'
+SIZE, LABELS = 0.6, 'phone2'
 GLTF = shutil.which('gltf-transform') or os.path.expanduser('~/.npm-global/bin/gltf-transform')   # npm i -g @gltf-transform/cli
 # id -> example JSON (the steel-course set, plus pumps and motors)
 MODELS = {'eafd': 'eaf-detailed.json', 'eaf': 'eaf-operating-cycle.json', 'dri': 'dri-plant.json', 'whr': 'eaf-heat-recovery.json',
@@ -79,6 +79,7 @@ self.addEventListener('fetch', (e) => {
 
 
 def page_html(id, meta, sizes, parts=(), ver='', real=1.0, up='../'):
+    """phone-first page: big viewer, one row of large buttons, AR button on the model, parts list and notes folded below"""
     t = html.escape(meta.get('title', id)); note = html.escape(meta.get('exNote') or meta.get('notes') or '')
     src = html.escape(meta.get('source', ''))
     keyrows = ''.join(f'<li><i style="background:{html.escape(c)}"></i>{html.escape(x)}</li>' for c, x in (meta.get('key') or []))
@@ -87,57 +88,85 @@ def page_html(id, meta, sizes, parts=(), ver='', real=1.0, up='../'):
         r = str(q.get('ref') or '').strip()
         if r and r not in seen and q.get('label'): seen.add(r); rows.append((r, q['label']))
     rows.sort(key=lambda r: (0, int(r[0])) if r[0].isdigit() else (1, r[0]))
-    side = ''.join(f'<li><b>{html.escape(r)}</b> {html.escape(lab)}</li>' for r, lab in rows)
-    ios_note = (f", and plays the animation chosen above (exploded view {round(sizes['explode']/1e6,1)} MB, running {round(sizes['run']/1e6,1)} MB to download)" if sizes.get('run')
-                else f" and shows the exploded view ({round(sizes['explode']/1e6,1)} MB to download); Running plays here on screen")
-    mb = lambda n: f'{sizes[n] / 1048576:.0f} MB' if sizes[n] >= 1048576 else '<1 MB'
+    plist = ''.join(f'<li><b>{html.escape(r)}</b>{html.escape(lab)}</li>' for r, lab in rows)
+    mb = lambda n: f'{sizes[n] / 1048576:.0f} MB' if sizes[n] >= 1048576 else 'under 1 MB'
     return f'''<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{t} — AR</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14181d"><title>{t} — AR</title>
 <script>self.ModelViewerElement=self.ModelViewerElement||{{}};self.ModelViewerElement.meshoptDecoderLocation="https://cdn.jsdelivr.net/npm/meshoptimizer@0.22.0/meshopt_decoder.js";</script>
 <script type="module" src="{MV}"></script>
 <style>
-*{{box-sizing:border-box}}body{{margin:0;font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#14181d;color:#e9edf1}}
-header{{padding:14px 16px 6px}}h1{{font-size:19px;margin:0 0 4px}}.sub{{color:#a9b4bf;font-size:14px;margin:0}}
-model-viewer{{width:100%;height:62vh;min-height:320px;background:#1d232a;--poster-color:#1d232a}}
-.bar{{display:flex;gap:8px;flex-wrap:wrap;padding:10px 16px}}button,.btn{{font:inherit;border:1px solid #3a4652;background:#222a33;color:#e9edf1;border-radius:10px;padding:9px 14px;text-decoration:none}}
-button.on{{background:#ff6a2a;border-color:#ff6a2a;color:#111}}#arBtn{{position:absolute;z-index:2;left:50%;bottom:16px;transform:translateX(-50%);background:#ff6a2a;color:#111;border:0;font-weight:600;padding:12px 20px;border-radius:24px;box-shadow:0 2px 10px #0008}}
-main{{padding:0 16px 24px}}p{{margin:8px 0}}.small{{font-size:13px;color:#a9b4bf}}ul.key{{list-style:none;padding:0;margin:8px 0}}ul.key li{{display:flex;gap:8px;align-items:flex-start;margin:4px 0;font-size:14px}}
-ul.key i{{flex:0 0 14px;height:14px;border-radius:50%;margin-top:3px}}#msg{{color:#ffb38a}}details{{margin-top:10px}}
-.wrap{{position:relative}}#side{{position:absolute;top:8px;right:8px;bottom:84px;width:min(46%,300px);overflow:auto;background:#14181dd9;border:1px solid #3a4652;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.35}}#side ol{{list-style:none;margin:0;padding:0}}#side li{{margin:3px 0}}#side b{{display:inline-block;min-width:22px;color:#ffb000}}.lab{{display:flex;gap:6px;align-items:center;flex-wrap:wrap}}.lab span{{color:#a9b4bf;font-size:14px}}button.sm{{padding:6px 10px;font-size:14px}}#arSize{{position:absolute;left:8px;right:8px;bottom:8px;z-index:3;background:#14181df2;border:1px solid #3a4652;border-radius:12px;padding:10px 12px;text-align:center}}#arSize p{{margin:4px 0 8px}}#arSize div{{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}}#arSize button{{margin:4px}}#arGo{{background:#ff6a2a;color:#111;border:0;font-weight:600}}#arX{{background:none;border:0;color:#a9b4bf}}
-#load{{position:absolute;left:0;right:0;top:45%;text-align:center;color:#a9b4bf;font-size:15px;pointer-events:none}}
+*{{box-sizing:border-box;-webkit-tap-highlight-color:transparent}}html,body{{margin:0;background:#14181d;color:#e9edf1;font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}}
+header{{display:flex;align-items:center;gap:10px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top))}}
+header a{{color:#a9b4bf;text-decoration:none;font-size:22px;line-height:1;padding:4px 6px}}h1{{font-size:17px;margin:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+.wrap{{position:relative}}model-viewer{{display:block;width:100%;height:calc(100svh - 150px);min-height:300px;background:radial-gradient(#2a323b,#1a1f25);--poster-color:transparent}}
+#arBtn{{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:#ff6a2a;color:#111;border:0;font:600 16px system-ui,sans-serif;padding:13px 22px;border-radius:28px;box-shadow:0 3px 12px #000a;white-space:nowrap}}
+#load{{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#a9b4bf;font-size:15px;pointer-events:none;text-align:center;padding:20px}}
+#hint{{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#000a;color:#e9edf1;font-size:13px;padding:6px 12px;border-radius:16px;pointer-events:none;transition:opacity .6s;white-space:nowrap}}
+.bar{{display:flex;gap:8px;padding:10px 12px;overflow-x:auto;scrollbar-width:none}}.bar::-webkit-scrollbar{{display:none}}
+.seg{{display:flex;background:#222a33;border:1px solid #3a4652;border-radius:12px;overflow:hidden;flex:0 0 auto}}
+button{{font:inherit;color:#e9edf1;background:#222a33;border:1px solid #3a4652;border-radius:12px;min-height:44px;padding:0 14px;flex:0 0 auto}}
+.seg button{{border:0;border-radius:0;background:none}}.seg button+button{{border-left:1px solid #3a4652}}button.on,.seg button.on{{background:#ff6a2a;color:#111;border-color:#ff6a2a}}
+main{{padding:4px 14px calc(24px + env(safe-area-inset-bottom))}}#msg{{color:#ffb38a;margin:6px 0}}#msg:empty{{display:none}}
+details{{border-top:1px solid #2a323b;padding:10px 0}}summary{{cursor:pointer;font-weight:600;min-height:32px;list-style:none}}summary::after{{content:" ▾";color:#a9b4bf}}details[open] summary::after{{content:" ▴"}}
+ol.parts{{list-style:none;margin:8px 0 0;padding:0;columns:2 220px;column-gap:16px}}ol.parts li{{break-inside:avoid;padding:4px 0;font-size:14px;display:flex;gap:8px}}ol.parts b{{flex:0 0 auto;min-width:26px;height:22px;padding:0 5px;border-radius:11px;background:#ffb000;color:#14181d;font-size:12px;text-align:center;line-height:22px}}
+ul.key{{list-style:none;padding:0;margin:8px 0}}ul.key li{{display:flex;gap:8px;margin:5px 0;font-size:14px}}ul.key i{{flex:0 0 14px;height:14px;border-radius:50%;margin-top:3px}}
+.small{{font-size:13px;color:#a9b4bf}}a{{color:#9ccfff}}
+#sheet{{position:fixed;left:0;right:0;bottom:0;z-index:9;background:#1d232a;border-top:1px solid #3a4652;border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px #0008}}
+#sheet p{{margin:0 0 10px;font-weight:600}}#sheet .row{{display:flex;gap:8px;flex-wrap:wrap}}#sheet .row button{{flex:1 1 30%}}#sheet .go{{background:#ff6a2a;color:#111;border:0;font-weight:600;width:100%;margin-top:10px}}
+@media (orientation:landscape) and (max-height:500px){{model-viewer{{height:calc(100svh - 70px)}}header{{display:none}}}}
 </style></head><body>
-<header><h1>{t}</h1><p class="sub">Turn it with one finger, zoom with two (zoom in to look inside). <b>X-ray</b> makes the outer shells see-through.<span id="arHint" hidden> Tap <b>View in your space</b> to put it on a table.</span></p></header>
-<div class="wrap"><model-viewer id="mv" src="model.glb?v={ver}" ios-src="explode.usdz" ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" camera-controls touch-action="pan-y"
-  autoplay animation-name="Exploded view" shadow-intensity="1" exposure="1.05" min-camera-orbit="auto auto 0.02m" max-camera-orbit="auto auto 4m" interaction-prompt="auto" alt="{t}">
-  <div slot="ar-button" style="display:none"></div>
-</model-viewer><button id="arBtn" type="button" hidden>View in your space (AR)</button><div id="arSize" hidden><p>How big on the table?</p><div><button type="button" data-f="0.5">30 cm</button><button type="button" data-f="1">60 cm</button><button type="button" data-f="{real:.6g}">Real size ({SIZE * real:.1f} m)</button></div><p id="arWait" class="small"></p><button type="button" id="arGo" hidden>Start AR</button><button type="button" id="arX" class="small">Cancel</button></div><div id="load">Loading the model ({mb('glb')})…</div><div id="side" hidden><ol>{side}</ol></div></div>
-<div class="bar"><button id="bExp" class="on" type="button">Exploded view</button><button id="bRun" type="button">Running</button><button id="bPause" type="button">Pause</button><button id="bXray" type="button">X-ray</button></div>
-<div class="bar lab"><span>Labels:</span><button class="sm" id="lOn" type="button">On the parts</button><button class="sm" id="lSide" type="button">List at the side</button><button class="sm on" id="lOff" type="button">Off</button></div>
-<main>
-<p id="msg" role="status"></p><p class="small" id="saved"></p>
-<p>{note}</p>
-<ul class="key">{keyrows}</ul>
-<p class="small">The label switch works on this screen and in Android AR. iPhone: AR opens in Apple's viewer with the labels on the parts{ios_note}. Android: AR needs Chrome and Google Play Services for AR (ARCore); file {mb('glb')}. Choose 30 cm, 60 cm or real size when you start AR; you can still pinch to resize.</p>
-<details><summary class="small">Sources</summary><p class="small">{src}</p></details>
-<p class="small">Short link: <a href="{PUBLIC}ar/{id}" style="color:#9ccfff">{PUBLIC.replace('https://', '')}ar/{id}</a></p>
+<header><a href="{up}" aria-label="All models">‹</a><h1>{t}</h1></header>
+<div class="wrap"><model-viewer id="mv" src="model.glb?v={ver}" ios-src="model.usdz?v={ver}" ar ar-modes="scene-viewer webxr quick-look" ar-placement="floor" ar-scale="auto"
+  camera-controls touch-action="none" animation-name="Still" shadow-intensity="0.8" exposure="1.05" interpolation-decay="120"
+  min-camera-orbit="auto auto 0.05m" max-camera-orbit="auto auto 4m" interaction-prompt="none" alt="{t}">
+  <div slot="ar-button" style="display:none"></div><div slot="progress-bar"></div>
+</model-viewer><div id="load">Loading the model ({mb('glb')})…</div><div id="hint">One finger: turn · Two fingers: zoom</div><button id="arBtn" type="button" hidden>View in your room</button></div>
+<div class="bar"><div class="seg"><button id="aStill" class="on" type="button">Still</button><button id="aExp" type="button">Exploded</button><button id="aRun" type="button">Running</button></div>
+<button id="bNum" type="button">Numbers</button><button id="bXray" type="button" hidden>X-ray</button></div>
+<main><p id="msg" role="status"></p>
+{f'<details><summary>Parts ({len(rows)})</summary><ol class="parts">{plist}</ol></details>' if rows else ''}
+<details><summary>About this model</summary><p>{note}</p><ul class="key">{keyrows}</ul>
+<p class="small">AR: iPhone opens Apple's viewer ({mb('usdz')}). Android opens Google's viewer and needs Google Play Services for AR (ARCore); file {mb('glb')}. In AR the model stands still and has no labels; use Numbers and the parts list here.</p>
+<p class="small" id="saved"></p><p class="small">Sources: {src}</p><p class="small">Short link: <a href="{PUBLIC}ar/{id}">{PUBLIC.replace('https://', '')}ar/{id}</a></p></details>
 </main>
+<div id="sheet" hidden><p>How big in your room?</p><div class="row"><button type="button" data-f="0.5">30 cm</button><button type="button" data-f="1">60 cm</button><button type="button" data-f="{real:.6g}">Real size<br><span class="small">{SIZE * real:.1f} m</span></button></div>
+<button type="button" class="go" id="sGo" hidden>Start AR</button><p class="small" id="sWait" style="font-weight:400;margin-top:8px"></p><button type="button" id="sX" style="width:100%;background:none;border:0;color:#a9b4bf">Cancel</button></div>
 <script>
-const mv=document.getElementById('mv'),bE=document.getElementById('bExp'),bR=document.getElementById('bRun'),bP=document.getElementById('bPause'),msg=document.getElementById('msg');
-function pick(run){{mv.animationName=run?'Running':'Exploded view';bE.classList.toggle('on',!run);bR.classList.toggle('on',run);mv.play();bP.textContent='Pause';}}
-bE.onclick=()=>pick(false);bR.onclick=()=>pick(true);
-bP.onclick=()=>{{if(mv.paused){{mv.play();bP.textContent='Pause';}}else{{mv.pause();bP.textContent='Play';}}}};
-mv.addEventListener('ar-status',(e)=>{{if(e.detail.status==='failed')msg.textContent='AR could not start on this phone. You can still turn and zoom the model here.';}});
-mv.addEventListener('error',()=>{{document.getElementById('load').textContent='The model could not be loaded. Check the connection and reload the page.';}});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('{up}sw.js').catch(()=>{{}});
-async function savedNote(){{try{{const c=await caches.open('p2g-ar-v1');const hit=await c.match(new URL('model.glb?v={ver}',location.href).href);
-  document.getElementById('saved').textContent=hit?'Saved on this phone: next time it opens straight away, even without internet.':'';}}catch(e){{}}}}
-const HASRUN={'true' if sizes.get('run') else 'false'};const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-const arBox=document.getElementById('arSize'),arWait=document.getElementById('arWait'),arGo=document.getElementById('arGo');let usdzCache={{}};
+const $=(i)=>document.getElementById(i),mv=$('mv'),msg=$('msg');
+const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),isAndroid=/Android/i.test(navigator.userAgent);
+const A={{aStill:'Still',aExp:'Exploded view',aRun:'Running'}};
+Object.keys(A).forEach(k=>$(k).onclick=()=>{{Object.keys(A).forEach(j=>$(j).classList.toggle('on',j===k));mv.animationName=A[k];mv.currentTime=0;
+  if(k==='aStill')mv.pause();else mv.play(k==='aExp'?{{repetitions:1}}:{{}});}});
+setTimeout(()=>{{$('hint').style.opacity=0;}},4000);
+mv.addEventListener('error',()=>{{$('load').textContent='The model could not be loaded. Check the connection and reload the page.';}});
+let nums=[],xrM=[],xrO=new Map(),xr=false,numOn=false;
+mv.addEventListener('load',()=>{{$('load').remove();
+  nums=mv.model.materials.filter(m=>m.name==='numbers'||m.name==='number leader');$('bNum').hidden=!nums.length;showNums(false);
+  xrM=mv.model.materials.filter(m=>/ ~xr$/.test(m.name));xrM.forEach(m=>xrO.set(m,[m.getAlphaMode(),m.pbrMetallicRoughness.baseColorFactor.slice()]));$('bXray').hidden=!xrM.length;
+  $('arBtn').hidden=false;setTimeout(savedNote,1500);}});
+function showNums(on){{numOn=on;$('bNum').classList.toggle('on',on);nums.forEach(m=>{{const c=m.pbrMetallicRoughness.baseColorFactor;m.setAlphaMode('MASK');m.setAlphaCutoff(0.5);m.pbrMetallicRoughness.setBaseColorFactor([c[0],c[1],c[2],on?1:0]);}});}}
+$('bNum').onclick=()=>showNums(!numOn);
+$('bXray').onclick=()=>{{xr=!xr;$('bXray').classList.toggle('on',xr);xrM.forEach(m=>{{const [mode,c]=xrO.get(m);if(xr){{m.setAlphaMode('BLEND');m.pbrMetallicRoughness.setBaseColorFactor([c[0],c[1],c[2],Math.min(c[3],0.2)]);}}else{{m.setAlphaMode(mode);m.pbrMetallicRoughness.setBaseColorFactor(c);}}}});}};
+const NOAR='AR does not start on this phone. On Android it needs Chrome and "Google Play Services for AR" from the Play Store. You can still turn and zoom the model here.';
+mv.addEventListener('ar-status',(e)=>{{if(e.detail.status==='failed')msg.textContent=NOAR;}});
+// iPhone: size choice (the page rewrites the size in the file); Android: Google's viewer, pinch to resize there
+const sheet=$('sheet'),sWait=$('sWait'),sGo=$('sGo');let cache={{}};
+$('arBtn').onclick=()=>{{msg.textContent='';
+  if(isIOS){{sheet.hidden=false;sWait.textContent='';sGo.hidden=true;return;}}
+  if(isAndroid&&!mv.canActivateAR){{msg.textContent=NOAR;return;}}
+  if(!isAndroid&&!mv.canActivateAR){{msg.textContent='AR works on a phone. Open this page on an iPhone or Android phone (scan the code on the models page).';return;}}
+  mv.activateAR();}};
+$('sX').onclick=()=>{{sheet.hidden=true;}};
+sheet.querySelectorAll('button[data-f]').forEach(bt=>bt.onclick=async()=>{{const f=+bt.dataset.f,base='model.usdz?v={ver}';
+  if(f===1){{mv.iosSrc=base;sheet.hidden=true;mv.activateAR();return;}}
+  sWait.textContent='Preparing…';sGo.hidden=true;
+  try{{mv.iosSrc=await sized(base,f);sWait.textContent='';sGo.hidden=false;}}catch(err){{sWait.textContent='Could not resize. Use 60 cm and pinch to resize.';}}}});
+sGo.onclick=()=>{{sheet.hidden=true;mv.activateAR();}};
 function crc32(u){{let c,t=crc32.t;if(!t){{t=crc32.t=new Uint32Array(256);for(let n=0;n<256;n++){{c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c;}}}}c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=t[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}}
 function fmt9(f){{return f<10?f.toFixed(7):f<100?f.toFixed(6):f<1000?f.toFixed(5):f.toFixed(4);}}
-async function sizedUSDZ(url,f){{   // rewrite the ARsize scale (1.0000001) in model.usda in place, then fix the zip checksums
-  const key=url+'|'+f;if(usdzCache[key])return usdzCache[key];
+async function sized(url,f){{   // rewrite the ARsize scale (1.0000001) in model.usda in place, then fix the zip checksums
+  const key=url+'|'+f;if(cache[key])return cache[key];
   const b=new Uint8Array(await (await fetch(url)).arrayBuffer()),dv=new DataView(b.buffer);
   const nl=dv.getUint16(26,true),el=dv.getUint16(28,true),sz=dv.getUint32(18,true),st=30+nl+el;
   if(new TextDecoder().decode(b.subarray(30,30+nl))!=='model.usda'||dv.getUint16(8,true)!==0)throw new Error('unexpected file');
@@ -147,30 +176,10 @@ async function sizedUSDZ(url,f){{   // rewrite the ARsize scale (1.0000001) in m
   const crc=crc32(b.subarray(st,st+sz));dv.setUint32(14,crc,true);
   let e=b.length-22;while(e>0&&dv.getUint32(e,true)!==0x06054b50)e--;let c=dv.getUint32(e+16,true);const ne=dv.getUint16(e+10,true);
   for(let k=0;k<ne;k++){{const n2=dv.getUint16(c+28,true);if(new TextDecoder().decode(b.subarray(c+46,c+46+n2))==='model.usda'){{dv.setUint32(c+16,crc,true);break;}}c+=46+n2+dv.getUint16(c+30,true)+dv.getUint16(c+32,true);}}
-  return usdzCache[key]=URL.createObjectURL(new Blob([b],{{type:'model/vnd.usdz+zip'}}));}}
-const arB=document.getElementById('arBtn');new MutationObserver(()=>{{arB.style.visibility=arBox.hidden?'':'hidden';}}).observe(arBox,{{attributes:true,attributeFilter:['hidden']}});
-arB.onclick=()=>{{arBox.hidden=false;arWait.textContent='';arGo.hidden=true;}};
-document.getElementById('arX').onclick=()=>{{arBox.hidden=true;}};
-arBox.querySelectorAll('button[data-f]').forEach(bt=>bt.onclick=async()=>{{const f=+bt.dataset.f;
-  if(!isIOS){{mv.scale=f+' '+f+' '+f;arBox.hidden=true;mv.activateAR();return;}}
-  const base=mv.animationName==='Running'&&HASRUN?'run.usdz':'explode.usdz';
-  if(f===1){{mv.iosSrc=base;arBox.hidden=true;mv.activateAR();return;}}
-  arWait.textContent='Preparing the AR file…';arGo.hidden=true;
-  try{{mv.iosSrc=await sizedUSDZ(base,f);arWait.textContent='Ready.';arGo.hidden=false;}}catch(err){{arWait.textContent='Could not resize ('+err.message+'). Use 60 cm and pinch to resize.';}}}});
-arGo.onclick=()=>{{arBox.hidden=true;mv.activateAR();}};
-mv.addEventListener('ar-status',(e)=>{{if(e.detail.status==='not-presenting')mv.scale='1 1 1';}});
-let labMats=[],orig=new Map(),xrMats=[],xrOrig=new Map(),xr=false;
-mv.addEventListener('load',()=>{{document.getElementById('load').remove();document.getElementById('arBtn').hidden=!mv.canActivateAR;setTimeout(savedNote,1500);if(mv.canActivateAR)document.getElementById('arHint').hidden=false;
-  labMats=mv.model.materials.filter(m=>m.name==='labels'||m.name==='label leader'||m.name==='numbers'||m.name==='number leader');
-  labMats.forEach(m=>orig.set(m,m.pbrMetallicRoughness.baseColorFactor.slice()));labels(cur);
-  xrMats=mv.model.materials.filter(m=>/ ~xr$/.test(m.name));xrMats.forEach(m=>xrOrig.set(m,[m.getAlphaMode(),m.pbrMetallicRoughness.baseColorFactor.slice()]));
-  document.getElementById('bXray').hidden=!xrMats.length;}});
-document.getElementById('bXray').onclick=()=>{{xr=!xr;document.getElementById('bXray').classList.toggle('on',xr);
-  xrMats.forEach(m=>{{const [mode,c]=xrOrig.get(m);if(xr){{m.setAlphaMode('BLEND');m.pbrMetallicRoughness.setBaseColorFactor([c[0],c[1],c[2],Math.min(c[3],0.2)]);}}else{{m.setAlphaMode(mode);m.pbrMetallicRoughness.setBaseColorFactor(c);}}}});}};
-const lOn=document.getElementById('lOn'),lSide=document.getElementById('lSide'),lOff=document.getElementById('lOff'),side=document.getElementById('side');
-let cur='off';function labels(mode){{cur=mode;labMats.forEach(m=>{{const num=/^number/.test(m.name),show=num?mode==='side':mode==='on';const c=orig.get(m);m.setAlphaMode('MASK');m.setAlphaCutoff(0.5);m.pbrMetallicRoughness.setBaseColorFactor([c[0],c[1],c[2],show?1:0]);}});
-  side.hidden=mode!=='side';[[lOn,'on'],[lSide,'side'],[lOff,'off']].forEach(([b,k])=>b.classList.toggle('on',k===mode));}}
-lOn.onclick=()=>labels('on');lSide.onclick=()=>labels('side');lOff.onclick=()=>labels('off');
+  return cache[key]=URL.createObjectURL(new Blob([b],{{type:'model/vnd.usdz+zip'}}));}}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('{up}sw.js').catch(()=>{{}});
+async function savedNote(){{try{{const c=await caches.open('p2g-ar-v1');const hit=await c.match(new URL('model.glb?v={ver}',location.href).href);
+  $('saved').textContent=hit?'Saved on this phone: next time it opens straight away, even offline.':'';}}catch(e){{}}}}
 </script></body></html>'''
 
 
@@ -189,7 +198,7 @@ def index_html(entries, vers=None):
 <title>Patent2GLB — models in AR (iPhone and Android)</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <style>body{{margin:0;font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1d232a;background:#fff}}main{{max-width:900px;margin:auto;padding:20px}}
-h1{{font-size:22px}}.grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:14px}}.card{{display:flex;gap:14px;align-items:center;border:1px solid #d5dbe1;border-radius:12px;padding:12px;break-inside:avoid}}
+h1{{font-size:22px}}.grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:14px}}.card{{display:flex;gap:14px;align-items:center;border:1px solid #d5dbe1;border-radius:12px;padding:12px;break-inside:avoid}}
 .qr{{flex:0 0 120px;width:120px;height:120px}}.qr svg{{width:100%;height:100%}}h3{{font-size:16px;margin:0 0 4px}}.w{{margin:0 0 4px;color:#5a6570;font-size:14px}}h2.day{{font-size:18px;margin:26px 0 10px;border-bottom:2px solid #ff6a2a;padding-bottom:4px}}a{{color:#0b62c4}}@media print{{.np{{display:none}}}}</style></head><body><main>
 <h1>Models in AR — scan with an iPhone or Android camera</h1>
 <p class="np">All models by day and module: <a href="../course/">khalecl.github.io/patent2glb/course</a></p>
@@ -220,7 +229,7 @@ async def main(ids):
                 meta['title'] = f"{meta.get('title', id)} — {tp['name']}"; meta['exNote'] = tp.get('note') or meta.get('exNote'); meta['key'] = tp.get('key') or meta.get('key')
                 keep = set(tp.get('parts', [])); parts = [q for q in parts if q['id'] in keep]
             h = hashlib.sha256(raw + mj + pj + f'{SIZE}{LABELS}{topic}'.encode()).hexdigest()[:16]; hp = os.path.join(d, '.hash')
-            if not (os.path.exists(hp) and open(hp).read() == h and all(os.path.exists(os.path.join(d, f)) for f in (('model.glb', 'explode.usdz') if topic else ('model.glb', 'explode.usdz', 'run.usdz')))):
+            if not (os.path.exists(hp) and open(hp).read() == h and all(os.path.exists(os.path.join(d, f)) for f in ('model.glb', 'model.usdz'))):
                 pg = await b.new_page(viewport={'width': 1200, 'height': 800}); errs = []
                 pg.on('pageerror', lambda e: errs.append(str(e)))
                 async def route(r):
@@ -237,7 +246,7 @@ async def main(ids):
                 if topic:
                     await pg.evaluate(f"(()=>{{const s=document.querySelector('#topicSel');s.value='{topic}';if(s.value!=='{topic}')throw new Error('no topic {topic}');s.dispatchEvent(new Event('change'));}})()")
                     await pg.wait_for_timeout(1500)
-                for name, js in [x for x in (('model.glb', f'P2G_AR.makeARGLB({SIZE},"both")'), ('explode.usdz', f'P2G_AR.makeUSDZ("explode",{SIZE},"{LABELS}")'), ('run.usdz', f'P2G_AR.makeUSDZ("run",{SIZE},"{LABELS}")')) if not (topic and x[0] == 'run.usdz')]:
+                for name, js in (('model.glb', f'P2G_AR.makePhoneGLB({SIZE})'), ('model.usdz', f'P2G_AR.makePhoneUSDZ({SIZE})')):
                     b64 = await pg.evaluate(f'(async()=>{{const bl=await {js};const u=new Uint8Array(await bl.arrayBuffer());let s="";for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s);}})()')
                     open(os.path.join(d, name), 'wb').write(base64.b64decode(b64))
                 await pg.close()
@@ -247,12 +256,12 @@ async def main(ids):
                 subprocess.run([GLTF, 'optimize', g, tmp, '--compress', 'meshopt', '--texture-compress', 'false', '--simplify', 'false', '--palette', 'false',
                                 '--join', 'false', '--flatten', 'false', '--instance', 'false'], check=True, capture_output=True)
                 os.replace(tmp, g)
-                for f in ('explode.usdz', 'run.usdz'):   # iPhone files: geometry as binary, animation numbers to 5 decimals
-                    if os.path.exists(os.path.join(d, f)): usdz_shrink.shrink(os.path.join(d, f), os.path.join(d, f))
-                if topic and os.path.exists(os.path.join(d, 'run.usdz')): os.remove(os.path.join(d, 'run.usdz'))
+                usdz_shrink.shrink(os.path.join(d, 'model.usdz'), os.path.join(d, 'model.usdz'))
+                for f in ('explode.usdz', 'run.usdz'):   # old animated iPhone files
+                    if os.path.exists(os.path.join(d, f)): os.remove(os.path.join(d, f))
                 open(hp, 'w').write(h)
-            sizes = {'glb': os.path.getsize(os.path.join(d, 'model.glb')), 'explode': os.path.getsize(os.path.join(d, 'explode.usdz')), 'run': os.path.getsize(os.path.join(d, 'run.usdz')) if os.path.exists(os.path.join(d, 'run.usdz')) else 0}
-            open(os.path.join(d, 'index.html'), 'w').write(page_html(id, meta, sizes, parts, h, real_factor(os.path.join(d, 'explode.usdz')), '../../' if topic else '../'))
+            sizes = {'glb': os.path.getsize(os.path.join(d, 'model.glb')), 'usdz': os.path.getsize(os.path.join(d, 'model.usdz'))}
+            open(os.path.join(d, 'index.html'), 'w').write(page_html(id, meta, sizes, parts, h, real_factor(os.path.join(d, 'model.usdz')), '../../' if topic else '../'))
             print(id, {k: f'{v / 1048576:.1f} MB' for k, v in sizes.items()})
         await b.close()
     done = [i for i in MODELS if os.path.exists(os.path.join(ROOT, 'ar', i, 'model.glb'))]
