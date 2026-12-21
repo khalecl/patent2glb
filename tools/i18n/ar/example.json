@@ -1,0 +1,23 @@
+{
+ "Economizer for steam boiler — US 3,910,236": "موفّر حرارة لغلاية بخار — براءة US 3,910,236",
+ "Flue gas duct (inlet)": "مجرى غازات المداخن (الدخول)",
+ "Side wall 15 / passage 16": "الجدار الجانبي 15 / الممر 16",
+ "Flue gas duct (outlet)": "مجرى غازات المداخن (الخروج)",
+ "Fan unit": "وحدة المروحة",
+ "Economizer coil (tubes 20, fins 24)": "ملف الموفّر (أنابيب 20، زعانف 24)",
+ "Inlet header": "مجمّع الدخول",
+ "Exit header": "مجمّع الخروج",
+ "Feedwater inlet": "دخول ماء التغذية",
+ "Feedwater outlet": "خروج ماء التغذية",
+ "Feedwater source": "مصدر ماء التغذية",
+ "Supply pipe from FS": "أنبوب الإمداد من مصدر التغذية",
+ "By-pass pipe": "أنبوب التجاوز",
+ "Three-way by-pass valve": "صمام تجاوز ثلاثي الاتجاه",
+ "Outlet pipe to FC": "أنبوب الخروج إلى FC",
+ "Steam boiler": "غلاية البخار",
+ "Averaging thermocouple": "مزدوجة حرارية متوسِّطة",
+ "Temperature sensor": "حسّاس حرارة",
+ "Thermocouple controller (control unit 41)": "وحدة تحكم المزدوجة الحرارية (وحدة التحكم 41)",
+ "Current-to-pneumatic transducer": "محوّل تيار إلى هواء مضغوط",
+ "To FC": "إلى FC"
+}
