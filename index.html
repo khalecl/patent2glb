@@ -5320,21 +5320,26 @@ P2G.addTags = function (THREE, built, o) {
   });
   if (mode === 'num' && !o.noBoard) {   // legend board beside the model
     const rows = []; const seen = new Set();
-    built.labels.forEach((l) => { const it = built.info[l.id]; if (!it) return; const ref = l.sub ? l.text : it.p.ref; if (!ref || seen.has(ref)) return; seen.add(ref); rows.push([String(ref), l.sub ? (it.p.label || it.p.type) + ' — port' : String(it.p.label || it.p.type)]); });
+    built.labels.forEach((l) => { const it = built.info[l.id]; if (!it || (o.onlyRefs && l.sub)) return; const ref = l.sub ? l.text : it.p.ref; if (!ref || seen.has(ref)) return; seen.add(ref); rows.push([String(ref), l.sub ? (it.p.label || it.p.type) + ' — port' : String(it.p.label || it.p.type)]); });
     rows.sort((a, b) => (parseFloat(a[0]) || 1e9) - (parseFloat(b[0]) || 1e9) || a[0].localeCompare(b[0]));
     if (rows.length) {
-      const cols = rows.length > 14 ? 2 : 1, per = Math.ceil(rows.length / cols), lh = 64, colW = 820, c = mk();
+      const cols = rows.length > (o.short ? 22 : 14) ? 2 : 1, per = Math.ceil(rows.length / cols), lh = 64, colW = 820, c = mk();
       c.width = cols * colW + 48; c.height = 120 + per * lh + 36; const x = c.getContext('2d');
       x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height); x.strokeStyle = '#14181c'; x.lineWidth = 10; x.strokeRect(5, 5, c.width - 10, c.height - 10);
       x.fillStyle = '#14181c'; x.textBaseline = 'middle';
-      x.font = '700 52px Arial, Helvetica, sans-serif'; x.fillText(String((o.title || built.root.name || 'Legend')).slice(0, 44), 30, 64);
+      // o.rtl: Arabic board, read from the right; o.short: name only (text before "(" or ":"), so the board stays light
+      const F = 'Arial, Helvetica, "Noto Naskh Arabic", sans-serif', rtl = !!o.rtl, W = c.width;
+      const sh = (t) => o.short ? t.replace(/\s*[(:].*$/, '').trim() || t : t;
+      x.font = '700 52px ' + F; x.direction = rtl ? 'rtl' : 'ltr'; x.textAlign = rtl ? 'right' : 'left';
+      x.fillText(String((o.title || built.root.name || 'Legend')).slice(0, 44), rtl ? W - 30 : 30, 64);
       rows.forEach(([r, t], i) => {
-        const cx = 30 + Math.floor(i / per) * colW, cy = 128 + (i % per) * lh + lh / 2;
+        const col = Math.floor(i / per), cx = rtl ? W - 30 - col * colW - 68 : 30 + col * colW, cy = 128 + (i % per) * lh + lh / 2;
         x.fillStyle = '#ffb000'; x.beginPath(); x.arc(cx + 34, cy, 28, 0, Math.PI * 2); x.fill(); x.fillStyle = '#14181c';
-        x.font = '700 ' + (r.length > 2 ? 26 : 34) + 'px Arial, Helvetica, sans-serif'; x.textAlign = 'center'; x.fillText(r, cx + 34, cy + 2); x.textAlign = 'left';
-        x.font = '600 40px Arial, Helvetica, sans-serif'; x.fillText(t.slice(0, 30), cx + 82, cy + 2);
+        x.direction = 'ltr'; x.font = '700 ' + (r.length > 2 ? 26 : 34) + 'px ' + F; x.textAlign = 'center'; x.fillText(r, cx + 34, cy + 2);
+        x.direction = rtl ? 'rtl' : 'ltr'; x.textAlign = rtl ? 'right' : 'left';
+        x.font = '600 40px ' + F; x.fillText(sh(t).slice(0, 34), rtl ? cx - 14 : cx + 82, cy + 2);
       });
-      const bh = Math.max(size.y * 0.55, H * 7), board = plate(c, bh, 'legend board'), bw = board.userData.w;
+      const bh = o.short ? Math.max(size.y * 0.7, L * 0.2) : Math.max(size.y * 0.55, H * 7), board = plate(c, bh, 'legend board'), bw = board.userData.w;
       board.name = 'legend board'; board.position.set(bb.max.x + bw / 2 + L * 0.03, bb.min.y + bh / 2 + L * 0.01, ctr.z + size.z * 0.3); board.rotation.y = -0.3;
       built.root.add(board);
     }
@@ -8745,7 +8750,27 @@ function phoneTour(size) {
   const c = all.getCenter(new THREE.Vector3()), s = all.getSize(new THREE.Vector3());
   return { parts: out, all: { c: [c.x, c.y, c.z].map((v) => +v.toFixed(4)), r: +Math.max(s.x, s.y, s.z).toFixed(4), w: +Math.max(s.x, s.z).toFixed(4), h: +s.y.toFixed(4) } };
 }
-window.P2G_AR = { makeUSDZ, makeARGLB, makePhoneGLB, makePhoneUSDZ, makePhoneRunGLB, makePhoneRunUSDZ, phoneTour };
+// AR files for phones with numbers on the parts and a list board beside the model (the phone AR viewers cannot show
+// the page's list). kind 'glb' (Android) or 'usdz' (iPhone); run: the Running animation, else a still model; rtl: Arabic board.
+async function makeARFile(kind, run, size, rtl) {
+  const T = kind === 'usdz' ? await import('three') : THREE, b = P2G.build(T, viewData(), { finSpacing: 2 });
+  P2G.addTags(T, b, { mode: 'num', title: (data.meta && data.meta.title) || '', onlyRefs: true, short: true, rtl });
+  const clips = run ? [P2G.arClip(T, b, 'run')] : []; if (run) clips[0].name = 'Running';
+  if (kind === 'glb') { const scene = arGLBWrap(T, b, size);
+    return new Promise((res, rej) => new T.GLTFExporter().parse(scene, (buf) => res(new Blob([buf], { type: 'model/gltf-binary' })), rej, { binary: true, animations: clips })); }
+  const { USDZExporter } = await import('three/addons/exporters/USDZExporter.js'), scene = P2G.arWrap(T, b, size);
+  const top = new T.Group(), sizer = new T.Group(); sizer.name = 'ARsize'; sizer.scale.setScalar(1.0000001); sizer.add(scene); top.add(sizer); top.updateMatrixWorld(true);
+  const buf = await new USDZExporter().parseAsync(top, run ? { quickLookCompatible: true, animations: clips } : { quickLookCompatible: true });
+  return new Blob([buf], { type: 'model/vnd.usdz+zip' });
+}
+// Swap the model's texts (title and part names) for another language before export; tr = { english: translation }
+let _orig = null;
+function setTexts(tr) {
+  if (!_orig) _orig = { t: data.meta && data.meta.title, l: data.parts.map((p) => p.label) };
+  const f = (s) => (tr && s && tr[s]) || s;
+  if (data.meta) data.meta.title = f(_orig.t); data.parts.forEach((p, i) => { p.label = f(_orig.l[i]); });
+}
+window.P2G_AR = { makeUSDZ, makeARGLB, makePhoneGLB, makePhoneUSDZ, makePhoneRunGLB, makePhoneRunUSDZ, phoneTour, makeARFile, setTexts };
 async function prepareGLB() {
   const key = 'glb|' + JSON.stringify(data) + '|' + arSize() + '|' + arLabels();
   if (arState.glb && arState.glbKey === key) return arState.glb;

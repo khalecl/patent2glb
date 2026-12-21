@@ -2450,7 +2450,27 @@ function phoneTour(size) {
   const c = all.getCenter(new THREE.Vector3()), s = all.getSize(new THREE.Vector3());
   return { parts: out, all: { c: [c.x, c.y, c.z].map((v) => +v.toFixed(4)), r: +Math.max(s.x, s.y, s.z).toFixed(4), w: +Math.max(s.x, s.z).toFixed(4), h: +s.y.toFixed(4) } };
 }
-window.P2G_AR = { makeUSDZ, makeARGLB, makePhoneGLB, makePhoneUSDZ, makePhoneRunGLB, makePhoneRunUSDZ, phoneTour };
+// AR files for phones with numbers on the parts and a list board beside the model (the phone AR viewers cannot show
+// the page's list). kind 'glb' (Android) or 'usdz' (iPhone); run: the Running animation, else a still model; rtl: Arabic board.
+async function makeARFile(kind, run, size, rtl) {
+  const T = kind === 'usdz' ? await import('three') : THREE, b = P2G.build(T, viewData(), { finSpacing: 2 });
+  P2G.addTags(T, b, { mode: 'num', title: (data.meta && data.meta.title) || '', onlyRefs: true, short: true, rtl });
+  const clips = run ? [P2G.arClip(T, b, 'run')] : []; if (run) clips[0].name = 'Running';
+  if (kind === 'glb') { const scene = arGLBWrap(T, b, size);
+    return new Promise((res, rej) => new T.GLTFExporter().parse(scene, (buf) => res(new Blob([buf], { type: 'model/gltf-binary' })), rej, { binary: true, animations: clips })); }
+  const { USDZExporter } = await import('three/addons/exporters/USDZExporter.js'), scene = P2G.arWrap(T, b, size);
+  const top = new T.Group(), sizer = new T.Group(); sizer.name = 'ARsize'; sizer.scale.setScalar(1.0000001); sizer.add(scene); top.add(sizer); top.updateMatrixWorld(true);
+  const buf = await new USDZExporter().parseAsync(top, run ? { quickLookCompatible: true, animations: clips } : { quickLookCompatible: true });
+  return new Blob([buf], { type: 'model/vnd.usdz+zip' });
+}
+// Swap the model's texts (title and part names) for another language before export; tr = { english: translation }
+let _orig = null;
+function setTexts(tr) {
+  if (!_orig) _orig = { t: data.meta && data.meta.title, l: data.parts.map((p) => p.label) };
+  const f = (s) => (tr && s && tr[s]) || s;
+  if (data.meta) data.meta.title = f(_orig.t); data.parts.forEach((p, i) => { p.label = f(_orig.l[i]); });
+}
+window.P2G_AR = { makeUSDZ, makeARGLB, makePhoneGLB, makePhoneUSDZ, makePhoneRunGLB, makePhoneRunUSDZ, phoneTour, makeARFile, setTexts };
 async function prepareGLB() {
   const key = 'glb|' + JSON.stringify(data) + '|' + arSize() + '|' + arLabels();
   if (arState.glb && arState.glbKey === key) return arState.glb;

@@ -691,7 +691,7 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `lFloorPic` | 244 |  |
 | `addDrawings` | 249 |  |
 
-### src/page.html (228)
+### src/page.html (230)
 
 | Name | Line | What it does |
 |---|---|---|
@@ -874,55 +874,57 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `phoneTour` | 2422 | side so the camera flows along a route; 'arc' is how far it may sweep while staying free. |
 | `dirOf` | 2428 |  |
 | `vis` | 2436 |  |
-| `prepareGLB` | 2454 |  |
-| `androidAR` | 2462 | in-page WebXR through &lt;model-viewer>: works with a file made on the phone (no upload) |
-| `prepareAR` | 2475 |  |
-| `arLink` | 2483 |  |
-| `resetAR` | 2488 |  |
-| `arPrepareButton` | 2489 |  |
-| `fromHash` | 2526 |  |
-| `dataURLBuf` | 2555 |  |
-| `parseGLB` | 2556 |  |
-| `loadAssets` | 2557 |  |
-| `missingAssets` | 2561 |  |
-| `aSt` | 2577 |  |
-| `initAsm` | 2578 |  |
-| `compById` | 2608 |  |
-| `nextId` | 2609 |  |
-| `compMatrix` | 2610 |  |
-| `placeObj` | 2611 |  |
-| `compData` | 2612 |  |
-| `buildComp` | 2613 |  |
-| `addComp` | 2623 |  |
-| `renderList` | 2629 |  |
-| `selectComp` | 2641 |  |
-| `attachGizmo` | 2646 |  |
-| `startDrag` | 2655 |  |
-| `dragMove` | 2656 |  |
-| `endDrag` | 2661 |  |
-| `setMode` | 2666 |  |
-| `snapUI` | 2667 |  |
-| `renderSel` | 2668 |  |
-| `compForm` | 2679 |  |
-| `compPorts` | 2705 | connection points: named ports of each part (built in the component's own frame) + the component's six faces |
-| `worldPort` | 2715 |  |
-| `fillSel` | 2716 |  |
-| `connLists` | 2717 |  |
-| `portLists` | 2722 |  |
-| `renderLinks` | 2723 |  |
-| `drawLinks` | 2731 |  |
-| `preview` | 2736 |  |
-| `fitAll` | 2747 |  |
-| `snapBtoA` | 2753 | snap B onto A: optional turn about the vertical so B's point faces A's, then move B's group so the points meet |
-| `prefixRefs` | 2767 | merge components into one parts list (ids get the component prefix; references follow) |
-| `spec` | 2769 |  |
-| `asmToData` | 2774 |  |
-| `end` | 2790 |  |
-| `stripWs` | 2798 |  |
-| `openAsm` | 2799 |  |
-| `closeAsm` | 2812 |  |
-| `openAE` | 2822 |  |
-| `fromAE` | 2830 |  |
+| `makeARFile` | 2455 | the page's list). kind 'glb' (Android) or 'usdz' (iPhone); run: the Running animation, else a still model; rtl: Arabic board. |
+| `setTexts` | 2468 |  |
+| `prepareGLB` | 2474 |  |
+| `androidAR` | 2482 | in-page WebXR through &lt;model-viewer>: works with a file made on the phone (no upload) |
+| `prepareAR` | 2495 |  |
+| `arLink` | 2503 |  |
+| `resetAR` | 2508 |  |
+| `arPrepareButton` | 2509 |  |
+| `fromHash` | 2546 |  |
+| `dataURLBuf` | 2575 |  |
+| `parseGLB` | 2576 |  |
+| `loadAssets` | 2577 |  |
+| `missingAssets` | 2581 |  |
+| `aSt` | 2597 |  |
+| `initAsm` | 2598 |  |
+| `compById` | 2628 |  |
+| `nextId` | 2629 |  |
+| `compMatrix` | 2630 |  |
+| `placeObj` | 2631 |  |
+| `compData` | 2632 |  |
+| `buildComp` | 2633 |  |
+| `addComp` | 2643 |  |
+| `renderList` | 2649 |  |
+| `selectComp` | 2661 |  |
+| `attachGizmo` | 2666 |  |
+| `startDrag` | 2675 |  |
+| `dragMove` | 2676 |  |
+| `endDrag` | 2681 |  |
+| `setMode` | 2686 |  |
+| `snapUI` | 2687 |  |
+| `renderSel` | 2688 |  |
+| `compForm` | 2699 |  |
+| `compPorts` | 2725 | connection points: named ports of each part (built in the component's own frame) + the component's six faces |
+| `worldPort` | 2735 |  |
+| `fillSel` | 2736 |  |
+| `connLists` | 2737 |  |
+| `portLists` | 2742 |  |
+| `renderLinks` | 2743 |  |
+| `drawLinks` | 2751 |  |
+| `preview` | 2756 |  |
+| `fitAll` | 2767 |  |
+| `snapBtoA` | 2773 | snap B onto A: optional turn about the vertical so B's point faces A's, then move B's group so the points meet |
+| `prefixRefs` | 2787 | merge components into one parts list (ids get the component prefix; references follow) |
+| `spec` | 2789 |  |
+| `asmToData` | 2794 |  |
+| `end` | 2810 |  |
+| `stripWs` | 2818 |  |
+| `openAsm` | 2819 |  |
+| `closeAsm` | 2832 |  |
+| `openAE` | 2842 |  |
+| `fromAE` | 2850 |  |
 
 ### src/ae.html (233)
 
@@ -1437,15 +1439,15 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `plate` | 4794 |  |
 | `tagMesh` | 4825 |  |
 | `boxAt` | 4838 |  |
-| `P2G.tagTracks` | 4875 | Position (and show/hide) tracks that carry each baked tag along with its part in `clip`, sampled from the clip itself. |
-| `P2G.arWrap` | 4895 | Wrap the model for AR: sitting on the floor (y = 0), centred, scaled so its longest side is `size` metres (0 = real size). |
-| `P2G.isTemplate` | 4929 | a conveyor with params.from / params.to is the plant-scale gallery template; without them it is the detailed belt conveyor (B.conveyor) |
-| `P2G.expand` | 4930 |  |
-| `num` | 4933 |  |
-| `W` | 4938 | local -> world (turn about +y, then move) |
-| `D` | 4939 | directions |
-| `sub` | 4942 |  |
-| `route` | 4953 |  |
+| `P2G.tagTracks` | 4880 | Position (and show/hide) tracks that carry each baked tag along with its part in `clip`, sampled from the clip itself. |
+| `P2G.arWrap` | 4900 | Wrap the model for AR: sitting on the floor (y = 0), centred, scaled so its longest side is `size` metres (0 = real size). |
+| `P2G.isTemplate` | 4934 | a conveyor with params.from / params.to is the plant-scale gallery template; without them it is the detailed belt conveyor (B.conveyor) |
+| `P2G.expand` | 4935 |  |
+| `num` | 4938 |  |
+| `W` | 4943 | local -> world (turn about +y, then move) |
+| `D` | 4944 | directions |
+| `sub` | 4947 |  |
+| `route` | 4958 |  |
 
 ## 8. Files
 
@@ -1511,6 +1513,7 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `tools/gen_site.py` | Generator for examples/plant-q-site.json — Plant Q site overview with energy meters (teaching layout, not the real plot plan). |
 | `tools/gen_substation.py` | Generator for examples/plant-substation.json: plant electrical system of an EAF steel plant, drawn as a single-line |
 | `tools/gen_whr.py` | Generator for examples/eaf-heat-recovery.json — EAF off-gas heat recovery (evaporative cooling + waste heat boiler + steam |
+| `tools/i18n/ar/compressed-air.json` |  |
 | `tools/layout_glb.js` | Node check for Layout → GLB: node tools/layout_glb.js drawing.dwg out.glb [settings.json] |
 | `tools/make_ar.py` | Make the short-link AR pages: ar/&lt;id>/index.html + model.glb (Android and the 3D view) + model.usdz (iPhone, still model), |
 | `tools/make_direct.py` | Direct model pages for QR codes: m/&lt;id>/ opens straight on the model, full screen, already running. |
