@@ -8710,16 +8710,40 @@ async function makePhoneRunUSDZ(size) {
   const buf = await new USDZExporter().parseAsync(top, { quickLookCompatible: true, animations: [clip] });
   return new Blob([buf], { type: 'model/vnd.usdz+zip' });
 }
-// Guided tour data: where each numbered part sits in the phone glb (same wrap as makePhoneGLB), in the drawing's part order
+// Guided tour data: for each numbered part (drawing order) its centre, size and the camera side that really sees it.
+// Rays from candidate camera spots to points on the part; a ray counts as blocked when another solid part is in the way
+// (x-ray shells do not count: the tour makes them see-through). The best free side wins, kept close to the previous
+// side so the camera flows along a route; 'arc' is how far it may sweep while staying free.
 function phoneTour(size) {
-  const b = P2G.build(THREE, viewData(), { finSpacing: 2 }), w = arGLBWrap(THREE, b, size); w.updateMatrixWorld(true);
-  const all = new THREE.Box3().setFromObject(w), out = [], seen = new Set();
+  const b = P2G.build(THREE, viewData(), { finSpacing: 2, xrayMark: true }), w = arGLBWrap(THREE, b, size); w.updateMatrixWorld(true);
+  const solidsA = [], solidsB = []; w.traverse((o) => { if (!o.isMesh || !o.visible || (o.material && o.material.transparent && o.material.opacity < 0.5)) return;
+    solidsA.push(o); if (!(o.material && / ~xr$/.test(o.material.name || ''))) solidsB.push(o); });   // A: as it looks; B: with x-ray on
+  const all = new THREE.Box3().setFromObject(w), out = [], seen = new Set(), rc = new THREE.Raycaster();
+  const TH = [], PH = [35, 55, 72]; for (let t = -180; t < 180; t += 20) TH.push(t);
+  const dirOf = (th, ph) => { const t = th * Math.PI / 180, f = ph * Math.PI / 180; return new THREE.Vector3(Math.sin(f) * Math.sin(t), Math.cos(f), Math.sin(f) * Math.cos(t)); };
+  let prev = null;
   data.parts.forEach((p) => { const r = String(p.ref || '').trim(); if (!r || seen.has(r) || !p.label) return; const it = Object.values(b.info).find((x) => x.p === p || x.p.id === p.id); if (!it || !it.g) return;
     const bb = new THREE.Box3().setFromObject(it.g); if (bb.isEmpty()) return; seen.add(r);
-    const c = bb.getCenter(new THREE.Vector3()), s = bb.getSize(new THREE.Vector3());
-    out.push({ ref: r, label: String(p.label), c: [c.x, c.y, c.z].map((v) => +v.toFixed(4)), r: +Math.max(s.x, s.y, s.z, 0.01).toFixed(4) }); });
+    const c = bb.getCenter(new THREE.Vector3()), s = bb.getSize(new THREE.Vector3()), rad = Math.max(s.x, s.y, s.z, 0.01);
+    const mine = new Set(); it.g.traverse((o) => mine.add(o));
+    const pts = [c.clone()]; [-0.3, 0.3].forEach((dx) => [-0.3, 0.3].forEach((dy) => [-0.3, 0.3].forEach((dz) => pts.push(new THREE.Vector3(c.x + dx * s.x, c.y + dy * s.y, c.z + dz * s.z)))));
+    let others = solidsA.filter((o) => !mine.has(o)), xr = 0; const dist = Math.max(rad * 2.6, 0.03);
+    const vis = (th, ph) => { const cam = c.clone().addScaledVector(dirOf(th, ph), dist); if (cam.y < all.min.y + 0.002) return 0; let ok = 0;
+      pts.forEach((q) => { const d = q.clone().sub(cam), L = d.length(); rc.set(cam, d.normalize()); rc.far = L - rad * 0.05; if (!rc.intersectObjects(others, false).length) ok++; }); return ok / pts.length; };
+    let grid = PH.map((ph) => TH.map((th) => vis(th, ph)));
+    if (Math.max(...grid.flat()) < 0.5) { others = solidsB.filter((o) => !mine.has(o)); xr = 1; grid = PH.map((ph) => TH.map((th) => vis(th, ph))); }   // hidden inside: look through the shells
+    let best = null;
+    PH.forEach((ph, i) => TH.forEach((th, j) => { const v = grid[i][j];
+      const near = prev === null ? 0 : Math.cos((th - prev) * Math.PI / 180);
+      const sc = v * 2 + 0.25 * near + (ph === 55 ? 0.1 : 0) + 0.05 * Math.cos(th * Math.PI / 180);
+      if (!best || sc > best.sc) best = { sc, v, th, ph, i, j }; }));
+    let lo = 0, hi = 0; const row = grid[best.i], n = TH.length, okv = Math.max(0.5, best.v * 0.8);
+    while (lo > -2 && row[(best.j + lo - 1 + n) % n] >= okv) lo--; while (hi < 2 && row[(best.j + hi + 1) % n] >= okv) hi++;
+    prev = best.th;
+    out.push({ ref: r, label: String(p.label), c: [c.x, c.y, c.z].map((v) => +v.toFixed(4)), r: +rad.toFixed(4),
+      th: best.th, ph: best.ph, a0: lo * 20, a1: hi * 20, free: +best.v.toFixed(2), xr }); });
   const c = all.getCenter(new THREE.Vector3()), s = all.getSize(new THREE.Vector3());
-  return { parts: out, all: { c: [c.x, c.y, c.z].map((v) => +v.toFixed(4)), r: +Math.max(s.x, s.y, s.z).toFixed(4) } };
+  return { parts: out, all: { c: [c.x, c.y, c.z].map((v) => +v.toFixed(4)), r: +Math.max(s.x, s.y, s.z).toFixed(4), w: +Math.max(s.x, s.z).toFixed(4), h: +s.y.toFixed(4) } };
 }
 window.P2G_AR = { makeUSDZ, makeARGLB, makePhoneGLB, makePhoneUSDZ, makePhoneRunGLB, makePhoneRunUSDZ, phoneTour };
 async function prepareGLB() {

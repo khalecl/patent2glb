@@ -94,8 +94,8 @@ def page_html(id, meta, sizes, parts=(), ver='', real=1.0, up='../', tour=None):
 *{{box-sizing:border-box;-webkit-tap-highlight-color:transparent}}html,body{{margin:0;background:#14181d;color:#e9edf1;font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}}
 header{{display:flex;align-items:center;gap:10px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top))}}
 header a{{color:#a9b4bf;text-decoration:none;font-size:22px;line-height:1;padding:4px 6px}}h1{{font-size:17px;margin:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
-.wrap{{position:relative}}model-viewer{{display:block;width:100%;height:calc(100svh - 150px);min-height:300px;background:radial-gradient(#2a323b,#1a1f25);--poster-color:transparent}}
-#arBtn{{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:#ff6a2a;color:#111;border:0;font:600 16px system-ui,sans-serif;padding:13px 22px;border-radius:28px;box-shadow:0 3px 12px #000a;white-space:nowrap}}
+.wrap{{position:relative}}model-viewer{{display:block;width:100%;height:calc(100svh - 230px);min-height:280px;background:radial-gradient(#2a323b,#1a1f25);--poster-color:transparent}}
+#arBtn{{display:block;width:calc(100% - 24px);margin:10px 12px 0;background:#ff6a2a;color:#111;border:0;font:600 17px system-ui,sans-serif;min-height:50px;border-radius:14px}}#arBtn[hidden]{{display:none}}
 #load{{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#a9b4bf;font-size:15px;pointer-events:none;text-align:center;padding:20px}}
 #hint{{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#000a;color:#e9edf1;font-size:13px;padding:6px 12px;border-radius:16px;pointer-events:none;transition:opacity .6s;white-space:nowrap}}
 .bar{{display:flex;gap:8px;padding:10px 12px;overflow-x:auto;scrollbar-width:none}}.bar::-webkit-scrollbar{{display:none}}
@@ -112,14 +112,15 @@ ul.key{{list-style:none;padding:0;margin:8px 0}}ul.key li{{display:flex;gap:8px;
 #cap{{position:absolute;left:10px;right:10px;bottom:12px;background:#0f1317e8;border:1px solid #3a4652;border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start;transition:opacity .4s}}
 #cap .n{{flex:0 0 auto;min-width:34px;height:34px;padding:0 7px;border-radius:17px;background:#ffb000;color:#14181d;font-weight:700;text-align:center;line-height:34px}}#cap .t{{flex:1;min-width:0}}#cap b{{display:block;font-size:15px}}#cap span{{font-size:13px;color:#a9b4bf}}
 #tctl{{position:absolute;top:10px;right:10px;display:flex;gap:6px}}#tctl button{{min-height:40px;padding:0 12px;background:#0f1317d9}}#tbar{{position:absolute;top:0;left:0;height:3px;background:#ff6a2a;width:0}}
-@media (orientation:landscape) and (max-height:500px){{model-viewer{{height:calc(100svh - 70px)}}header{{display:none}}}}
+@media (orientation:landscape) and (max-height:500px){{model-viewer{{height:calc(100svh - 140px)}}header{{display:none}}}}
 </style></head><body>
 <header><a href="{up}" aria-label="All models">‹</a><h1>{t}</h1></header>
 <div class="wrap"><model-viewer id="mv" src="model.glb?v={ver}" ios-src="model.usdz?v={ver}" ar ar-modes="scene-viewer webxr quick-look" ar-placement="floor" ar-scale="auto"
   camera-controls touch-action="none" animation-name="Still" shadow-intensity="0.8" exposure="1.05" interpolation-decay="120"
   min-camera-orbit="auto auto 0.004m" max-camera-orbit="auto auto 4m" interaction-prompt="none" alt="{t}">
   <div slot="ar-button" style="display:none"></div><div slot="progress-bar"></div>
-</model-viewer><div id="load">Loading the model ({mb('glb')})…</div><div id="hint">One finger: turn · Two fingers: zoom</div><button id="arBtn" type="button" hidden>View in your room</button><div id="tbar" hidden></div><div id="tctl" hidden><button id="tPrev" type="button">‹</button><button id="tPause" type="button">❚❚</button><button id="tNext" type="button">›</button><button id="tX" type="button">✕</button></div><div id="cap" hidden><div class="n" id="capN"></div><div class="t"><b id="capT"></b><span id="capS"></span></div></div></div>
+</model-viewer><div id="load">Loading the model ({mb('glb')})…</div><div id="hint">One finger: turn · Two fingers: zoom</div><div id="tbar" hidden></div><div id="tctl" hidden><button id="tPrev" type="button">‹</button><button id="tPause" type="button">❚❚</button><button id="tNext" type="button">›</button><button id="tX" type="button">✕</button></div><div id="cap" hidden><div class="n" id="capN"></div><div class="t"><b id="capT"></b><span id="capS"></span></div></div></div>
+<button id="arBtn" type="button" hidden>View in your room (AR)</button>
 <div class="bar"><button id="bTour" type="button" hidden>▶ Tour</button><div class="seg"><button id="aStill" class="on" type="button">Still</button><button id="aExp" type="button">Exploded</button><button id="aRun" type="button">Running</button></div>
 <button id="bNum" type="button">Numbers</button><button id="bXray" type="button" hidden>X-ray</button></div>
 <main><p id="msg" role="status"></p>
@@ -182,21 +183,26 @@ async function sized(url,f){{   // rewrite the ARsize scale (1.0000001) in model
   for(let k=0;k<ne;k++){{const n2=dv.getUint16(c+28,true);if(new TextDecoder().decode(b.subarray(c+46,c+46+n2))==='model.usda'){{dv.setUint32(c+16,crc,true);break;}}c+=46+n2+dv.getUint16(c+30,true)+dv.getUint16(c+32,true);}}
   return cache[key]=URL.createObjectURL(new Blob([b],{{type:'model/vnd.usdz+zip'}}));}}
 // Tour: the camera flies to each numbered part in turn, from changing sides, and drifts slowly while the caption is read
-const TOUR={tourjs},cap=$('cap'),tctl=$('tctl'),tbar=$('tbar');let tI=-1,tOn=false,tPaused=false,tT0=0,tLeft=0,tRaf=0,tView=null;const DWELL=6500;
+const TOUR={tourjs},cap=$('cap'),tctl=$('tctl'),tbar=$('tbar');let tI=-1,tOn=false,tPaused=false,tT0=0,tLeft=0,tRaf=0,tView=null;const DWELL=7000;
 const deg=(a)=>a.toFixed(1)+'deg';
 function split(l){{const m=l.match(/^([^(:]+?)\\s*(?:\\((.*)\\)|:\\s*(.*))?\\s*$/);return m?[m[1],m[2]||m[3]||'']:[l,''];}}
 function stops(){{return [{{ref:'',label:'The whole system',c:TOUR.all.c,r:TOUR.all.r,all:1}}].concat(TOUR.parts);}}
+function fit(size){{   // camera distance so a thing of this size fills about 60% of the narrower side of the view
+  const rect=mv.getBoundingClientRect(),asp=rect.width/rect.height,v=mv.getFieldOfView()*Math.PI/180,h=2*Math.atan(Math.tan(v/2)*asp);
+  return size*0.5/Math.tan(Math.min(v,h)/2)/0.5;}}
 function go(i){{const S=stops();tI=(i+S.length)%S.length;const p=S[tI];
-  const side=tI%2?1:-1,th0=(p.all?-30:side*(25+(tI*17)%30)),ph=p.all?62:(55+(tI*11)%20),rad=p.all?p.r*1.7:Math.max(p.r*2.8,0.03);
-  tView={{c:p.c,th0,ph,rad}};mv.cameraTarget=p.c.map(v=>v+'m').join(' ');mv.cameraOrbit=deg(th0)+' '+deg(ph)+' '+rad+'m';
-  const [a,b]=split(p.label);$('capN').textContent=p.ref||'★';$('capN').style.display=p.ref?'':'none';$('capT').textContent=a;$('capS').textContent=b;
+  if(p.all)tView={{c:p.c,th:-25,ph:62,a0:0,a1:30,rad:Math.max(fit(p.w||p.r)*0.5,fit(p.h||p.r)*0.8)}};
+  else tView={{c:p.c,th:p.th,ph:p.ph,a0:p.a0,a1:p.a1,rad:Math.max(fit(p.r),0.02)}};
+  mv.cameraTarget=p.c.map(v=>v+'m').join(' ');mv.cameraOrbit=deg(tView.th+tView.a0)+' '+deg(tView.ph)+' '+tView.rad+'m';
+  if(xrM.length&&!!p.xr!==xr)$('bXray').click();const [a,b]=split(p.label);$('capN').textContent=p.ref||'';$('capN').style.display=p.ref?'':'none';$('capT').textContent=a;$('capS').textContent=b;
   cap.style.opacity=0;setTimeout(()=>cap.style.opacity=1,350);tT0=performance.now();tLeft=DWELL;}}
 function tick(now){{if(!tOn)return;tRaf=requestAnimationFrame(tick);if(tPaused||!tView)return;const k=Math.min(1,(now-tT0)/tLeft);
-  tbar.style.width=(100*(tI+k)/stops().length)+'%';mv.cameraOrbit=deg(tView.th0+22*k)+' '+deg(tView.ph-4*k)+' '+(tView.rad*(1-0.12*k))+'m';
+  const e=k<0.25?0:(k-0.25)/0.75,sm=e*e*(3-2*e);   // first quarter: glide in; then a slow sweep across the free side
+  tbar.style.width=(100*(tI+k)/stops().length)+'%';mv.cameraOrbit=deg(tView.th+tView.a0+(tView.a1-tView.a0)*sm)+' '+deg(tView.ph)+' '+(tView.rad*(1-0.1*sm))+'m';
   if(k>=1)go(tI+1);}}
-function startTour(){{tOn=true;tPaused=false;$('tPause').textContent='❚❚';cap.hidden=tctl.hidden=tbar.hidden=false;$('arBtn').hidden=true;$('bTour').classList.add('on');
-  mv.interpolationDecay=280;showNums(false);if(xrM.length&&!xr)$('bXray').click();go(0);tRaf=requestAnimationFrame(tick);}}
-function stopTour(){{if(!tOn)return;tOn=false;cancelAnimationFrame(tRaf);cap.hidden=tctl.hidden=tbar.hidden=true;$('arBtn').hidden=false;$('bTour').classList.remove('on');
+function startTour(){{tOn=true;tPaused=false;$('tPause').textContent='❚❚';cap.hidden=tctl.hidden=tbar.hidden=false;$('bTour').classList.add('on');
+  mv.interpolationDecay=200;showNums(false);go(0);tRaf=requestAnimationFrame(tick);}}
+function stopTour(){{if(!tOn)return;tOn=false;cancelAnimationFrame(tRaf);cap.hidden=tctl.hidden=tbar.hidden=true;$('bTour').classList.remove('on');
   mv.interpolationDecay=120;mv.cameraTarget='auto auto auto';mv.cameraOrbit='auto auto auto';showNums(false);if(xr)$('bXray').click();}}
 $('bTour').onclick=()=>tOn?stopTour():startTour();$('tX').onclick=stopTour;$('tNext').onclick=()=>go(tI+1);$('tPrev').onclick=()=>go(tI-1);
 $('tPause').onclick=()=>{{tPaused=!tPaused;$('tPause').textContent=tPaused?'▶':'❚❚';if(!tPaused)tT0=performance.now()-0;}};

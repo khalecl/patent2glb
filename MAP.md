@@ -691,7 +691,7 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `lFloorPic` | 244 |  |
 | `addDrawings` | 249 |  |
 
-### src/page.html (226)
+### src/page.html (228)
 
 | Name | Line | What it does |
 |---|---|---|
@@ -871,56 +871,58 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `makePhoneUSDZ` | 2395 | iPhone: still model, no labels; ARsize node lets the page set 30 cm / 60 cm / real size |
 | `makePhoneRunGLB` | 2404 | AR "Running" files for phones: Android gets a glb whose only clip is Running (Google's viewer plays it), iPhone a usdz with it |
 | `makePhoneRunUSDZ` | 2410 |  |
-| `phoneTour` | 2419 | Guided tour data: where each numbered part sits in the phone glb (same wrap as makePhoneGLB), in the drawing's part order |
-| `prepareGLB` | 2430 |  |
-| `androidAR` | 2438 | in-page WebXR through &lt;model-viewer>: works with a file made on the phone (no upload) |
-| `prepareAR` | 2451 |  |
-| `arLink` | 2459 |  |
-| `resetAR` | 2464 |  |
-| `arPrepareButton` | 2465 |  |
-| `fromHash` | 2502 |  |
-| `dataURLBuf` | 2531 |  |
-| `parseGLB` | 2532 |  |
-| `loadAssets` | 2533 |  |
-| `missingAssets` | 2537 |  |
-| `aSt` | 2553 |  |
-| `initAsm` | 2554 |  |
-| `compById` | 2584 |  |
-| `nextId` | 2585 |  |
-| `compMatrix` | 2586 |  |
-| `placeObj` | 2587 |  |
-| `compData` | 2588 |  |
-| `buildComp` | 2589 |  |
-| `addComp` | 2599 |  |
-| `renderList` | 2605 |  |
-| `selectComp` | 2617 |  |
-| `attachGizmo` | 2622 |  |
-| `startDrag` | 2631 |  |
-| `dragMove` | 2632 |  |
-| `endDrag` | 2637 |  |
-| `setMode` | 2642 |  |
-| `snapUI` | 2643 |  |
-| `renderSel` | 2644 |  |
-| `compForm` | 2655 |  |
-| `compPorts` | 2681 | connection points: named ports of each part (built in the component's own frame) + the component's six faces |
-| `worldPort` | 2691 |  |
-| `fillSel` | 2692 |  |
-| `connLists` | 2693 |  |
-| `portLists` | 2698 |  |
-| `renderLinks` | 2699 |  |
-| `drawLinks` | 2707 |  |
-| `preview` | 2712 |  |
-| `fitAll` | 2723 |  |
-| `snapBtoA` | 2729 | snap B onto A: optional turn about the vertical so B's point faces A's, then move B's group so the points meet |
-| `prefixRefs` | 2743 | merge components into one parts list (ids get the component prefix; references follow) |
-| `spec` | 2745 |  |
-| `asmToData` | 2750 |  |
-| `end` | 2766 |  |
-| `stripWs` | 2774 |  |
-| `openAsm` | 2775 |  |
-| `closeAsm` | 2788 |  |
-| `openAE` | 2798 |  |
-| `fromAE` | 2806 |  |
+| `phoneTour` | 2422 | side so the camera flows along a route; 'arc' is how far it may sweep while staying free. |
+| `dirOf` | 2428 |  |
+| `vis` | 2436 |  |
+| `prepareGLB` | 2454 |  |
+| `androidAR` | 2462 | in-page WebXR through &lt;model-viewer>: works with a file made on the phone (no upload) |
+| `prepareAR` | 2475 |  |
+| `arLink` | 2483 |  |
+| `resetAR` | 2488 |  |
+| `arPrepareButton` | 2489 |  |
+| `fromHash` | 2526 |  |
+| `dataURLBuf` | 2555 |  |
+| `parseGLB` | 2556 |  |
+| `loadAssets` | 2557 |  |
+| `missingAssets` | 2561 |  |
+| `aSt` | 2577 |  |
+| `initAsm` | 2578 |  |
+| `compById` | 2608 |  |
+| `nextId` | 2609 |  |
+| `compMatrix` | 2610 |  |
+| `placeObj` | 2611 |  |
+| `compData` | 2612 |  |
+| `buildComp` | 2613 |  |
+| `addComp` | 2623 |  |
+| `renderList` | 2629 |  |
+| `selectComp` | 2641 |  |
+| `attachGizmo` | 2646 |  |
+| `startDrag` | 2655 |  |
+| `dragMove` | 2656 |  |
+| `endDrag` | 2661 |  |
+| `setMode` | 2666 |  |
+| `snapUI` | 2667 |  |
+| `renderSel` | 2668 |  |
+| `compForm` | 2679 |  |
+| `compPorts` | 2705 | connection points: named ports of each part (built in the component's own frame) + the component's six faces |
+| `worldPort` | 2715 |  |
+| `fillSel` | 2716 |  |
+| `connLists` | 2717 |  |
+| `portLists` | 2722 |  |
+| `renderLinks` | 2723 |  |
+| `drawLinks` | 2731 |  |
+| `preview` | 2736 |  |
+| `fitAll` | 2747 |  |
+| `snapBtoA` | 2753 | snap B onto A: optional turn about the vertical so B's point faces A's, then move B's group so the points meet |
+| `prefixRefs` | 2767 | merge components into one parts list (ids get the component prefix; references follow) |
+| `spec` | 2769 |  |
+| `asmToData` | 2774 |  |
+| `end` | 2790 |  |
+| `stripWs` | 2798 |  |
+| `openAsm` | 2799 |  |
+| `closeAsm` | 2812 |  |
+| `openAE` | 2822 |  |
+| `fromAE` | 2830 |  |
 
 ### src/ae.html (233)
 
