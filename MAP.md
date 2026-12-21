@@ -691,7 +691,7 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `lFloorPic` | 244 |  |
 | `addDrawings` | 249 |  |
 
-### src/page.html (223)
+### src/page.html (226)
 
 | Name | Line | What it does |
 |---|---|---|
@@ -869,55 +869,58 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `makeARGLB` | 2367 |  |
 | `makePhoneGLB` | 2384 | assembled pose, because Android's viewer plays the first animation on its own. |
 | `makePhoneUSDZ` | 2395 | iPhone: still model, no labels; ARsize node lets the page set 30 cm / 60 cm / real size |
-| `prepareGLB` | 2404 |  |
-| `androidAR` | 2412 | in-page WebXR through &lt;model-viewer>: works with a file made on the phone (no upload) |
-| `prepareAR` | 2425 |  |
-| `arLink` | 2433 |  |
-| `resetAR` | 2438 |  |
-| `arPrepareButton` | 2439 |  |
-| `fromHash` | 2476 |  |
-| `dataURLBuf` | 2505 |  |
-| `parseGLB` | 2506 |  |
-| `loadAssets` | 2507 |  |
-| `missingAssets` | 2511 |  |
-| `aSt` | 2527 |  |
-| `initAsm` | 2528 |  |
-| `compById` | 2558 |  |
-| `nextId` | 2559 |  |
-| `compMatrix` | 2560 |  |
-| `placeObj` | 2561 |  |
-| `compData` | 2562 |  |
-| `buildComp` | 2563 |  |
-| `addComp` | 2573 |  |
-| `renderList` | 2579 |  |
-| `selectComp` | 2591 |  |
-| `attachGizmo` | 2596 |  |
-| `startDrag` | 2605 |  |
-| `dragMove` | 2606 |  |
-| `endDrag` | 2611 |  |
-| `setMode` | 2616 |  |
-| `snapUI` | 2617 |  |
-| `renderSel` | 2618 |  |
-| `compForm` | 2629 |  |
-| `compPorts` | 2655 | connection points: named ports of each part (built in the component's own frame) + the component's six faces |
-| `worldPort` | 2665 |  |
-| `fillSel` | 2666 |  |
-| `connLists` | 2667 |  |
-| `portLists` | 2672 |  |
-| `renderLinks` | 2673 |  |
-| `drawLinks` | 2681 |  |
-| `preview` | 2686 |  |
-| `fitAll` | 2697 |  |
-| `snapBtoA` | 2703 | snap B onto A: optional turn about the vertical so B's point faces A's, then move B's group so the points meet |
-| `prefixRefs` | 2717 | merge components into one parts list (ids get the component prefix; references follow) |
-| `spec` | 2719 |  |
-| `asmToData` | 2724 |  |
-| `end` | 2740 |  |
-| `stripWs` | 2748 |  |
-| `openAsm` | 2749 |  |
-| `closeAsm` | 2762 |  |
-| `openAE` | 2772 |  |
-| `fromAE` | 2780 |  |
+| `makePhoneRunGLB` | 2404 | AR "Running" files for phones: Android gets a glb whose only clip is Running (Google's viewer plays it), iPhone a usdz with it |
+| `makePhoneRunUSDZ` | 2410 |  |
+| `phoneTour` | 2419 | Guided tour data: where each numbered part sits in the phone glb (same wrap as makePhoneGLB), in the drawing's part order |
+| `prepareGLB` | 2430 |  |
+| `androidAR` | 2438 | in-page WebXR through &lt;model-viewer>: works with a file made on the phone (no upload) |
+| `prepareAR` | 2451 |  |
+| `arLink` | 2459 |  |
+| `resetAR` | 2464 |  |
+| `arPrepareButton` | 2465 |  |
+| `fromHash` | 2502 |  |
+| `dataURLBuf` | 2531 |  |
+| `parseGLB` | 2532 |  |
+| `loadAssets` | 2533 |  |
+| `missingAssets` | 2537 |  |
+| `aSt` | 2553 |  |
+| `initAsm` | 2554 |  |
+| `compById` | 2584 |  |
+| `nextId` | 2585 |  |
+| `compMatrix` | 2586 |  |
+| `placeObj` | 2587 |  |
+| `compData` | 2588 |  |
+| `buildComp` | 2589 |  |
+| `addComp` | 2599 |  |
+| `renderList` | 2605 |  |
+| `selectComp` | 2617 |  |
+| `attachGizmo` | 2622 |  |
+| `startDrag` | 2631 |  |
+| `dragMove` | 2632 |  |
+| `endDrag` | 2637 |  |
+| `setMode` | 2642 |  |
+| `snapUI` | 2643 |  |
+| `renderSel` | 2644 |  |
+| `compForm` | 2655 |  |
+| `compPorts` | 2681 | connection points: named ports of each part (built in the component's own frame) + the component's six faces |
+| `worldPort` | 2691 |  |
+| `fillSel` | 2692 |  |
+| `connLists` | 2693 |  |
+| `portLists` | 2698 |  |
+| `renderLinks` | 2699 |  |
+| `drawLinks` | 2707 |  |
+| `preview` | 2712 |  |
+| `fitAll` | 2723 |  |
+| `snapBtoA` | 2729 | snap B onto A: optional turn about the vertical so B's point faces A's, then move B's group so the points meet |
+| `prefixRefs` | 2743 | merge components into one parts list (ids get the component prefix; references follow) |
+| `spec` | 2745 |  |
+| `asmToData` | 2750 |  |
+| `end` | 2766 |  |
+| `stripWs` | 2774 |  |
+| `openAsm` | 2775 |  |
+| `closeAsm` | 2788 |  |
+| `openAE` | 2798 |  |
+| `fromAE` | 2806 |  |
 
 ### src/ae.html (233)
 
@@ -1555,6 +1558,7 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `tools/tests/smoke.py` | NM='/home/claude/patent2glb/node_modules/' |
 | `tools/tests/ui_shots.py` | NM='/home/claude/patent2glb/node_modules/' |
 | `tools/tests/walk.py` | NM='/home/claude/patent2glb/node_modules/' |
+| `tools/usdz_pack.py` | iPhone AR files: turn the exporter's usdz (one usda + hundreds of small geometry files) into |
 | `tools/usdz_shrink.py` | Shrink a three.js USDZ: geometry files .usda -> binary .usdc; model.usda stays text (the phone page edits its ARsize scale).""" |
 | `tools/validate.js` | v.validateBytes(buf).then(r=>{const i=r.issues;console.log('errors',i.numErrors,'warnings',i.numWarnings,'infos',i.numInfos,'hints',i.numHints); |
 

@@ -7,13 +7,13 @@ Short link: https://khalecl.github.io/patent2glb/ar/<id>
 """
 import asyncio, base64, hashlib, html, json, os, shutil, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import usdz_shrink   # noqa: E402
+import usdz_shrink, usdz_pack   # noqa: E402
 from playwright.async_api import async_playwright
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 PUBLIC = 'https://khalecl.github.io/patent2glb/'
 MV = 'https://cdn.jsdelivr.net/npm/@google/model-viewer@4.1.0/dist/model-viewer.min.js'   # 4.2-4.4 throw on a scale change (needed for the AR size choice)
-SIZE, LABELS = 0.6, 'phone2'
+SIZE, LABELS = 0.6, 'phone3'
 GLTF = shutil.which('gltf-transform') or os.path.expanduser('~/.npm-global/bin/gltf-transform')   # npm i -g @gltf-transform/cli
 # id -> example JSON (the steel-course set, plus pumps and motors)
 MODELS = {'eafd': 'eaf-detailed.json', 'eaf': 'eaf-operating-cycle.json', 'dri': 'dri-plant.json', 'whr': 'eaf-heat-recovery.json',
@@ -41,13 +41,7 @@ def course_views():
     return [tuple(v.split('/')) for v in out]
 
 
-def real_factor(usdz):
-    """scale from the 60 cm file to real size: 1 / the model's own scale under the ARsize node"""
-    import re, zipfile
-    a = zipfile.ZipFile(usdz).read('model.usda').decode('utf8', 'replace'); i = a.find('def Xform "ARsize"')
-    for v in re.findall(r'matrix4d xformOp:transform = \( \(([0-9.e+-]+), ', a[i:i + 6000]):
-        if abs(float(v) - 1) > 1e-5: return 1 / float(v)
-    return 1.0
+real_factor = usdz_pack.real_factor
 
 
 SW_JS = r'''// Keeps the AR models on the phone: the first visit downloads a model, later visits open it from the phone (also offline).
@@ -78,7 +72,7 @@ self.addEventListener('fetch', (e) => {
 '''
 
 
-def page_html(id, meta, sizes, parts=(), ver='', real=1.0, up='../'):
+def page_html(id, meta, sizes, parts=(), ver='', real=1.0, up='../', tour=None):
     """phone-first page: big viewer, one row of large buttons, AR button on the model, parts list and notes folded below"""
     t = html.escape(meta.get('title', id)); note = html.escape(meta.get('exNote') or meta.get('notes') or '')
     src = html.escape(meta.get('source', ''))
@@ -90,6 +84,7 @@ def page_html(id, meta, sizes, parts=(), ver='', real=1.0, up='../'):
     rows.sort(key=lambda r: (0, int(r[0])) if r[0].isdigit() else (1, r[0]))
     plist = ''.join(f'<li><b>{html.escape(r)}</b>{html.escape(lab)}</li>' for r, lab in rows)
     mb = lambda n: f'{sizes[n] / 1048576:.0f} MB' if sizes[n] >= 1048576 else 'under 1 MB'
+    hasrun = 'true' if sizes.get('rglb') else 'false'; tourjs = json.dumps(tour or {'parts': []}).replace('</', '<\\/')
     return f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#14181d"><title>{t} — AR</title>
@@ -114,20 +109,23 @@ ul.key{{list-style:none;padding:0;margin:8px 0}}ul.key li{{display:flex;gap:8px;
 .small{{font-size:13px;color:#a9b4bf}}a{{color:#9ccfff}}
 #sheet{{position:fixed;left:0;right:0;bottom:0;z-index:9;background:#1d232a;border-top:1px solid #3a4652;border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px #0008}}
 #sheet p{{margin:0 0 10px;font-weight:600}}#sheet .row{{display:flex;gap:8px;flex-wrap:wrap}}#sheet .row button{{flex:1 1 30%}}#sheet .go{{background:#ff6a2a;color:#111;border:0;font-weight:600;width:100%;margin-top:10px}}
+#cap{{position:absolute;left:10px;right:10px;bottom:12px;background:#0f1317e8;border:1px solid #3a4652;border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start;transition:opacity .4s}}
+#cap .n{{flex:0 0 auto;min-width:34px;height:34px;padding:0 7px;border-radius:17px;background:#ffb000;color:#14181d;font-weight:700;text-align:center;line-height:34px}}#cap .t{{flex:1;min-width:0}}#cap b{{display:block;font-size:15px}}#cap span{{font-size:13px;color:#a9b4bf}}
+#tctl{{position:absolute;top:10px;right:10px;display:flex;gap:6px}}#tctl button{{min-height:40px;padding:0 12px;background:#0f1317d9}}#tbar{{position:absolute;top:0;left:0;height:3px;background:#ff6a2a;width:0}}
 @media (orientation:landscape) and (max-height:500px){{model-viewer{{height:calc(100svh - 70px)}}header{{display:none}}}}
 </style></head><body>
 <header><a href="{up}" aria-label="All models">‹</a><h1>{t}</h1></header>
 <div class="wrap"><model-viewer id="mv" src="model.glb?v={ver}" ios-src="model.usdz?v={ver}" ar ar-modes="scene-viewer webxr quick-look" ar-placement="floor" ar-scale="auto"
   camera-controls touch-action="none" animation-name="Still" shadow-intensity="0.8" exposure="1.05" interpolation-decay="120"
-  min-camera-orbit="auto auto 0.05m" max-camera-orbit="auto auto 4m" interaction-prompt="none" alt="{t}">
+  min-camera-orbit="auto auto 0.004m" max-camera-orbit="auto auto 4m" interaction-prompt="none" alt="{t}">
   <div slot="ar-button" style="display:none"></div><div slot="progress-bar"></div>
-</model-viewer><div id="load">Loading the model ({mb('glb')})…</div><div id="hint">One finger: turn · Two fingers: zoom</div><button id="arBtn" type="button" hidden>View in your room</button></div>
-<div class="bar"><div class="seg"><button id="aStill" class="on" type="button">Still</button><button id="aExp" type="button">Exploded</button><button id="aRun" type="button">Running</button></div>
+</model-viewer><div id="load">Loading the model ({mb('glb')})…</div><div id="hint">One finger: turn · Two fingers: zoom</div><button id="arBtn" type="button" hidden>View in your room</button><div id="tbar" hidden></div><div id="tctl" hidden><button id="tPrev" type="button">‹</button><button id="tPause" type="button">❚❚</button><button id="tNext" type="button">›</button><button id="tX" type="button">✕</button></div><div id="cap" hidden><div class="n" id="capN"></div><div class="t"><b id="capT"></b><span id="capS"></span></div></div></div>
+<div class="bar"><button id="bTour" type="button" hidden>▶ Tour</button><div class="seg"><button id="aStill" class="on" type="button">Still</button><button id="aExp" type="button">Exploded</button><button id="aRun" type="button">Running</button></div>
 <button id="bNum" type="button">Numbers</button><button id="bXray" type="button" hidden>X-ray</button></div>
 <main><p id="msg" role="status"></p>
 {f'<details><summary>Parts ({len(rows)})</summary><ol class="parts">{plist}</ol></details>' if rows else ''}
 <details><summary>About this model</summary><p>{note}</p><ul class="key">{keyrows}</ul>
-<p class="small">AR: iPhone opens Apple's viewer ({mb('usdz')}). Android opens Google's viewer and needs Google Play Services for AR (ARCore); file {mb('glb')}. In AR the model stands still and has no labels; use Numbers and the parts list here.</p>
+<p class="small">AR: iPhone opens Apple's viewer ({mb('usdz')}). Android opens Google's viewer and needs Google Play Services for AR (ARCore); file {mb('glb')}. In AR the model has no labels and no list (the phone's AR viewer cannot show them); it stands still, or runs if you chose Running before tapping View in your room. Use Tour, Numbers and the parts list here.</p>
 <p class="small" id="saved"></p><p class="small">Sources: {src}</p><p class="small">Short link: <a href="{PUBLIC}ar/{id}">{PUBLIC.replace('https://', '')}ar/{id}</a></p></details>
 </main>
 <div id="sheet" hidden><p>How big in your room?</p><div class="row"><button type="button" data-f="0.5">30 cm</button><button type="button" data-f="1">60 cm</button><button type="button" data-f="{real:.6g}">Real size<br><span class="small">{SIZE * real:.1f} m</span></button></div>
@@ -152,13 +150,19 @@ const NOAR='AR does not start on this phone. On Android it needs Chrome and "Goo
 mv.addEventListener('ar-status',(e)=>{{if(e.detail.status==='failed')msg.textContent=NOAR;}});
 // iPhone: size choice (the page rewrites the size in the file); Android: Google's viewer, pinch to resize there
 const sheet=$('sheet'),sWait=$('sWait'),sGo=$('sGo');let cache={{}};
-$('arBtn').onclick=()=>{{msg.textContent='';
+const HASRUN={hasrun},running=()=>HASRUN&&$('aRun').classList.contains('on');
+function sceneViewer(file){{   // Android: open Google's AR viewer on the chosen file (it plays that file's first animation)
+  const abs=new URL(file,location.href).href,fb=location.href.split('#')[0]+'#no-ar';
+  location.href='intent://arvr.google.com/scene-viewer/1.0?file='+encodeURIComponent(abs)+'&mode=ar_preferred&title='+encodeURIComponent(document.title)+'#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;S.browser_fallback_url='+encodeURIComponent(fb)+';end;';}}
+if(location.hash==='#no-ar'){{msg.textContent=NOAR;history.replaceState(null,'',location.pathname);}}
+$('arBtn').onclick=()=>{{msg.textContent='';stopTour();
+  if(isAndroid&&running()){{sceneViewer('run.glb?v={ver}');return;}}
   if(isIOS){{sheet.hidden=false;sWait.textContent='';sGo.hidden=true;return;}}
   if(isAndroid&&!mv.canActivateAR){{msg.textContent=NOAR;return;}}
   if(!isAndroid&&!mv.canActivateAR){{msg.textContent='AR works on a phone. Open this page on an iPhone or Android phone (scan the code on the models page).';return;}}
   mv.activateAR();}};
 $('sX').onclick=()=>{{sheet.hidden=true;}};
-sheet.querySelectorAll('button[data-f]').forEach(bt=>bt.onclick=async()=>{{const f=+bt.dataset.f,base='model.usdz?v={ver}';
+sheet.querySelectorAll('button[data-f]').forEach(bt=>bt.onclick=async()=>{{const f=+bt.dataset.f,base=(running()?'run':'model')+'.usdz?v={ver}';
   if(f===1){{mv.iosSrc=base;sheet.hidden=true;mv.activateAR();return;}}
   sWait.textContent='Preparing…';sGo.hidden=true;
   try{{mv.iosSrc=await sized(base,f);sWait.textContent='';sGo.hidden=false;}}catch(err){{sWait.textContent='Could not resize. Use 60 cm and pinch to resize.';}}}});
@@ -171,12 +175,33 @@ async function sized(url,f){{   // rewrite the ARsize scale (1.0000001) in model
   const nl=dv.getUint16(26,true),el=dv.getUint16(28,true),sz=dv.getUint32(18,true),st=30+nl+el;
   if(new TextDecoder().decode(b.subarray(30,30+nl))!=='model.usda'||dv.getUint16(8,true)!==0)throw new Error('unexpected file');
   const enc=new TextEncoder(),find=(pat,from)=>{{const p=enc.encode(pat);outer:for(let i=from;i<st+sz-p.length;i++){{for(let j=0;j<p.length;j++)if(b[i+j]!==p[j])continue outer;return i;}}return -1;}};
-  let i=find('def Xform "ARsize"',st);if(i<0)throw new Error('no size node');const s9=enc.encode(fmt9(f));
+  let i=find('"ARsize"',st);if(i<0)throw new Error('no size node');const s9=enc.encode(fmt9(f));
   for(let n=0;n<3;n++){{i=find('1.0000001',i);if(i<0)throw new Error('no size value');b.set(s9,i);i+=9;}}
   const crc=crc32(b.subarray(st,st+sz));dv.setUint32(14,crc,true);
   let e=b.length-22;while(e>0&&dv.getUint32(e,true)!==0x06054b50)e--;let c=dv.getUint32(e+16,true);const ne=dv.getUint16(e+10,true);
   for(let k=0;k<ne;k++){{const n2=dv.getUint16(c+28,true);if(new TextDecoder().decode(b.subarray(c+46,c+46+n2))==='model.usda'){{dv.setUint32(c+16,crc,true);break;}}c+=46+n2+dv.getUint16(c+30,true)+dv.getUint16(c+32,true);}}
   return cache[key]=URL.createObjectURL(new Blob([b],{{type:'model/vnd.usdz+zip'}}));}}
+// Tour: the camera flies to each numbered part in turn, from changing sides, and drifts slowly while the caption is read
+const TOUR={tourjs},cap=$('cap'),tctl=$('tctl'),tbar=$('tbar');let tI=-1,tOn=false,tPaused=false,tT0=0,tLeft=0,tRaf=0,tView=null;const DWELL=6500;
+const deg=(a)=>a.toFixed(1)+'deg';
+function split(l){{const m=l.match(/^([^(:]+?)\\s*(?:\\((.*)\\)|:\\s*(.*))?\\s*$/);return m?[m[1],m[2]||m[3]||'']:[l,''];}}
+function stops(){{return [{{ref:'',label:'The whole system',c:TOUR.all.c,r:TOUR.all.r,all:1}}].concat(TOUR.parts);}}
+function go(i){{const S=stops();tI=(i+S.length)%S.length;const p=S[tI];
+  const side=tI%2?1:-1,th0=(p.all?-30:side*(25+(tI*17)%30)),ph=p.all?62:(55+(tI*11)%20),rad=p.all?p.r*1.7:Math.max(p.r*2.8,0.03);
+  tView={{c:p.c,th0,ph,rad}};mv.cameraTarget=p.c.map(v=>v+'m').join(' ');mv.cameraOrbit=deg(th0)+' '+deg(ph)+' '+rad+'m';
+  const [a,b]=split(p.label);$('capN').textContent=p.ref||'★';$('capN').style.display=p.ref?'':'none';$('capT').textContent=a;$('capS').textContent=b;
+  cap.style.opacity=0;setTimeout(()=>cap.style.opacity=1,350);tT0=performance.now();tLeft=DWELL;}}
+function tick(now){{if(!tOn)return;tRaf=requestAnimationFrame(tick);if(tPaused||!tView)return;const k=Math.min(1,(now-tT0)/tLeft);
+  tbar.style.width=(100*(tI+k)/stops().length)+'%';mv.cameraOrbit=deg(tView.th0+22*k)+' '+deg(tView.ph-4*k)+' '+(tView.rad*(1-0.12*k))+'m';
+  if(k>=1)go(tI+1);}}
+function startTour(){{tOn=true;tPaused=false;$('tPause').textContent='❚❚';cap.hidden=tctl.hidden=tbar.hidden=false;$('arBtn').hidden=true;$('bTour').classList.add('on');
+  mv.interpolationDecay=280;showNums(false);if(xrM.length&&!xr)$('bXray').click();go(0);tRaf=requestAnimationFrame(tick);}}
+function stopTour(){{if(!tOn)return;tOn=false;cancelAnimationFrame(tRaf);cap.hidden=tctl.hidden=tbar.hidden=true;$('arBtn').hidden=false;$('bTour').classList.remove('on');
+  mv.interpolationDecay=120;mv.cameraTarget='auto auto auto';mv.cameraOrbit='auto auto auto';showNums(false);if(xr)$('bXray').click();}}
+$('bTour').onclick=()=>tOn?stopTour():startTour();$('tX').onclick=stopTour;$('tNext').onclick=()=>go(tI+1);$('tPrev').onclick=()=>go(tI-1);
+$('tPause').onclick=()=>{{tPaused=!tPaused;$('tPause').textContent=tPaused?'▶':'❚❚';if(!tPaused)tT0=performance.now()-0;}};
+mv.addEventListener('camera-change',(e)=>{{if(tOn&&e.detail.source==='user'){{tPaused=true;$('tPause').textContent='▶';}}}});
+mv.addEventListener('load',()=>{{$('bTour').hidden=!TOUR.parts.length;}});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('{up}sw.js').catch(()=>{{}});
 async function savedNote(){{try{{const c=await caches.open('p2g-ar-v1');const hit=await c.match(new URL('model.glb?v={ver}',location.href).href);
   $('saved').textContent=hit?'Saved on this phone: next time it opens straight away, even offline.':'';}}catch(e){{}}}}
@@ -229,7 +254,7 @@ async def main(ids):
                 meta['title'] = f"{meta.get('title', id)} — {tp['name']}"; meta['exNote'] = tp.get('note') or meta.get('exNote'); meta['key'] = tp.get('key') or meta.get('key')
                 keep = set(tp.get('parts', [])); parts = [q for q in parts if q['id'] in keep]
             h = hashlib.sha256(raw + mj + pj + f'{SIZE}{LABELS}{topic}'.encode()).hexdigest()[:16]; hp = os.path.join(d, '.hash')
-            if not (os.path.exists(hp) and open(hp).read() == h and all(os.path.exists(os.path.join(d, f)) for f in ('model.glb', 'model.usdz'))):
+            if not (os.path.exists(hp) and open(hp).read() == h and all(os.path.exists(os.path.join(d, f)) for f in ('model.glb', 'model.usdz', 'tour.json') + (() if topic else ('run.glb', 'run.usdz')))):
                 pg = await b.new_page(viewport={'width': 1200, 'height': 800}); errs = []
                 pg.on('pageerror', lambda e: errs.append(str(e)))
                 async def route(r):
@@ -246,22 +271,34 @@ async def main(ids):
                 if topic:
                     await pg.evaluate(f"(()=>{{const s=document.querySelector('#topicSel');s.value='{topic}';if(s.value!=='{topic}')throw new Error('no topic {topic}');s.dispatchEvent(new Event('change'));}})()")
                     await pg.wait_for_timeout(1500)
-                for name, js in (('model.glb', f'P2G_AR.makePhoneGLB({SIZE})'), ('model.usdz', f'P2G_AR.makePhoneUSDZ({SIZE})')):
+                files = [('model.glb', f'P2G_AR.makePhoneGLB({SIZE})'), ('model.usdz', f'P2G_AR.makePhoneUSDZ({SIZE})')]
+                if not topic: files += [('run.glb', f'P2G_AR.makePhoneRunGLB({SIZE})'), ('run.usdz', f'P2G_AR.makePhoneRunUSDZ({SIZE})')]
+                for name, js in files:
                     b64 = await pg.evaluate(f'(async()=>{{const bl=await {js};const u=new Uint8Array(await bl.arrayBuffer());let s="";for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s);}})()')
                     open(os.path.join(d, name), 'wb').write(base64.b64decode(b64))
+                tour = await pg.evaluate(f'P2G_AR.phoneTour({SIZE})')
+                refs = {str(q.get('ref') or '').strip() for q in parts}
+                tour['parts'] = [x for x in tour['parts'] if x['ref'] in refs]
+                open(os.path.join(d, 'tour.json'), 'w').write(json.dumps(tour))
                 await pg.close()
                 if errs: raise SystemExit(f'{id}/{topic}: page errors {errs}')
                 # phone-friendly file: meshopt compression, lossless keyframe dedup; materials kept (the page switches labels by material name)
-                g = os.path.join(d, 'model.glb'); tmp = g + '.tmp.glb'
-                subprocess.run([GLTF, 'optimize', g, tmp, '--compress', 'meshopt', '--texture-compress', 'false', '--simplify', 'false', '--palette', 'false',
-                                '--join', 'false', '--flatten', 'false', '--instance', 'false'], check=True, capture_output=True)
-                os.replace(tmp, g)
-                usdz_shrink.shrink(os.path.join(d, 'model.usdz'), os.path.join(d, 'model.usdz'))
-                for f in ('explode.usdz', 'run.usdz'):   # old animated iPhone files
+                for gn in ('model.glb', 'run.glb'):
+                    g = os.path.join(d, gn); tmp = g + '.tmp.glb'
+                    if not os.path.exists(g): continue
+                    subprocess.run([GLTF, 'optimize', g, tmp, '--compress', 'meshopt', '--texture-compress', 'false', '--simplify', 'false', '--palette', 'false',
+                                    '--join', 'false', '--flatten', 'false', '--instance', 'false'], check=True, capture_output=True)
+                    os.replace(tmp, g)
+                for un in ('model.usdz', 'run.usdz'):   # iPhone: binary geometry, then one flattened file (opens on more iPhones)
+                    u = os.path.join(d, un)
+                    if os.path.exists(u): usdz_shrink.shrink(u, u); usdz_pack.pack(u, u + '.tmp'); os.replace(u + '.tmp', u)
+                for f in ('explode.usdz',) + (('run.usdz', 'run.glb') if topic else ()):   # old files
                     if os.path.exists(os.path.join(d, f)): os.remove(os.path.join(d, f))
                 open(hp, 'w').write(h)
-            sizes = {'glb': os.path.getsize(os.path.join(d, 'model.glb')), 'usdz': os.path.getsize(os.path.join(d, 'model.usdz'))}
-            open(os.path.join(d, 'index.html'), 'w').write(page_html(id, meta, sizes, parts, h, real_factor(os.path.join(d, 'model.usdz')), '../../' if topic else '../'))
+            sz = lambda f: os.path.getsize(os.path.join(d, f)) if os.path.exists(os.path.join(d, f)) else 0
+            sizes = {'glb': sz('model.glb'), 'usdz': sz('model.usdz'), 'rglb': sz('run.glb'), 'rusdz': sz('run.usdz')}
+            tour = json.load(open(os.path.join(d, 'tour.json')))
+            open(os.path.join(d, 'index.html'), 'w').write(page_html(id, meta, sizes, parts, h, real_factor(os.path.join(d, 'model.usdz')), '../../' if topic else '../', tour))
             print(id, {k: f'{v / 1048576:.1f} MB' for k, v in sizes.items()})
         await b.close()
     done = [i for i in MODELS if os.path.exists(os.path.join(ROOT, 'ar', i, 'model.glb'))]

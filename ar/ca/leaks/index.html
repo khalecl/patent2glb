@@ -22,20 +22,23 @@ ul.key{list-style:none;padding:0;margin:8px 0}ul.key li{display:flex;gap:8px;mar
 .small{font-size:13px;color:#a9b4bf}a{color:#9ccfff}
 #sheet{position:fixed;left:0;right:0;bottom:0;z-index:9;background:#1d232a;border-top:1px solid #3a4652;border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px #0008}
 #sheet p{margin:0 0 10px;font-weight:600}#sheet .row{display:flex;gap:8px;flex-wrap:wrap}#sheet .row button{flex:1 1 30%}#sheet .go{background:#ff6a2a;color:#111;border:0;font-weight:600;width:100%;margin-top:10px}
+#cap{position:absolute;left:10px;right:10px;bottom:12px;background:#0f1317e8;border:1px solid #3a4652;border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start;transition:opacity .4s}
+#cap .n{flex:0 0 auto;min-width:34px;height:34px;padding:0 7px;border-radius:17px;background:#ffb000;color:#14181d;font-weight:700;text-align:center;line-height:34px}#cap .t{flex:1;min-width:0}#cap b{display:block;font-size:15px}#cap span{font-size:13px;color:#a9b4bf}
+#tctl{position:absolute;top:10px;right:10px;display:flex;gap:6px}#tctl button{min-height:40px;padding:0 12px;background:#0f1317d9}#tbar{position:absolute;top:0;left:0;height:3px;background:#ff6a2a;width:0}
 @media (orientation:landscape) and (max-height:500px){model-viewer{height:calc(100svh - 70px)}header{display:none}}
 </style></head><body>
 <header><a href="../../" aria-label="All models">‹</a><h1>Compressed air system with leaks — Leaks and the no-production test</h1></header>
-<div class="wrap"><model-viewer id="mv" src="model.glb?v=be9477138affe56f" ios-src="model.usdz?v=be9477138affe56f" ar ar-modes="scene-viewer webxr quick-look" ar-placement="floor" ar-scale="auto"
+<div class="wrap"><model-viewer id="mv" src="model.glb?v=c529a2a054c78493" ios-src="model.usdz?v=c529a2a054c78493" ar ar-modes="scene-viewer webxr quick-look" ar-placement="floor" ar-scale="auto"
   camera-controls touch-action="none" animation-name="Still" shadow-intensity="0.8" exposure="1.05" interpolation-decay="120"
-  min-camera-orbit="auto auto 0.05m" max-camera-orbit="auto auto 4m" interaction-prompt="none" alt="Compressed air system with leaks — Leaks and the no-production test">
+  min-camera-orbit="auto auto 0.004m" max-camera-orbit="auto auto 4m" interaction-prompt="none" alt="Compressed air system with leaks — Leaks and the no-production test">
   <div slot="ar-button" style="display:none"></div><div slot="progress-bar"></div>
-</model-viewer><div id="load">Loading the model (under 1 MB)…</div><div id="hint">One finger: turn · Two fingers: zoom</div><button id="arBtn" type="button" hidden>View in your room</button></div>
-<div class="bar"><div class="seg"><button id="aStill" class="on" type="button">Still</button><button id="aExp" type="button">Exploded</button><button id="aRun" type="button">Running</button></div>
+</model-viewer><div id="load">Loading the model (under 1 MB)…</div><div id="hint">One finger: turn · Two fingers: zoom</div><button id="arBtn" type="button" hidden>View in your room</button><div id="tbar" hidden></div><div id="tctl" hidden><button id="tPrev" type="button">‹</button><button id="tPause" type="button">❚❚</button><button id="tNext" type="button">›</button><button id="tX" type="button">✕</button></div><div id="cap" hidden><div class="n" id="capN"></div><div class="t"><b id="capT"></b><span id="capS"></span></div></div></div>
+<div class="bar"><button id="bTour" type="button" hidden>▶ Tour</button><div class="seg"><button id="aStill" class="on" type="button">Still</button><button id="aExp" type="button">Exploded</button><button id="aRun" type="button">Running</button></div>
 <button id="bNum" type="button">Numbers</button><button id="bXray" type="button" hidden>X-ray</button></div>
 <main><p id="msg" role="status"></p>
 <details><summary>Parts (9)</summary><ol class="parts"><li><b>1</b>Rotary screw compressor 1 (enclosed package, load/unload control)</li><li><b>3</b>Wet air receiver (storage, first water drop-out)</li><li><b>7</b>Main header (overhead ring main, drawn straight)</li><li><b>8</b>Filter-regulator-lubricator (FRL) set</li><li><b>11</b>Workshop tools (hose reel): rubber hose</li><li><b>L1</b>Leak L1: flange gasket on the header</li><li><b>L2</b>Leak L2: worn FRL bowl seal</li><li><b>L3</b>Leak L3: quick-disconnect coupling on the hose</li><li><b>L4</b>Timer drain valve (opens every few minutes, loses air each time)</li></ol></details>
 <details><summary>About this model</summary><p>Plants without a leak programme commonly lose about 20% of their compressed air output to leaks (Energy Management Handbook §22.6.3 and §22.9.1). Watch the cycle: from 14 s production stops and the users take no air, but the leaks and the timer drain keep blowing, so the compressors keep running. The output in such a quiet period is the leak rate. In the handbook example, 700 scfm of leaks at 0.19 kW/scfm, 8,760 h/year and $0.12/kWh cost about $139,810 per year. Find leaks by ear or, better, with an ultrasonic detector; tag them and repair them. Replace timer drains with no-loss drains.</p><ul class="key"><li><i style="background:#ff4d4d"></i>Air lost through leaks and the timer drain (never stops)</li><li><i style="background:#9ed8ff"></i>Air the compressors must still make to feed the leaks</li></ul>
-<p class="small">AR: iPhone opens Apple's viewer (8 MB). Android opens Google's viewer and needs Google Play Services for AR (ARCore); file under 1 MB. In AR the model stands still and has no labels; use Numbers and the parts list here.</p>
+<p class="small">AR: iPhone opens Apple's viewer (3 MB). Android opens Google's viewer and needs Google Play Services for AR (ARCore); file under 1 MB. In AR the model has no labels and no list (the phone's AR viewer cannot show them); it stands still, or runs if you chose Running before tapping View in your room. Use Tour, Numbers and the parts list here.</p>
 <p class="small" id="saved"></p><p class="small">Sources: Generic plant compressed air system, not Plant Q. Figures and practice from the Energy Management Handbook (Fairmont Press, 2018), ch. 22 Compressed Air Systems (§22.6 operating characteristics and leaks, §22.8 assessment, §22.9 demand-side savings).</p><p class="small">Short link: <a href="https://khalecl.github.io/patent2glb/ar/ca">khalecl.github.io/patent2glb/ar/ca</a></p></details>
 </main>
 <div id="sheet" hidden><p>How big in your room?</p><div class="row"><button type="button" data-f="0.5">30 cm</button><button type="button" data-f="1">60 cm</button><button type="button" data-f="60.1323">Real size<br><span class="small">36.1 m</span></button></div>
@@ -60,13 +63,19 @@ const NOAR='AR does not start on this phone. On Android it needs Chrome and "Goo
 mv.addEventListener('ar-status',(e)=>{if(e.detail.status==='failed')msg.textContent=NOAR;});
 // iPhone: size choice (the page rewrites the size in the file); Android: Google's viewer, pinch to resize there
 const sheet=$('sheet'),sWait=$('sWait'),sGo=$('sGo');let cache={};
-$('arBtn').onclick=()=>{msg.textContent='';
+const HASRUN=false,running=()=>HASRUN&&$('aRun').classList.contains('on');
+function sceneViewer(file){   // Android: open Google's AR viewer on the chosen file (it plays that file's first animation)
+  const abs=new URL(file,location.href).href,fb=location.href.split('#')[0]+'#no-ar';
+  location.href='intent://arvr.google.com/scene-viewer/1.0?file='+encodeURIComponent(abs)+'&mode=ar_preferred&title='+encodeURIComponent(document.title)+'#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;S.browser_fallback_url='+encodeURIComponent(fb)+';end;';}
+if(location.hash==='#no-ar'){msg.textContent=NOAR;history.replaceState(null,'',location.pathname);}
+$('arBtn').onclick=()=>{msg.textContent='';stopTour();
+  if(isAndroid&&running()){sceneViewer('run.glb?v=c529a2a054c78493');return;}
   if(isIOS){sheet.hidden=false;sWait.textContent='';sGo.hidden=true;return;}
   if(isAndroid&&!mv.canActivateAR){msg.textContent=NOAR;return;}
   if(!isAndroid&&!mv.canActivateAR){msg.textContent='AR works on a phone. Open this page on an iPhone or Android phone (scan the code on the models page).';return;}
   mv.activateAR();};
 $('sX').onclick=()=>{sheet.hidden=true;};
-sheet.querySelectorAll('button[data-f]').forEach(bt=>bt.onclick=async()=>{const f=+bt.dataset.f,base='model.usdz?v=be9477138affe56f';
+sheet.querySelectorAll('button[data-f]').forEach(bt=>bt.onclick=async()=>{const f=+bt.dataset.f,base=(running()?'run':'model')+'.usdz?v=c529a2a054c78493';
   if(f===1){mv.iosSrc=base;sheet.hidden=true;mv.activateAR();return;}
   sWait.textContent='Preparing…';sGo.hidden=true;
   try{mv.iosSrc=await sized(base,f);sWait.textContent='';sGo.hidden=false;}catch(err){sWait.textContent='Could not resize. Use 60 cm and pinch to resize.';}});
@@ -79,13 +88,34 @@ async function sized(url,f){   // rewrite the ARsize scale (1.0000001) in model.
   const nl=dv.getUint16(26,true),el=dv.getUint16(28,true),sz=dv.getUint32(18,true),st=30+nl+el;
   if(new TextDecoder().decode(b.subarray(30,30+nl))!=='model.usda'||dv.getUint16(8,true)!==0)throw new Error('unexpected file');
   const enc=new TextEncoder(),find=(pat,from)=>{const p=enc.encode(pat);outer:for(let i=from;i<st+sz-p.length;i++){for(let j=0;j<p.length;j++)if(b[i+j]!==p[j])continue outer;return i;}return -1;};
-  let i=find('def Xform "ARsize"',st);if(i<0)throw new Error('no size node');const s9=enc.encode(fmt9(f));
+  let i=find('"ARsize"',st);if(i<0)throw new Error('no size node');const s9=enc.encode(fmt9(f));
   for(let n=0;n<3;n++){i=find('1.0000001',i);if(i<0)throw new Error('no size value');b.set(s9,i);i+=9;}
   const crc=crc32(b.subarray(st,st+sz));dv.setUint32(14,crc,true);
   let e=b.length-22;while(e>0&&dv.getUint32(e,true)!==0x06054b50)e--;let c=dv.getUint32(e+16,true);const ne=dv.getUint16(e+10,true);
   for(let k=0;k<ne;k++){const n2=dv.getUint16(c+28,true);if(new TextDecoder().decode(b.subarray(c+46,c+46+n2))==='model.usda'){dv.setUint32(c+16,crc,true);break;}c+=46+n2+dv.getUint16(c+30,true)+dv.getUint16(c+32,true);}
   return cache[key]=URL.createObjectURL(new Blob([b],{type:'model/vnd.usdz+zip'}));}
+// Tour: the camera flies to each numbered part in turn, from changing sides, and drifts slowly while the caption is read
+const TOUR={"parts": [{"ref": "1", "label": "Rotary screw compressor 1 (enclosed package, load/unload control)", "c": [-0.2573, 0.02, -0.0363], "r": 0.0455}, {"ref": "3", "label": "Wet air receiver (storage, first water drop-out)", "c": [-0.1936, 0.0365, -0.0161], "r": 0.0664}, {"ref": "L4", "label": "Timer drain valve (opens every few minutes, loses air each time)", "c": [-0.1944, 0.0091, -0.01], "r": 0.01}, {"ref": "7", "label": "Main header (overhead ring main, drawn straight)", "c": [0.0909, 0.0782, 0], "r": 0.4167}, {"ref": "8", "label": "Filter-regulator-lubricator (FRL) set", "c": [-0.0422, 0.0257, 0.02], "r": 0.01}, {"ref": "11", "label": "Workshop tools (hose reel): rubber hose", "c": [0.1706, 0.0153, 0.0366], "r": 0.0341}, {"ref": "L1", "label": "Leak L1: flange gasket on the header", "c": [-0.0023, 0.0782, 0], "r": 0.01}, {"ref": "L2", "label": "Leak L2: worn FRL bowl seal", "c": [0.0576, 0.0258, 0.02], "r": 0.01}, {"ref": "L3", "label": "Leak L3: quick-disconnect coupling on the hose", "c": [0.1574, 0.0216, 0.0208], "r": 0.01}], "all": {"c": [0, 0.0516, 0], "r": 0.6}},cap=$('cap'),tctl=$('tctl'),tbar=$('tbar');let tI=-1,tOn=false,tPaused=false,tT0=0,tLeft=0,tRaf=0,tView=null;const DWELL=6500;
+const deg=(a)=>a.toFixed(1)+'deg';
+function split(l){const m=l.match(/^([^(:]+?)\s*(?:\((.*)\)|:\s*(.*))?\s*$/);return m?[m[1],m[2]||m[3]||'']:[l,''];}
+function stops(){return [{ref:'',label:'The whole system',c:TOUR.all.c,r:TOUR.all.r,all:1}].concat(TOUR.parts);}
+function go(i){const S=stops();tI=(i+S.length)%S.length;const p=S[tI];
+  const side=tI%2?1:-1,th0=(p.all?-30:side*(25+(tI*17)%30)),ph=p.all?62:(55+(tI*11)%20),rad=p.all?p.r*1.7:Math.max(p.r*2.8,0.03);
+  tView={c:p.c,th0,ph,rad};mv.cameraTarget=p.c.map(v=>v+'m').join(' ');mv.cameraOrbit=deg(th0)+' '+deg(ph)+' '+rad+'m';
+  const [a,b]=split(p.label);$('capN').textContent=p.ref||'★';$('capN').style.display=p.ref?'':'none';$('capT').textContent=a;$('capS').textContent=b;
+  cap.style.opacity=0;setTimeout(()=>cap.style.opacity=1,350);tT0=performance.now();tLeft=DWELL;}
+function tick(now){if(!tOn)return;tRaf=requestAnimationFrame(tick);if(tPaused||!tView)return;const k=Math.min(1,(now-tT0)/tLeft);
+  tbar.style.width=(100*(tI+k)/stops().length)+'%';mv.cameraOrbit=deg(tView.th0+22*k)+' '+deg(tView.ph-4*k)+' '+(tView.rad*(1-0.12*k))+'m';
+  if(k>=1)go(tI+1);}
+function startTour(){tOn=true;tPaused=false;$('tPause').textContent='❚❚';cap.hidden=tctl.hidden=tbar.hidden=false;$('arBtn').hidden=true;$('bTour').classList.add('on');
+  mv.interpolationDecay=280;showNums(false);if(xrM.length&&!xr)$('bXray').click();go(0);tRaf=requestAnimationFrame(tick);}
+function stopTour(){if(!tOn)return;tOn=false;cancelAnimationFrame(tRaf);cap.hidden=tctl.hidden=tbar.hidden=true;$('arBtn').hidden=false;$('bTour').classList.remove('on');
+  mv.interpolationDecay=120;mv.cameraTarget='auto auto auto';mv.cameraOrbit='auto auto auto';showNums(false);if(xr)$('bXray').click();}
+$('bTour').onclick=()=>tOn?stopTour():startTour();$('tX').onclick=stopTour;$('tNext').onclick=()=>go(tI+1);$('tPrev').onclick=()=>go(tI-1);
+$('tPause').onclick=()=>{tPaused=!tPaused;$('tPause').textContent=tPaused?'▶':'❚❚';if(!tPaused)tT0=performance.now()-0;};
+mv.addEventListener('camera-change',(e)=>{if(tOn&&e.detail.source==='user'){tPaused=true;$('tPause').textContent='▶';}});
+mv.addEventListener('load',()=>{$('bTour').hidden=!TOUR.parts.length;});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('../../sw.js').catch(()=>{});
-async function savedNote(){try{const c=await caches.open('p2g-ar-v1');const hit=await c.match(new URL('model.glb?v=be9477138affe56f',location.href).href);
+async function savedNote(){try{const c=await caches.open('p2g-ar-v1');const hit=await c.match(new URL('model.glb?v=c529a2a054c78493',location.href).href);
   $('saved').textContent=hit?'Saved on this phone: next time it opens straight away, even offline.':'';}catch(e){}}
 </script></body></html>

@@ -8695,7 +8695,33 @@ async function makePhoneUSDZ(size) {   // iPhone: still model, no labels; ARsize
   const buf = await new USDZExporter().parseAsync(top, { quickLookCompatible: true });
   return new Blob([buf], { type: 'model/vnd.usdz+zip' });
 }
-window.P2G_AR = { makeUSDZ, makeARGLB, makePhoneGLB, makePhoneUSDZ };
+// AR "Running" files for phones: Android gets a glb whose only clip is Running (Google's viewer plays it), iPhone a usdz with it
+async function makePhoneRunGLB(size) {
+  const b = P2G.build(THREE, viewData(), { finSpacing: 2 });
+  const cr = P2G.arClip(THREE, b, 'run'); cr.name = 'Running';
+  const scene = arGLBWrap(THREE, b, size);
+  return new Promise((res, rej) => new THREE.GLTFExporter().parse(scene, (buf) => res(new Blob([buf], { type: 'model/gltf-binary' })), rej, { binary: true, animations: [cr] }));
+}
+async function makePhoneRunUSDZ(size) {
+  const T = await import('three'), { USDZExporter } = await import('three/addons/exporters/USDZExporter.js');
+  const b = P2G.build(T, viewData(), { finSpacing: 2 });
+  const clip = P2G.arClip(T, b, 'run'), scene = P2G.arWrap(T, b, size);
+  const top = new T.Group(), sizer = new T.Group(); sizer.name = 'ARsize'; sizer.scale.setScalar(1.0000001); sizer.add(scene); top.add(sizer); top.updateMatrixWorld(true);
+  const buf = await new USDZExporter().parseAsync(top, { quickLookCompatible: true, animations: [clip] });
+  return new Blob([buf], { type: 'model/vnd.usdz+zip' });
+}
+// Guided tour data: where each numbered part sits in the phone glb (same wrap as makePhoneGLB), in the drawing's part order
+function phoneTour(size) {
+  const b = P2G.build(THREE, viewData(), { finSpacing: 2 }), w = arGLBWrap(THREE, b, size); w.updateMatrixWorld(true);
+  const all = new THREE.Box3().setFromObject(w), out = [], seen = new Set();
+  data.parts.forEach((p) => { const r = String(p.ref || '').trim(); if (!r || seen.has(r) || !p.label) return; const it = Object.values(b.info).find((x) => x.p === p || x.p.id === p.id); if (!it || !it.g) return;
+    const bb = new THREE.Box3().setFromObject(it.g); if (bb.isEmpty()) return; seen.add(r);
+    const c = bb.getCenter(new THREE.Vector3()), s = bb.getSize(new THREE.Vector3());
+    out.push({ ref: r, label: String(p.label), c: [c.x, c.y, c.z].map((v) => +v.toFixed(4)), r: +Math.max(s.x, s.y, s.z, 0.01).toFixed(4) }); });
+  const c = all.getCenter(new THREE.Vector3()), s = all.getSize(new THREE.Vector3());
+  return { parts: out, all: { c: [c.x, c.y, c.z].map((v) => +v.toFixed(4)), r: +Math.max(s.x, s.y, s.z).toFixed(4) } };
+}
+window.P2G_AR = { makeUSDZ, makeARGLB, makePhoneGLB, makePhoneUSDZ, makePhoneRunGLB, makePhoneRunUSDZ, phoneTour };
 async function prepareGLB() {
   const key = 'glb|' + JSON.stringify(data) + '|' + arSize() + '|' + arLabels();
   if (arState.glb && arState.glbKey === key) return arState.glb;
