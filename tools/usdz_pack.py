@@ -1,5 +1,5 @@
 """iPhone AR files: turn the exporter's usdz (one usda + hundreds of small geometry files) into
-model.usda (a few lines) + model.usdc (the whole model, flattened, binary). Many iPhones fail to open a usdz
+model.usda (a few lines, the model as a sub-layer so materials at /Materials come along) + model.usdc (the whole model, flattened, binary). Many iPhones fail to open a usdz
 with hundreds of referenced files; one binary file opens on far more of them and is smaller.
 The small usda keeps the ARsize scale as text (1.0000001) so the phone page can still rewrite it to 30 cm / real size.
 Use: python3 tools/usdz_pack.py in.usdz out.usdz
@@ -33,8 +33,8 @@ def pack(src, dst):
     body = '\t' * len(chain) + 'matrix4d xformOp:transform = ( (1.0000001, 0, 0, 0), (0, 1.0000001, 0, 0), (0, 0, 1.0000001, 0), (0, 0, 0, 1) )\n'
     for d in range(len(chain) - 1, -1, -1):
         ind = '\t' * (d + 1); body = f'{ind}over "{chain[d]}"\n{ind}{{\n{body}{ind}}}\n'
-    open(usda, 'w').write(f'#usda 1.0\n(\n\tdefaultPrim = "{root}"\n\tmetersPerUnit = 1\n\tupAxis = "Y"\n)\n\n'
-                          f'def Xform "{root}" (\n\tprepend references = @./model.usdc@</{root}>\n)\n{{\n{body}}}\n')
+    open(usda, 'w').write(f'#usda 1.0\n(\n\tdefaultPrim = "{root}"\n\tmetersPerUnit = 1\n\tupAxis = "Y"\n\tsubLayers = [@./model.usdc@]\n)\n\n'
+                          f'over "{root}"\n{{\n{body}}}\n')
     if os.path.exists(dst): os.remove(dst)
     w = Sdf.ZipFileWriter.CreateNew(dst); w.AddFile(usda, 'model.usda'); w.AddFile(usdc, 'model.usdc'); w.Save()
 

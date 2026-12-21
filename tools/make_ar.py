@@ -13,7 +13,7 @@ from playwright.async_api import async_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 PUBLIC = 'https://khalecl.github.io/patent2glb/'
 MV = 'https://cdn.jsdelivr.net/npm/@google/model-viewer@4.1.0/dist/model-viewer.min.js'   # 4.2-4.4 throw on a scale change (needed for the AR size choice)
-SIZE, LABELS = 0.6, 'phone3'
+SIZE, LABELS = 0.6, 'phone4'
 GLTF = shutil.which('gltf-transform') or os.path.expanduser('~/.npm-global/bin/gltf-transform')   # npm i -g @gltf-transform/cli
 # id -> example JSON (the steel-course set, plus pumps and motors)
 MODELS = {'eafd': 'eaf-detailed.json', 'eaf': 'eaf-operating-cycle.json', 'dri': 'dri-plant.json', 'whr': 'eaf-heat-recovery.json',

@@ -28,7 +28,7 @@ ul.key{list-style:none;padding:0;margin:8px 0}ul.key li{display:flex;gap:8px;mar
 @media (orientation:landscape) and (max-height:500px){model-viewer{height:calc(100svh - 140px)}header{display:none}}
 </style></head><body>
 <header><a href="../../" aria-label="All models">‹</a><h1>Compressed air system with leaks — Leaks and the no-production test</h1></header>
-<div class="wrap"><model-viewer id="mv" src="model.glb?v=5ab77b086c57912b" ios-src="model.usdz?v=5ab77b086c57912b" ar ar-modes="scene-viewer webxr quick-look" ar-placement="floor" ar-scale="auto"
+<div class="wrap"><model-viewer id="mv" src="model.glb?v=9eafd4346bbc0aa8" ios-src="model.usdz?v=9eafd4346bbc0aa8" ar ar-modes="scene-viewer webxr quick-look" ar-placement="floor" ar-scale="auto"
   camera-controls touch-action="none" animation-name="Still" shadow-intensity="0.8" exposure="1.05" interpolation-decay="120"
   min-camera-orbit="auto auto 0.004m" max-camera-orbit="auto auto 4m" interaction-prompt="none" alt="Compressed air system with leaks — Leaks and the no-production test">
   <div slot="ar-button" style="display:none"></div><div slot="progress-bar"></div>
@@ -70,13 +70,13 @@ function sceneViewer(file){   // Android: open Google's AR viewer on the chosen 
   location.href='intent://arvr.google.com/scene-viewer/1.0?file='+encodeURIComponent(abs)+'&mode=ar_preferred&title='+encodeURIComponent(document.title)+'#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;S.browser_fallback_url='+encodeURIComponent(fb)+';end;';}
 if(location.hash==='#no-ar'){msg.textContent=NOAR;history.replaceState(null,'',location.pathname);}
 $('arBtn').onclick=()=>{msg.textContent='';stopTour();
-  if(isAndroid&&running()){sceneViewer('run.glb?v=5ab77b086c57912b');return;}
+  if(isAndroid&&running()){sceneViewer('run.glb?v=9eafd4346bbc0aa8');return;}
   if(isIOS){sheet.hidden=false;sWait.textContent='';sGo.hidden=true;return;}
   if(isAndroid&&!mv.canActivateAR){msg.textContent=NOAR;return;}
   if(!isAndroid&&!mv.canActivateAR){msg.textContent='AR works on a phone. Open this page on an iPhone or Android phone (scan the code on the models page).';return;}
   mv.activateAR();};
 $('sX').onclick=()=>{sheet.hidden=true;};
-sheet.querySelectorAll('button[data-f]').forEach(bt=>bt.onclick=async()=>{const f=+bt.dataset.f,base=(running()?'run':'model')+'.usdz?v=5ab77b086c57912b';
+sheet.querySelectorAll('button[data-f]').forEach(bt=>bt.onclick=async()=>{const f=+bt.dataset.f,base=(running()?'run':'model')+'.usdz?v=9eafd4346bbc0aa8';
   if(f===1){mv.iosSrc=base;sheet.hidden=true;mv.activateAR();return;}
   sWait.textContent='Preparing…';sGo.hidden=true;
   try{mv.iosSrc=await sized(base,f);sWait.textContent='';sGo.hidden=false;}catch(err){sWait.textContent='Could not resize. Use 60 cm and pinch to resize.';}});
@@ -122,6 +122,6 @@ $('tPause').onclick=()=>{tPaused=!tPaused;$('tPause').textContent=tPaused?'▶':
 mv.addEventListener('camera-change',(e)=>{if(tOn&&e.detail.source==='user'){tPaused=true;$('tPause').textContent='▶';}});
 mv.addEventListener('load',()=>{$('bTour').hidden=!TOUR.parts.length;});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('../../sw.js').catch(()=>{});
-async function savedNote(){try{const c=await caches.open('p2g-ar-v1');const hit=await c.match(new URL('model.glb?v=5ab77b086c57912b',location.href).href);
+async function savedNote(){try{const c=await caches.open('p2g-ar-v1');const hit=await c.match(new URL('model.glb?v=9eafd4346bbc0aa8',location.href).href);
   $('saved').textContent=hit?'Saved on this phone: next time it opens straight away, even offline.':'';}catch(e){}}
 </script></body></html>
