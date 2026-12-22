@@ -4827,7 +4827,7 @@ P2G.addTags = function (THREE, built, o) {
     [0, Math.PI].forEach((ry, k) => {
       const geo = new THREE.PlaneGeometry(w, h), uv = geo.attributes.uv;
       for (let i = 0; i < uv.count; i++) uv.setXY(i, (t.ax + uv.getX(i) * t.dw) / W, 1 - (t.ay + t.dh) / AH + uv.getY(i) * (t.dh / AH));
-      const m = new THREE.Mesh(geo, tagMat); m.name = k ? 'label back' : 'label front'; m.rotation.y = ry; g.add(m);
+      const m = new THREE.Mesh(geo, tagMat); m.name = k ? 'label back' : 'label front'; m.rotation.y = ry; m.position.z = (k ? -1 : 1) * H * 0.06; g.add(m);   // in front of the leader line of a tag above
     });
     return g;
   }
@@ -4852,20 +4852,26 @@ P2G.addTags = function (THREE, built, o) {
     rows.sort((a, b) => (parseFloat(a[0]) || 1e9) - (parseFloat(b[0]) || 1e9) || a[0].localeCompare(b[0]));
     if (rows.length) {
       const cols = rows.length > (o.short ? 22 : 14) ? 2 : 1, per = Math.ceil(rows.length / cols), lh = 64, colW = 820, c = mk();
-      c.width = cols * colW + 48; c.height = 120 + per * lh + 36; const x = c.getContext('2d');
+      // text that is too long is never cut: the title takes a second line, then letters get smaller
+      const F = 'Arial, Helvetica, "Noto Naskh Arabic", sans-serif', rtl = !!o.rtl, W = cols * colW + 48, x = c.getContext('2d');
+      const fitFont = (t, weight, px, max) => { do { x.font = weight + ' ' + px + 'px ' + F; } while (x.measureText(t).width > max && --px > 16); };
+      const title = String(o.title || built.root.name || 'Legend'); let tl = [title]; x.font = '700 52px ' + F;
+      if (x.measureText(title).width > W - 60) { const ws = title.split(' '); let best = Infinity;   // most even split into two lines
+        for (let i = 1; i < ws.length; i++) { const a = ws.slice(0, i).join(' '), d = ws.slice(i).join(' '), m = Math.max(x.measureText(a).width, x.measureText(d).width); if (m < best) { best = m; tl = [a, d]; } } }
+      const top = tl.length > 1 ? 156 : 96;
+      c.width = W; c.height = top + 32 + per * lh + 28;
       x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height); x.strokeStyle = '#14181c'; x.lineWidth = 10; x.strokeRect(5, 5, c.width - 10, c.height - 10);
       x.fillStyle = '#14181c'; x.textBaseline = 'middle';
       // o.rtl: Arabic board, read from the right; o.short: name only (text before "(" or ":"), so the board stays light
-      const F = 'Arial, Helvetica, "Noto Naskh Arabic", sans-serif', rtl = !!o.rtl, W = c.width;
       const sh = (t) => o.short ? t.replace(/\s*[(:].*$/, '').trim() || t : t;
-      x.font = '700 52px ' + F; x.direction = rtl ? 'rtl' : 'ltr'; x.textAlign = rtl ? 'right' : 'left';
-      x.fillText(String((o.title || built.root.name || 'Legend')).slice(0, 44), rtl ? W - 30 : 30, 64);
+      x.direction = rtl ? 'rtl' : 'ltr'; x.textAlign = rtl ? 'right' : 'left';
+      tl.forEach((t, i) => { fitFont(t, 700, 52, W - 60); x.fillText(t, rtl ? W - 30 : 30, 64 + i * 60); });
       rows.forEach(([r, t], i) => {
-        const col = Math.floor(i / per), cx = rtl ? W - 30 - col * colW - 68 : 30 + col * colW, cy = 128 + (i % per) * lh + lh / 2;
+        const col = Math.floor(i / per), cx = rtl ? W - 30 - col * colW - 68 : 30 + col * colW, cy = top + 32 + (i % per) * lh + lh / 2;
         x.fillStyle = '#ffb000'; x.beginPath(); x.arc(cx + 34, cy, 28, 0, Math.PI * 2); x.fill(); x.fillStyle = '#14181c';
         x.direction = 'ltr'; x.font = '700 ' + (r.length > 2 ? 26 : 34) + 'px ' + F; x.textAlign = 'center'; x.fillText(r, cx + 34, cy + 2);
         x.direction = rtl ? 'rtl' : 'ltr'; x.textAlign = rtl ? 'right' : 'left';
-        x.font = '600 40px ' + F; x.fillText(sh(t).slice(0, 34), rtl ? cx - 14 : cx + 82, cy + 2);
+        fitFont(sh(t), 600, 40, colW - 100); x.fillText(sh(t), rtl ? cx - 14 : cx + 82, cy + 2);
       });
       const bh = o.short ? Math.max(size.y * 0.7, L * 0.2) : Math.max(size.y * 0.55, H * 7), board = plate(c, bh, 'legend board'), bw = board.userData.w;
       board.name = 'legend board'; board.position.set(bb.max.x + bw / 2 + L * 0.03, bb.min.y + bh / 2 + L * 0.01, ctr.z + size.z * 0.3); board.rotation.y = -0.3;

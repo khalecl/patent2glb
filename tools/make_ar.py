@@ -338,7 +338,7 @@ async def main(ids):
                     os.replace(tmp, g)
                 for un in [n for n, _, _ in files if n.endswith('.usdz')]:   # iPhone: binary geometry, then one flattened file (opens on more iPhones)
                     u = os.path.join(d, un)
-                    if True: usdz_shrink.shrink(u, u); usdz_pack.pack(u, u + '.tmp'); os.replace(u + '.tmp', u)
+                    if True: usdz_shrink.shrink(u, u); usdz_pack.pack(u, u + '.tmp.usdz'); os.replace(u + '.tmp.usdz', u)
                 for f in ('explode.usdz', 'run.usdz', 'run.glb', 'model.usdz'):   # old files
                     if os.path.exists(os.path.join(d, f)): os.remove(os.path.join(d, f))
                 open(hp, 'w').write(h)

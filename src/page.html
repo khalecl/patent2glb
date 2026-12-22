@@ -2460,7 +2460,7 @@ async function makeARFile(kind, run, size, rtl) {
     return new Promise((res, rej) => new T.GLTFExporter().parse(scene, (buf) => res(new Blob([buf], { type: 'model/gltf-binary' })), rej, { binary: true, animations: clips })); }
   const { USDZExporter } = await import('three/addons/exporters/USDZExporter.js'), scene = P2G.arWrap(T, b, size);
   const top = new T.Group(), sizer = new T.Group(); sizer.name = 'ARsize'; sizer.scale.setScalar(1.0000001); sizer.add(scene); top.add(sizer); top.updateMatrixWorld(true);
-  const buf = await new USDZExporter().parseAsync(top, run ? { quickLookCompatible: true, animations: clips } : { quickLookCompatible: true });
+  const buf = await new USDZExporter().parseAsync(top, run ? { quickLookCompatible: true, maxTextureSize: 2048, animations: clips } : { quickLookCompatible: true, maxTextureSize: 2048 });
   return new Blob([buf], { type: 'model/vnd.usdz+zip' });
 }
 // Swap the model's texts (title and part names) for another language before export; tr = { english: translation }

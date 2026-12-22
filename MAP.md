@@ -1164,7 +1164,7 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `exportGLB` | 1845 |  |
 | `fromMain` | 1854 | from the main page: it saves the design under "p2g:toAE" and opens ae/#from=main&t=… |
 
-### src/model.js (280)
+### src/model.js (282)
 
 | Name | Line | What it does |
 |---|---|---|
@@ -1439,15 +1439,17 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `plate` | 4794 |  |
 | `tagMesh` | 4825 |  |
 | `boxAt` | 4838 |  |
-| `P2G.tagTracks` | 4880 | Position (and show/hide) tracks that carry each baked tag along with its part in `clip`, sampled from the clip itself. |
-| `P2G.arWrap` | 4900 | Wrap the model for AR: sitting on the floor (y = 0), centred, scaled so its longest side is `size` metres (0 = real size). |
-| `P2G.isTemplate` | 4934 | a conveyor with params.from / params.to is the plant-scale gallery template; without them it is the detailed belt conveyor (B.conveyor) |
-| `P2G.expand` | 4935 |  |
-| `num` | 4938 |  |
-| `W` | 4943 | local -> world (turn about +y, then move) |
-| `D` | 4944 | directions |
-| `sub` | 4947 |  |
-| `route` | 4958 |  |
+| `fitFont` | 4857 |  |
+| `sh` | 4866 | o.rtl: Arabic board, read from the right; o.short: name only (text before "(" or ":"), so the board stays light |
+| `P2G.tagTracks` | 4886 | Position (and show/hide) tracks that carry each baked tag along with its part in `clip`, sampled from the clip itself. |
+| `P2G.arWrap` | 4906 | Wrap the model for AR: sitting on the floor (y = 0), centred, scaled so its longest side is `size` metres (0 = real size). |
+| `P2G.isTemplate` | 4940 | a conveyor with params.from / params.to is the plant-scale gallery template; without them it is the detailed belt conveyor (B.conveyor) |
+| `P2G.expand` | 4941 |  |
+| `num` | 4944 |  |
+| `W` | 4949 | local -> world (turn about +y, then move) |
+| `D` | 4950 | directions |
+| `sub` | 4953 |  |
+| `route` | 4964 |  |
 
 ## 8. Files
 
@@ -1514,6 +1516,15 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `tools/gen_substation.py` | Generator for examples/plant-substation.json: plant electrical system of an EAF steel plant, drawn as a single-line |
 | `tools/gen_whr.py` | Generator for examples/eaf-heat-recovery.json — EAF off-gas heat recovery (evaporative cooling + waste heat boiler + steam |
 | `tools/i18n/ar/compressed-air.json` |  |
+| `tools/i18n/ar/dri-plant.json` |  |
+| `tools/i18n/ar/eaf-detailed.json` |  |
+| `tools/i18n/ar/eaf-heat-recovery.json` |  |
+| `tools/i18n/ar/eaf-operating-cycle.json` |  |
+| `tools/i18n/ar/example.json` |  |
+| `tools/i18n/ar/ladle-caster.json` |  |
+| `tools/i18n/ar/ladle-preheater.json` |  |
+| `tools/i18n/ar/plant-q-site.json` |  |
+| `tools/i18n/ar/plant-substation.json` |  |
 | `tools/layout_glb.js` | Node check for Layout → GLB: node tools/layout_glb.js drawing.dwg out.glb [settings.json] |
 | `tools/make_ar.py` | Make the short-link AR pages: ar/&lt;id>/index.html + model.glb (Android and the 3D view) + model.usdz (iPhone, still model), |
 | `tools/make_direct.py` | Direct model pages for QR codes: m/&lt;id>/ opens straight on the model, full screen, already running. |
