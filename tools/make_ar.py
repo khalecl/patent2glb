@@ -323,6 +323,7 @@ async def main(ids):
                     if L and L != cur: cur = L; await pg.evaluate(f'P2G_AR.setTexts({json.dumps(tr if L == "ar" else None, ensure_ascii=False)})')
                     b64 = await pg.evaluate(f'(async()=>{{const bl=await {js};const u=new Uint8Array(await bl.arrayBuffer());let s="";for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s);}})()')
                     open(os.path.join(d, name), 'wb').write(base64.b64decode(b64))
+                await pg.evaluate('P2G_AR.setTexts(null)')   # back to English: tour.json keeps the English names, the page translates them
                 tour = await pg.evaluate(f'P2G_AR.phoneTour({SIZE})')
                 refs = {str(q.get('ref') or '').strip() for q in parts}
                 tour['parts'] = [x for x in tour['parts'] if x['ref'] in refs]
