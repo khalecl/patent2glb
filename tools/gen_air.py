@@ -112,6 +112,12 @@ save('compressed-air.json', {
     'units': 'm',
     'notes': 'The cycle is 24 s: production 0–14 s, then a no-production period when only the leaks and the drain take air. Sizes are illustrative. Leak rings are drawn large so they can be seen; real leaks are often too small to see and are found by sound or with an ultrasonic detector. Figures in the notes are the handbook’s US units (scfm, psig) and its own example, not Plant Q data.',
     'exNote': 'Compressed air: two screw compressors, a receiver, a dryer and a header feeding four users. Red rings and red dots are leaks: they keep blowing when production stops at 14 s, which is how a plant measures its leak rate. Use “Show only” for the leaks, the supply side or the demand side.',
+    'tour': [
+        {'part': 'comp2', 'say': 'This is a screw compressor. It takes in room air and presses it to a high pressure. Two machines feed the system.'},
+        {'part': 'wetrx', 'say': 'The receiver stores the air. Here the air slows down and the first water falls to the bottom.'},
+        {'part': 'dryer', 'say': 'The dryer cools the air to about 3 °C, so the remaining water drops out. Dry air protects the tools.'},
+        {'part': 'leakL2', 'say': 'Listen here: this seal leaks. When production stops, the leak still blows, and we still pay for that air.'},
+        {'part': 'leakL3', 'say': 'Another leak, at the hose coupling. Mark it, repair it, then measure again.'}],
     'key': KEY,
     'cycle': [['0–14 s', 'production: users take air, leaks blow'], ['14–24 s', 'no production: users stop, the leaks and the timer drain still take air'], ['2, 10, 18 s', 'timer drain opens and blows air with the water']]},
     TOPICS, cycle=24)

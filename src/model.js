@@ -4523,7 +4523,7 @@ P2G.build = function (THREE, data, opts) {
   const clips = [], ease = (t) => t * t * (3 - 2 * t);
   // imported-model animations: mode per clip run | moving | explode (stretched to that animation's length) | own (kept as its own animation) | off
   function glbInto(mode, T, tracks) {
-    Object.values(info).forEach((it) => (it.glbClips || []).forEach((c) => {
+  Object.values(info).forEach((it) => (it.glbClips || []).forEach((c) => {
       if ((it.glbModes[c.name] || 'own') !== mode) return; const k = T / c.duration;
       c.tracks.forEach((t) => { const n = t.clone(); n.times = Float32Array.from(t.times, (x) => Math.min(T, x * k)); tracks.push(n); });
     }));
@@ -4735,7 +4735,7 @@ P2G.build = function (THREE, data, opts) {
     Object.values(info).forEach((it) => {
       const turns = num(it.turns, 2);
       [it.rotor].concat(it.rotors || []).filter(Boolean).forEach((r) => spin(r, new THREE.Vector3(0, 1, 0), turns));
-      (it.anims || []).forEach((a) => { if (a.clip !== 'moving' && a.clip !== 'cycle') tracks.push(...a.make(T)); });   // builders' own running animations (pistons, belts, sparks)
+      (it.anims || []).forEach((a) => { if (a.clip !== 'moving' && a.clip !== 'cycle' && a.clip !== 'tour') tracks.push(...a.make(T)); });   // builders' own running animations (pistons, belts, sparks)
     });
     glbInto('run', T, tracks);
     if (tracks.length) clips.push(new THREE.AnimationClip('FlueGas', T, tracks));
@@ -4852,6 +4852,8 @@ P2G.build = function (THREE, data, opts) {
       if (tracks.length) clips.push(new THREE.AnimationClip('Operation', T, tracks));
     }
   }
+    // 6 Guide: a person who walks to the parts and explains them; its length is a whole number of Operation cycles
+  Object.values(info).forEach((it) => (it.anims || []).forEach((a) => { if (a.clip !== 'tour') return; const oc = clips.find((c) => c.name === 'Operation'), r = a.make(oc ? oc.duration : 0, { root, info }); if (r.tracks.length) clips.push(new THREE.AnimationClip('Guide', r.T, r.tracks)); }));
   Object.values(info).forEach((it) => (it.glbClips || []).forEach((c) => { if ((it.glbModes[c.name] || 'own') === 'own') clips.push(new THREE.AnimationClip(((it.p.label || it.p.id) + ' · ' + c.name).slice(0, 60), c.duration, c.tracks)); }));
   // per-component animation switches: assemblies[].anim {explode, run, moving} = false drops that component's tracks
   const CLIPKEY = { Exploded: 'explode', FlueGas: 'run', ValveTurn: 'moving', Operation: 'cycle' };
@@ -4882,7 +4884,7 @@ P2G.arClip = function (THREE, built, mode) {
     }));
     const ce = new THREE.AnimationClip('ARExplode', D, tracks); ce.tracks.push(...P2G.tagTracks(THREE, built, ce)); return ce;
   }
-  const opc = built.clips.find((c) => c.name === 'Operation'), DR = opc ? Math.max(D, opc.duration) : D;
+  const opc = built.clips.find((c) => c.name === 'Guide') || built.clips.find((c) => c.name === 'Operation'), DR = opc ? Math.max(D, opc.duration) : D;
   const tagIds = new Set((built.tagAnchors || []).map((a) => a.holder.uuid));
   built.clips.filter((c) => c.name !== 'Exploded').forEach((c) => {
     c = new THREE.AnimationClip(c.name, c.duration, c.tracks.filter((t) => !tagIds.has(t.name.split('.')[0])));
@@ -4893,6 +4895,11 @@ P2G.arClip = function (THREE, built, mode) {
         const t = r * seg + tr.times[i] * sc;
         if (times.length && t <= times[times.length - 1] + 1e-5) continue;
         times.push(t); for (let j = 0; j < n; j++) vals.push(tr.values[i * n + j]);
+      }
+      if (DR > 60) {   // a long guide repeats the flows many times: keep only the keys that a straight line cannot replace (small phone files)
+        const T2 = [], V2 = [], tol = n === 3 ? 0.0025 : 0.0012, m = times.length, put = (i) => { T2.push(times[i]); for (let j = 0; j < n; j++) V2.push(vals[i * n + j]); }; let i = 0; put(0);
+        while (i < m - 1) { let e = i + 1; for (let c = i + 2; c < m && c - i < 90; c++) { let ok = true; for (let q = i + 1; q < c && ok; q++) { const u = (times[q] - times[i]) / (times[c] - times[i]); for (let j = 0; j < n; j++) if (Math.abs(vals[i * n + j] + (vals[c * n + j] - vals[i * n + j]) * u - vals[q * n + j]) > tol) { ok = false; break; } } if (!ok) break; e = c; } put(e); i = e; }
+        tracks.push(new tr.constructor(tr.name, T2, V2)); return;
       }
       tracks.push(new tr.constructor(tr.name, times, vals));
     });
