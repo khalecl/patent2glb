@@ -5040,13 +5040,14 @@ P2G.arWrap = function (THREE, built, size) {
   w.name = built.root.name; w.add(built.root);
   const twin = new Map();
   built.root.traverse((o) => {
-    if (!o.isMesh || !o.material || o.material.side !== THREE.DoubleSide) return;
+    if (!o.isMesh || !o.material || o.userData.keep || o.material.side !== THREE.DoubleSide) return;
     const g = o.geometry, idx = g.index ? Array.from(g.index.array) : Array.from({ length: g.attributes.position.count }, (_, i) => i), n = g.attributes.position.count;
     const pos = g.attributes.position.array, nor = g.attributes.normal ? g.attributes.normal.array : null;
     const P = new Float32Array(n * 6), N = new Float32Array(n * 6); P.set(pos); P.set(pos, n * 3);
     if (nor) { N.set(nor); for (let i = 0; i < n * 3; i++) N[n * 3 + i] = -nor[i]; }
     const I = idx.slice(); for (let i = 0; i < idx.length; i += 3) I.push(idx[i] + n, idx[i + 2] + n, idx[i + 1] + n);
-    const ng = new THREE.BufferGeometry(); ng.setAttribute('position', new THREE.BufferAttribute(P, 3)); if (nor) ng.setAttribute('normal', new THREE.BufferAttribute(N, 3)); ng.setIndex(I);
+    const ng = new THREE.BufferGeometry(); ng.setAttribute('position', new THREE.BufferAttribute(P, 3)); if (nor) ng.setAttribute('normal', new THREE.BufferAttribute(N, 3)); if (g.attributes.uv) { const u = g.attributes.uv, V2 = new Float32Array(n * 4); for (let i = 0; i < n; i++) { V2[i * 2] = V2[(n + i) * 2] = u.getX(i); V2[i * 2 + 1] = V2[(n + i) * 2 + 1] = u.getY(i); } ng.setAttribute('uv', new THREE.BufferAttribute(V2, 2)); }   // keep the picture coordinates
+    ng.setIndex(I);
     if (!twin.has(o.material)) { const m = o.material.clone(); m.side = THREE.FrontSide; twin.set(o.material, m); }
     o.geometry = ng; o.material = twin.get(o.material);
   });

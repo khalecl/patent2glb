@@ -289,6 +289,36 @@ def vn(p):
     for k in range(3):np.add.at(a,iv[hf[:,k]],c)
     a/=np.linalg.norm(a,axis=1,keepdims=True)+1e-12;return a[iv]
 dN=(vn(hp+dl)-vn(hp))*(fal>0)[:,None]
+# ---- cut the eye openings out of the mesh itself (no transparent picture: the iPhone draws those see-through) ----
+from shapely.geometry import Polygon,Point
+from shapely import constrained_delaunay_triangles as cdt
+SC=2048.
+for S in 'LR':
+    po=Polygon(np.array(EYE['eyes'][S]['uv'])[::2]*SC).buffer(0);x0,y0,x1,y1=po.bounds;U_=uv2*SC;tb=U_[hf];cand=np.nonzero((tb[...,0].max(1)>x0)&(tb[...,0].min(1)<x1)&(tb[...,1].max(1)>y0)&(tb[...,1].min(1)<y1)&(hf.max(1)<nH))[0]
+    keep=np.ones(len(hf),bool);N=dict(p=[],n=[],u=[],w=[],d=[],m=[]);new=[];seen={}
+    for t in cand:
+        T3=Polygon(tb[t]);
+        if not T3.intersects(po) or T3.area<1e-9:continue
+        keep[t]=False;rest_=T3.difference(po)
+        for g in getattr(rest_,'geoms',[rest_]):
+            if g.geom_type!='Polygon' or g.area<1e-4:continue
+            for tr in cdt(g).geoms:
+                c=np.array(tr.exterior.coords)[:3];M3=np.r_[tb[t].T,[[1,1,1]]];ids=[]
+                for q in c:
+                    k=(round(q[0],3),round(q[1],3))
+                    if k not in seen:
+                        b=np.clip(np.linalg.solve(M3,[q[0],q[1],1]),0,1);b/=b.sum();v=hf[t];seen[k]=len(hp)+len(N['p']);nn=b@hn[v]
+                        N['p'].append(b@hp[v]);N['n'].append(nn/np.linalg.norm(nn));N['u'].append(b@uv2[v]);N['w'].append(b@hw[v]);N['d'].append(b@dl[v]);N['m'].append(b@dN[v])
+                    ids.append(seen[k])
+                P3=[N['p'][i-len(hp)] for i in ids];
+                if np.cross(P3[1]-P3[0],P3[2]-P3[0])@N['n'][ids[0]-len(hp)]<0:ids=[ids[0],ids[2],ids[1]]
+                new.append(ids)
+    # the exact edge of the opening, in order: the eye socket starts on these same points
+    ke=np.array(list(seen.keys()));iv=np.array(list(seen.values()))-len(hp);ed_=[];
+    for q in np.array(po.exterior.coords)[:-1]:
+        k=np.argmin(((ke-q)**2).sum(1));assert ((ke[k]-q)**2).sum()<1e-4,'edge point missing';ed_.append((N['p'][iv[k]]-HEAD).round(6).tolist())
+    EYE['eyes'][S]['p3']=ed_
+    print('eye opening',S,'triangles cut',int((~keep).sum()),'new',len(new));hf=np.r_[hf[keep],np.array(new)];hp=np.r_[hp,N['p']];hn=np.r_[hn,N['n']];uv2=np.r_[uv2,N['u']];hw=np.r_[hw,N['w']];dl=np.r_[dl,N['d']];dN=np.r_[dN,N['m']]
 out('head',hp,hn,hf,hw,uv2)
 meshes[-1]['mp']=base64.b64encode(np.round(dl*1e6/4).astype('<i2').tobytes()).decode();meshes[-1]['mn']=base64.b64encode(np.clip(np.round(dN*100),-127,127).astype('i1').tobytes()).decode();out('coverall',gp,gn,gf,np.where((io>=NC)[:,None],suitW2(gp,io>=NC),smoothW(gp,gf,suitW2(gp,io>=NC),45)),guv,None,sd)
 M=np.array([-1,1,1])

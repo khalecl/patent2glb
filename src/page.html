@@ -2359,7 +2359,7 @@ async function makeUSDZ(mode, size, labels) {
   const clip = P2G.arClip(T, b, mode), scene = P2G.arWrap(T, b, size);
   // size node: scale written as 1.0000001 (9 characters) so a phone page can rewrite it in place to 30 cm, 60 cm or real size
   const top = new T.Group(), sizer = new T.Group(); sizer.name = 'ARsize'; sizer.scale.setScalar(1.0000001); sizer.add(scene); top.add(sizer); top.updateMatrixWorld(true);
-  const buf = await new USDZExporter().parseAsync(top, { quickLookCompatible: true, animations: [clip] });
+  const buf = await P2G.toUSDZ(T, USDZExporter, top, { quickLookCompatible: true, animations: [clip] });
   return new Blob([buf], { type: 'model/vnd.usdz+zip' });
 }
 // AR .glb (Android Scene Viewer / WebXR, or any viewer): table size, baked labels, two animations
@@ -2401,7 +2401,7 @@ async function makePhoneUSDZ(size) {   // iPhone: still model, no labels; ARsize
   const b = P2G.build(T, viewData(), { finSpacing: 2 });
   const scene = P2G.arWrap(T, b, size);
   const top = new T.Group(), sizer = new T.Group(); sizer.name = 'ARsize'; sizer.scale.setScalar(1.0000001); sizer.add(scene); top.add(sizer); top.updateMatrixWorld(true);
-  const buf = await new USDZExporter().parseAsync(top, { quickLookCompatible: true });
+  const buf = await P2G.toUSDZ(T, USDZExporter, top, { quickLookCompatible: true });
   return new Blob([buf], { type: 'model/vnd.usdz+zip' });
 }
 // AR "Running" files for phones: Android gets a glb whose only clip is Running (Google's viewer plays it), iPhone a usdz with it
@@ -2416,7 +2416,7 @@ async function makePhoneRunUSDZ(size) {
   const b = P2G.build(T, viewData(), { finSpacing: 2 });
   const clip = P2G.arClip(T, b, 'run'), scene = P2G.arWrap(T, b, size);
   const top = new T.Group(), sizer = new T.Group(); sizer.name = 'ARsize'; sizer.scale.setScalar(1.0000001); sizer.add(scene); top.add(sizer); top.updateMatrixWorld(true);
-  const buf = await new USDZExporter().parseAsync(top, { quickLookCompatible: true, animations: [clip] });
+  const buf = await P2G.toUSDZ(T, USDZExporter, top, { quickLookCompatible: true, animations: [clip] });
   return new Blob([buf], { type: 'model/vnd.usdz+zip' });
 }
 // Guided tour data: for each numbered part (drawing order) its centre, size and the camera side that really sees it.
@@ -2464,7 +2464,7 @@ async function makeARFile(kind, run, size, rtl) {
     return new Promise((res, rej) => new T.GLTFExporter().parse(scene, (buf) => res(new Blob([buf], { type: 'model/gltf-binary' })), rej, { binary: true, animations: clips })); }
   const { USDZExporter } = await import('three/addons/exporters/USDZExporter.js'), scene = P2G.arWrap(T, b, size);
   const top = new T.Group(), sizer = new T.Group(); sizer.name = 'ARsize'; sizer.scale.setScalar(1.0000001); sizer.add(scene); top.add(sizer); top.updateMatrixWorld(true);
-  const buf = await new USDZExporter().parseAsync(top, run ? { quickLookCompatible: true, maxTextureSize: 2048, animations: clips } : { quickLookCompatible: true, maxTextureSize: 2048 });
+  const buf = await P2G.toUSDZ(T, USDZExporter, top, run ? { quickLookCompatible: true, maxTextureSize: 2048, animations: clips } : { quickLookCompatible: true, maxTextureSize: 2048 });
   return new Blob([buf], { type: 'model/vnd.usdz+zip' });
 }
 // Swap the model's texts (title and part names) for another language before export; tr = { english: translation }
