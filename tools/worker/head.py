@@ -9,11 +9,13 @@ CX=np.array([478.,-782.]);zr=P[[33,263,133,362],2].mean();DP=.52/(.160/850)
 persp=lambda z:1-(z-zr)/DP
 P=P.copy();P[:,:2]=CX+(P[:,:2]-CX)*persp(P[:,2])[:,None]
 u=lambda v:v/np.linalg.norm(v)
-X=u(sum(u(P[b]-P[a]) for a,b in[(234,454),(33,263),(61,291),(127,356)]));Y=u(P[10]-P[152]);Z=u(np.cross(X,Y));Y=np.cross(Z,X)
+X=u(sum(u(P[b]-P[a]) for a,b in[(234,454),(33,263),(61,291),(127,356)]));Y=u(P[10]-P[152]);Z=u(np.cross(X,Y));Y=np.cross(Z,X);TI=np.radians(11.5);Y,Z=Y*np.cos(TI)+Z*np.sin(TI),Z*np.cos(TI)-Y*np.sin(TI)   # the selfie looked slightly down: his side photos show a sloping forehead and a chin under the lips
 R=np.array([X,Y,Z]);S=.161/np.linalg.norm(P[10]-P[152])
 O=(P[234]+P[454])/2;Q=(P-O)@R.T*S;dy=.004-Q[152,1];Q[:,1]+=dy
+Q[:,2]+=.0075;O=O-.0075*R[2]/1/S*1.0
 Q[:,0]-=np.median(Q[[1,4,10,152,168,9],0])*.5
 for n,i in dict(top=10,chin=152,nose=1,cheek=454,eyeL=263,mouth=13,jaw=172).items():print(n,Q[i].round(3))
+print('midline',[(round(float(Q[i,1]),3),round(float(Q[i,2]),4)) for i in (10,151,9,168,4,13,17,152)])
 F=Q[:468];nt=Q[4]
 # K's own smile: landmark shift between the smiling and the neutral photo, laid over each other on the parts that do not move
 def frame(L,cx):
@@ -35,9 +37,9 @@ AX=-.012
 h=.0025;gx=np.arange(-.105,.1051,h);gy=np.arange(-.135,.245,h);gz=np.arange(-.145,.125,h)
 G=np.stack(np.meshgrid(gx,gy,gz,indexing='ij'),-1)
 def generic(G):
-    d=ell(G,(0,.139,-.027),(.0745,.0865,.0965));d=smin(d,ell(G,(0,.165,.012),(.066,.052,.064)),.03)
-    j=ell(G,(0,.060,.010),(.0680,.0610,.0640));d=smin(d,j,.03);d=smin(d,ell(G,(0,.090,-.018),(.0725,.066,.078)),.02)
-    d=smin(d,cap(G,(0,.055,-.035),(0,-.14,-.05),.052,.060),.022)
+    d=ell(G,(0,.139,-.024),(.0750,.0865,.0915));d=smin(d,ell(G,(0,.163,-.006),(.066,.050,.064)),.03)
+    j=ell(G,(0,.058,.014),(.0715,.0570,.0660));d=smin(d,j,.03);d=smin(d,ell(G,(0,.086,-.014),(.0750,.066,.078)),.02);d=smin(d,ell(G,(0,.026,.020),(.046,.026,.046)),.02)
+    d=smin(d,cap(G,(0,.055,-.037),(0,-.14,-.052),.0555,.062),.018)
     d=smin(d,ell(G,(0,-.145,.008),(.10,.060,.068)),.05);return d
 g=generic(G)
 # face height field on the x,y grid, joined to the general head shape above the forehead
@@ -119,7 +121,7 @@ fg=(sp.min(-1)<243).astype(np.uint8);fg[:,684:]=0;fg=cv2.morphologyEx(fg,cv2.MOR
 SKs=np.median(sp[600:680,400:560].reshape(-1,3),0)
 def tone(a,gl):
     a=a.astype('f4')*(SK*.98/SKs);l=a@[.114,.587,.299];a=a*.45+.55*l[...,None]*SK/(SK@[.114,.587,.299]) if gl else a;return a
-X3=np.array([(.078,.118,.055),(.0785,.116,-.006),(.078,.060,-.004),(.080,.118,-.026),(.0765,.090,-.038),(.012,.16,-.123),(0,.230,-.03),(.035,.055,-.105),(.052,.190,.042),(.058,.032,.004)]);U=np.array([(92,392),(303,380),(298,600),(352,392),(400,482),(684,285),(430,8),(640,600),(238,115),(300,715)],float);w8=np.array([1,2,2,2,2,1.5,1.5,1,1.5,1.])[:,None]
+X3=np.array([(.078,.118,.055),(.0785,.116,-.006),(.078,.060,-.004),(.080,.118,-.026),(.0765,.090,-.038),(.012,.16,-.115),(0,.230,-.03),(.035,.055,-.105),(.052,.190,.042),(.058,.032,.004)]);U=np.array([(92,392),(303,380),(298,600),(352,392),(400,482),(684,285),(430,8),(640,600),(238,115),(300,715)],float);w8=np.array([1,2,2,2,2,1.5,1.5,1,1.5,1.])[:,None]
 AF=np.linalg.lstsq(np.c_[X3,np.ones(10)]*w8,U*w8,rcond=None)[0];print('side fit px error',np.linalg.norm(np.c_[X3,np.ones(10)]@AF-U,axis=1).round())
 pm=np.stack([np.abs(pos[...,0]),pos[...,1],pos[...,2],np.ones(T.shape)],-1)@AF
 lp=s2.astype('f4');l_=lp@[.114,.587,.299];hairy=np.clip((SKs@[.114,.587,.299]*.86-l_)/45,0,1);hp_=np.zeros(sp.shape[:2],np.uint8);cv2.fillPoly(hp_,[np.array([[232,118],[196,190],[182,260],[196,310],[226,342],[290,345],[345,376],[402,470],[450,535],[515,580],[560,598],[688,600],[688,0],[300,0]])],255);hb=cv2.GaussianBlur(np.maximum(hairy*.6,hp_/255.).astype('f4'),(0,0),8)[...,None]

@@ -24,16 +24,17 @@ def poly(d,ax,h,target):
     if (c*n[f2[:,0]]).sum()<0:f2=f2[:,::-1]
     return p,n,f2
 SX,SY,SZ=.180,1.398,-.012;A0=np.radians(35);AD=np.array([np.sin(A0),-np.cos(A0),0]);AO=np.array([np.cos(A0),np.sin(A0),0])   # arm direction, outward normal
-LU,LF=.285,.255;HEAD=np.array([0,1.522,.012]);Lp=(.118,.48);AN=(.13,.085)
+LU,LF=.285,.255;HEAD=np.array([0,1.532,.012]);Lp=(.118,.48);AN=(.13,.085)
 def arm(p):q=p-np.array([SX,SY,SZ]);return q@AD,q@AO,q[...,2]
 ss=lambda x:np.clip(x,0,1)**2*(3-2*np.clip(x,0,1))
 # ---------------- coverall ----------------
-h=.0062;ax,G=grid((-.005,.10,-.17),(.50,1.545,.18),h);x,y,z=G[...,0],G[...,1],G[...,2]
-T=[(1.475,0,.070,-.015,.066),(1.45,0,.105,-.015,.076),(1.42,0,.150,-.012,.090),(1.38,0,.180,-.004,.105),(1.30,0,.203,.004,.121),(1.20,0,.203,.008,.123),(1.11,0,.198,.009,.119),(1.05,0,.191,.007,.113),(1.0,0,.197,.004,.120),(.93,0,.205,-.002,.129),(.87,0,.207,-.008,.130),(.82,0,.198,-.008,.118),(.795,0,.175,-.006,.10)]
+h=.0062;ax,G=grid((-.005,.10,-.19),(.50,1.545,.20),h);x,y,z=G[...,0],G[...,1],G[...,2]
+BF=[(1.475,.070,-.081,.051),(1.45,.105,-.097,.064),(1.42,.150,-.114,.090),(1.38,.180,-.128,.113),(1.30,.203,-.139,.138),(1.20,.203,-.134,.153),(1.11,.200,-.121,.164),(1.05,.196,-.119,.163),(1.0,.199,-.130,.156),(.93,.205,-.143,.139),(.87,.207,-.143,.126),(.82,.198,-.130,.112),(.795,.175,-.112,.096)]   # height, half width, back, front: measured on K's side photos
+T=[(a,0,w,(k+f)/2,(f-k)/2) for a,w,k,f in BF]
 LG=[(.93,.095,.060,-.002,.070),(.87,.106,.094,-.003,.108),(.80,.112,.100,-.002,.114),(.70,.116,.092,0,.102),(.60,.119,.084,.003,.092),(.50,.121,.077,.005,.084),(.44,.122,.075,.002,.081),(.35,.125,.073,-.010,.080),(.26,.128,.071,-.013,.076),(.20,.129,.073,-.012,.078),(.170,.130,.064,-.012,.069),(.150,.130,.066,-.012,.071)]
 sl_=lambda y:np.interp(y,[.18,.35,.8,1.05,1.30,1.40,1.45],[1,.93,.92,.90,.915,.975,1])
-T=[(q[0],q[1],q[2]*sl_(q[0]),q[3],q[4]*sl_(q[0])) for q in T];LG=[(q[0],q[1]*(1 if q[0]<.4 else .96),q[2]*sl_(q[0]),q[3],q[4]*sl_(q[0])) for q in LG]
-d=tube(y,x,z,T,2.4);lg=tube(y,x,z,LG,2.2);d=smin(d,lg,.014);d=smin(d,cap(G,(.05,1.437,-.018),(.165,1.405,-.014),.040,.050),.03)
+T=[(q[0],q[1],q[2]*sl_(q[0]),q[3],q[4]) for q in T];LG=[(q[0],q[1]*(1 if q[0]<.4 else .96),q[2]*sl_(q[0]),q[3],q[4]*(1.03 if q[0]>.4 else 1.06)) for q in LG]
+d=tube(y,x,z,T,2.2);d=smin(d,ell(G,(.088,.905,-.082),(.088,.085,.074)),.03);d=smin(d,ell(G,(.085,1.315,.070),(.080,.065,.072)),.04);lg=tube(y,x,z,LG,2.2);d=smin(d,lg,.014);d=smin(d,cap(G,(.05,1.437,-.018),(.165,1.405,-.014),.040,.050),.03)
 t,o,w=arm(G);SL=[(-.045,-.012,.020,0,.030),(-.02,-.008,.044,0,.054),(.02,-.005,.058,0,.069),(.08,-.002,.066,0,.075),(.15,0,.067,0,.074),(.22,.002,.068,0,.074),(.262,.003,.070,0,.076)]
 SL=[(q[0],q[1],q[2]*.93,q[3],q[4]*.93) for q in SL];sl=tube(t,o,w,SL,2.1);d=smin(d,sl,.035)
 # open ends: sleeves, cuffs, neck
@@ -48,9 +49,9 @@ def shell(a0,a1):   # cone shell from (y,rx,rz,cz) to (..)
     k=np.clip((y-a0[0])/(a1[0]-a0[0]),0,1);rx=a0[1]+(a1[1]-a0[1])*k;rz=a0[2]+(a1[2]-a0[2])*k;cz=a0[3]+(a1[3]-a0[3])*k
     n=np.hypot(x/rx,(z-cz)/rz);return np.maximum(np.abs((n-1)*np.minimum(rx,rz))-.0036,np.maximum(a0[0]-y,y-a1[0])),np.arctan2(x,z-cz)
 hs,axs,x0_,y0_,z0_,G0=h,ax,x,y,z,G;h=.0032;axc,Gc=grid((-.13,1.40,-.13),(.13,1.525,.12),h);x,y,z=np.abs(Gc[...,0]),Gc[...,1],Gc[...,2]
-c1,an=shell((1.435,.082,.082,-.012),(1.507,.073,.075,-.022));c1=np.maximum(c1,(.50-an)*.07)
-lo=1.449-.034*np.exp(-((an-.60)/.42)**2);k=np.clip((1.508-y)/.07,0,1);rx,rz,cz=.076+.046*k,.078+.026*k,-.022+.010*k
-c2=np.maximum(np.abs((np.hypot(x/rx,(z-cz)/rz)-1)*np.minimum(rx,rz))-.0036,np.maximum(lo-y,y-1.508));c2=np.maximum(c2,(.40+(y-1.44)*2.2-an)*.075);cc=gaussian_filter(smin(c1,c2,.004),.5);kp,kn_,kf=poly(cc,axc,h,5200);h,x,y,z,G=hs,x0_,y0_,z0_,G0
+c1,an=shell((1.430,.082,.082,-.012),(1.494,.074,.076,-.022));c1=np.maximum(c1,(.50-an)*.07)
+lo=1.443-.034*np.exp(-((an-.60)/.42)**2);k=np.clip((1.495-y)/.07,0,1);rx,rz,cz=.076+.046*k,.078+.026*k,-.022+.010*k
+c2=np.maximum(np.abs((np.hypot(x/rx,(z-cz)/rz)-1)*np.minimum(rx,rz))-.0036,np.maximum(lo-y,y-1.495));c2=np.maximum(c2,(.40+(y-1.44)*2.2-an)*.075);cc=gaussian_filter(smin(c1,c2,.004),.5);kp,kn_,kf=poly(cc,axc,h,5200);h,x,y,z,G=hs,x0_,y0_,z0_,G0
 # folds: long soft waves placed where cloth gathers
 def folds(y,x,z,an):
     a=np.zeros_like(y)
@@ -97,7 +98,7 @@ tread=np.maximum(np.abs(((z+.2)%.024)-.012)-.0035,y-.007);hg=np.maximum(np.abs(z
 bt=np.maximum(bt,-(y-.02));bo=smin(bt,sole,.004);bo=gaussian_filter(bo,.5);bp,bn,bf=poly(bo,axb,h,8000)
 # ---------------- head ----------------
 z0=np.load('head_sdf.npz');hp,hn,hf=poly(z0['d'],[z0['gx'],z0['gy'],z0['gz']],.0025,21000)
-th=np.arctan2(hp[:,0],hp[:,2]+.012);u=(th+np.pi)/(2*np.pi);v=(z0['gy'][-1]-hp[:,1])/(z0['gy'][-1]-z0['gy'][0]);huv=np.stack([u,v],1)
+th=np.arctan2(hp[:,0],hp[:,2]+.012);u=(th+np.pi)/(2*np.pi);v=(z0['gy'][-1]-hp[:,1])/(z0['gy'][-1]-z0['gy'][0]);v=np.minimum(v,(2048-264)/2048);huv=np.stack([u,v],1)
 # ---- ears (own fine mesh, coloured from the side photo) ----
 EJ=json.load(open('ear.json'));sp_=.000275;h_=.0009;FA=np.radians(23);cf=np.cos(FA)
 axe,E_=grid((-.004,-.036,-.012),(.034,.036,.013),h_);ea,eb,ec=E_[...,0],E_[...,1],E_[...,2]
@@ -201,6 +202,10 @@ def side(front):
     dt+=.22*np.clip((.42-(Y1-np.arange(PH)/py))/.26,0,1)[:,None]*np.clip(.6+.4*n0,0,1)
     col=col*(1-dt[...,None])+np.array([38,48,62.])*dt[...,None]
     if front:col[patch]=np.array([150,158,162])
+    # reflective tape: round the waist and round each leg
+    X_=np.linspace(-XR,XR,PW)[None];Y_=(Y1-(np.arange(PH)+.5)/py)[:,None];tp=np.zeros((PH,PW),'f4')
+    for y0_t,y1_t,xm in((1.078,1.128,.24),(.352,.402,.24)):tp=np.maximum(tp,((Y_>y0_t)&(Y_<y1_t)&(np.abs(X_)<xm)).astype('f4')*np.ones((PH,PW),'f4'));
+    ed_t=np.clip(cv2.dilate(tp,np.ones((9,9)))-tp,0,1);wv_t=1+.035*np.sin((X_*900+Y_*900))*np.sin((X_*900-Y_*900));col=np.where(tp[...,None]>.5,np.array([206,210,208.])*wv_t[...,None]*(1+.05*np.clip(lap,-3,3))[...,None],col);col=np.where(ed_t[...,None]>.5,np.array([60,205,215.]),col)
     gy_,gx_=np.gradient(ht*1.0);N=np.stack([-gx_*.9,gy_*.9,np.ones_like(gx_)],-1);N/=np.linalg.norm(N,axis=-1,keepdims=True)
     return np.clip(col,0,255).astype('u1'),((N*.5+.5)*255).round().astype('u1')[...,::-1]
 cf,nf=side(True);cb,nb=side(False)
@@ -210,7 +215,7 @@ guv[io_c]=[.249+0*.5,(Y1-1.40)/(Y1-Y0)];guv[io_c,0]=np.clip((gp[io_c,0]*.25+.10+
 # ---------------- skeleton ----------------
 bones=[];par={};pos={}
 def bone(n,p,q):bones.append(n);par[n]=p;pos[n]=np.array(q,'f8')
-bone('hips',None,(0,.93,0));bone('spine','hips',(0,1.03,-.01));bone('chest','spine',(0,1.17,-.015));bone('neck','chest',(0,1.455,-.03));bone('head','neck',(0,1.565,-.012))
+bone('hips',None,(0,.93,0));bone('spine','hips',(0,1.03,-.01));bone('chest','spine',(0,1.17,-.015));bone('neck','chest',(0,1.455,-.03));bone('head','neck',(0,1.575,-.012))
 for S,s in(('L',1),('R',-1)):
     m=np.array([s,1,1]);A_=lambda a,b=0,c=0:toW(np.array([[a,b,c]],'f8'))[0]*m
     bone('collar'+S,'chest',(s*.03,1.425,-.01));bone('upperArm'+S,'collar'+S,A_(0));bone('deltoid'+S,'collar'+S,A_(0));bone('foreArm'+S,'upperArm'+S,A_(LU));bone('foreTwist'+S,'foreArm'+S,A_(LU+.13));bone('hand'+S,'foreTwist'+S,A_(W0))
