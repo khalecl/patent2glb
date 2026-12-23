@@ -1636,6 +1636,8 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `tools/tests/worker/limits.html` |  |
 | `tools/tests/worker/limits.py` | M={'/nm/':'/home/claude/wk/nm/node_modules/','/p2g/':'/home/claude/p2g/','/t186/':'/tmp/t186/node_modules/','/tmp/':'/tmp/'} |
 | `tools/tests/worker/pages.py` | NM='/home/claude/wk/nm/node_modules/three/' |
+| `tools/tests/worker/timing.html` |  |
+| `tools/tests/worker/timing.py` | M={'/nm/':'/home/claude/wk/nm/node_modules/','/p2g/':'/home/claude/p2g/','/t186/':'/tmp/t186/node_modules/','/tmp/':'/tmp/'} |
 | `tools/tests/worker/view.html` |  |
 | `tools/usdz_pack.py` | iPhone AR files: turn the exporter's usdz (one usda + hundreds of small geometry files) into |
 | `tools/usdz_shrink.py` | Shrink a three.js USDZ: geometry files .usda -> binary .usdc; model.usda stays text (the phone page edits its ARsize scale).""" |

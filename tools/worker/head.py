@@ -17,7 +17,7 @@ Q[:,0]-=np.median(Q[[1,4,10,152,168,9],0])*.5
 for n,i in dict(top=10,chin=152,nose=1,cheek=454,eyeL=263,mouth=13,jaw=172).items():print(n,Q[i].round(3))
 # profile corrections in mm at the middle of the face (height, shift): a selfie flattens the bridge and brings the lower face forward
 WB=np.array([(-.03,-3),(.004,-1.5),(.0165,-2.0),(.030,-2.8),(.0365,-1.6),(.045,-.3),(.0515,-.2),(.0637,-.8),(.070,-1.2),(.086,0),(.105,.5),(.114,.5),(.124,2.2),(.1348,3.2),(.150,3.2),(.165,1.5),(.20,0),(.25,0)])
-WN=np.array([(-.03,0),(.060,0),(.068,-.3),(.0725,4.6),(.077,5.0),(.085,2.6),(.0955,1.9),(.104,.2),(.112,-2.9),(.119,-3.0),(.127,-1.0),(.136,0),(.25,0)])
+WN=np.array([(-.03,0),(.060,0),(.0655,-.6),(.0725,-4.0),(.077,-4.8),(.085,-4.6),(.0955,-2.4),(.104,-1.4),(.112,-2.9),(.119,-3.0),(.127,-1.0),(.136,0),(.25,0)])
 def warp(x,y):
     from scipy.interpolate import PchipInterpolator as PC
     y=np.clip(y,-.03,.25);b=PC(WB[:,0],WB[:,1])(y)*np.exp(-(np.abs(x)/.056)**3);n=PC(WN[:,0],WN[:,1])(y)*np.exp(-(np.abs(x)/np.where(y<.092,.0155,.0125))**2.6)
@@ -25,6 +25,7 @@ def warp(x,y):
     c=3.4*np.exp(-((np.abs(x)-.043)/.021)**2-((y-.056)/.030)**2)   # full cheeks
     return (b+n+o+c)*1e-3
 Q[:468,2]+=warp(Q[:468,0],Q[:468,1])
+nzw=np.exp(-((Q[:468,1]-.076)/.016)**4)*np.exp(-(np.abs(Q[:468,0])/.029)**6);Q[:468,0]*=1-.075*nzw   # the wings of the nose are nearer to a selfie camera: a bit narrower
 print('profile',[(i,round(float(Q[i,1]),3),round(float(Q[i,2]),4)) for i in (10,151,9,168,6,5,4,2,0,17,18,199,152)])
 F=Q[:468];nt=Q[4]
 # K's own smile: landmark shift between the smiling and the neutral photo, laid over each other on the parts that do not move
@@ -68,7 +69,7 @@ ins=pth.contains_points(xy).reshape(zf.shape).astype(np.uint8);sd=(cv2.distanceT
 w=np.clip(sd/.016,0,1);w=w*w*(3-2*w);w=gaussian_filter(w,1.2)
 gr=np.hypot(*np.gradient(gaussian_filter(zz,1),h));df=(G[...,2]-zz[...,None])/np.sqrt(1+np.minimum(gr,2.5)[...,None]**2)
 W=w[...,None]*np.clip((G[...,2]+.0)/.02,0,1);d=g*(1-W)+df*W
-d=smin(d,np.linalg.norm(G-np.array([0,nt[1]+.0005,nt[2]-.0100]),axis=-1)-.0105,.006)
+d=smin(d,np.linalg.norm(G-np.array([0,nt[1]+.0015,nt[2]-.0112]),axis=-1)-.0112,.007)
 th=np.arctan2(G[...,0],G[...,2]-AX);hl=hairline(th);ht=np.clip((G[...,1]-hl)/.012,0,1)
 rn=gaussian_filter(np.random.default_rng(1).normal(size=d.shape).astype('f4'),1.1);rn/=rn.std()
 rn2=gaussian_filter(np.random.default_rng(8).normal(size=d.shape).astype('f4'),1.7);rn2/=rn2.std();fr_=np.clip((G[...,1]-.195)/.02,0,1);d=d-ht*(.0044+.0024*fr_+(.0005+.0005*fr_)*rn2)
@@ -83,7 +84,11 @@ for r in rr:
 best=cv2.resize(best.astype('f4'),(2048,2048),interpolation=cv2.INTER_LINEAR);TW=TH=2048;th=(np.arange(TW)+.5)/TW*2*np.pi-np.pi;yy=gy[-1]-(np.arange(TH)+.5)/TH*(gy[-1]-gy[0]);T,YY=np.meshgrid(th,yy)
 pos=np.stack([best*np.sin(T),YY,AX+best*np.cos(T)],-1)
 gd=np.stack(np.gradient(gaussian_filter(d,1.0),h),-1);nrm=np.stack([map_coordinates(gd[...,i],[(pos[...,0]-gx[0])/h,(pos[...,1]-gy[0])/h,(pos[...,2]-gz[0])/h],order=1,mode='nearest') for i in range(3)],-1);nrm/=np.linalg.norm(nrm,axis=-1,keepdims=True)+1e-9
-off=np.median(((P[:468]-O)@R.T*S)[:,0]-F[:,0]);q=pos.copy();q[...,2]-=warp(q[...,0],q[...,1]);q[...,0]+=off;q[...,1]-=dy;pim=(q/S)@R+O;pim[...,:2]=CX+(pim[...,:2]-CX)/persp(pim[...,2])[...,None]
+NC=(.0085,.0705);off=np.median(((P[:468]-O)@R.T*S)[:,0]-F[:,0]);q=pos.copy();q[...,2]-=warp(q[...,0],q[...,1]);q[...,0]/=1-.075*np.exp(-((q[...,1]-.076)/.016)**4)*np.exp(-(np.abs(q[...,0])/.029)**6)
+nsm=np.zeros(q.shape[:2])
+for sg in(-1,1):   # a selfie from close below shows the nostrils too big: paint them smaller
+    ax_,ay_=(q[...,0]-sg*NC[0])/.0115,(q[...,1]-NC[1])/.0085;r_=np.clip(np.hypot(ax_,ay_),0,1);k_n=1+.75*(1-r_*r_*(3-2*r_));nsm=np.maximum(nsm,np.clip((1-r_)*3,0,1));q[...,0]=sg*NC[0]+ax_*.0115*np.where(r_<1,1+.35*(k_n-1),1);q[...,1]=NC[1]+ay_*.0085*np.where(r_<1,k_n,1)
+q[...,0]+=off;q[...,1]-=dy;pim=(q/S)@R+O;pim[...,:2]=CX+(pim[...,:2]-CX)/persp(pim[...,2])[...,None]
 im=cv2.imread('head.png');H_,W_=im.shape[:2]
 def cr(p,cl):   # smooth curve through points
     p=np.array(p,float);n=len(p);o=[]
@@ -114,7 +119,7 @@ m0=cv2.GaussianBlur(cv2.erode(ell2,np.ones((25,25))),(0,0),16).astype('f4')/255
 wm=cv2.remap(m0,pim[...,0].astype('f4'),(-pim[...,1]).astype('f4'),1)*np.clip((face-.16)/.26,0,1)*np.clip((1.38-np.abs(T))/.30,0,1)*np.clip((pos[...,1]+.012)/.014,0,1)
 wm=wm*(1-np.clip((YY-hairline(T))/.006+.6,0,1))
 lum=ph@[.114,.587,.299]
-skin=np.median(ph[(wm>.9)&(pos[...,1]>.03)],0);print('skin bgr',skin);hairc=np.array([33,34,35.])
+skin=np.median(ph[(wm>.9)&(pos[...,1]>.03)],0);nl=ph@[.114,.587,.299];sl=skin@[.114,.587,.299];nk=np.clip(1-nl/(.55*sl),0,1)*nsm*(np.abs(pos[...,2]-0)>.02);ph=ph+(nk*.62)[...,None]*(skin*[.36,.38,.48]-ph);print('skin bgr',skin);hairc=np.array([33,34,35.])
 HL=hairline(T);jit=gaussian_filter(np.random.default_rng(3).normal(size=T.shape),2);jit/=jit.std();hk=np.clip((YY-HL+.0015*jit)/.007+.5,0,1)[...,None]
 eart=np.zeros(T.shape)[...,None]
 n1=gaussian_filter(np.random.default_rng(5).normal(size=T.shape),1.2);n1/=n1.std()
