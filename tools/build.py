@@ -28,6 +28,10 @@ ARD=os.path.join(ROOT,'ar'); arp=sorted(d for d in os.listdir(ARD) if os.path.ex
 p=p.replace('/*ARPAGES*/',json.dumps(arp))
 p=p.replace('/*EXAMPLE8*/',ex9).replace('/*EXAMPLE7*/',ex8).replace('/*EXAMPLE6*/',ex7).replace('/*EXAMPLE5*/',ex6).replace('/*EXAMPLE4*/',ex5).replace('/*EXAMPLE3*/',ex4).replace('/*EXAMPLE*/',ex).replace('/*EXAMPLE2*/',ex2).replace('/*PROMPTEX*/',ex3).replace('/*MODEL*/',(open(S+'model.js').read()+'\n'+open(S+'worker.js').read())).replace('/*LAYOUT*/',open(S+'layout.js').read()).replace('/*LAYOUTUI*/',open(S+'layout-ui.js').read())
 p=p.replace('{{SHEET}}',uri('sheet.jpg')).replace('{{PHOTO}}',uri('photo.jpg')).replace('{{FIG2}}',uri('fig2.jpg')).replace('{{HR}}',uri('hr-sheets.jpg'))
+import hashlib,re as _re
+_h=lambda *f:hashlib.md5(b''.join(open(os.path.join(ROOT,x),'rb').read() for x in f)).hexdigest()[:8]
+WID=_h('src/worker.js','worker/worker.json','worker/head.jpg','worker/suit.jpg','worker/suit_n.jpg')   # new worker files get a new address, so no phone keeps an old man
+p=p.replace('?v=WID','?v='+WID);MID=hashlib.md5(p.encode()).hexdigest()[:8];p=p.replace('/*BUILDID*/',MID)
 open(os.path.join(ROOT,'index.html'),'w').write(p); print(len(p))
 # Assembly editor page: ae/index.html (same part builders, the type notes from the main page)
 import re
@@ -217,6 +221,8 @@ PRE.update({
 for t,o in OVR.items(): pal[t]=dict({'type':t},**o)
 pal.update(PRE)
 ae=open(S+'ae.html').read().replace('/*PALDEF*/',json.dumps(pal,separators=(',',':')).replace('<','\\u003c')).replace('/*TYPESDOC*/',json.dumps(td.group(1) if td else '').replace('<','\\u003c')).replace('/*MODEL*/',(open(S+'model.js').read()+'\n'+open(S+'worker.js').read()))
-os.makedirs(os.path.join(ROOT,'ae'),exist_ok=True); open(os.path.join(ROOT,'ae','index.html'),'w').write(ae); print('ae',len(ae))
+os.makedirs(os.path.join(ROOT,'ae'),exist_ok=True); ae=ae.replace('?v=WID','?v='+WID);AID=hashlib.md5(ae.encode()).hexdigest()[:8];ae=ae.replace('/*BUILDID*/',AID); open(os.path.join(ROOT,'ae','index.html'),'w').write(ae);
+_w=open(os.path.join(ROOT,'worker','index.html')).read();_b=_re.sub(r"(worker\.js\?v=|const B=')\w+",lambda m:m.group(1)+'0',_w);WPID=WID[:4]+hashlib.md5(_b.encode()).hexdigest()[:4];open(os.path.join(ROOT,'worker','index.html'),'w').write(_re.sub(r"(worker\.js\?v=|const B=')\w+",lambda m:m.group(1)+WPID,_w))
+json.dump(dict(main=MID,ae=AID,worker=WPID),open(os.path.join(ROOT,'version.json'),'w')); print('ae',len(ae))
 
 import runpy; runpy.run_path(os.path.join(ROOT,'tools','make_map.py'))
