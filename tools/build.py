@@ -17,6 +17,11 @@ EXX={}
 for k,f in (('whr','eaf-heat-recovery.json'),('lp','ladle-preheater.json'),('ca','compressed-air.json'),('site','plant-q-site.json'),('lfc','ladle-caster.json'),('sub','plant-substation.json'),('chain','power-chain.json'),('dcv','directional-valve.json'),('wrk','worker-closes-valve.json'),('lib','parts-library.json')):
     fp=os.path.join(ROOT,'examples',f)
     if os.path.exists(fp): EXX[k]=json.load(open(fp))
+VJ=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','voice','voice.json')))   # spoken sentences, tools/make_voice.py
+for k,v in VJ.items():
+    for s in EXX.get(k,{}).get('meta',{}).get('tour',[]):
+        q=v.get(s['part'])
+        if q and q[3]==s['say']:s.update(audio=q[0],secs=q[1],mouth=q[2])
 exx=json.dumps(EXX,separators=(',',':'),ensure_ascii=False).replace('<','\\u003c')
 p=p.replace('/*EXAMPLESX*/',exx)
 ARD=os.path.join(ROOT,'ar'); arp=sorted(d for d in os.listdir(ARD) if os.path.exists(os.path.join(ARD,d,'model.glb'))) if os.path.isdir(ARD) else []
