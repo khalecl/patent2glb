@@ -1,0 +1,81 @@
+{
+ "meta": {
+  "title": "4/3 directional valve moving a hydraulic cylinder",
+  "source": "Hand sketch by K: 4/3 directional valve, tandem centre (P to T, A and B closed), double-acting cylinder",
+  "units": "m",
+  "notes": "16 s cycle. One spool curve drives everything. Red = oil under pressure, blue = low pressure (to tank), amber = oil held, no flow. The valve is drawn about twice its real size against the cylinder. Added to the sketch: tank, pump, motor, centring springs. A real circuit also needs a relief valve between P and T.",
+  "key": [
+   [
+    "#e5322d",
+    "Oil under pressure"
+   ],
+   [
+    "#2f86ff",
+    "Low pressure, back to the tank"
+   ],
+   [
+    "#f4a91f",
+    "Oil held: no flow, the piston is locked"
+   ]
+  ],
+  "cycle": [
+   [
+    "0–2 s",
+    "centre: piston locked, pump runs without load"
+   ],
+   [
+    "2–4.6 s",
+    "left solenoid on: P to A, B to T, piston goes out"
+   ],
+   [
+    "4.6–6.8 s",
+    "centre: piston stops half way and holds"
+   ],
+   [
+    "6.8–9.4 s",
+    "left solenoid on: piston goes to the end"
+   ],
+   [
+    "9.4–11.6 s",
+    "centre: held out"
+   ],
+   [
+    "11.6–15.2 s",
+    "right solenoid on: P to B, A to T, piston comes back"
+   ],
+   [
+    "15.2–16 s",
+    "centre again"
+   ]
+  ]
+ },
+ "parts": [
+  {
+   "id": "dcv",
+   "type": "directional_valve",
+   "label": "4/3 directional valve with cylinder",
+   "ref": "",
+   "size": [
+    0.27
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "circuit": true
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "flows": [],
+ "style": {
+  "cycle": 16
+ }
+}

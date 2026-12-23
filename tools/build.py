@@ -14,7 +14,7 @@ ex7=json.dumps(json.load(open(os.path.join(ROOT,'examples','eaf-operating-cycle.
 ex9=json.dumps(json.load(open(os.path.join(ROOT,'examples','eaf-detailed.json'))),separators=(',',':'),ensure_ascii=False).replace('<','\\u003c')
 ex8=json.dumps(json.load(open(os.path.join(ROOT,'examples','dri-plant.json'))),separators=(',',':'),ensure_ascii=False).replace('<','\\u003c')
 EXX={}
-for k,f in (('whr','eaf-heat-recovery.json'),('lp','ladle-preheater.json'),('ca','compressed-air.json'),('site','plant-q-site.json'),('lfc','ladle-caster.json'),('sub','plant-substation.json'),('chain','power-chain.json'),('lib','parts-library.json')):
+for k,f in (('whr','eaf-heat-recovery.json'),('lp','ladle-preheater.json'),('ca','compressed-air.json'),('site','plant-q-site.json'),('lfc','ladle-caster.json'),('sub','plant-substation.json'),('chain','power-chain.json'),('dcv','directional-valve.json'),('lib','parts-library.json')):
     fp=os.path.join(ROOT,'examples',f)
     if os.path.exists(fp): EXX[k]=json.load(open(fp))
 exx=json.dumps(EXX,separators=(',',':'),ensure_ascii=False).replace('<','\\u003c')
@@ -174,6 +174,7 @@ OVR.update({
  'bearing': {'size': [0.05], 'params': {'kind': 'ball'}, 'view': [0.9, 0.4, 1]},
  'sprocket': {'size': [0.0127], 'params': {'teeth': 19}, 'view': [0.5, 0.3, 1.2]},
  'cylinder': {'size': [0.08, 0.35], 'params': {'kind': 'hydraulic'}, 'view': [0.3, 0.35, 1.2]},
+ 'directional_valve': {'size': [0.27], 'params': {'circuit': False}, 'view': [0.3, 0.35, 1.2]},
  'spring': {'size': [0.05, 0.1, 0.006], 'params': {'kind': 'compression'}, 'view': [0.5, 0.35, 1.2]}})
 PRE.update({
  'packed_random': {'type': 'packed_column', 'name': 'Packed column, random', 'size': [1.2, 8], 'params': {'packing': 'random'}, 'tip': 'Pall rings poured in as they fall', 'view': [0.4, 0.25, 1.2]},
@@ -197,6 +198,7 @@ PRE.update({
  'gear_bevel': {'type': 'gear_pair', 'name': 'Bevel gears', 'size': [0.16], 'params': {'kind': 'bevel'}, 'tip': 'Turns the motion by 90°', 'view': [0.4, 0.4, 1.2]},
  'bearing_roller': {'type': 'bearing', 'name': 'Roller bearing', 'size': [0.05], 'params': {'kind': 'roller'}, 'tip': 'Line contact: higher load', 'view': [0.9, 0.4, 1]},
  'pillow_block': {'type': 'bearing', 'name': 'Pillow-block bearing', 'size': [0.05], 'params': {'kind': 'pillow_block'}, 'tip': 'Bearing in a cast housing', 'view': [0.9, 0.4, 1]},
+ 'dcv_circuit': {'type': 'directional_valve', 'name': 'Valve and cylinder circuit', 'size': [0.27], 'params': {'circuit': True}, 'tip': '4/3 valve, cylinder, tank and pump, working together', 'view': [0.3, 0.3, 1.2]},
  'cylinder_pneu': {'type': 'cylinder', 'name': 'Pneumatic cylinder', 'size': [0.05, 0.2], 'params': {'kind': 'pneumatic'}, 'tip': 'Air cylinder with tie rods', 'view': [0.3, 0.35, 1.2]},
  'spring_ext': {'type': 'spring', 'name': 'Extension spring', 'size': [0.05], 'params': {'kind': 'extension'}, 'tip': 'Hooks at both ends', 'view': [0.3, 0.2, 1.2]},
  'spring_torsion': {'type': 'spring', 'name': 'Torsion spring', 'size': [0.05], 'params': {'kind': 'torsion'}, 'tip': 'Pushes back when it is turned', 'view': [0.5, 0.6, 1.2]},
