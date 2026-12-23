@@ -9,13 +9,23 @@ CX=np.array([478.,-782.]);zr=P[[33,263,133,362],2].mean();DP=.52/(.160/850)
 persp=lambda z:1-(z-zr)/DP
 P=P.copy();P[:,:2]=CX+(P[:,:2]-CX)*persp(P[:,2])[:,None]
 u=lambda v:v/np.linalg.norm(v)
-X=u(sum(u(P[b]-P[a]) for a,b in[(234,454),(33,263),(61,291),(127,356)]));Y=u(P[10]-P[152]);Z=u(np.cross(X,Y));Y=np.cross(Z,X);TI=np.radians(11.5);Y,Z=Y*np.cos(TI)+Z*np.sin(TI),Z*np.cos(TI)-Y*np.sin(TI)   # the selfie looked slightly down: his side photos show a sloping forehead and a chin under the lips
+X=u(sum(u(P[b]-P[a]) for a,b in[(234,454),(33,263),(61,291),(127,356)]));Y=u(P[10]-P[152]);Z=u(np.cross(X,Y));Y=np.cross(Z,X);TI=np.radians(3.5);Y,Z=Y*np.cos(TI)+Z*np.sin(TI),Z*np.cos(TI)-Y*np.sin(TI)   # the selfie looked slightly down: his side photos show a sloping forehead and a chin under the lips
 R=np.array([X,Y,Z]);S=.161/np.linalg.norm(P[10]-P[152])
 O=(P[234]+P[454])/2;Q=(P-O)@R.T*S;dy=.004-Q[152,1];Q[:,1]+=dy
 Q[:,2]+=.0075;O=O-.0075*R[2]/1/S*1.0
 Q[:,0]-=np.median(Q[[1,4,10,152,168,9],0])*.5
 for n,i in dict(top=10,chin=152,nose=1,cheek=454,eyeL=263,mouth=13,jaw=172).items():print(n,Q[i].round(3))
-print('midline',[(round(float(Q[i,1]),3),round(float(Q[i,2]),4)) for i in (10,151,9,168,4,13,17,152)])
+# profile corrections in mm at the middle of the face (height, shift): a selfie flattens the bridge and brings the lower face forward
+WB=np.array([(-.03,-3),(.004,-1.5),(.0165,-2.0),(.030,-2.8),(.0365,-1.6),(.045,-.3),(.0515,-.2),(.0637,-.8),(.070,-1.2),(.086,0),(.105,.5),(.114,.5),(.124,2.2),(.1348,3.2),(.150,3.2),(.165,1.5),(.20,0),(.25,0)])
+WN=np.array([(-.03,0),(.060,0),(.068,-.3),(.0725,4.6),(.077,5.0),(.085,2.6),(.0955,1.9),(.104,.2),(.112,-2.9),(.119,-3.0),(.127,-1.0),(.136,0),(.25,0)])
+def warp(x,y):
+    from scipy.interpolate import PchipInterpolator as PC
+    y=np.clip(y,-.03,.25);b=PC(WB[:,0],WB[:,1])(y)*np.exp(-(np.abs(x)/.056)**3);n=PC(WN[:,0],WN[:,1])(y)*np.exp(-(np.abs(x)/np.where(y<.092,.0155,.0125))**2.6)
+    o=-2.6*np.exp(-((np.abs(x)-.0305)/.0165)**4-((y-.1145)/.0095)**4)   # eyes sit deeper under the brow
+    c=3.4*np.exp(-((np.abs(x)-.043)/.021)**2-((y-.056)/.030)**2)   # full cheeks
+    return (b+n+o+c)*1e-3
+Q[:468,2]+=warp(Q[:468,0],Q[:468,1])
+print('profile',[(i,round(float(Q[i,1]),3),round(float(Q[i,2]),4)) for i in (10,151,9,168,6,5,4,2,0,17,18,199,152)])
 F=Q[:468];nt=Q[4]
 # K's own smile: landmark shift between the smiling and the neutral photo, laid over each other on the parts that do not move
 def frame(L,cx):
@@ -37,9 +47,11 @@ AX=-.012
 h=.0025;gx=np.arange(-.105,.1051,h);gy=np.arange(-.135,.245,h);gz=np.arange(-.145,.125,h)
 G=np.stack(np.meshgrid(gx,gy,gz,indexing='ij'),-1)
 def generic(G):
-    d=ell(G,(0,.139,-.024),(.0750,.0865,.0915));d=smin(d,ell(G,(0,.163,-.006),(.066,.050,.064)),.03)
-    j=ell(G,(0,.058,.014),(.0715,.0570,.0660));d=smin(d,j,.03);d=smin(d,ell(G,(0,.086,-.014),(.0750,.066,.078)),.02);d=smin(d,ell(G,(0,.026,.020),(.046,.026,.046)),.02)
-    d=smin(d,cap(G,(0,.055,-.037),(0,-.14,-.052),.0555,.062),.018)
+    d=ell(G,(0,.142,-.0215),(.0765,.0855,.0965));d=smin(d,ell(G,(0,.160,.006),(.068,.052,.066)),.03)
+    d=smin(d,ell(G,(0,.060,.010),(.0715,.0570,.0630)),.03);d=smin(d,ell(G,(0,.092,-.016),(.0745,.060,.078)),.02)
+    X_=np.stack([np.abs(G[...,0]),G[...,1],G[...,2]],-1)                      # lower jaw: angle under the ear, edge up to the chin
+    jw=smin(cap(X_,(.0460,.036,-.002),(.020,.0185,.052),.0190,.0170),cap(X_,(.0505,.064,-.010),(.0460,.036,-.002),.0180,.0190),.02);d=smin(d,jw,.036);d=smin(d,ell(G,(0,.018,.030),(.044,.024,.042)),.022)
+    d=smin(d,cap(G,(0,.055,-.036),(0,-.14,-.060),.0600,.0635),.018)
     d=smin(d,ell(G,(0,-.145,.008),(.10,.060,.068)),.05);return d
 g=generic(G)
 # face height field on the x,y grid, joined to the general head shape above the forehead
@@ -59,7 +71,7 @@ W=w[...,None]*np.clip((G[...,2]+.0)/.02,0,1);d=g*(1-W)+df*W
 d=smin(d,np.linalg.norm(G-np.array([0,nt[1]+.0005,nt[2]-.0100]),axis=-1)-.0105,.006)
 th=np.arctan2(G[...,0],G[...,2]-AX);hl=hairline(th);ht=np.clip((G[...,1]-hl)/.012,0,1)
 rn=gaussian_filter(np.random.default_rng(1).normal(size=d.shape).astype('f4'),1.1);rn/=rn.std()
-rn2=gaussian_filter(np.random.default_rng(8).normal(size=d.shape).astype('f4'),1.7);rn2/=rn2.std();fr_=np.clip((G[...,1]-.195)/.02,0,1);d=d-ht*(.0042+.0033*fr_+(.0006+.0013*fr_)*rn2)
+rn2=gaussian_filter(np.random.default_rng(8).normal(size=d.shape).astype('f4'),1.7);rn2/=rn2.std();fr_=np.clip((G[...,1]-.195)/.02,0,1);d=d-ht*(.0044+.0024*fr_+(.0005+.0005*fr_)*rn2)
 d=gaussian_filter(d,.95)
 np.savez('head_sdf.npz',d=d,gx=gx,gy=gy,gz=gz)
 # ---------- cylindrical colour map ----------
@@ -71,7 +83,7 @@ for r in rr:
 best=cv2.resize(best.astype('f4'),(2048,2048),interpolation=cv2.INTER_LINEAR);TW=TH=2048;th=(np.arange(TW)+.5)/TW*2*np.pi-np.pi;yy=gy[-1]-(np.arange(TH)+.5)/TH*(gy[-1]-gy[0]);T,YY=np.meshgrid(th,yy)
 pos=np.stack([best*np.sin(T),YY,AX+best*np.cos(T)],-1)
 gd=np.stack(np.gradient(gaussian_filter(d,1.0),h),-1);nrm=np.stack([map_coordinates(gd[...,i],[(pos[...,0]-gx[0])/h,(pos[...,1]-gy[0])/h,(pos[...,2]-gz[0])/h],order=1,mode='nearest') for i in range(3)],-1);nrm/=np.linalg.norm(nrm,axis=-1,keepdims=True)+1e-9
-off=np.median(((P[:468]-O)@R.T*S)[:,0]-F[:,0]);q=pos.copy();q[...,0]+=off;q[...,1]-=dy;pim=(q/S)@R+O;pim[...,:2]=CX+(pim[...,:2]-CX)/persp(pim[...,2])[...,None]
+off=np.median(((P[:468]-O)@R.T*S)[:,0]-F[:,0]);q=pos.copy();q[...,2]-=warp(q[...,0],q[...,1]);q[...,0]+=off;q[...,1]-=dy;pim=(q/S)@R+O;pim[...,:2]=CX+(pim[...,:2]-CX)/persp(pim[...,2])[...,None]
 im=cv2.imread('head.png');H_,W_=im.shape[:2]
 def cr(p,cl):   # smooth curve through points
     p=np.array(p,float);n=len(p);o=[]
@@ -79,7 +91,7 @@ def cr(p,cl):   # smooth curve through points
         q=[p[(i+k)%n] if cl else p[np.clip(i+k,0,n-1)] for k in(-1,0,1,2)]
         for t in np.linspace(0,1,12,endpoint=False):o.append(.5*((2*q[1])+(-q[0]+q[2])*t+(2*q[0]-5*q[1]+4*q[2]-q[3])*t*t+(-q[0]+3*q[1]-3*q[2]+q[3])*t**3))
     return np.array(o)
-SK=np.array([88,111,166.]);sL=SK@[.114,.587,.299];B=lambda a,g:cv2.GaussianBlur(a,(0,0),g)
+SK=np.array([82,107,162.]);sL=SK@[.114,.587,.299];B=lambda a,g:cv2.GaussianBlur(a,(0,0),g)
 poly=np.array([[200,318],[283,205],[400,163],[533,160],[700,196],[812,295],[868,400],[893,550],[888,700],[878,867],[855,1017],[795,1140],[665,1262],[530,1296],[402,1262],[290,1140],[218,1017],[196,833],[180,667],[180,500]],float)
 def even(im,L,poly):   # same light and skin tone everywhere, own detail kept
     ell2=np.zeros((H_,W_),np.uint8);cv2.fillPoly(ell2,[poly.astype(int)],255);fa=(ell2/255.).astype('f4');fi=im.astype('f4')+1;wd=fa.copy()
@@ -121,7 +133,7 @@ fg=(sp.min(-1)<243).astype(np.uint8);fg[:,684:]=0;fg=cv2.morphologyEx(fg,cv2.MOR
 SKs=np.median(sp[600:680,400:560].reshape(-1,3),0)
 def tone(a,gl):
     a=a.astype('f4')*(SK*.98/SKs);l=a@[.114,.587,.299];a=a*.45+.55*l[...,None]*SK/(SK@[.114,.587,.299]) if gl else a;return a
-X3=np.array([(.078,.118,.055),(.0785,.116,-.006),(.078,.060,-.004),(.080,.118,-.026),(.0765,.090,-.038),(.012,.16,-.115),(0,.230,-.03),(.035,.055,-.105),(.052,.190,.042),(.058,.032,.004)]);U=np.array([(92,392),(303,380),(298,600),(352,392),(400,482),(684,285),(430,8),(640,600),(238,115),(300,715)],float);w8=np.array([1,2,2,2,2,1.5,1.5,1,1.5,1.])[:,None]
+X3=np.array([(.078,.120,.055),(.0785,.118,-.016),(.078,.054,-.014),(.080,.120,-.034),(.0765,.090,-.046),(.012,.16,-.119),(0,.230,-.03),(.035,.055,-.105),(.052,.190,.042),(.058,.032,.004)]);U=np.array([(92,392),(303,380),(298,600),(352,392),(400,482),(684,285),(430,8),(640,600),(238,115),(300,715)],float);w8=np.array([1,2,2,2,2,1.5,1.5,1,1.5,1.])[:,None]
 AF=np.linalg.lstsq(np.c_[X3,np.ones(10)]*w8,U*w8,rcond=None)[0];print('side fit px error',np.linalg.norm(np.c_[X3,np.ones(10)]@AF-U,axis=1).round())
 pm=np.stack([np.abs(pos[...,0]),pos[...,1],pos[...,2],np.ones(T.shape)],-1)@AF
 lp=s2.astype('f4');l_=lp@[.114,.587,.299];hairy=np.clip((SKs@[.114,.587,.299]*.86-l_)/45,0,1);hp_=np.zeros(sp.shape[:2],np.uint8);cv2.fillPoly(hp_,[np.array([[232,118],[196,190],[182,260],[196,310],[226,342],[290,345],[345,376],[402,470],[450,535],[515,580],[560,598],[688,600],[688,0],[300,0]])],255);hb=cv2.GaussianBlur(np.maximum(hairy*.6,hp_/255.).astype('f4'),(0,0),8)[...,None]
@@ -147,7 +159,7 @@ for nm,ix in(('R',[33,7,163,144,145,153,154,155,133,173,157,158,159,160,161,246]
 # closed eyelids from the second photo, one patch for each eye, in the unused strip of the map
 LP={}
 for k_,nm in enumerate('RL'):
-    c=EY[nm]['c'];nx,ny=300,190;hx,hy=.0185,.0117;gx_=np.linspace(-hx,hx,nx);gy_=np.linspace(hy,-hy,ny);XX,YYp=np.meshgrid(gx_+c[0],gy_+c[1]);zc_=np.array([dz(a,b) for a,b in zip(XX.ravel()[::7],YYp.ravel()[::7])]).mean();q=np.stack([XX+off,YYp-dy,np.full(XX.shape,zc_)],-1);p_=(q/S)@R+O;p_[...,:2]=CX+(p_[...,:2]-CX)/persp(p_[...,2])[...,None];o_=np.stack([p_[...,0],-p_[...,1],np.ones(XX.shape)],-1)@Ma
+    c=EY[nm]['c'];nx,ny=300,190;hx,hy=.0185,.0117;gx_=np.linspace(-hx,hx,nx);gy_=np.linspace(hy,-hy,ny);XX,YYp=np.meshgrid(gx_+c[0],gy_+c[1]);zc_=np.array([dz(a,b) for a,b in zip(XX.ravel()[::7],YYp.ravel()[::7])]).mean();q=np.stack([XX+off,YYp-dy,np.full(XX.shape,zc_)-warp(XX,YYp)],-1);p_=(q/S)@R+O;p_[...,:2]=CX+(p_[...,:2]-CX)/persp(p_[...,2])[...,None];o_=np.stack([p_[...,0],-p_[...,1],np.ones(XX.shape)],-1)@Ma
     kk=dict(R=[33,133,144,145,153,70,63,105,66],L=[263,362,373,374,380,300,293,334,296])[nm];ad=(Ls[kk,:2]-np.c_[L[kk,:2],np.ones(len(kk))]@Ma)[:5].mean(0);o_=o_+ad
     pt=cv2.remap(imS,o_[...,0].astype('f4'),o_[...,1].astype('f4'),cv2.INTER_LINEAR);x0,y0=300+k_*340,TH-215;tex[y0:y0+ny,x0:x0+nx]=pt;xs_,ys_=np.linspace(-hx,hx,21),np.linspace(hy,-hy,15);sg_=gaussian_filter(d,.6);zg=np.zeros((15,21))
     for a in range(15):
