@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>4/3 directional valve</title>
+<meta name="claude:search" content="Interactive animated 3D model of a hydraulic 4/3 directional control valve with tandem centre moving a double-acting cylinder. Turn and zoom the cut-open model, jump to Extend, Stop or Retract, pause, or drag the time bar. Red oil is under pressure, blue goes to the tank, amber is held.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#12161a);--ink:light-dark(#14181c,#f1f4f6);--soft:light-dark(#e6ebef,#262d34);--red:#d92b26;--stage:light-dark(#cfdae3,#1b232a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.45 Barlow,Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+#stage{position:relative;height:62vh;min-height:320px;background:var(--stage)}canvas{display:block;touch-action:none}
+#wait{position:absolute;inset:0;display:grid;place-items:center}
+#views{position:absolute;top:10px;right:10px;display:flex;gap:6px}
+main{padding:14px 16px 24px;max-width:900px;width:100%;margin:0 auto}h1{font-size:30px;line-height:1.05;margin:0 0 4px}
+#now{min-height:4.4em;margin:0 0 10px}#now b{color:light-dark(#b81f1b,#ff7a73)}
+.row{display:flex;gap:8px;flex-wrap:wrap}button{font:600 16px Barlow,Arial,sans-serif;min-height:44px;padding:0 16px;border:0;border-radius:6px;background:var(--soft);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--red);color:#fff}button:focus-visible,input:focus-visible{outline:3px solid #2f86ff;outline-offset:2px}
+.steps button{flex:1}#t{width:100%;height:44px;accent-color:var(--red)}
+.oil{display:flex;flex-wrap:wrap;gap:6px 18px;padding:0;margin:8px 0 0;list-style:none}.oil i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:7px;vertical-align:-2px}
+</style></head><body>
+<div id="stage"><div id="wait">Loading the 3D model…</div><div id="views"><button id="vAll" aria-pressed="true">Whole</button><button id="vValve" aria-pressed="false">Valve</button></div></div>
+<main><h1>4/3 directional valve</h1><p id="now" aria-live="polite">The spool sends the oil to one side of the cylinder or the other.</p>
+<div class="row steps"><button id="bE">Extend</button><button id="bS">Stop</button><button id="bR">Retract</button><button id="bP">Pause</button></div>
+<input id="t" type="range" min="0" max="16" step="0.01" value="0" aria-label="Time in the cycle">
+<ul class="oil"><li><i style="background:#e5322d"></i>under pressure</li><li><i style="background:#2f86ff"></i>low pressure, to tank</li><li><i style="background:#f4a91f"></i>held, no flow</li></ul></main>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
+<script src="model.js"></script>
+<script>{
+const $=i=>document.getElementById(i),st=$('stage'),R=new THREE.WebGLRenderer({antialias:true,alpha:true});
+THREE.ColorManagement.legacyMode=false;R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.82;st.prepend(R.domElement);
+const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(32,1,.02,50),O=new THREE.OrbitControls(C,R.domElement);O.enableDamping=true;
+S.environment=new THREE.PMREMGenerator(R).fromScene(new THREE.RoomEnvironment(),.04).texture;S.add(new THREE.HemisphereLight(0xffffff,0x2a3440,.5));
+const sun=new THREE.DirectionalLight(0xffffff,.9);sun.position.set(3,5,6);S.add(sun);
+const V={vAll:[.26,.51,0,.72,.56,.28,.16],vValve:[0,.47,0,.37,.2,.03,.05]};let view='vAll';
+function frame(){const v=V[view],k=Math.tan(16*Math.PI/180),d=Math.max(v[3]/(k*C.aspect),v[4]/k)*1.04;O.target.set(v[0],v[1],v[2]);C.position.set(v[0]+v[5]*d,v[1]+v[6]*d,d);O.update();for(const i in V)$(i).setAttribute('aria-pressed',i===view)}
+function size(){const w=st.clientWidth,h=st.clientHeight;R.setSize(w,h);C.aspect=w/h;C.updateProjectionMatrix();frame()}
+new ResizeObserver(size).observe(st);for(const i in V)$(i).onclick=()=>{view=i;frame()};
+// steps of the 16 s cycle: start, mode, text
+const P=[[0,'S','<b>Centre.</b> Both solenoids are off. A and B are closed, so the piston is locked. The pump oil goes from P to T without load.'],[1.8,'E','<b>Left solenoid on.</b> P joins A and the piston goes out. Oil from the rod side returns through B to T.'],[4.6,'S','<b>Centre, half way.</b> The springs bring the spool back. The piston stops and holds its place.'],[6.6,'E','<b>Left solenoid on.</b> The piston goes to the end of its stroke.'],[9.4,'S','<b>Centre.</b> The piston is held out. The pump runs without load.'],[11.4,'R','<b>Right solenoid on.</b> P joins B and the piston comes back. It is faster, because the rod side needs less oil.'],[15.2,'S','<b>Centre.</b> The piston is home and locked.']];
+let mix,act,T=16,run=!matchMedia('(prefers-reduced-motion:reduce)').matches,last=-1;const ck=new THREE.Clock();
+const lab=()=>$('bP').textContent=run?'Pause':'Play',go=t=>{if(act){act.time=t;mix.update(0)}},jump=m=>{const t=act?act.time:0,l=P.filter(p=>p[1]===m),n=l.find(p=>p[0]>t+.05)||l[0];go(n[0]+(m==='S'?.25:.05));run=true;lab()};
+$('bE').onclick=()=>jump('E');$('bS').onclick=()=>jump('S');$('bR').onclick=()=>jump('R');$('bP').onclick=()=>{run=!run;lab()};$('t').oninput=e=>{run=false;lab();go(+e.target.value)};lab();
+const b=atob(MODEL),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
+new THREE.GLTFLoader().parse(u.buffer,'',g=>{S.add(g.scene);mix=new THREE.AnimationMixer(g.scene);const c=g.animations[0];T=c.duration;act=mix.clipAction(c);act.play();$('wait').remove();self.ready=go},e=>{$('wait').textContent='The model could not be loaded.'});
+function loop(){requestAnimationFrame(loop);const d=Math.min(ck.getDelta(),.1);if(act){if(run)mix.update(d);const t=act.time;$('t').value=t;let i=P.length-1;while(P[i][0]>t)i--;if(i!==last){last=i;$('now').innerHTML=P[i][2];[['bE','E'],['bS','S'],['bR','R']].forEach(([k,m])=>$(k).setAttribute('aria-pressed',P[i][1]===m))}}O.update();R.render(S,C)}loop();
+}</script></body></html>
