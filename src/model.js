@@ -3,7 +3,7 @@
 (function (G) {
 'use strict';
 const P2G = {};
-P2G.TYPES = ['baghouse', 'surface_condenser', 'deaerator', 'feedwater_heater', 'hrsg', 'air_dryer', 'heat_pump', 'solar_thermal', 'bearing', 'gearbox', 'gear_pair', 'cylinder', 'directional_valve', 'spring', 'sprocket', 'packed_column', 'stirred_reactor', 'separator', 'cyclone', 'filter_vessel', 'fin_fan_cooler', 'kettle_reboiler', 'storage_tank', 'pd_pump', 'steam_ejector', 'decanter', 'spray_dryer', 'surge_arrester', 'wiring_device', 'sf6_breaker', 'gis_bay', 'synchronous_generator', 'wind_turbine', 'acb', 'mccb', 'current_transformer', 'voltage_transformer', 'surge_protector', 'genset', 'distribution_board', 'vsd', 'ups', 'battery', 'plc_panel', 'energy_meter', 'post_insulator', 'disconnector', 'busbar', 'earthing_grid', 'cable_tray', 'cable_gland', 'junction_box', 'power_cable', 'cable_drum', 'pv_array', 'pv_inverter', 'light_fitting', 'ahu', 'chiller', 'fcu', 'vav_box', 'air_terminal', 'air_duct', 'duct_fitting', 'damper', 'refrigerant_compressor', 'expansion_valve', 'receiver', 'filter_drier', 'sight_glass', 'fire_tube_boiler', 'expansion_tank', 'air_separator', 'bucket_trap', 'safety_valve', 'cooling_tower', 'tray_column', 'elbow', 'tee', 'reducer', 'cap', 'flange', 'bellows', 'strainer', 'support', 'gauge', 'thermowell', 'orifice', 'flowmeter', 'transmitter', 'level_gauge', 'gear', 'shaft', 'radiator', 'duct', 'casing', 'finned_coil', 'header', 'pipe', 'valve3', 'box', 'fan', 'blower', 'louver', 'sensor', 'tank', 'boiler', 'arrow', 'revolve', 'extrude', 'blade_row', 'array', 'structure', 'flame', 'pump', 'motor', 'turbine', 'glb', 'bolt', 'nut', 'washer', 'conveyor', 'belt', 'valve', 'spark_plug', 'piston', 'switch', 'contactor', 'switchgear', 'heat_exchanger', 'plate_hx', 'screw_compressor', 'transformer', 'capacitor_bank', 'crane', 'steam_trap'];
+P2G.TYPES = ['worker', 'baghouse', 'surface_condenser', 'deaerator', 'feedwater_heater', 'hrsg', 'air_dryer', 'heat_pump', 'solar_thermal', 'bearing', 'gearbox', 'gear_pair', 'cylinder', 'directional_valve', 'spring', 'sprocket', 'packed_column', 'stirred_reactor', 'separator', 'cyclone', 'filter_vessel', 'fin_fan_cooler', 'kettle_reboiler', 'storage_tank', 'pd_pump', 'steam_ejector', 'decanter', 'spray_dryer', 'surge_arrester', 'wiring_device', 'sf6_breaker', 'gis_bay', 'synchronous_generator', 'wind_turbine', 'acb', 'mccb', 'current_transformer', 'voltage_transformer', 'surge_protector', 'genset', 'distribution_board', 'vsd', 'ups', 'battery', 'plc_panel', 'energy_meter', 'post_insulator', 'disconnector', 'busbar', 'earthing_grid', 'cable_tray', 'cable_gland', 'junction_box', 'power_cable', 'cable_drum', 'pv_array', 'pv_inverter', 'light_fitting', 'ahu', 'chiller', 'fcu', 'vav_box', 'air_terminal', 'air_duct', 'duct_fitting', 'damper', 'refrigerant_compressor', 'expansion_valve', 'receiver', 'filter_drier', 'sight_glass', 'fire_tube_boiler', 'expansion_tank', 'air_separator', 'bucket_trap', 'safety_valve', 'cooling_tower', 'tray_column', 'elbow', 'tee', 'reducer', 'cap', 'flange', 'bellows', 'strainer', 'support', 'gauge', 'thermowell', 'orifice', 'flowmeter', 'transmitter', 'level_gauge', 'gear', 'shaft', 'radiator', 'duct', 'casing', 'finned_coil', 'header', 'pipe', 'valve3', 'box', 'fan', 'blower', 'louver', 'sensor', 'tank', 'boiler', 'arrow', 'revolve', 'extrude', 'blade_row', 'array', 'structure', 'flame', 'pump', 'motor', 'turbine', 'glb', 'bolt', 'nut', 'washer', 'conveyor', 'belt', 'valve', 'spark_plug', 'piston', 'switch', 'contactor', 'switchgear', 'heat_exchanger', 'plate_hx', 'screw_compressor', 'transformer', 'capacitor_bank', 'crane', 'steam_trap'];
 P2G.MOTIONS = ['rotate', 'pendulum', 'reciprocate', 'travel', 'orbit', 'swing', 'slide', 'keys'];
 P2G.PUMP_KINDS = ['end_suction', 'ring_section', 'split_case', 'vertical_inline'];
 // IEC 60072-1 Table 1: frame H -> [A, C, D shaft, E shaft length, {S/M/L: B}] (mm). D/E for 56 and 400 not verified.
@@ -4220,6 +4220,13 @@ P2G.build = function (THREE, data, opts) {
     ASM[a.id] = { m, a };
   });
   const asmOf = (p) => (p && p.asm && ASM[p.asm]) || null;
+  // worker: a person who moves (src/worker.js; body and face are loaded on demand, until then a simple figure stands there)
+  B.worker = (p, s, q) => {
+    if (!P2G.workerPart) return { g: box(0.45, 1.75, 0.3, 'yellow', 'worker (place holder)') };
+    const r = P2G.workerPart(THREE, p, s, q);
+    if (r.waiting && !P2G.workerQuiet && typeof document !== 'undefined') P2G.loadWorker().then(() => P2G.onWorker && P2G.onWorker()).catch((e) => console.warn('Worker could not be loaded:', e.message));
+    return r;
+  };
   // glb part: an imported model (P2G.assetCache[THREE.REVISION][key] = {scene, animations}, filled by the page)
   B.glb = (p, s, q) => {
     const cache = (opts && opts.assets) || (P2G.assetCache && P2G.assetCache[THREE.REVISION]) || {}, a = cache[q.asset], g = new THREE.Group();
@@ -4827,7 +4834,7 @@ P2G.build = function (THREE, data, opts) {
     const kit = Object.values(info).filter((it) => it.keys), own = [].concat(...Object.values(info).map((it) => (it.anims || []).filter((a) => a.clip === 'cycle')));   // own: builders' timed sequences (directional valve)
     if (kit.length || own.length) {
       const last = Math.max(0, ...own.map((a) => a.T || 0), ...kit.map((it) => Math.max(...it.keys.map((m) => Math.max(...m.keys.map((x) => num(x[0], 0)))))));
-      const Ts = Math.max(1, num(style.cycle, last)), T = Ts / speed, tracks = [];
+      const Ts = Math.max(1, num(style.cycle, last || (own.some((a) => a.flex) ? 24 : 0))), T = Ts / speed, tracks = [];
       kit.forEach((it) => {
         let ts = []; const n = Math.max(20, Math.min(1200, Math.round(Ts * 8))); for (let k = 0; k <= n; k++) ts.push((k / n) * Ts);
         it.keys.forEach((m) => m.keys.forEach((x) => { const t = num(x[0], 0); if (t >= 0 && t <= Ts) ts.push(t); }));

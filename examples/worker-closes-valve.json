@@ -1,0 +1,340 @@
+{
+ "meta": {
+  "title": "Worker closes the valve of a pump",
+  "source": "Made for training by Dr. Khaled Diab: end-suction pump, gate valve and a worker (his own face).",
+  "units": "m",
+  "notes": "The hands hold the wheel and the wheel turns with them. The water keeps running in this picture: it is not a lockout procedure.",
+  "exNote": "A worker of real size (1.75 m) turns the hand wheel of the discharge valve. He looks around, blinks and smiles by himself. Choose \"by itself\" to see only him. Every model can have a worker: part type \"worker\"."
+ },
+ "parts": [
+  {
+   "id": "baseA",
+   "type": "box",
+   "label": "Baseplate",
+   "size": [
+    1.944,
+    0.08,
+    0.75
+   ],
+   "pos": [
+    0.37200000000000005,
+    0.04,
+    0
+   ],
+   "params": {
+    "plain": true
+   },
+   "finish": "painted_grey",
+   "ref": "",
+   "connections": []
+  },
+  {
+   "id": "es",
+   "type": "pump",
+   "label": "Pump",
+   "ref": "1",
+   "pos": [
+    0,
+    0.36600000000000005,
+    0
+   ],
+   "params": {
+    "kind": "end_suction",
+    "impeller": 0.26
+   },
+   "size": [],
+   "connections": []
+  },
+  {
+   "id": "padA",
+   "type": "box",
+   "label": "Motor pad",
+   "size": [
+    0.55,
+    0.12600000000000006,
+    0.36
+   ],
+   "pos": [
+    0.894,
+    0.14300000000000002,
+    0
+   ],
+   "params": {
+    "plain": true
+   },
+   "finish": "painted_grey",
+   "ref": "",
+   "connections": []
+  },
+  {
+   "id": "mA",
+   "type": "motor",
+   "label": "Motor 15 kW",
+   "ref": "2",
+   "pos": [
+    0.894,
+    0.36600000000000005,
+    0
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "params": {
+    "frame": "160L"
+   },
+   "size": [],
+   "connections": []
+  },
+  {
+   "id": "cgA",
+   "type": "box",
+   "label": "Coupling guard",
+   "size": [
+    0.12100000000000001,
+    0.154,
+    0.154
+   ],
+   "pos": [
+    0.45899999999999996,
+    0.36600000000000005,
+    0
+   ],
+   "params": {
+    "plain": true
+   },
+   "finish": "safety_yellow",
+   "opacity": 0.55,
+   "ref": "",
+   "connections": []
+  },
+  {
+   "id": "floor",
+   "type": "box",
+   "label": "Floor",
+   "ref": "",
+   "size": [
+    5.2,
+    0.04,
+    3.0
+   ],
+   "params": {
+    "plain": true
+   },
+   "connections": [],
+   "finish": "painted_grey",
+   "pos": [
+    -0.35,
+    -0.02,
+    0.25
+   ]
+  },
+  {
+   "id": "suc",
+   "type": "pipe",
+   "label": "Suction pipe",
+   "ref": "",
+   "size": [
+    0.1
+   ],
+   "params": {
+    "open": "start",
+    "points": [
+     [
+      -0.55,
+      0.366,
+      1.5
+     ],
+     [
+      -0.55,
+      0.366,
+      0
+     ],
+     [
+      -0.213,
+      0.366,
+      0
+     ]
+    ]
+   },
+   "connections": []
+  },
+  {
+   "id": "dis",
+   "type": "pipe",
+   "label": "Discharge pipe",
+   "ref": "",
+   "size": [
+    0.08
+   ],
+   "params": {
+    "points": [
+     [
+      0,
+      0.644,
+      0.192
+     ],
+     [
+      0,
+      0.8,
+      0.192
+     ],
+     [
+      -1.002,
+      0.8,
+      0.192
+     ]
+    ]
+   },
+   "connections": []
+  },
+  {
+   "id": "gv",
+   "type": "valve",
+   "label": "Gate valve",
+   "ref": "3",
+   "size": [
+    0.08
+   ],
+   "params": {
+    "kind": "gate",
+    "operator": "none"
+   },
+   "connections": [],
+   "pos": [
+    -1.1,
+    0.8,
+    0.192
+   ]
+  },
+  {
+   "id": "dis2",
+   "type": "pipe",
+   "label": "Line to the plant",
+   "ref": "",
+   "size": [
+    0.08
+   ],
+   "params": {
+    "open": "end",
+    "points": [
+     [
+      -1.1980000000000002,
+      0.8,
+      0.192
+     ],
+     [
+      -2.7,
+      0.8,
+      0.192
+     ]
+    ]
+   },
+   "connections": []
+  },
+  {
+   "id": "sp0",
+   "type": "box",
+   "label": "Pipe support",
+   "ref": "",
+   "size": [
+    0.07,
+    0.755,
+    0.07
+   ],
+   "params": {
+    "plain": true
+   },
+   "connections": [],
+   "finish": "painted_grey",
+   "pos": [
+    -0.45,
+    0.3775,
+    0.192
+   ]
+  },
+  {
+   "id": "sp1",
+   "type": "box",
+   "label": "Pipe support",
+   "ref": "",
+   "size": [
+    0.07,
+    0.755,
+    0.07
+   ],
+   "params": {
+    "plain": true
+   },
+   "connections": [],
+   "finish": "painted_grey",
+   "pos": [
+    -2.2,
+    0.3775,
+    0.192
+   ]
+  },
+  {
+   "id": "sps",
+   "type": "box",
+   "label": "Pipe support",
+   "ref": "",
+   "size": [
+    0.07,
+    0.316,
+    0.07
+   ],
+   "params": {
+    "plain": true
+   },
+   "connections": [],
+   "finish": "painted_grey",
+   "pos": [
+    -0.55,
+    0.158,
+    1.1
+   ]
+  },
+  {
+   "id": "man",
+   "type": "worker",
+   "label": "Worker",
+   "ref": "4",
+   "size": [
+    1.75
+   ],
+   "params": {
+    "action": "turn_valve",
+    "wheel": {
+     "height": 1.038,
+     "distance": 0.47,
+     "radius": 0.15,
+     "stem": 0.12
+    }
+   },
+   "connections": [],
+   "pos": [
+    -1.1,
+    0,
+    -0.27799999999999997
+   ]
+  }
+ ],
+ "flows": {
+  "water": [
+   {
+    "name": "pumped water",
+    "kind": "water",
+    "parts": [
+     "suc",
+     "es",
+     "dis",
+     "gv",
+     "dis2"
+    ]
+   }
+  ],
+  "gas": []
+ }
+}

@@ -14,14 +14,14 @@ ex7=json.dumps(json.load(open(os.path.join(ROOT,'examples','eaf-operating-cycle.
 ex9=json.dumps(json.load(open(os.path.join(ROOT,'examples','eaf-detailed.json'))),separators=(',',':'),ensure_ascii=False).replace('<','\\u003c')
 ex8=json.dumps(json.load(open(os.path.join(ROOT,'examples','dri-plant.json'))),separators=(',',':'),ensure_ascii=False).replace('<','\\u003c')
 EXX={}
-for k,f in (('whr','eaf-heat-recovery.json'),('lp','ladle-preheater.json'),('ca','compressed-air.json'),('site','plant-q-site.json'),('lfc','ladle-caster.json'),('sub','plant-substation.json'),('chain','power-chain.json'),('dcv','directional-valve.json'),('lib','parts-library.json')):
+for k,f in (('whr','eaf-heat-recovery.json'),('lp','ladle-preheater.json'),('ca','compressed-air.json'),('site','plant-q-site.json'),('lfc','ladle-caster.json'),('sub','plant-substation.json'),('chain','power-chain.json'),('dcv','directional-valve.json'),('wrk','worker-closes-valve.json'),('lib','parts-library.json')):
     fp=os.path.join(ROOT,'examples',f)
     if os.path.exists(fp): EXX[k]=json.load(open(fp))
 exx=json.dumps(EXX,separators=(',',':'),ensure_ascii=False).replace('<','\\u003c')
 p=p.replace('/*EXAMPLESX*/',exx)
 ARD=os.path.join(ROOT,'ar'); arp=sorted(d for d in os.listdir(ARD) if os.path.exists(os.path.join(ARD,d,'model.glb'))) if os.path.isdir(ARD) else []
 p=p.replace('/*ARPAGES*/',json.dumps(arp))
-p=p.replace('/*EXAMPLE8*/',ex9).replace('/*EXAMPLE7*/',ex8).replace('/*EXAMPLE6*/',ex7).replace('/*EXAMPLE5*/',ex6).replace('/*EXAMPLE4*/',ex5).replace('/*EXAMPLE3*/',ex4).replace('/*EXAMPLE*/',ex).replace('/*EXAMPLE2*/',ex2).replace('/*PROMPTEX*/',ex3).replace('/*MODEL*/',open(S+'model.js').read()).replace('/*LAYOUT*/',open(S+'layout.js').read()).replace('/*LAYOUTUI*/',open(S+'layout-ui.js').read())
+p=p.replace('/*EXAMPLE8*/',ex9).replace('/*EXAMPLE7*/',ex8).replace('/*EXAMPLE6*/',ex7).replace('/*EXAMPLE5*/',ex6).replace('/*EXAMPLE4*/',ex5).replace('/*EXAMPLE3*/',ex4).replace('/*EXAMPLE*/',ex).replace('/*EXAMPLE2*/',ex2).replace('/*PROMPTEX*/',ex3).replace('/*MODEL*/',(open(S+'model.js').read()+'\n'+open(S+'worker.js').read())).replace('/*LAYOUT*/',open(S+'layout.js').read()).replace('/*LAYOUTUI*/',open(S+'layout-ui.js').read())
 p=p.replace('{{SHEET}}',uri('sheet.jpg')).replace('{{PHOTO}}',uri('photo.jpg')).replace('{{FIG2}}',uri('fig2.jpg')).replace('{{HR}}',uri('hr-sheets.jpg'))
 open(os.path.join(ROOT,'index.html'),'w').write(p); print(len(p))
 # Assembly editor page: ae/index.html (same part builders, the type notes from the main page)
@@ -142,6 +142,12 @@ PRE.update({
  'floor_box':{'type': 'wiring_device', 'name': 'Floor box', 'size': [], 'params': {'kind': 'floor_box'}, 'tip': 'Power and data in the floor, lid opens', 'view': [0.5, 0.4, 1.1]},
  'smoke_det':{'type': 'wiring_device', 'name': 'Smoke detector', 'size': [], 'params': {'kind': 'smoke_detector'}, 'tip': 'Ceiling detector', 'view': [0.5, -0.6, 1.1]},
  'call_point':{'type': 'wiring_device', 'name': 'Fire call point', 'size': [], 'params': {'kind': 'call_point'}, 'tip': 'Manual fire alarm', 'view': [0.5, 0.4, 1.1]}})
+# people (23 Dec 2026)
+OVR.update({'worker': {'size': [1.75], 'params': {'action': 'stand'}, 'view': [0.5, 0.2, 1.2]}})
+PRE.update({'worker_'+k: {'type': 'worker', 'name': n, 'size': [1.75], 'params': q, 'tip': t, 'view': [0.5, 0.2, 1.2]} for k,n,q,t in (
+ ('walk','Worker, walks',{'action':'walk','walk':3},'Walks forward and back'),('valve','Worker, turns a valve',{'action':'turn_valve'},'Both hands on the wheel; the wheel turns with him'),
+ ('box','Worker, lifts a box',{'action':'lift_box'},'Correct lifting: legs bent, back straight, load close'),('ladder','Worker, climbs a ladder',{'action':'climb_ladder','climb':2.4},'Hands and feet on the rungs'),
+ ('tablet','Worker, reads a tablet',{'pose':'look_at_tablet'},'Looks down at his hand'),('kneel','Worker, kneels',{'pose':'kneel'},'On one knee'),('sit','Worker, sits',{'pose':'sit'},'On a stool'))})
 # process, utilities and mechanical set (17 Dec 2026)
 OVR.update({
  'packed_column': {'size': [1.2, 8], 'params': {}, 'view': [0.4, 0.25, 1.2]},
@@ -205,7 +211,7 @@ PRE.update({
  'spring_disc': {'type': 'spring', 'name': 'Disc springs', 'size': [0.05], 'params': {'kind': 'disc'}, 'tip': 'High force, short travel', 'view': [0.5, 0.35, 1.2]}})
 for t,o in OVR.items(): pal[t]=dict({'type':t},**o)
 pal.update(PRE)
-ae=open(S+'ae.html').read().replace('/*PALDEF*/',json.dumps(pal,separators=(',',':')).replace('<','\\u003c')).replace('/*TYPESDOC*/',json.dumps(td.group(1) if td else '').replace('<','\\u003c')).replace('/*MODEL*/',open(S+'model.js').read())
+ae=open(S+'ae.html').read().replace('/*PALDEF*/',json.dumps(pal,separators=(',',':')).replace('<','\\u003c')).replace('/*TYPESDOC*/',json.dumps(td.group(1) if td else '').replace('<','\\u003c')).replace('/*MODEL*/',(open(S+'model.js').read()+'\n'+open(S+'worker.js').read()))
 os.makedirs(os.path.join(ROOT,'ae'),exist_ok=True); open(os.path.join(ROOT,'ae','index.html'),'w').write(ae); print('ae',len(ae))
 
 import runpy; runpy.run_path(os.path.join(ROOT,'tools','make_map.py'))
