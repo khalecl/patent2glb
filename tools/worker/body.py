@@ -68,22 +68,31 @@ full=np.concatenate([d[:0:-1],d],0);
 i0=int(round(.005/h));d2=np.concatenate([d[i0+1:][::-1],d[i0:]],0);axf=[np.array([-(d.shape[0]-i0-1)*h+ax[0][i0]]),ax[1],ax[2]]
 gp,gn,gf=poly(d2,axf,h,28000);NC=len(gp);gf=np.r_[gf,kf+NC];gp=np.r_[gp,kp];gn=np.r_[gn,kn_]
 # ---------------- arms and hands (left; mirrored after) ----------------
-h=.0024;axh,H=grid((.12,-.075,-.095),(.755,.065,.115),h);a,b,c=H[...,0],H[...,1],H[...,2]  # along, outward, forward (+ = thumb side)
-AR=[(.212,0,.041,0,.044),(.27,0,.0385,-.001,.0415),(.33,.001,.0415,.002,.0445),(.40,0,.036,.001,.039),(.48,0,.0238,0,.0295),(.535,0,.0168,0,.0255),(.575,-.001,.0132,0,.028),(.615,-.003,.0112,0,.0305),(.64,-.003,.009,0,.027)]
+h=.0021;axh,H=grid((.12,-.075,-.080),(.755,.060,.095),h);a,b,c=H[...,0],H[...,1],H[...,2]  # along, outward, forward (+ = thumb side)
+AR=[(.212,0,.041,0,.044),(.27,0,.0385,-.001,.0415),(.33,.001,.0415,.002,.0445),(.40,0,.036,.001,.039),(.48,0,.0238,0,.0295),(.525,0,.0185,0,.0262),(.548,-.001,.0150,0,.0255),(.566,-.002,.0120,0,.0235)]
 AR=[(q[0],q[1],q[2]*(.92 if q[0]<.5 else 1),q[3],q[4]*(.92 if q[0]<.5 else 1)) for q in AR];arms=tube(a,b,c,AR,2.05);W0=LU+LF
-palm=rbox(H,(W0+.049,-.002,.0),(.045,.0112,.0358),.0110);palm=smin(palm,ell(H,(W0+.042,-.008,.021),(.035,.0115,.015)),.012);palm=smin(palm,ell(H,(W0+.05,-.008,-.022),(.035,.0095,.0125)),.012)
-hd=smin(arms,palm,.034);FB={};TIP={}
-HS=.87;fing=[('index',.0305,.047,.028,.0235,.0093,.05),('middle',.0100,.051,.031,.0255,.0095,.01),('ring',-.0105,.048,.029,.0245,.0090,-.03),('little',-.0300,.037,.023,.0215,.0080,-.09)]
+# hand after a real one (K's reference photo, 24 Dec): length 190 mm, 84 mm across the knuckles, fingers half of the length, thumb free from the palm
+MC=dict(index=(.0885,.0002,.0275),middle=(.0905,.0014,.0080),ring=(.0850,.0004,-.0112),little=(.0765,-.0016,-.0282))   # knuckles: along, out, side
+hd=arms;pm_=None
+for n_,(a0_,b0_,c0_) in MC.items():
+    cc=cap(H,(W0+.004,-.0015,c0_*.62),(W0+a0_,b0_-.0020,c0_),.0135 if n_!='little' else .0120,.0112 if n_!='little' else .0098);pm_=cc if pm_ is None else smin(pm_,cc,.010)
+web=cap(H,(W0+.098,-.0030,.0225),(W0+.0905,-.0035,-.0245),.0078,.0070);pm_=smin(pm_,web,.008)          # skin between the fingers
+pm_=smin(pm_,ell(H,(W0+.034,-.0085,.0200),(.032,.0125,.0145)),.010);pm_=smin(pm_,ell(H,(W0+.040,-.0080,-.0215),(.034,.0105,.0125)),.010)   # balls of thumb and little finger
+pm_=smax(pm_,-ell(H,(W0+.056,-.0250,-.0010),(.040,.0110,.0230)),.016)          # hollow of the palm
+hd=smin(hd,pm_,.018);FB={};TIP={}
+fing=[('index',.0275,.0445,.0255,.0220,.0098,.055),('middle',.0080,.0490,.0290,.0230,.0100,.005),('ring',-.0112,.0450,.0270,.0228,.0094,-.050),('little',-.0282,.0355,.0205,.0200,.0083,-.125)]
 for n,zc,l1,l2,l3,r,sp in fing:
-    zc,r,l1,l2,l3=zc*.89,r*HS,l1*.96,l2*.96,l3*.96
-    p=np.array([W0+.094-abs(zc-.008)*.22,-.001,zc]);D=np.array([1,-.10,sp]);D/=np.linalg.norm(D);J=[p]
-    for l,cu in((l1,.10),(l2,.16),(l3,.2)):
+    p=np.array([W0+MC[n][0],MC[n][1],zc]);D=np.array([1,-.08,sp]);D/=np.linalg.norm(D);J=[p]
+    for l,cu in((l1,.09),(l2,.13),(l3,.16)):
         J.append(J[-1]+D*l);D=D+[0,-cu,0];D/=np.linalg.norm(D)
-    f=np.minimum(cap(H,J[0]-[.02,0,0],J[1],r*1.06,r),smin(cap(H,J[1],J[2],r*1.0,r*.93),cap(H,J[2],J[3]-(J[3]-J[2])*.3,r*.93,r*.80),.003));f=smin(f,cap(H,J[0]-[.02,0,0],J[1],r*1.06,r),.003)
-    hd=smin(hd,f,.0045);FB[n]=J[:3];TIP[n]=(J[2],J[3],r)
-Jt=[np.array(q) for q in((W0+.018,-.007,.023),(W0+.051,-.013,.0445),(W0+.079,-.017,.0555),(W0+.104,-.021,.061))]
-tf=smin(cap(H,Jt[0],Jt[1],.0132,.0106),smin(cap(H,Jt[1],Jt[2],.0104,.0093),cap(H,Jt[2],Jt[3]-(Jt[3]-Jt[2])*.25,.0095,.0077),.003),.005);hd=smin(hd,tf,.010);FB['thumb']=Jt[:3]
-TIP['thumb']=(Jt[2],Jt[3],.0095);hd=gaussian_filter(hd,.6);ap,an_,af=poly(hd,axh,h,13000)
+    e3_=J[3]-(J[3]-J[2])/np.linalg.norm(J[3]-J[2])*r*.82
+    f=smin(cap(H,J[0],J[1],r*1.05,r*.93),smin(cap(H,J[1],J[2],r*.94,r*.86),cap(H,J[2],e3_,r*.87,r*.78),.0025),.0025)
+    f=smin(f,np.linalg.norm(H-J[1]-[0,.0006,0],axis=-1)-r*.965,.007);f=smin(f,np.linalg.norm(H-J[2]-[0,.0003,0],axis=-1)-r*.875,.005);f=smin(f,ell(H,J[2]*.35+e3_*.65-[0,r*.12,0],(l3*.42,r*.84,r*.86)),.003)
+    hd=smin(hd,f,.0036);FB[n]=J[:3];TIP[n]=(J[2],J[3],r)
+Jt=[np.array(q) for q in((W0+.0125,-.0060,.0200),(W0+.0480,-.0125,.0455),(W0+.0765,-.0165,.0610),(W0+.1025,-.0200,.0710))]
+et_=Jt[3]-(Jt[3]-Jt[2])/np.linalg.norm(Jt[3]-Jt[2])*.0088
+tf=smin(cap(H,Jt[0],Jt[1],.0140,.0112),smin(cap(H,Jt[1],Jt[2],.0108,.0100),cap(H,Jt[2],et_,.0103,.0088),.003),.004);tf=smin(tf,np.linalg.norm(H-Jt[1],axis=-1)-.0112,.007);hd=smin(hd,tf,.0065);FB['thumb']=Jt[:3]
+TIP['thumb']=(Jt[2],Jt[3],.0098);hd=gaussian_filter(hd,.5);ap,an_,af=poly(hd,axh,h,15000)
 toW=lambda p:np.array([SX,SY,SZ])+p[...,0:1]*AD+p[...,1:2]*AO+p[...,2:3]*np.array([0,0,1.])
 rotW=lambda n:n[:,0:1]*AD+n[:,1:2]*AO+n[:,2:3]*np.array([0,0,1.])
 # ---------------- boots (left) ----------------
@@ -331,9 +340,11 @@ M=np.array([-1,1,1])
 wl=handW(ap,'L');P_=toW(ap);N_=rotW(an_);wr=handW(ap,'R')
 C_=np.ones((len(ap),3))
 for n,(a_,b_,r) in TIP.items():
-    D=(b_-a_);l=np.linalg.norm(D);D/=l;q=ap-a_;t=q@D;up=np.array([0,1,0])-D*D[1] if n!='thumb' else np.array([0,.8,.6])-D*(D@np.array([0,.8,.6]));up/=np.linalg.norm(up);o=q@up;s=np.abs(q@np.cross(D,up));k=(t>l*.38)&(t<l*1.02)&(o>r*.42)&(s<r*.62)&(np.linalg.norm(q-t[:,None]*D,axis=1)<r*1.3);C_[k]=[1.12,1.02,1.0]
+    D=(b_-a_);l=np.linalg.norm(D);D/=l;q=ap-a_;t=q@D;up=np.array([0,1,0])-D*D[1] if n!='thumb' else np.array([0,.8,.6])-D*(D@np.array([0,.8,.6]));up/=np.linalg.norm(up);o=q@up;s=np.abs(q@np.cross(D,up));k=(t>l*.40)&(t<l*1.06)&(o>r*.36)&(s<r*.60)&(np.linalg.norm(q-t[:,None]*D,axis=1)<r*1.3);k2=(t>l*.30)&(t<l*1.10)&(o>r*.25)&(s<r*.80)&(np.linalg.norm(q-t[:,None]*D,axis=1)<r*1.35);C_[k2]*=[.90,.84,.84];C_[k]=[1.19,1.09,1.10]
     for J in FB[n][1:]:C_*=1-.13*np.exp(-(((ap-J)**2).sum(1)/.0065**2))[:,None]*np.clip(o/r,0,1)[:,None]
-C_*=1-.10*ss((-ap[:,1]-.0)/.012)[:,None]*0
+pal=ss((-an_[:,1]-.25)/.5)*ss((ap[:,0]-W0-.01)/.03);C_*=1+pal[:,None]*np.array([.13,.12,.13])   # the inside of the hand is lighter
+for n_ in('index','middle','ring','little'):
+    kn_=np.exp(-(((ap-FB[n_][0]-[0,.010,0])**2).sum(1)/.0085**2));C_*=1-kn_[:,None]*np.array([.02,.09,.09])
 out('arms',np.r_[P_,P_*M],np.r_[N_,N_*M],np.r_[af,af[:,::-1]+len(P_)],np.r_[wl,wr],None,np.r_[C_,C_])
 so=0
 out('boots',np.r_[bp,bp*M],np.r_[bn,bn*M],np.r_[bf,bf[:,::-1]+len(bp)],np.r_[bootW(bp,'L'),bootW(bp,'R')])

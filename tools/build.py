@@ -21,7 +21,7 @@ VJ=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','
 for k,v in VJ.items():
     for s in EXX.get(k,{}).get('meta',{}).get('tour',[]):
         q=v.get(s['part'])
-        if q and q[3]==s['say']:s.update(audio=q[0],secs=q[1],mouth=q[2])
+        if q and q[3]==s['say']:s.update(audio=q[0],secs=q[1],mouth=q[2],words=q[4])
 exx=json.dumps(EXX,separators=(',',':'),ensure_ascii=False).replace('<','\\u003c')
 p=p.replace('/*EXAMPLESX*/',exx)
 ARD=os.path.join(ROOT,'ar'); arp=sorted(d for d in os.listdir(ARD) if os.path.exists(os.path.join(ARD,d,'model.glb'))) if os.path.isdir(ARD) else []
@@ -155,7 +155,7 @@ PRE.update({
 OVR.update({'worker': {'size': [1.75], 'params': {'action': 'stand'}, 'view': [0.5, 0.2, 1.2]}})
 PRE.update({'worker_'+k: {'type': 'worker', 'name': n, 'size': [1.75], 'params': q, 'tip': t, 'view': [0.5, 0.2, 1.2]} for k,n,q,t in (
  ('talk','Worker, talks',{'action':'talk'},'Speaks with his hands; no gesture is repeated soon'),('walk','Worker, walks',{'action':'walk','walk':3},'Walks forward and back'),('valve','Worker, turns a valve',{'action':'turn_valve'},'Both hands on the wheel; the wheel turns with him'),
- ('box','Worker, lifts a box',{'action':'lift_box'},'Correct lifting: legs bent, back straight, load close'),('ladder','Worker, climbs a ladder',{'action':'climb_ladder','climb':2.4},'Hands and feet on the rungs'),
+ ('box','Worker, lifts a box',{'action':'lift_box'},'Correct lifting: legs bent, back straight, load close'),('ladder','Worker, climbs a ladder',{'action':'climb_ladder','climb':1.2},'Hands and feet on the rungs'),
  ('tablet','Worker, uses a tablet',{'action':'tablet'},'Changes the speed of a motor drive on the screen'),('note','Worker, writes in a notebook',{'action':'notebook'},'Takes notebook and pen from his pocket and writes a power calculation'),('calc','Worker, uses a calculator',{'action':'calculator'},'From his pocket: the same power calculation'),('screw','Worker, opens a cover',{'action':'screwdriver'},'Four screws out, cover off, a look inside, and back'),('spanner','Worker, loosens a bolt',{'action':'spanner'},'Ring spanner on a flange bolt'),('kneel','Worker, kneels',{'pose':'kneel'},'On one knee'),('sit','Worker, sits',{'pose':'sit'},'On a stool'))})
 # process, utilities and mechanical set (17 Dec 2026)
 OVR.update({
