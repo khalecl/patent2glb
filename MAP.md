@@ -1596,10 +1596,12 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `tools/tests/ui_shots.py` | NM='/home/claude/patent2glb/node_modules/' |
 | `tools/tests/walk.py` | NM='/home/claude/patent2glb/node_modules/' |
 | `tools/tests/worker/actions.py` | M={'/nm/':'/home/claude/wk/nm/node_modules/','/p2g/':'/home/claude/p2g/','/t186/':'/tmp/t186/node_modules/','/tmp/':'/tmp/'} |
+| `tools/tests/worker/his_page.py` | NM='/home/claude/wk/nm/node_modules/three/' |
 | `tools/tests/worker/iphone_check.py` | F=sys.argv[1];s=Usd.Stage.Open(F);print('times',s.GetStartTimeCode(),s.GetEndTimeCode(),'fps',s.GetTimeCodesPerSecond()) |
 | `tools/tests/worker/iphone_make.py` | NM='/home/claude/wk/nm/node_modules/three/';T6='/tmp/t186/node_modules/three/' |
 | `tools/tests/worker/iphone_view.html` |  |
 | `tools/tests/worker/iphone_view.py` | sys.argv=['x'];src=open('/tmp/tt.py').read();exec(src[:src.index("c=[2.6")]) |
+| `tools/tests/worker/jobs.py` | M={'/nm/':'/home/claude/wk/nm/node_modules/','/p2g/':'/home/claude/p2g/','/t186/':'/tmp/t186/node_modules/','/tmp/':'/tmp/'} |
 | `tools/tests/worker/pages.py` | NM='/home/claude/wk/nm/node_modules/three/' |
 | `tools/tests/worker/view.html` |  |
 | `tools/usdz_pack.py` | iPhone AR files: turn the exporter's usdz (one usda + hundreds of small geometry files) into |

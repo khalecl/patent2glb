@@ -147,7 +147,7 @@ OVR.update({'worker': {'size': [1.75], 'params': {'action': 'stand'}, 'view': [0
 PRE.update({'worker_'+k: {'type': 'worker', 'name': n, 'size': [1.75], 'params': q, 'tip': t, 'view': [0.5, 0.2, 1.2]} for k,n,q,t in (
  ('walk','Worker, walks',{'action':'walk','walk':3},'Walks forward and back'),('valve','Worker, turns a valve',{'action':'turn_valve'},'Both hands on the wheel; the wheel turns with him'),
  ('box','Worker, lifts a box',{'action':'lift_box'},'Correct lifting: legs bent, back straight, load close'),('ladder','Worker, climbs a ladder',{'action':'climb_ladder','climb':2.4},'Hands and feet on the rungs'),
- ('tablet','Worker, reads a tablet',{'pose':'look_at_tablet'},'Looks down at his hand'),('kneel','Worker, kneels',{'pose':'kneel'},'On one knee'),('sit','Worker, sits',{'pose':'sit'},'On a stool'))})
+ ('tablet','Worker, uses a tablet',{'action':'tablet'},'Changes the speed of a motor drive on the screen'),('note','Worker, writes in a notebook',{'action':'notebook'},'Takes notebook and pen from his pocket and writes a power calculation'),('calc','Worker, uses a calculator',{'action':'calculator'},'From his pocket: the same power calculation'),('screw','Worker, opens a cover',{'action':'screwdriver'},'Four screws out, cover off, a look inside, and back'),('spanner','Worker, loosens a bolt',{'action':'spanner'},'Ring spanner on a flange bolt'),('kneel','Worker, kneels',{'pose':'kneel'},'On one knee'),('sit','Worker, sits',{'pose':'sit'},'On a stool'))})
 # process, utilities and mechanical set (17 Dec 2026)
 OVR.update({
  'packed_column': {'size': [1.2, 8], 'params': {}, 'view': [0.4, 0.25, 1.2]},
