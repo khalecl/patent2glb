@@ -29,12 +29,14 @@ That is all. The first call loads about 3 MB, so call him after your own model i
 | `guide.goTo('pump')` or `guide.goTo(object, 'other words')` | walks to one stop and explains. Use it for a tap: pass the object that was hit |
 | `guide.say('Good morning.', { feel: 'Happy', level: 2 })` | speaks where he stands (`audio: 'file.mp3'` also possible) |
 | `guide.feel('Surprised', 3)` | a feeling, strength 1 to 3 |
-| `guide.act('Work on a tablet')` | an action, until the next command |
+| `guide.act('Lock and tag')` | an action, again and again until the next command; `{ once: true }` = one time |
+| `guide.act('Find a leak', { target: 'valve3' })` | points the tool at your own object (also 'Measure temperature'). He does it from where he stands, so send him there first |
+| `guide.ask({ question: '...', answers: ['A', 'B', 'C'], right: 1 })` | a quiz with buttons (`right` counts from 0). He is happy, or shows the right answer. Own words: `good`, `bad`. Gives back true or false (a Promise) |
 | `guide.stop()` / `guide.dispose()` | stands at ease / leaves the scene |
 | `guide.busy`, `guide.actions`, `guide.feelings` | is he busy; lists of names |
 
 Feelings: Neutral, Happy, Thinking, Explaining, Confident, Surprised, Emphatic, Worried, Angry, Afraid, Loving.
-Actions that need nothing around him: Wave, Write in a notebook, Use a calculator, Work on a tablet, Open a cover (screwdriver), Loosen bolts (spanner), Talk with his hands, Stand at ease. "Turn a valve", "Lift a box" and "Climb a ladder" move only his body here: the wheel, box and ladder come with him only in Way B.
+Actions that need nothing around him: Wave, Write in a notebook, Use a calculator, Work on a tablet, Open a cover (screwdriver), Loosen bolts (spanner), Press the emergency stop, Lock and tag, Read a gauge, Find a leak, Measure temperature, Speak on the radio, Stop! (hand sign), Talk with his hands, Stand at ease. Tools and stands come with him. "Turn a valve", "Lift a box" and "Climb a ladder" move only his body here: the wheel, box and ladder come with him only in Way B.
 
 ### Settings of `callGuide`
 | Setting | Meaning | If you leave it out |
@@ -46,23 +48,24 @@ Actions that need nothing around him: Wave, Write in a notebook, Use a calculato
 | `voice: false` | caption only | speaks |
 | `caption: false` or `caption: text => ...` | no caption box, or your own | a box at the bottom |
 | `ignore: ['sky', ...]` | objects that are no obstacle | none |
-| `on: (event, stop) => ...` | tells you `walk`, `say`, `end`: move the camera, light up the part, start the machine | nothing |
+| `on: (event, x) => ...` | tells you `walk`, `say`, `end`, `answer`, and `machine` with a number from 1 (runs) to 0 (stands): he presses the emergency stop or locks the isolator, and your pump stops: `if (event === 'machine') pumpSpeed = x` | nothing |
 | `ppe: false`, `glasses: false` | without helmet and gloves, without glasses | on |
 
-Each stop: `object`, `say`, and if wanted `feel`, `level`, `audio` (sound file), `words` (`[[start, length, word], ...]` for exact lips), `stand: [x, z]` (his place, in metres).
+Each stop: `object`, `say`, and if wanted `act` (after speaking he uses what he carries: `find_leak`, `measure_temperature`, `notebook`, `calculator`, `tablet`, `radio`, `stop_sign`), `feel`, `level`, `audio` (sound file), `words` (`[[start, length, word], ...]` for exact lips), `stand: [x, z]` (his place, in metres).
 
 ### Voice
 With `audio` he plays your file. Without it, the voice of the phone or computer reads the text, English or Arabic. No voice there: the caption stays. Recorded sentences sound best: `tools/make_voice.py` shows how they are made.
 
 ## Way B: a model inside Patent2GLB
-Switch on "Guide person". For your own words add to the model: `"meta": { "tour": [ { "part": "pump1", "say": "This is the pump." } ] }`. Recorded voice: add the model to `EX` in `tools/make_voice.py`, run it, then `tools/build.py`. This way he also goes into the GLB and iPhone AR files (walks, points, captions; no sound, no moving lips).
-As a normal worker: `{"type":"worker","size":[1.75],"pos":[x,0,z],"rot":[0,deg,0],"params":{"action":"turn_valve"}}`.
+Switch on "Guide person". For your own words add to the model: `"meta": { "tour": [ { "part": "pump1", "say": "This is the pump.", "act": "measure_temperature" } ] }` (`act` only if wanted). Recorded voice: add the model to `EX` in `tools/make_voice.py`, run it, then `tools/build.py`. This way he also goes into the GLB and iPhone AR files (walks, points, captions; no sound, no moving lips).
+As a normal worker: `{"type":"worker","size":[1.75],"pos":[x,0,z],"rot":[0,deg,0],"params":{"action":"turn_valve"}}`; other actions: walk, lift_box, wave, climb_ladder, notebook, calculator, tablet, screwdriver, spanner, emergency_stop, lock_and_tag, read_gauge, find_leak, measure_temperature, radio, stop_sign, talk.
 
 ## Limits
 - three.js pages only. Tested with versions 0.147 and 0.186. Not for Unity, PowerPoint or video.
 - He needs about 60 cm of free way. A closed room without a door opening cannot be reached.
 - He reads the scene once. After big changes call `dispose()` and `callGuide` again.
 - One floor: he does not take stairs.
+- The numbers on his tools (78 °C, 6.6 bar) are examples, not measurements of your model.
 - He has K's real face. Use him only in K's own projects.
 
 ## Adding a new action (for the developer)

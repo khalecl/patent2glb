@@ -116,8 +116,8 @@ save('compressed-air.json', {
         {'part': 'comp2', 'say': 'This is a screw compressor. It takes in room air and presses it to a high pressure. Two machines feed the system.'},
         {'part': 'wetrx', 'say': 'The receiver stores the air. Here the air slows down and the first water falls to the bottom.'},
         {'part': 'dryer', 'say': 'The dryer cools the air to about 3 °C, so the remaining water drops out. Dry air protects the tools.'},
-        {'part': 'leakL2', 'say': 'Listen here: this seal leaks. When production stops, the leak still blows, and we still pay for that air.'},
-        {'part': 'leakL3', 'say': 'Another leak, at the hose coupling. Mark it, repair it, then measure again.'}],
+        {'part': 'leakL2', 'act': 'find_leak', 'say': 'Listen here: this seal leaks. When production stops, the leak still blows, and we still pay for that air.'},
+        {'part': 'leakL3', 'act': 'find_leak', 'say': 'Another leak, at the hose coupling. Mark it, repair it, then measure again.'}],
     'key': KEY,
     'cycle': [['0–14 s', 'production: users take air, leaks blow'], ['14–24 s', 'no production: users stop, the leaks and the timer drain still take air'], ['2, 10, 18 s', 'timer drain opens and blows air with the water']]},
     TOPICS, cycle=24)
