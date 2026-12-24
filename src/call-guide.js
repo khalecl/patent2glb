@@ -30,7 +30,12 @@
     const go = (s) => { clear(); if (s.audience) prm.audience = s.audience; else if (o.camera) { const c = o.camera.getWorldPosition(new THREE.Vector3()), b = new THREE.Box3().setFromObject(s.g).getCenter(new THREE.Vector3()); prm.audience = [c.x - b.x, c.z - b.z]; } const secs = P2G.lips.guess(s.say || '', 0.95), r = G.goTo(s.id, s.say, { secs: s.secs || secs, stand: s.stand, act: s.act, lift: s.lift }); if (!r) { console.warn('Guide: no free place near stop', s.id, s.g.name); rest(); return false; } M = { k: 'go', r, s, said: false }; listeners('walk', s); return true; };
     const next = () => { while (list && li < list.length) if (go(list[li++])) return; if (list && loop && list.length) { li = 0; loop = list.length > 0; if (go(list[li++])) return; } list = null; clear(); rest(); listeners('end'); };
     rest();
-    const api = { group: holder, worker: W, stops,
+    if (o.camera) G.view = (v) => o.camera.getWorldPosition(v);   // he turns to the camera while he speaks
+    G.near1 = !!o.startNear;   // the first high stop: he already waits beside the platform
+    G.ids = stops.filter((s) => s.lift !== false && !s.stand).map((s) => s.id);
+    const api = {
+      look(dt) { if (M.k === 'go') { M.r.step(dt, true); if (ft < 1) { ft = Math.min(1, ft + dt / 0.6); W.blend(from, W.eas(ft)); } } },
+      group: holder, worker: W, stops,
       tour(op) { list = stops.slice(); li = (op && op.from) || 0; loop = !!(op && op.loop); next(); return api; },
       goTo(x, say) { const s = stopOf(x); if (!s) return false; list = null; return go(typeof say === 'object' && say ? { ...s, ...say } : say ? { ...s, say, audio: null, words: null } : s); },
       pause(p) { if (V && V.el) { if (p) V.el.pause(); else if (V.on && !V.done) V.el.play().catch(() => {}); } else if (window.speechSynthesis) speechSynthesis[p ? 'pause' : 'resume'](); }, get now() { return { kind: M.k, seg: M.k === 'go' ? G.at : '', dim: M.k === 'go' ? G.dim || 0 : 0, stop: M.s || null, aim: M.k === 'go' ? M.r.aim : null, said: !!M.said, y: G.y || 0 }; }, body,

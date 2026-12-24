@@ -73,7 +73,9 @@ As a normal worker: `{"type":"worker","size":[1.75],"pos":[x,0,z],"rot":[0,deg,0
 
 ## Scaffold, long ways, two languages
 
-- `scaffold` (default on): a stop that starts higher than about 2 m gets a platform with guard rails, toe boards, a gate and a ladder. He hops on, the platform goes up, he explains, it goes down, he steps off and it folds away. Per stop: `lift: true` / `false`. Switch it off with `scaffold: false`.
+- `scaffold` (default on): a stop that starts higher than about 2 m gets a platform with guard rails. He gets on once; between high stops the platform drives with him, up there when the way is free, or low when something is in the way; he gets off before the next low stop. So put the high stops first and the low ones after them. The platform is a self-driving scissor lift, because nobody may ride on a scaffold tower that is being moved. Per stop: `lift: true` / `false`. Switch it off with `scaffold: false`.
+- `camera`: give the page's camera and he turns to it: eyes and head at once, then the body with small steps. `look(dt)` keeps this alive while the tour is paused.
+- `startNear: true`: when the first stop is high, he already waits beside the platform.
 - `maxWalk` (metres): on a longer way he walks the first and the last part; the middle is skipped with a short fade (`guide.now.dim` is 0 to 1, draw your own fade with it).
 - `goTo(stop, { say, audio, words, secs })` speaks other words at the same stop: this is how one tour speaks English and Arabic.
 - `pause(true / false)`; `now` tells what he does (`seg`: walk, hop, lift, stay...). Event `done`: he finished one stop.
@@ -91,6 +93,7 @@ Button "Guide" / "المرشد" on every page. Files:
 | `ar/guide-tour.js` | the scene, the camera and the tour |
 | `tools/make_ar.py --pages` | writes the AR web pages again without building the AR files again |
 | `tools/tests/worker/ar_guide.py eaf ar` | film strip of a tour for checking |
+| `tools/tests/worker/ar_turn.py eaf en` | does he turn to the camera, and does Next in the middle of a move work |
 
 Optional fields of a stop in `texts.py`: `act`, `feel`, `lift`, `at` (stand at another part number), `mesh` (one piece of a long part).
 A section page (for example `ar/whr/steam/`) shows only his stops of that section; with fewer than two stops its button opens the page of the whole model.

@@ -1558,7 +1558,6 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `tools/gen_substation.py` | Generator for examples/plant-substation.json: plant electrical system of an EAF steel plant, drawn as a single-line |
 | `tools/gen_whr.py` | Generator for examples/eaf-heat-recovery.json — EAF off-gas heat recovery (evaporative cooling + waste heat boiler + steam |
 | `tools/gen_worker.py` | Example "Worker closes the valve of a pump": examples/worker-closes-valve.json (run: python3 tools/gen_worker.py) |
-| `tools/guide/__pycache__/texts.cpython-313.pyc` |  |
 | `tools/guide/make.py` | texts.py -> voice/tour/&lt;id>/&lt;en\|ar>/&lt;number>.mp3 and ar/&lt;id>/guide.json (the guide person of the AR pages). Only changed sentences are … |
 | `tools/guide/texts.py` | What the guide person says in the AR pages: one list per model, English and Arabic. |
 | `tools/i18n/ar/compressed-air.json` |  |
@@ -1624,6 +1623,7 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `tools/tests/walk.py` | NM='/home/claude/patent2glb/node_modules/' |
 | `tools/tests/worker/actions.py` | M={'/nm/':'/home/claude/wk/nm/node_modules/','/p2g/':'/home/claude/p2g/','/t186/':'/tmp/t186/node_modules/','/tmp/':'/tmp/'} |
 | `tools/tests/worker/ar_guide.py` | The guide person on an AR page, as film strips. python3 ar_guide.py &lt;id> &lt;en\|ar> [secs per picture] -> /tmp/ag_&lt;id>.jpg |
+| `tools/tests/worker/ar_turn.py` | He turns to the camera; and "next" in the middle of a move never makes him jump. python3 ar_turn.py &lt;id> -> /tmp/at_&lt;id>.jpg |
 | `tools/tests/worker/call_guide.html` |  |
 | `tools/tests/worker/call_guide.py` | The guide called into a plain three.js page: old three, new three, a scene in millimetres. Needs three in NM and T186 (see jobs.py). |
 | `tools/tests/worker/faces.html` |  |

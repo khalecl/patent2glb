@@ -263,4 +263,4 @@ Helpers in `tools/gen_common.py`:
 
 ## Guide person on the AR pages
 
-He walks through each AR model and explains it in English or Arabic. Words, voices, scaffold and how to change them: `worker/HOW-TO-CALL-HIM.md`, last section. Not done yet: him inside the phone's own AR view.
+He walks through each AR model and explains it in English or Arabic. Words, voices, scaffold and how to change them: `worker/HOW-TO-CALL-HIM.md`, last section. He stays on the web page: K decided that he does not need to be inside the phone's own AR view.
