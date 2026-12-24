@@ -5,7 +5,7 @@ Uses Playwright + Chromium (swiftshader) to run the real page, so the files matc
 A model is rebuilt only when its example JSON or src/model.js changed (ar/<id>/.hash).
 Short link: https://khalecl.github.io/patent2glb/ar/<id>
 """
-import asyncio, base64, hashlib, html, json, os, shutil, subprocess, sys
+import asyncio, base64, hashlib, html, json, os, re, shutil, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import usdz_shrink, usdz_pack   # noqa: E402
 from playwright.async_api import async_playwright
@@ -73,14 +73,14 @@ self.addEventListener('fetch', (e) => {
 
 
 UI = {
- 'en': {'back': 'All models', 'lang': 'عربي', 'ar': 'View in your room (AR)', 'tour': '▶ Tour', 'still': 'Still', 'exp': 'Exploded', 'run': 'Running', 'num': 'Numbers', 'xray': 'X-ray',
+ 'en': {'back': 'All models', 'lang': 'عربي', 'ar': 'View in your room (AR)', 'tour': '▶ Tour', 'man': '👷 Guide', 'mload': 'The guide is coming…', 'mend': 'That was the tour. Tap ‹ or › to see a stop again.', 'merr': 'The guide could not start. Check the connection and try again.', 'still': 'Still', 'exp': 'Exploded', 'run': 'Running', 'num': 'Numbers', 'xray': 'X-ray',
         'parts': 'Parts', 'about': 'About this model', 'hint': 'One finger: turn · Two fingers: zoom', 'load': 'Loading the model…', 'whole': 'The whole system',
         'size': 'How big in your room?', 'real': 'Real size', 'go': 'Start AR', 'cancel': 'Cancel', 'prep': 'Preparing…', 'resz': 'Could not resize. Use 60 cm and pinch to resize.',
         'noar': 'AR does not start on this phone. On Android it needs Chrome and "Google Play Services for AR" from the Play Store. You can still turn and zoom the model here.',
         'desk': 'AR works on a phone. Open this page on an iPhone or Android phone.', 'err': 'The model could not be loaded. Check the connection and reload the page.',
         'arnote': 'In AR the model carries its numbers and a list board beside it, in the language chosen here. It stands still, or runs if you chose Running before tapping the AR button.',
         'saved': 'Saved on this phone: next time it opens straight away, even offline.', 'src': 'Sources', 'short': 'Short link'},
- 'ar': {'back': 'كل النماذج', 'lang': 'English', 'ar': 'اعرضه في غرفتك (الواقع المعزز)', 'tour': '▶ جولة', 'still': 'ثابت', 'exp': 'مفكك', 'run': 'تشغيل', 'num': 'الأرقام', 'xray': 'أشعة سينية',
+ 'ar': {'back': 'كل النماذج', 'lang': 'English', 'ar': 'اعرضه في غرفتك (الواقع المعزز)', 'tour': '▶ جولة', 'man': '👷 المرشد', 'mload': 'المرشد قادم…', 'mend': 'انتهت الجولة. اضغط ‹ أو › لترى محطة مرة أخرى.', 'merr': 'تعذّر تشغيل المرشد. تحقق من الاتصال وحاول مرة أخرى.', 'still': 'ثابت', 'exp': 'مفكك', 'run': 'تشغيل', 'num': 'الأرقام', 'xray': 'أشعة سينية',
         'parts': 'الأجزاء', 'about': 'عن هذا النموذج', 'hint': 'إصبع واحد: تدوير · إصبعان: تكبير', 'load': 'جارٍ تحميل النموذج…', 'whole': 'المنظومة كاملة',
         'size': 'ما الحجم في غرفتك؟', 'real': 'الحجم الحقيقي', 'go': 'ابدأ الواقع المعزز', 'cancel': 'إلغاء', 'prep': 'جارٍ التحضير…', 'resz': 'تعذّر تغيير الحجم. اختر 60 سم ثم كبّر أو صغّر بإصبعين.',
         'noar': 'الواقع المعزز لا يعمل على هذا الهاتف. على أندرويد يحتاج إلى Chrome و«خدمات Google Play للواقع المعزز» من متجر Play. ما زال بإمكانك تدوير النموذج وتكبيره هنا.',
@@ -108,11 +108,17 @@ def page_html(id, meta, sizes, parts=(), ver='', real=1.0, up='../', tour=None, 
         C[L]['nparts'] = len(rows)
     hasrun = 'true' if sizes.get('run') else 'false'
     tourjs = json.dumps(tour or {'parts': []}); cjs = json.dumps(C, ensure_ascii=False).replace('</', '<\\/')
+    gp = os.path.join(ROOT, 'ar', id.split('/')[0], 'guide.json'); GU = None   # the guide person: own tour with two or more of his stops here, else a link to the whole model
+    if os.path.exists(gp):
+        n = len({x['ref'] for x in json.load(open(gp))['stops']} & {x['ref'] for x in (tour or {}).get('parts', [])})
+        GU = {'id': id.split('/')[0], 'file': '../guide.json' if topic_name else 'guide.json'} if n > 1 else {'page': '../#guide'}
+    guidejs = json.dumps(GU)
     t0 = html.escape(C['en']['title']); src = html.escape(meta.get('source', ''))
     return f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#14181d"><title>{t0} — AR</title>
 <script>self.ModelViewerElement=self.ModelViewerElement||{{}};self.ModelViewerElement.meshoptDecoderLocation="https://cdn.jsdelivr.net/npm/meshoptimizer@0.22.0/meshopt_decoder.js";</script>
+<script type="importmap">{{"imports":{{"three":"https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.147.0/examples/jsm/"}}}}</script>
 <script type="module" src="{MV}"></script>
 <style>
 *{{box-sizing:border-box;-webkit-tap-highlight-color:transparent}}html,body{{margin:0;background:#14181d;color:#e9edf1;font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,"Noto Naskh Arabic",Tahoma,sans-serif}}
@@ -138,6 +144,7 @@ ul.key{{list-style:none;padding:0;margin:8px 0}}ul.key li{{display:flex;gap:8px;
 #cap{{position:absolute;left:10px;right:10px;bottom:12px;background:#0f1317e8;border:1px solid #3a4652;border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start;transition:opacity .4s}}
 #cap .n{{flex:0 0 auto;min-width:34px;height:34px;padding:0 7px;border-radius:17px;background:#ffb000;color:#14181d;font-weight:700;text-align:center;line-height:34px;direction:ltr}}#cap .t{{flex:1;min-width:0}}[dir=rtl] #cap{{direction:rtl}}#cap b{{display:block;font-size:15px}}#cap span{{font-size:13px;color:#a9b4bf}}
 #tctl{{position:absolute;top:10px;right:10px;display:flex;gap:6px;direction:ltr}}#tctl button{{min-height:40px;padding:0 12px;background:#0f1317d9}}#tbar{{position:absolute;top:0;left:0;height:3px;background:#ff6a2a;width:0}}#cap[hidden],#tctl[hidden],#tbar[hidden]{{display:none}}
+#cap,#tctl{{z-index:3}}.wrap.man model-viewer,.wrap.man #hint{{visibility:hidden}}.man #cap{{background:#0f1317c9;bottom:8px;padding:8px 10px}}.man #cap span{{font-size:14px;color:#e9edf1}}.man #cap b{{font-size:13px;color:#ffb000}}#mload{{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#14181dcc;color:#e9edf1;z-index:2}}#mload[hidden]{{display:none}}
 @media (orientation:landscape) and (max-height:500px){{model-viewer{{height:calc(100svh - 140px)}}header{{display:none}}}}
 </style></head><body>
 <header><a href="{up}" id="back" aria-label="All models">‹</a><h1 id="ttl">{t0}</h1>{'<button id="lang" type="button">عربي</button>' if tr else ''}</header>
@@ -145,9 +152,9 @@ ul.key{{list-style:none;padding:0;margin:8px 0}}ul.key li{{display:flex;gap:8px;
   camera-controls touch-action="none" animation-name="Still" shadow-intensity="0.8" exposure="1.05" interpolation-decay="120"
   min-camera-orbit="auto auto 0.004m" max-camera-orbit="auto auto 4m" interaction-prompt="none" alt="{t0}">
   <div slot="ar-button" style="display:none"></div><div slot="progress-bar"></div>
-</model-viewer><div id="load" data-t="load">Loading the model…</div><div id="hint" data-t="hint">One finger: turn · Two fingers: zoom</div><div id="tbar" hidden></div><div id="tctl" hidden><button id="tPrev" type="button">‹</button><button id="tPause" type="button">❚❚</button><button id="tNext" type="button">›</button><button id="tX" type="button">✕</button></div><div id="cap" hidden><div class="n" id="capN"></div><div class="t"><b id="capT"></b><span id="capS"></span></div></div></div>
+</model-viewer><div id="load" data-t="load">Loading the model…</div><div id="hint" data-t="hint">One finger: turn · Two fingers: zoom</div><div id="mload" hidden data-t="mload"></div><div id="tbar" hidden></div><div id="tctl" hidden><button id="tPrev" type="button">‹</button><button id="tPause" type="button">❚❚</button><button id="tNext" type="button">›</button><button id="tX" type="button">✕</button></div><div id="cap" hidden><div class="n" id="capN"></div><div class="t"><b id="capT"></b><span id="capS"></span></div></div></div>
 <button id="arBtn" type="button" data-t="ar" hidden>View in your room (AR)</button>
-<div class="bar"><button id="bTour" type="button" data-t="tour" hidden>▶ Tour</button><div class="seg"><button id="aStill" class="on" type="button" data-t="still">Still</button><button id="aExp" type="button" data-t="exp">Exploded</button><button id="aRun" type="button" data-t="run">Running</button></div>
+<div class="bar"><button id="bTour" type="button" data-t="tour" hidden>▶ Tour</button><button id="bMan" type="button" data-t="man" hidden>👷 Guide</button><div class="seg"><button id="aStill" class="on" type="button" data-t="still">Still</button><button id="aExp" type="button" data-t="exp">Exploded</button><button id="aRun" type="button" data-t="run">Running</button></div>
 <button id="bNum" type="button" data-t="num">Numbers</button><button id="bXray" type="button" data-t="xray" hidden>X-ray</button></div>
 <main><p id="msg" role="status"></p>
 {f'<details><summary><span data-t="parts">Parts</span> ({len(rows)})</summary><ol class="parts" id="plist"></ol></details>' if rows else ''}
@@ -167,11 +174,11 @@ function setLang(L){{LG=L;try{{localStorage.setItem('p2g-lang',L);}}catch(e){{}}
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T(e.dataset.t));
   $('ttl').textContent=T('title');document.title=T('title')+' — AR';$('back').setAttribute('aria-label',T('back'));if($('lang'))$('lang').textContent=T('lang');
   if($('plist'))$('plist').innerHTML=T('plist');$('note').textContent=C[L].note_txt;$('key').innerHTML=T('key');
-  $('saved').textContent=SAVED?T('saved'):'';if(tOn)go(tI);}}
+  $('saved').textContent=SAVED?T('saved'):'';if(tOn)go(tI);if(gd)gd.lang(L);}}
 Object.keys(C).forEach(L=>{{const d=document.createElement('div');d.innerHTML=C[L].note;C[L].note_txt=d.textContent;}});
 if($('lang'))$('lang').onclick=()=>setLang(LG==='en'?'ar':'en');
 const A={{aStill:'Still',aExp:'Exploded view',aRun:'Running'}};
-Object.keys(A).forEach(k=>$(k).onclick=()=>{{Object.keys(A).forEach(j=>$(j).classList.toggle('on',j===k));mv.animationName=A[k];mv.currentTime=0;
+Object.keys(A).forEach(k=>$(k).onclick=()=>{{stopMan();Object.keys(A).forEach(j=>$(j).classList.toggle('on',j===k));mv.animationName=A[k];mv.currentTime=0;
   if(k==='aStill')mv.pause();else mv.play(k==='aExp'?{{repetitions:1}}:{{}});}});
 setTimeout(()=>{{$('hint').style.opacity=0;}},4000);
 mv.addEventListener('error',()=>{{$('load').textContent=T('err');}});
@@ -179,10 +186,10 @@ let nums=[],xrM=[],xrO=new Map(),xr=false,numOn=false;
 mv.addEventListener('load',()=>{{$('load').remove();
   nums=mv.model.materials.filter(m=>m.name==='numbers'||m.name==='number leader');$('bNum').hidden=!nums.length;showNums(false);
   xrM=mv.model.materials.filter(m=>/ ~xr$/.test(m.name));xrM.forEach(m=>xrO.set(m,[m.getAlphaMode(),m.pbrMetallicRoughness.baseColorFactor.slice()]));$('bXray').hidden=!xrM.length;
-  $('arBtn').hidden=false;$('bTour').hidden=!TOUR.parts.length;setTimeout(savedNote,1500);}});
+  $('arBtn').hidden=false;$('bTour').hidden=!TOUR.parts.length;$('bMan').hidden=!GUIDE;if(GUIDE&&location.hash==='#guide')$('bMan').classList.add('on');setTimeout(savedNote,1500);}});
 function showNums(on){{numOn=on;$('bNum').classList.toggle('on',on);nums.forEach(m=>{{const c=m.pbrMetallicRoughness.baseColorFactor;m.setAlphaMode('MASK');m.setAlphaCutoff(0.5);m.pbrMetallicRoughness.setBaseColorFactor([c[0],c[1],c[2],on?1:0]);}});}}
-$('bNum').onclick=()=>showNums(!numOn);
-$('bXray').onclick=()=>{{xr=!xr;$('bXray').classList.toggle('on',xr);xrM.forEach(m=>{{const [mode,c]=xrO.get(m);if(xr){{m.setAlphaMode('BLEND');m.pbrMetallicRoughness.setBaseColorFactor([c[0],c[1],c[2],Math.min(c[3],0.2)]);}}else{{m.setAlphaMode(mode);m.pbrMetallicRoughness.setBaseColorFactor(c);}}}});}};
+$('bNum').onclick=()=>{{stopMan();showNums(!numOn);}};
+$('bXray').onclick=()=>{{stopMan();xr=!xr;$('bXray').classList.toggle('on',xr);xrM.forEach(m=>{{const [mode,c]=xrO.get(m);if(xr){{m.setAlphaMode('BLEND');m.pbrMetallicRoughness.setBaseColorFactor([c[0],c[1],c[2],Math.min(c[3],0.2)]);}}else{{m.setAlphaMode(mode);m.pbrMetallicRoughness.setBaseColorFactor(c);}}}});}};
 mv.addEventListener('ar-status',(e)=>{{if(e.detail.status==='failed')msg.textContent=T('noar');}});
 // AR files: still-<lang> or run-<lang>, .glb for Android (Google's viewer), .usdz for iPhone (Apple's viewer)
 const HASRUN={hasrun},arName=(ext)=>((HASRUN&&$('aRun').classList.contains('on'))?'run':'still')+'-'+LG+'.'+ext+'?v='+V;
@@ -191,7 +198,7 @@ function sceneViewer(file){{
   location.href='intent://arvr.google.com/scene-viewer/1.0?file='+encodeURIComponent(abs)+'&mode=ar_preferred&title='+encodeURIComponent(T('title'))+'#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;S.browser_fallback_url='+encodeURIComponent(fb)+';end;';}}
 if(location.hash==='#no-ar'){{setTimeout(()=>msg.textContent=T('noar'));history.replaceState(null,'',location.pathname);}}
 const sheet=$('sheet'),sWait=$('sWait'),sGo=$('sGo');let cache={{}};
-$('arBtn').onclick=()=>{{msg.textContent='';stopTour();
+$('arBtn').onclick=()=>{{msg.textContent='';stopTour();stopMan();
   if(isIOS){{sheet.hidden=false;sWait.textContent='';sGo.hidden=true;return;}}
   if(isAndroid){{sceneViewer(arName('glb'));return;}}
   msg.textContent=T('desk');}};
@@ -237,8 +244,20 @@ function startTour(){{tOn=true;tPaused=false;$('tPause').textContent='❚❚';ca
   mv.interpolationDecay=200;showNums(false);go(0);tRaf=requestAnimationFrame(tick);}}
 function stopTour(){{if(!tOn)return;tOn=false;cancelAnimationFrame(tRaf);cap.hidden=tctl.hidden=tbar.hidden=true;$('bTour').classList.remove('on');
   mv.interpolationDecay=120;mv.cameraTarget='auto auto auto';mv.cameraOrbit='auto auto auto';if(xr)$('bXray').click();}}
-$('bTour').onclick=()=>tOn?stopTour():startTour();$('tX').onclick=stopTour;$('tNext').onclick=()=>go(tI+1);$('tPrev').onclick=()=>go(tI-1);
-$('tPause').onclick=()=>{{tPaused=!tPaused;$('tPause').textContent=tPaused?'▶':'❚❚';if(!tPaused)tT0=performance.now();}};
+$('bTour').onclick=()=>{{stopMan();tOn?stopTour():startTour();}};$('tX').onclick=()=>gd?stopMan():stopTour();$('tNext').onclick=()=>gd?gd.next():go(tI+1);$('tPrev').onclick=()=>gd?gd.prev():go(tI-1);
+// Guide: the person walks through the model in its real size and explains it (ar/guide-tour.js); GUIDE = here, or the page of the whole model
+const GUIDE={guidejs};let gd=null,gBusy=0;
+$('bMan').onclick=async()=>{{if(gBusy)return;if(gd)return stopMan();if(GUIDE.page){{location.href=GUIDE.page;return;}}
+  stopTour();msg.textContent='';const n=++gBusy,au=new Audio();au.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';au.play().catch(()=>{{}});   // inside the tap: a phone lets only this sound player speak later
+  $('mload').hidden=false;$('bMan').classList.add('on');const W=document.querySelector('.wrap');
+  try{{await import(new URL('{up}guide-tour.js',location.href).href);W.classList.add('man');mv.pause();
+    gd=await P2GTour({{id:GUIDE.id,box:W,model:'model.glb?v='+V,guide:GUIDE.file,tour:TOUR,real:{real:.6g},lang:LG,audio:au,
+      onStop:(ref,say,i,n)=>{{const p=TOUR.parts.find(x=>x.ref===ref),a=split(C[LG].labels[ref]||(p?p.label:''))[0];$('capN').style.display='';$('capN').textContent=ref;$('capT').textContent=a;$('capS').textContent=say;cap.style.opacity=1;cap.hidden=tctl.hidden=tbar.hidden=false;tbar.style.width=100*(i+1)/n+'%';}},
+      onState:(s)=>{{$('tPause').textContent=s==='pause'?'▶':'❚❚';}},onEnd:()=>{{$('capS').textContent=T('mend');}}}});gd.lang(LG);
+  }}catch(e){{console.error(e);stopMan();msg.textContent=T('merr');}}
+  $('mload').hidden=true;gBusy=0;}};
+function stopMan(){{const W=document.querySelector('.wrap');if(!W.classList.contains('man')&&!gd){{$('bMan').classList.remove('on');return;}}if(gd)gd.close();gd=null;W.classList.remove('man');$('bMan').classList.remove('on');cap.hidden=tctl.hidden=tbar.hidden=true;if(!$('aStill').classList.contains('on'))mv.play();}}
+$('tPause').onclick=()=>{{if(gd){{gd.pause();return;}}tPaused=!tPaused;$('tPause').textContent=tPaused?'▶':'❚❚';if(!tPaused)tT0=performance.now();}};
 mv.addEventListener('camera-change',(e)=>{{if(tOn&&e.detail.source==='user'){{tPaused=true;$('tPause').textContent='▶';}}}});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('{up}sw.js').catch(()=>{{}});
 async function savedNote(){{try{{const c=await caches.open('p2g-ar-v1');const hit=await c.match(new URL('model.glb?v='+V,location.href).href);
@@ -280,7 +299,7 @@ document.querySelectorAll('.qr').forEach(function(b){{var q=qrcode(0,'M');q.addD
 </body></html>'''
 
 
-async def main(ids):
+async def main(ids, pages=False):   # pages: write only the web pages again, the AR files stay as they are
     mj = open(os.path.join(ROOT, 'src', 'model.js'), 'rb').read()
     pj = open(os.path.join(ROOT, 'src', 'page.html'), 'rb').read()   # the AR exporters live here
     async with async_playwright() as p:
@@ -297,7 +316,9 @@ async def main(ids):
             LG = ['en'] + (['ar'] if tr else [])
             need = ['model.glb', 'tour.json'] + [f'{k}-{L}.{e}' for k in (('still',) if topic else ('still', 'run')) for L in LG for e in ('glb', 'usdz')]
             h = hashlib.sha256(raw + mj + pj + f'{SIZE}{LABELS}{topic}'.encode() + json.dumps(tr or {}).encode()).hexdigest()[:16]; hp = os.path.join(d, '.hash')
-            if not (os.path.exists(hp) and open(hp).read() == h and all(os.path.exists(os.path.join(d, f)) for f in need)):
+            if pages:
+                old = open(os.path.join(d, 'index.html')).read(); h = re.search(r",V='(\w+)'", old).group(1); open(hp, 'w').write(h); rf = float(re.search(r'data-f="([\d.]+)"><span data-t="real"', old).group(1))
+            elif not (os.path.exists(hp) and open(hp).read() == h and all(os.path.exists(os.path.join(d, f)) for f in need)):
                 pg = await b.new_page(viewport={'width': 1200, 'height': 800}); errs = []
                 pg.on('pageerror', lambda e: errs.append(str(e)))
                 async def route(r):
@@ -345,7 +366,7 @@ async def main(ids):
             sz = lambda f: os.path.getsize(os.path.join(d, f)) if os.path.exists(os.path.join(d, f)) else 0
             sizes = {'glb': sz('model.glb'), 'run': sz('run-en.glb')}
             tour = json.load(open(os.path.join(d, 'tour.json')))
-            open(os.path.join(d, 'index.html'), 'w').write(page_html(id, meta, sizes, parts, h, real_factor(os.path.join(d, 'still-en.usdz')), '../../' if topic else '../', tour, tr, tp['name'] if topic else None))
+            open(os.path.join(d, 'index.html'), 'w').write(page_html(id, meta, sizes, parts, h, rf if pages else real_factor(os.path.join(d, 'still-en.usdz')), '../../' if topic else '../', tour, tr, tp['name'] if topic else None))
             print(id, {k: f'{v / 1048576:.1f} MB' for k, v in sizes.items()})
         await b.close()
     done = [i for i in MODELS if os.path.exists(os.path.join(ROOT, 'ar', i, 'model.glb'))]
@@ -362,4 +383,4 @@ async def main(ids):
 
 
 if __name__ == '__main__':
-    asyncio.run(main(sys.argv[1:] or list(MODELS)))
+    A = [a for a in sys.argv[1:] if a != '--pages']; asyncio.run(main(A or list(MODELS), '--pages' in sys.argv))

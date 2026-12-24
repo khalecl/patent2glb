@@ -70,3 +70,29 @@ As a normal worker: `{"type":"worker","size":[1.75],"pos":[x,0,z],"rot":[0,deg,0
 
 ## Adding a new action (for the developer)
 `ACTIONS` in `src/worker.js`: `{ T: seconds, run(t) { ...setPose / reach... } }`; tools he holds are in `makeGear`. Then run `tools/tests/worker/limits.py` (nothing through the body, no jumps) and `tools/tests/worker/call_guide.py`.
+
+## Scaffold, long ways, two languages
+
+- `scaffold` (default on): a stop that starts higher than about 2 m gets a platform with guard rails, toe boards, a gate and a ladder. He hops on, the platform goes up, he explains, it goes down, he steps off and it folds away. Per stop: `lift: true` / `false`. Switch it off with `scaffold: false`.
+- `maxWalk` (metres): on a longer way he walks the first and the last part; the middle is skipped with a short fade (`guide.now.dim` is 0 to 1, draw your own fade with it).
+- `goTo(stop, { say, audio, words, secs })` speaks other words at the same stop: this is how one tour speaks English and Arabic.
+- `pause(true / false)`; `now` tells what he does (`seg`: walk, hop, lift, stay...). Event `done`: he finished one stop.
+- `audioEl`: give one `Audio` element that was started inside a tap. A phone blocks sound that starts by itself.
+- Two stops may use the same object.
+
+## The guide on the AR pages (`ar/<model>/`)
+
+Button "Guide" / "المرشد" on every page. Files:
+
+| File | What |
+|---|---|
+| `tools/guide/texts.py` | his words, English and Arabic, with the source of each fact. Edit here |
+| `tools/guide/make.py [model]` | records the voices (only changed sentences) and writes `ar/<model>/guide.json` |
+| `ar/guide-tour.js` | the scene, the camera and the tour |
+| `tools/make_ar.py --pages` | writes the AR web pages again without building the AR files again |
+| `tools/tests/worker/ar_guide.py eaf ar` | film strip of a tour for checking |
+
+Optional fields of a stop in `texts.py`: `act`, `feel`, `lift`, `at` (stand at another part number), `mesh` (one piece of a long part).
+A section page (for example `ar/whr/steam/`) shows only his stops of that section; with fewer than two stops its button opens the page of the whole model.
+The voices are saved on the phone after the first start (cache `p2g-voice`).
+He is on the web page, at the real size of the model. He is not inside the phone's own AR camera view yet.

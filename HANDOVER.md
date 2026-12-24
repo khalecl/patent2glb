@@ -260,3 +260,7 @@ Helpers in `tools/gen_common.py`:
   - The repo is about 257 MB heavier.
 - **Course page:** the section-to-model pairings are a first draft for K to review.
 - **Ideas:** a hydrogen-DRI variant; HBI briquetting; a switch between cold and hot DRI routes; a "Plant Q" version of `site` once data arrives.
+
+## Guide person on the AR pages
+
+He walks through each AR model and explains it in English or Arabic. Words, voices, scaffold and how to change them: `worker/HOW-TO-CALL-HIM.md`, last section. Not done yet: him inside the phone's own AR view.

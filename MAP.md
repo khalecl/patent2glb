@@ -1558,6 +1558,9 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `tools/gen_substation.py` | Generator for examples/plant-substation.json: plant electrical system of an EAF steel plant, drawn as a single-line |
 | `tools/gen_whr.py` | Generator for examples/eaf-heat-recovery.json — EAF off-gas heat recovery (evaporative cooling + waste heat boiler + steam |
 | `tools/gen_worker.py` | Example "Worker closes the valve of a pump": examples/worker-closes-valve.json (run: python3 tools/gen_worker.py) |
+| `tools/guide/__pycache__/texts.cpython-313.pyc` |  |
+| `tools/guide/make.py` | texts.py -> voice/tour/&lt;id>/&lt;en\|ar>/&lt;number>.mp3 and ar/&lt;id>/guide.json (the guide person of the AR pages). Only changed sentences are … |
+| `tools/guide/texts.py` | What the guide person says in the AR pages: one list per model, English and Arabic. |
 | `tools/i18n/ar/compressed-air.json` |  |
 | `tools/i18n/ar/dri-plant.json` |  |
 | `tools/i18n/ar/eaf-detailed.json` |  |
@@ -1620,6 +1623,7 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `tools/tests/ui_shots.py` | NM='/home/claude/patent2glb/node_modules/' |
 | `tools/tests/walk.py` | NM='/home/claude/patent2glb/node_modules/' |
 | `tools/tests/worker/actions.py` | M={'/nm/':'/home/claude/wk/nm/node_modules/','/p2g/':'/home/claude/p2g/','/t186/':'/tmp/t186/node_modules/','/tmp/':'/tmp/'} |
+| `tools/tests/worker/ar_guide.py` | The guide person on an AR page, as film strips. python3 ar_guide.py &lt;id> &lt;en\|ar> [secs per picture] -> /tmp/ag_&lt;id>.jpg |
 | `tools/tests/worker/call_guide.html` |  |
 | `tools/tests/worker/call_guide.py` | The guide called into a plain three.js page: old three, new three, a scene in millimetres. Needs three in NM and T186 (see jobs.py). |
 | `tools/tests/worker/faces.html` |  |
@@ -1657,6 +1661,126 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `voice/ca/leakL2.mp3` |  |
 | `voice/ca/leakL3.mp3` |  |
 | `voice/ca/wetrx.mp3` |  |
+| `voice/tour/ca/ar/1.mp3` |  |
+| `voice/tour/ca/ar/12.mp3` |  |
+| `voice/tour/ca/ar/3.mp3` |  |
+| `voice/tour/ca/ar/L2.mp3` |  |
+| `voice/tour/ca/ar/L3.mp3` |  |
+| `voice/tour/ca/ar/P2.mp3` |  |
+| `voice/tour/ca/en/1.mp3` |  |
+| `voice/tour/ca/en/12.mp3` |  |
+| `voice/tour/ca/en/3.mp3` |  |
+| `voice/tour/ca/en/L2.mp3` |  |
+| `voice/tour/ca/en/L3.mp3` |  |
+| `voice/tour/ca/en/P2.mp3` |  |
+| `voice/tour/dri/ar/1.mp3` |  |
+| `voice/tour/dri/ar/10.mp3` |  |
+| `voice/tour/dri/ar/16.mp3` |  |
+| `voice/tour/dri/ar/24.mp3` |  |
+| `voice/tour/dri/ar/30.mp3` |  |
+| `voice/tour/dri/ar/45.mp3` |  |
+| `voice/tour/dri/en/1.mp3` |  |
+| `voice/tour/dri/en/10.mp3` |  |
+| `voice/tour/dri/en/16.mp3` |  |
+| `voice/tour/dri/en/24.mp3` |  |
+| `voice/tour/dri/en/30.mp3` |  |
+| `voice/tour/dri/en/45.mp3` |  |
+| `voice/tour/eaf/ar/1.mp3` |  |
+| `voice/tour/eaf/ar/17.mp3` |  |
+| `voice/tour/eaf/ar/22.mp3` |  |
+| `voice/tour/eaf/ar/27.mp3` |  |
+| `voice/tour/eaf/ar/5.mp3` |  |
+| `voice/tour/eaf/ar/7.mp3` |  |
+| `voice/tour/eaf/en/1.mp3` |  |
+| `voice/tour/eaf/en/17.mp3` |  |
+| `voice/tour/eaf/en/22.mp3` |  |
+| `voice/tour/eaf/en/27.mp3` |  |
+| `voice/tour/eaf/en/5.mp3` |  |
+| `voice/tour/eaf/en/7.mp3` |  |
+| `voice/tour/eafd/ar/1.mp3` |  |
+| `voice/tour/eafd/ar/30.mp3` |  |
+| `voice/tour/eafd/ar/40.mp3` |  |
+| `voice/tour/eafd/ar/42.mp3` |  |
+| `voice/tour/eafd/ar/47.mp3` |  |
+| `voice/tour/eafd/ar/52.mp3` |  |
+| `voice/tour/eafd/ar/8.mp3` |  |
+| `voice/tour/eafd/en/1.mp3` |  |
+| `voice/tour/eafd/en/30.mp3` |  |
+| `voice/tour/eafd/en/40.mp3` |  |
+| `voice/tour/eafd/en/42.mp3` |  |
+| `voice/tour/eafd/en/47.mp3` |  |
+| `voice/tour/eafd/en/52.mp3` |  |
+| `voice/tour/eafd/en/8.mp3` |  |
+| `voice/tour/eco/ar/11.mp3` |  |
+| `voice/tour/eco/ar/26.mp3` |  |
+| `voice/tour/eco/ar/30.mp3` |  |
+| `voice/tour/eco/ar/44.mp3` |  |
+| `voice/tour/eco/ar/B.mp3` |  |
+| `voice/tour/eco/en/11.mp3` |  |
+| `voice/tour/eco/en/26.mp3` |  |
+| `voice/tour/eco/en/30.mp3` |  |
+| `voice/tour/eco/en/44.mp3` |  |
+| `voice/tour/eco/en/B.mp3` |  |
+| `voice/tour/lfc/ar/10.mp3` |  |
+| `voice/tour/lfc/ar/17.mp3` |  |
+| `voice/tour/lfc/ar/20.mp3` |  |
+| `voice/tour/lfc/ar/24.mp3` |  |
+| `voice/tour/lfc/ar/5.mp3` |  |
+| `voice/tour/lfc/ar/8.mp3` |  |
+| `voice/tour/lfc/en/10.mp3` |  |
+| `voice/tour/lfc/en/17.mp3` |  |
+| `voice/tour/lfc/en/20.mp3` |  |
+| `voice/tour/lfc/en/24.mp3` |  |
+| `voice/tour/lfc/en/5.mp3` |  |
+| `voice/tour/lfc/en/8.mp3` |  |
+| `voice/tour/lp/ar/1.mp3` |  |
+| `voice/tour/lp/ar/10.mp3` |  |
+| `voice/tour/lp/ar/12.mp3` |  |
+| `voice/tour/lp/ar/18.mp3` |  |
+| `voice/tour/lp/ar/2.mp3` |  |
+| `voice/tour/lp/ar/9.mp3` |  |
+| `voice/tour/lp/en/1.mp3` |  |
+| `voice/tour/lp/en/10.mp3` |  |
+| `voice/tour/lp/en/12.mp3` |  |
+| `voice/tour/lp/en/18.mp3` |  |
+| `voice/tour/lp/en/2.mp3` |  |
+| `voice/tour/lp/en/9.mp3` |  |
+| `voice/tour/site/ar/1.mp3` |  |
+| `voice/tour/site/ar/14.mp3` |  |
+| `voice/tour/site/ar/4.mp3` |  |
+| `voice/tour/site/ar/G1.mp3` |  |
+| `voice/tour/site/ar/M2.mp3` |  |
+| `voice/tour/site/ar/T1.mp3` |  |
+| `voice/tour/site/en/1.mp3` |  |
+| `voice/tour/site/en/14.mp3` |  |
+| `voice/tour/site/en/4.mp3` |  |
+| `voice/tour/site/en/G1.mp3` |  |
+| `voice/tour/site/en/M2.mp3` |  |
+| `voice/tour/site/en/T1.mp3` |  |
+| `voice/tour/sub/ar/17.mp3` |  |
+| `voice/tour/sub/ar/19.mp3` |  |
+| `voice/tour/sub/ar/21.mp3` |  |
+| `voice/tour/sub/ar/3.mp3` |  |
+| `voice/tour/sub/ar/5.mp3` |  |
+| `voice/tour/sub/ar/6.mp3` |  |
+| `voice/tour/sub/en/17.mp3` |  |
+| `voice/tour/sub/en/19.mp3` |  |
+| `voice/tour/sub/en/21.mp3` |  |
+| `voice/tour/sub/en/3.mp3` |  |
+| `voice/tour/sub/en/5.mp3` |  |
+| `voice/tour/sub/en/6.mp3` |  |
+| `voice/tour/whr/ar/15.mp3` |  |
+| `voice/tour/whr/ar/20.mp3` |  |
+| `voice/tour/whr/ar/27.mp3` |  |
+| `voice/tour/whr/ar/4.mp3` |  |
+| `voice/tour/whr/ar/6.mp3` |  |
+| `voice/tour/whr/ar/9.mp3` |  |
+| `voice/tour/whr/en/15.mp3` |  |
+| `voice/tour/whr/en/20.mp3` |  |
+| `voice/tour/whr/en/27.mp3` |  |
+| `voice/tour/whr/en/4.mp3` |  |
+| `voice/tour/whr/en/6.mp3` |  |
+| `voice/tour/whr/en/9.mp3` |  |
 | `voice/voice.json` |  |
 | `worker/HOW-TO-CALL-HIM.md` | The guide person: how to call him into any project |
 | `worker/head.jpg` |  |
