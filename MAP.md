@@ -1532,6 +1532,7 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `index.html` | main page, **built**: do not edit |
 | `package.json` |  |
 | `src/ae.html` | Assembly editor page |
+| `src/call-guide.js` | Call the guide into ANY three.js page (also outside Patent2GLB). How to use: worker/HOW-TO-CALL-HIM.md |
 | `src/example.json` | first example (economizer) |
 | `src/img/fig2.jpg` |  |
 | `src/img/hr-sheets.jpg` |  |
@@ -1619,6 +1620,8 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `tools/tests/ui_shots.py` | NM='/home/claude/patent2glb/node_modules/' |
 | `tools/tests/walk.py` | NM='/home/claude/patent2glb/node_modules/' |
 | `tools/tests/worker/actions.py` | M={'/nm/':'/home/claude/wk/nm/node_modules/','/p2g/':'/home/claude/p2g/','/t186/':'/tmp/t186/node_modules/','/tmp/':'/tmp/'} |
+| `tools/tests/worker/call_guide.html` |  |
+| `tools/tests/worker/call_guide.py` | The guide called into a plain three.js page: old three, new three, a scene in millimetres. Needs three in NM and T186 (see jobs.py). |
 | `tools/tests/worker/faces.html` |  |
 | `tools/tests/worker/faces.py` | M={'/nm/':'/home/claude/wk/nm/node_modules/','/p2g/':'/home/claude/p2g/','/t186/':'/tmp/t186/node_modules/','/tmp/':'/tmp/'} |
 | `tools/tests/worker/gestures.html` |  |
@@ -1655,6 +1658,7 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `voice/ca/leakL3.mp3` |  |
 | `voice/ca/wetrx.mp3` |  |
 | `voice/voice.json` |  |
+| `worker/HOW-TO-CALL-HIM.md` | The guide person: how to call him into any project |
 | `worker/head.jpg` |  |
 | `worker/index.html` |  |
 | `worker/stage.js` | props + scene shared by the viewer and the test pictures |
