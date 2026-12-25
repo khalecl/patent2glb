@@ -109,3 +109,11 @@ He is on the web page, at the real size of the model. He is not inside the phone
 - His page: `CAM` in `worker/index.html` = where the camera goes for each exact work.
 - His closing words after the full job: `tools/guide/make_panel.py`.
 - Tests: `tools/tests/worker/panel.py` (pictures and numbers of each step), `his_panel.py` (his page).
+
+## Moves, signs and work clothes
+
+- Actions: `Run`, `Jump`, `Slip and catch balance`, `Slip, fall and get up`, `Slide`, `Crouch and look`, `Walk backward`, `Step sideways`. `dist(t)` (or `speed`) and `side(t)` tell how far the floor must move.
+- Signs (`W.SG`): thumbs up, count, small, large, apart, together, rotation, flow up / down, careful, come closer, question, applause, no, yes, everything. Each one is an action, too.
+- While he speaks, words call signs (English and Arabic): `WORDS` in `src/worker.js`. "turns" = rotation, "down" = flow down, "first" = one finger. This also works in the guided tours.
+- Work clothes: `W.look('Operator' | 'Mechanic' | 'Electrician' | 'Safety inspector' | 'Engineer')`.
+- Waiting is weighted, not blind chance: looking around is frequent, the watch and the helmet are rare, nothing comes back within four moves.
