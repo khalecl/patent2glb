@@ -99,3 +99,13 @@ Optional fields of a stop in `texts.py`: `act`, `feel`, `lift`, `at` (stand at a
 A section page (for example `ar/whr/steam/`) shows only his stops of that section; with fewer than two stops its button opens the page of the whole model.
 The voices are saved on the phone after the first start (cache `p2g-voice`).
 He is on the web page, at the real size of the model. He is not inside the phone's own AR camera view yet.
+
+## Electrical panel, speaking with a feeling, camera at his hands
+
+- `W.panelJob(['open', 'off', 'withdraw', 'insert', 'on', 'close'], state)` gives `{ T, run(t), steps, end }`. Steps: `open close off on trip withdraw insert point_lever point_test point_handles point_lamps`. The state is `{ door, lev, out }`; give `end` to the next job. Missing safe steps are added by themselves (never out while ON, never the door shut while out).
+- Things: `const g = W.makeGear('mcc')`, then `g.set(job.run(t))`. As one loop: action `Electrical panel (full job)` (`electrical_panel`).
+- `W.talkFeel({ feel, k, words, env, D })`: gestures while he speaks. `k` 0 to 1 = strength: size, speed, beats and how often he looks away. `W.feel(name, 1 to 3)` takes numbers between, too.
+- Waiting: he also looks at his watch and pulls his glove tight.
+- His page: `CAM` in `worker/index.html` = where the camera goes for each exact work.
+- His closing words after the full job: `tools/guide/make_panel.py`.
+- Tests: `tools/tests/worker/panel.py` (pictures and numbers of each step), `his_panel.py` (his page).

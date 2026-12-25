@@ -1559,6 +1559,7 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `tools/gen_whr.py` | Generator for examples/eaf-heat-recovery.json — EAF off-gas heat recovery (evaporative cooling + waste heat boiler + steam |
 | `tools/gen_worker.py` | Example "Worker closes the valve of a pump": examples/worker-closes-valve.json (run: python3 tools/gen_worker.py) |
 | `tools/guide/make.py` | texts.py -> voice/tour/&lt;id>/&lt;en\|ar>/&lt;number>.mp3 and ar/&lt;id>/guide.json (the guide person of the AR pages). Only changed sentences are … |
+| `tools/guide/make_panel.py` | What he says after the panel job -> voice/panel/&lt;en\|ar>.mp3 and worker/panel.json""" |
 | `tools/guide/texts.py` | What the guide person says in the AR pages: one list per model, English and Arabic. |
 | `tools/i18n/ar/compressed-air.json` |  |
 | `tools/i18n/ar/dri-plant.json` |  |
@@ -1635,6 +1636,7 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `tools/tests/worker/guide_files.py` | NM='/home/claude/wk/nm/node_modules/three/';T6='/tmp/t186/node_modules/three/' |
 | `tools/tests/worker/guide_voice.py` | voice and mouth of the guide on the web page. python3 guide.py &lt;example> &lt;w> &lt;h> t1,t2,... -> /tmp/g_*.jpg and a contact sheet /tmp/gs.jpg |
 | `tools/tests/worker/his_page.py` | NM='/home/claude/wk/nm/node_modules/three/' |
+| `tools/tests/worker/his_panel.py` | his page at phone size: the full panel job, single steps, the camera at his hands, speaking with a feeling -> /tmp/hp.jpg |
 | `tools/tests/worker/iphone_check.py` | F=sys.argv[1];s=Usd.Stage.Open(F);print('times',s.GetStartTimeCode(),s.GetEndTimeCode(),'fps',s.GetTimeCodesPerSecond()) |
 | `tools/tests/worker/iphone_make.py` | NM='/home/claude/wk/nm/node_modules/three/';T6='/tmp/t186/node_modules/three/' |
 | `tools/tests/worker/iphone_view.html` |  |
@@ -1643,6 +1645,8 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `tools/tests/worker/limits.html` |  |
 | `tools/tests/worker/limits.py` | M={'/nm/':'/home/claude/wk/nm/node_modules/','/p2g/':'/home/claude/p2g/','/t186/':'/tmp/t186/node_modules/','/tmp/':'/tmp/'} |
 | `tools/tests/worker/pages.py` | NM='/home/claude/wk/nm/node_modules/three/' |
+| `tools/tests/worker/panel.html` |  |
+| `tools/tests/worker/panel.py` | pictures and numbers of the electrical panel job -> /tmp/panel.jpg |
 | `tools/tests/worker/timing.html` |  |
 | `tools/tests/worker/timing.py` | M={'/nm/':'/home/claude/wk/nm/node_modules/','/p2g/':'/home/claude/p2g/','/t186/':'/tmp/t186/node_modules/','/tmp/':'/tmp/'} |
 | `tools/tests/worker/view.html` |  |
@@ -1661,6 +1665,8 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `voice/ca/leakL2.mp3` |  |
 | `voice/ca/leakL3.mp3` |  |
 | `voice/ca/wetrx.mp3` |  |
+| `voice/panel/ar.mp3` |  |
+| `voice/panel/en.mp3` |  |
 | `voice/tour/ca/ar/1.mp3` |  |
 | `voice/tour/ca/ar/12.mp3` |  |
 | `voice/tour/ca/ar/3.mp3` |  |
@@ -1785,6 +1791,7 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `worker/HOW-TO-CALL-HIM.md` | The guide person: how to call him into any project |
 | `worker/head.jpg` |  |
 | `worker/index.html` |  |
+| `worker/panel.json` |  |
 | `worker/stage.js` | props + scene shared by the viewer and the test pictures |
 | `worker/suit.jpg` |  |
 | `worker/suit_n.jpg` |  |
