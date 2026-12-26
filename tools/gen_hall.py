@@ -56,4 +56,4 @@ save('workshop-hall.json', {
     'source': 'Made-up hall for teaching, not a real plant. Hall pieces and objects: NVIDIA SimReady Assets, CC BY 4.0, changed. The screw compressor is our own part.',
     'units': 'm', 'hall': True,
     'notes': 'A 30 × 20 m hall from six 10 × 10 m pieces. Switch the hall off with "Hall" to see everything from above. Every object is at its real size and can be moved, copied or taken out in the assembly editor.',
-    'exNote': 'A 30 × 20 m workshop hall: tools, a fenced compressor, a store, a control desk and a traffic lane with trucks. All at real size. “Hall” shows or hides the building. It loads about 25 MB the first time.'})
+    'exNote': 'A 30 × 20 m workshop hall: tools, a fenced compressor, a store, a control desk and a traffic lane with trucks. All at real size. “Hall” shows or hides the building. It loads about 30 MB the first time.'})
