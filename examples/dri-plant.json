@@ -2081,6 +2081,446 @@
    ],
    "color": "#9aa7b4",
    "opacity": 0.25
+  },
+  {
+   "id": "o_fork",
+   "type": "prop",
+   "label": "Forklift truck",
+   "ref": "",
+   "size": [],
+   "pos": [
+    15.0,
+    0,
+    21.0
+   ],
+   "connections": [],
+   "params": {
+    "item": "forklift"
+   },
+   "rot": [
+    0,
+    100,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_fork2",
+   "type": "prop",
+   "label": "Forklift truck",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -12.0,
+    0,
+    27.0
+   ],
+   "connections": [],
+   "params": {
+    "item": "forklift"
+   },
+   "rot": [
+    0,
+    40,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_gr0",
+   "type": "prop",
+   "label": "Guard rail",
+   "ref": "",
+   "size": [],
+   "pos": [
+    4.6,
+    0,
+    18.4
+   ],
+   "connections": [],
+   "params": {
+    "item": "guard_rail"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_gr1",
+   "type": "prop",
+   "label": "Guard rail",
+   "ref": "",
+   "size": [],
+   "pos": [
+    7.5,
+    0,
+    18.4
+   ],
+   "connections": [],
+   "params": {
+    "item": "guard_rail"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_gr2",
+   "type": "prop",
+   "label": "Guard rail",
+   "ref": "",
+   "size": [],
+   "pos": [
+    10.4,
+    0,
+    18.4
+   ],
+   "connections": [],
+   "params": {
+    "item": "guard_rail"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_gr3",
+   "type": "prop",
+   "label": "Guard rail",
+   "ref": "",
+   "size": [],
+   "pos": [
+    13.3,
+    0,
+    18.4
+   ],
+   "connections": [],
+   "params": {
+    "item": "guard_rail"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_fe0",
+   "type": "prop",
+   "label": "Machine fence",
+   "ref": "",
+   "size": [],
+   "pos": [
+    27.4,
+    0,
+    18.8
+   ],
+   "connections": [],
+   "params": {
+    "item": "fence_panel"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_fe1",
+   "type": "prop",
+   "label": "Machine fence",
+   "ref": "",
+   "size": [],
+   "pos": [
+    28.72,
+    0,
+    18.8
+   ],
+   "connections": [],
+   "params": {
+    "item": "fence_panel"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_fe2",
+   "type": "prop",
+   "label": "Machine fence",
+   "ref": "",
+   "size": [],
+   "pos": [
+    30.04,
+    0,
+    18.8
+   ],
+   "connections": [],
+   "params": {
+    "item": "fence_panel"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_fe3",
+   "type": "prop",
+   "label": "Machine fence",
+   "ref": "",
+   "size": [],
+   "pos": [
+    31.36,
+    0,
+    18.8
+   ],
+   "connections": [],
+   "params": {
+    "item": "fence_panel"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_fe4",
+   "type": "prop",
+   "label": "Machine fence",
+   "ref": "",
+   "size": [],
+   "pos": [
+    32.68,
+    0,
+    18.8
+   ],
+   "connections": [],
+   "params": {
+    "item": "fence_panel"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_fl",
+   "type": "prop",
+   "label": "Sign: flammable",
+   "ref": "",
+   "size": [],
+   "pos": [
+    28.8,
+    1.15,
+    18.86
+   ],
+   "connections": [],
+   "params": {
+    "item": "sign_flammable"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_ns",
+   "type": "prop",
+   "label": "Sign: no smoking",
+   "ref": "",
+   "size": [],
+   "pos": [
+    31.4,
+    1.15,
+    18.86
+   ],
+   "connections": [],
+   "params": {
+    "item": "sign_no_smoking"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_e1",
+   "type": "prop",
+   "label": "Extinguisher stand",
+   "ref": "",
+   "size": [],
+   "pos": [
+    2.4,
+    0,
+    18.4
+   ],
+   "connections": [],
+   "params": {
+    "item": "extinguisher_stand"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_e2",
+   "type": "prop",
+   "label": "Extinguisher stand",
+   "ref": "",
+   "size": [],
+   "pos": [
+    35.0,
+    0,
+    19.0
+   ],
+   "connections": [],
+   "params": {
+    "item": "extinguisher_stand"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_sh",
+   "type": "prop",
+   "label": "Emergency shower and eyewash",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -16.4,
+    0,
+    18.4
+   ],
+   "connections": [],
+   "params": {
+    "item": "emergency_shower"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_i1",
+   "type": "prop",
+   "label": "IBC tank 1000 l",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -23.0,
+    0,
+    7.4
+   ],
+   "connections": [],
+   "params": {
+    "item": "ibc_tank"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_i2",
+   "type": "prop",
+   "label": "IBC tank 1000 l",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -23.0,
+    0,
+    9.0
+   ],
+   "connections": [],
+   "params": {
+    "item": "ibc_tank"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_cart",
+   "type": "prop",
+   "label": "Tool cart",
+   "ref": "",
+   "size": [],
+   "pos": [
+    57.6,
+    0,
+    13.8
+   ],
+   "connections": [],
+   "params": {
+    "item": "tool_cart"
+   },
+   "rot": [
+    0,
+    30,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_lad",
+   "type": "prop",
+   "label": "Step ladder",
+   "ref": "",
+   "size": [],
+   "pos": [
+    52.4,
+    0,
+    13.4
+   ],
+   "connections": [],
+   "params": {
+    "item": "step_ladder"
+   },
+   "rot": [
+    0,
+    20,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
   }
  ],
  "flows": {

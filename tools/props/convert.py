@@ -42,9 +42,13 @@ def mat(m):
                     if 'tint' in n:tint=c
                     else:col=c
     return nm,alb,col,tint
+LITE=int(os.environ.get('LITE','0'))   # LITE=2500 python3 tools/props/convert.py ...: writes to props/lite/ (not in the repository; tools/make_ar.py uses it)
+ROOT_OUT=ROOT+('/props/lite' if LITE else '/props')
 MEAN={}
 def convert(id):
     d,want,o=ITEMS[id];fs=files(d)
+    if LITE:   # light copy for the AR files: a few thousand triangles, tiny pictures
+        o=dict(o);want=min(want,LITE);o.update(quad=0 if o.get('agg')==0 else 1,err=.03,tex=128 if id[:5]!='sign_' else 256,small=max(o.get('small',.012),.02 if id[:5]!='sign_' else 0));o.pop('more',0)
     if d.startswith('Props/'):   # warehouse set: one main file and the files that it names
         main=d+'/'+o['main'] if 'main' in o else [p for p in fs if re.search(r'\.usd$',p) and 'physics' not in p][0];todo=[main];seen=set()
         while todo:
@@ -109,8 +113,14 @@ def convert(id):
             import fast_simplification as fs1
             pt,iv=np.unique(np.round(P,5),axis=0,return_inverse=True);f0=iv.reshape(-1,3);f0=f0[(f0[:,0]!=f0[:,1])&(f0[:,1]!=f0[:,2])&(f0[:,0]!=f0[:,2])];cc=trimesh.graph.connected_component_labels(f0[:,[0,1,1,2]].reshape(-1,2),node_count=len(pt))[f0[:,0]];tr3=pt[f0];mn=np.full((cc.max()+1,3),9e9);mx=-mn;np.minimum.at(mn,cc,tr3.min(1));np.maximum.at(mx,cc,tr3.max(1));f0=f0[np.linalg.norm(mx-mn,axis=1)[cc]>o.get('small',.012)*np.linalg.norm(hi-lo)*k0]
             if not len(f0):continue
-            tg=max(200,int(want*len(P)/3/nt*1.3));pt=pt.astype(np.float32);f0=f0.astype(np.int32)
-            if len(f0)>tg:pt,f0=fs1.simplify(pt,f0,target_count=tg,agg=5)
+            tg=max(60 if LITE else 200,int(want*len(P)/3/nt*1.3));pt=pt.astype(np.float32);f0=f0.astype(np.int32)
+            if len(f0)>tg:pt,f0=fs1.simplify(pt,f0,target_count=tg,agg=o.get('agg',5))
+            for cell in (.004,.006,.009,.013,.02,.03) if LITE and len(f0)>tg*1.7 else ():   # still too many (loose tiny pieces): snap the points to a grid
+                pc,ic=np.unique(np.round(pt/(cell*np.linalg.norm(hi-lo)*k0)),axis=0,return_inverse=True);ic=ic.reshape(-1);fc2=ic[f0];fc2=fc2[(fc2[:,0]!=fc2[:,1])&(fc2[:,1]!=fc2[:,2])&(fc2[:,0]!=fc2[:,2])]
+                _,u=np.unique(np.sort(fc2,axis=1),axis=0,return_index=True);fc2=fc2[u]
+                if len(fc2)<=tg*1.7 or cell==.03:
+                    n=np.bincount(ic,minlength=len(pc)).astype(float);pt=np.c_[[np.bincount(ic,pt[:,k],minlength=len(pc))/n for k in range(3)]].T.astype(np.float32);f0=fc2;break
+            if not len(f0):continue
             if img:   # picture positions from the nearest triangle of the full mesh
                 from scipy.spatial import cKDTree
                 S=P.reshape(-1,3,3);N=pt[f0.reshape(-1)].astype(float).reshape(-1,3,3);_,k=cKDTree(S.mean(1)).query(N.mean(1));Q=S[k];U=t.reshape(-1,3,2)[k];e1=Q[:,1]-Q[:,0];e2=Q[:,2]-Q[:,0];d11=(e1*e1).sum(1);d12=(e1*e2).sum(1);d22=(e2*e2).sum(1);de=np.maximum(d11*d22-d12*d12,1e-18);w=N-Q[:,:1];b1=(w*e1[:,None]).sum(2);b2=(w*e2[:,None]).sum(2);u=np.clip((d22[:,None]*b1-d12[:,None]*b2)/de[:,None],-1,2);v=np.clip((d11[:,None]*b2-d12[:,None]*b1)/de[:,None],-1,2);t=(U[:,:1]+u[...,None]*(U[:,1:2]-U[:,:1])+v[...,None]*(U[:,2:]-U[:,:1])).reshape(-1,2)
@@ -132,13 +142,13 @@ def convert(id):
             pic=cache[img]
         mt=trimesh.visual.material.PBRMaterial(name=('see-through ' if tr else '')+re.sub(r'^m_(opaque|trans)_*|_[a-z]?\d+$','',nm).strip('_')+(' '+os.path.basename(img)[:12] if img else ''),baseColorTexture=pic,baseColorFactor=[int(round(255*min(1,max(0,x)))) for x in c]+[70 if tr else 255],roughnessFactor=.38 if met else .55,metallicFactor=.75 if met else 0.0,alphaMode='BLEND' if tr else 'OPAQUE',doubleSided=bool(o.get('two')))
         me=trimesh.Trimesh(P[first],inv.reshape(-1,3),vertex_normals=cn[first],process=False);me.visual=trimesh.visual.TextureVisuals(uv=t[first] if img else np.zeros((len(first),2)),material=mt);sc.add_geometry(me)
-    os.makedirs('out2',exist_ok=True);raw=f'out2/{id}_raw.glb';sc.export(raw,include_normals=True);dst=f'{ROOT}/props/{id}.glb';os.makedirs(ROOT+'/props',exist_ok=True)
+    os.makedirs('out2',exist_ok=True);raw=f'out2/{id}_raw.glb';sc.export(raw,include_normals=True);dst=f'{ROOT_OUT}/{id}.glb';os.makedirs(ROOT_OUT,exist_ok=True)
     r=subprocess.run([GT,'optimize',raw,dst,'--simplify','false' if o.get('quad') and not o.get('more') else 'true','--simplify-ratio',str(o.get('more') or min(1,want/nt)),'--simplify-error',str(o.get('err',.01)),'--compress','quantize','--texture-compress','webp','--texture-size',str(o.get('tex',512)),'--palette','false','--instance','false'],capture_output=True,text=True)
     if r.returncode:print(r.stderr[-300:],r.stdout[-300:])
     b=open(dst,'rb').read();n=int.from_bytes(b[12:16],'little');j=json.loads(b[20:20+n]);t2=sum(j['accessors'][p['indices']]['count']//3 for m in j['meshes'] for p in m['primitives']);print(id,'size m',[round(float(x),3) for x in (hi-lo)*k0],'tris',nt,'->',t2,'KB',len(b)//1024,'materials',len(j['materials']),flush=True)
     return dict(size=[round(float(x),3) for x in (hi-lo)*k0],source=d,tris=t2,kb=len(b)//1024)
 if __name__=='__main__':
-    f=ROOT+'/props/index.json';X=json.load(open(f)) if os.path.exists(f) else {}
+    f=ROOT_OUT+'/index.json';X=json.load(open(f)) if os.path.exists(f) else {}
     for id in sys.argv[1:] or ITEMS:
         try:X[id]=convert(id)
         except Exception as e:print('FAILED',id,repr(e)[:300],flush=True)

@@ -2541,7 +2541,7 @@ function setTexts(tr) {
   const f = (s) => (tr && s && tr[s]) || s;
   if (data.meta) data.meta.title = f(_orig.t); data.parts.forEach((p, i) => { p.label = f(_orig.l[i]); });
 }
-window.P2G_AR = { makeUSDZ, makeARGLB, makePhoneGLB, makePhoneUSDZ, makePhoneRunGLB, makePhoneRunUSDZ, phoneTour, makeARFile, setTexts };
+window.P2G_AR = { propsWait: () => P2G.propsOf(viewData()).filter((i) => !P2G.PROPS[i]), makeUSDZ, makeARGLB, makePhoneGLB, makePhoneUSDZ, makePhoneRunGLB, makePhoneRunUSDZ, phoneTour, makeARFile, setTexts };
 async function prepareGLB() {
   const key = 'glb|' + JSON.stringify(viewData()) + '|' + arSize() + '|' + arLabels();
   if (arState.glb && arState.glbKey === key) return arState.glb;

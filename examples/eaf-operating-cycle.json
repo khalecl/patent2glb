@@ -4386,6 +4386,236 @@
     0,
     0
    ]
+  },
+  {
+   "id": "o_fork",
+   "type": "prop",
+   "label": "Forklift truck",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -8.6,
+    -5.45,
+    4.6
+   ],
+   "connections": [],
+   "params": {
+    "item": "forklift"
+   },
+   "rot": [
+    0,
+    70,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_skip",
+   "type": "prop",
+   "label": "Tipping skip",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -4.4,
+    -5.45,
+    5.0
+   ],
+   "connections": [],
+   "params": {
+    "item": "scrap_hopper"
+   },
+   "rot": [
+    0,
+    10,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_gr0",
+   "type": "prop",
+   "label": "Guard rail",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -1.6,
+    -5.45,
+    3.6
+   ],
+   "connections": [],
+   "params": {
+    "item": "guard_rail"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_gr1",
+   "type": "prop",
+   "label": "Guard rail",
+   "ref": "",
+   "size": [],
+   "pos": [
+    1.3,
+    -5.45,
+    3.6
+   ],
+   "connections": [],
+   "params": {
+    "item": "guard_rail"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_co0",
+   "type": "prop",
+   "label": "Traffic cone",
+   "ref": "",
+   "size": [],
+   "pos": [
+    1.2,
+    -5.45,
+    2.4
+   ],
+   "connections": [],
+   "params": {
+    "item": "traffic_cone"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_co1",
+   "type": "prop",
+   "label": "Traffic cone",
+   "ref": "",
+   "size": [],
+   "pos": [
+    6.8,
+    -5.45,
+    2.4
+   ],
+   "connections": [],
+   "params": {
+    "item": "traffic_cone"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_co2",
+   "type": "prop",
+   "label": "Traffic cone",
+   "ref": "",
+   "size": [],
+   "pos": [
+    6.8,
+    -5.45,
+    -2.7
+   ],
+   "connections": [],
+   "params": {
+    "item": "traffic_cone"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_ext",
+   "type": "prop",
+   "label": "Extinguisher stand",
+   "ref": "",
+   "size": [],
+   "pos": [
+    8.0,
+    -5.45,
+    0.8
+   ],
+   "connections": [],
+   "params": {
+    "item": "extinguisher_stand"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_chest",
+   "type": "prop",
+   "label": "Tool chest",
+   "ref": "",
+   "size": [],
+   "pos": [
+    8.9,
+    -5.45,
+    2.6
+   ],
+   "connections": [],
+   "params": {
+    "item": "tool_chest"
+   },
+   "rot": [
+    0,
+    -50,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_fan",
+   "type": "prop",
+   "label": "Floor fan",
+   "ref": "",
+   "size": [],
+   "pos": [
+    7.4,
+    -5.45,
+    4.6
+   ],
+   "connections": [],
+   "params": {
+    "item": "floor_fan"
+   },
+   "rot": [
+    0,
+    -130,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
   }
  ],
  "flows": {

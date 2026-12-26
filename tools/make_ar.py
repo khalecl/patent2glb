@@ -7,7 +7,7 @@ Short link: https://khalecl.github.io/patent2glb/ar/<id>
 """
 import asyncio, base64, hashlib, html, json, os, re, shutil, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import usdz_shrink, usdz_pack   # noqa: E402
+import usdz_shrink, usdz_pack, usdz_slim   # noqa: E402
 from playwright.async_api import async_playwright
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
@@ -113,7 +113,7 @@ def page_html(id, meta, sizes, parts=(), ver='', real=1.0, up='../', tour=None, 
         n = len({x['ref'] for x in json.load(open(gp))['stops']} & {x['ref'] for x in (tour or {}).get('parts', [])})
         GU = {'id': id.split('/')[0], 'file': '../guide.json' if topic_name else 'guide.json'} if n > 1 else {'page': '../#guide'}
     guidejs = json.dumps(GU)
-    t0 = html.escape(C['en']['title']); src = html.escape(meta.get('source', ''))
+    t0 = html.escape(C['en']['title']); src = html.escape(meta.get('source', '')) + (' <a href="https://github.com/khalecl/patent2glb/blob/main/props/README.md">Some objects: NVIDIA SimReady Assets, CC BY 4.0, changed</a>.' if any(q.get('type') == 'prop' for q in parts) else '')
     return f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#14181d"><title>{t0} — AR</title>
@@ -299,12 +299,12 @@ document.querySelectorAll('.qr').forEach(function(b){{var q=qrcode(0,'M');q.addD
 </body></html>'''
 
 
-async def main(ids, pages=False):   # pages: write only the web pages again, the AR files stay as they are
+async def main(ids, pages=False, whole=False):   # pages: write only the web pages again, the AR files stay as they are
     mj = open(os.path.join(ROOT, 'src', 'model.js'), 'rb').read()
     pj = open(os.path.join(ROOT, 'src', 'page.html'), 'rb').read()   # the AR exporters live here
     async with async_playwright() as p:
         b = await p.chromium.launch(args=['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'])
-        jobs = [(i, '') for i in ids] + [(i, t) for i, t in course_views() if i in ids]
+        jobs = [(i, '') for i in ids] + [(i, t) for i, t in course_views() if i in ids and not whole]
         for id, topic in jobs:
             fn = MODELS[id]; raw = open(os.path.join(ROOT, 'examples', fn), 'rb').read(); full = json.loads(raw); meta = dict(full['meta']); parts = full.get('parts', [])
             d = os.path.join(ROOT, 'ar', id, topic) if topic else os.path.join(ROOT, 'ar', id); os.makedirs(d, exist_ok=True)
@@ -327,11 +327,15 @@ async def main(ids, pages=False):   # pages: write only the web pages again, the
                         if tag in u:
                             f = base + u.split(tag)[1]
                             if os.path.exists(f): return await r.fulfill(path=f, content_type='application/javascript')
+                    if '/props/' in u and u.split('?')[0].endswith('.glb'):   # real objects: the light copies (LITE=2500 python3 tools/props/convert.py <ids>)
+                        f = os.path.join(ROOT, 'props', 'lite', u.split('?')[0].split('/')[-1])
+                        return await (r.fulfill(path=f, content_type='model/gltf-binary', headers={'access-control-allow-origin': '*'}) if os.path.exists(f) else r.abort())
                     if u.startswith('file:'): return await r.continue_()
                     return await r.fulfill(status=200, body='', content_type='application/javascript')   # other CDN files are not needed to export
                 await pg.route('**/*', route)
                 await pg.goto('file://' + ROOT + '/index.html#ex=' + id); await pg.wait_for_function('window.P2G_AR && document.querySelector("#mStats").textContent.includes("parts")', timeout=120000)
-                await pg.wait_for_timeout(1500)
+                await pg.wait_for_function('!P2G_AR.propsWait().length', timeout=60000)
+                await pg.wait_for_timeout(2500)
                 if topic:
                     await pg.evaluate(f"(()=>{{const s=document.querySelector('#topicSel');s.value='{topic}';if(s.value!=='{topic}')throw new Error('no topic {topic}');s.dispatchEvent(new Event('change'));}})()")
                     await pg.wait_for_timeout(1500)
@@ -359,7 +363,7 @@ async def main(ids, pages=False):   # pages: write only the web pages again, the
                     os.replace(tmp, g)
                 for un in [n for n, _, _ in files if n.endswith('.usdz')]:   # iPhone: binary geometry, then one flattened file (opens on more iPhones)
                     u = os.path.join(d, un)
-                    if True: usdz_shrink.shrink(u, u); usdz_pack.pack(u, u + '.tmp.usdz'); os.replace(u + '.tmp.usdz', u)
+                    if True: usdz_shrink.shrink(u, u); usdz_pack.pack(u, u + '.tmp.usdz'); os.replace(u + '.tmp.usdz', u); usdz_slim.slim(u)
                 for f in ('explode.usdz', 'run.usdz', 'run.glb', 'model.usdz'):   # old files
                     if os.path.exists(os.path.join(d, f)): os.remove(os.path.join(d, f))
                 open(hp, 'w').write(h)
@@ -383,4 +387,5 @@ async def main(ids, pages=False):   # pages: write only the web pages again, the
 
 
 if __name__ == '__main__':
-    A = [a for a in sys.argv[1:] if a != '--pages']; asyncio.run(main(A or list(MODELS), '--pages' in sys.argv))
+    # --whole: only the whole models, not the section views (they do not show the real objects around a machine)
+    A = [a for a in sys.argv[1:] if a[:2] != '--']; asyncio.run(main(A or list(MODELS), '--pages' in sys.argv, '--whole' in sys.argv))

@@ -6634,6 +6634,262 @@
     0,
     0
    ]
+  },
+  {
+   "id": "o_fork",
+   "type": "prop",
+   "label": "Forklift truck",
+   "ref": "",
+   "size": [],
+   "pos": [
+    11.4,
+    -5.45,
+    6.4
+   ],
+   "connections": [],
+   "params": {
+    "item": "forklift"
+   },
+   "rot": [
+    0,
+    -60,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_pal",
+   "type": "prop",
+   "label": "Wooden pallet",
+   "ref": "",
+   "size": [],
+   "pos": [
+    9.2,
+    -5.45,
+    9.6
+   ],
+   "connections": [],
+   "params": {
+    "item": "pallet"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_crate",
+   "type": "prop",
+   "label": "Wooden crate",
+   "ref": "",
+   "size": [],
+   "pos": [
+    9.2,
+    -5.329,
+    9.6
+   ],
+   "connections": [],
+   "params": {
+    "item": "wood_crate"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_gr0",
+   "type": "prop",
+   "label": "Guard rail",
+   "ref": "",
+   "size": [],
+   "pos": [
+    7.4,
+    -5.45,
+    3.4
+   ],
+   "connections": [],
+   "params": {
+    "item": "guard_rail"
+   },
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_gr1",
+   "type": "prop",
+   "label": "Guard rail",
+   "ref": "",
+   "size": [],
+   "pos": [
+    7.4,
+    -5.45,
+    6.3
+   ],
+   "connections": [],
+   "params": {
+    "item": "guard_rail"
+   },
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_co0",
+   "type": "prop",
+   "label": "Traffic cone",
+   "ref": "",
+   "size": [],
+   "pos": [
+    1.0,
+    -5.45,
+    3.4
+   ],
+   "connections": [],
+   "params": {
+    "item": "traffic_cone"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_co1",
+   "type": "prop",
+   "label": "Traffic cone",
+   "ref": "",
+   "size": [],
+   "pos": [
+    1.0,
+    -5.45,
+    10.9
+   ],
+   "connections": [],
+   "params": {
+    "item": "traffic_cone"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_co2",
+   "type": "prop",
+   "label": "Traffic cone",
+   "ref": "",
+   "size": [],
+   "pos": [
+    6.9,
+    -5.45,
+    10.9
+   ],
+   "connections": [],
+   "params": {
+    "item": "traffic_cone"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_ext",
+   "type": "prop",
+   "label": "Extinguisher stand",
+   "ref": "",
+   "size": [],
+   "pos": [
+    8.0,
+    -5.45,
+    0.6
+   ],
+   "connections": [],
+   "params": {
+    "item": "extinguisher_stand"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_chest",
+   "type": "prop",
+   "label": "Tool chest",
+   "ref": "",
+   "size": [],
+   "pos": [
+    9.4,
+    -5.45,
+    1.6
+   ],
+   "connections": [],
+   "params": {
+    "item": "tool_chest"
+   },
+   "rot": [
+    0,
+    -50,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_fan",
+   "type": "prop",
+   "label": "Floor fan",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -1.2,
+    -5.45,
+    4.6
+   ],
+   "connections": [],
+   "params": {
+    "item": "floor_fan"
+   },
+   "rot": [
+    0,
+    130,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
   }
  ],
  "flows": {

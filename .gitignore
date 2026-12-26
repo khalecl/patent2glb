@@ -2,3 +2,4 @@ node_modules
 out.glb
 _t.html
 __pycache__/
+props/lite/

@@ -47,6 +47,7 @@ The course page and the AR pages are **only on GitHub Pages**. The artifact hold
 Every change ends with the same three steps, so they are listed once here:
 
 - **A. Rebuild the page:** `python3 tools/build.py` (writes `index.html`).
+- **B0. Light copies of the real objects** (needed before B): `LITE=2500 python3 tools/props/convert.py <ids>` writes `props/lite/` (not in the repository). `make_ar.py --whole` rebuilds only the whole models, not the section views.
 - **B. Rebuild the AR files:** `python3 tools/make_ar.py` (rebuilds only the models that changed).
 - **C. Commit and push** (§7), then check that Pages is live.
 

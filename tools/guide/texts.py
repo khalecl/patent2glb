@@ -53,7 +53,7 @@ T = {
  ('4', 'Welcome. Very hot gas leaves the arc furnace here. About twenty percent of the power input goes out with it. Let us see how to use it.',
   'أهلاً بكم. يخرج من هنا غاز ساخن جداً من فرن القوس، ومعه نحو عشرون بالمئة من القدرة الداخلة. لنرَ كيف نستفيد منه.', MS+', 10.7.5, p. 605', {'feel': 'Happy'}),
  ('6', 'This is the waste heat boiler. The gas flows down past tubes full of water. The water boils and makes steam without extra fuel.',
-  'هذه غلاية الحرارة المهدرة. ينزل الغاز بجانب أنابيب مملوءة بالماء، فيغلي الماء ويعطي بخاراً من دون وقود إضافي.', 'Part list of the model', {}),
+  'هذه غلاية الحرارة المهدرة. ينزل الغاز بجانب أنابيب مملوءة بالماء، فيغلي الماء ويعطي بخاراً من دون وقود إضافي.', 'Part list of the model', {'act': 'lamp'}),
  ('9', 'This is the steam drum. Steam and water separate here. The steam goes on, and the water goes back to the boiler.',
   'هذه أسطوانة البخار. هنا ينفصل البخار عن الماء. يكمل البخار طريقه ويعود الماء إلى الغلاية.', 'Part list of the model', {}),
  ('20', 'Hot iron travels to the furnace in this insulated housing. With hot feed, the furnace uses less energy, and it can be charged faster.',
@@ -72,7 +72,7 @@ T = {
  ('1', 'This is a steel ladle. It must be hot before the steel comes in. A cold ladle takes heat from the steel.',
   'هذه بوتقة فولاذ. يجب أن تكون ساخنة قبل دخول الفولاذ، لأن البوتقة الباردة تأخذ الحرارة منه.', MS+', 11.2.1, p. 666', {}),
  ('2', 'This brick lining stores a lot of heat. Heat it slowly and evenly. Very fast heating can crack the bricks.',
-  'هذه البطانة من الطوب تخزن حرارة كثيرة. سخنوها ببطء وبالتساوي، فالتسخين السريع جداً قد يشقق الطوب.', MS+', 4.5 and 11.2.1', {'at': '1'}),
+  'هذه البطانة من الطوب تخزن حرارة كثيرة. سخنوها ببطء وبالتساوي، فالتسخين السريع جداً قد يشقق الطوب.', MS+', 4.5 and 11.2.1', {'at': '1', 'act': 'lamp'}),
  ('18', 'This valve shuts the gas off for safety. Never bypass it, and test it as your plant rules say.',
   'هذا الصمام يقطع الغاز من أجل السلامة. لا تتجاوزوه أبداً، واختبروه حسب قواعد مصنعكم.', 'Part list of the model; general safety advice', {'act': 'stop_sign'})],
 'ca': [

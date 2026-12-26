@@ -8,7 +8,7 @@ Cycle 40 s: power on 3-31 s (off-gas, steam making, hot DRI feeding); power off 
 The accumulator keeps sending steam to the users the whole time.
 """
 import math
-from gen_common import part, pipe, box, mark, route, keys, save, P3, conv
+from gen_common import prop, part, pipe, box, mark, route, keys, save, P3, conv
 
 CUT = 100
 OZ = -1.25                    # off-gas line plane
@@ -148,6 +148,13 @@ TOPICS = [
      'explode': {'hotbin': [-1.0, 1.8, 0], 'feeder': [-1.0, 1.2, 0], 'chute': [-0.6, 0.8, 0], 'hotconv': [0, 1.2, 0], 'n2': [0, 1.8, 1.0]},
      'key': KEY[5:7]},
 ]
+
+# ---------- real objects at true size (props/) ----------
+prop('o_fork', 'forklift', (6.0, 0, 9.0), 90); prop('o_fork2', 'forklift', (-16.0, 0, 6.6), 90)
+for i in range(3): prop(f'o_gr{i}', 'guard_rail', (18.4 + 2.9 * i, 0, 7.4))
+prop('o_ibc', 'ibc_tank', (13.4, 0, 8.0)); prop('o_dr', 'plastic_drum', (12.2, 0, 8.4)); prop('o_cart', 'tool_cart', (9.0, 0, 5.6), 20); prop('o_ext', 'extinguisher_stand', (7.4, 0, 3.6)); prop('o_ext2', 'extinguisher_stand', (35.4, 0, 6.6))
+prop('o_pt', 'pallet_truck', (30.0, 0, 8.0), -70); prop('o_pal', 'pallet', (33.0, 0, 8.2)); prop('o_cr', 'wood_crate', (33.0, 0.121, 8.2)); prop('o_lad', 'step_ladder', (39.0, 0, 7.6), 10)
+for i, x in enumerate((-26.0, -20.0, -8.0)): prop(f'o_co{i}', 'traffic_cone', (x, 0, 4.6))
 
 save('eaf-heat-recovery.json', {
     'title': 'EAF off-gas heat recovery (steam) and hot DRI charging',

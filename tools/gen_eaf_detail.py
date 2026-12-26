@@ -336,5 +336,14 @@ data={'meta':{'title':'Electric arc furnace (EAF) — detailed: DRI-fed heat',
  'flows':{'gas':[],'water':W},
  'topics':TOPICS,
  'style':{'cycle':42}}
+# ---------- real objects at true size around the machine (props/) ----------
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+from gen_common import prop, P as _GP
+F=-5.45
+prop('o_fork','forklift',(11.4,F,6.4),-60); prop('o_pal','pallet',(9.2,F,9.6)); prop('o_crate','wood_crate',(9.2,F+.121,9.6))
+for i,z in enumerate((3.4,6.3)): prop(f'o_gr{i}','guard_rail',(7.4,F,z),90)
+for i,(x,z) in enumerate(((1.0,3.4),(1.0,10.9),(6.9,10.9))): prop(f'o_co{i}','traffic_cone',(x,F,z))
+prop('o_ext','extinguisher_stand',(8.0,F,0.6)); prop('o_chest','tool_chest',(9.4,F,1.6),-50); prop('o_fan','floor_fan',(-1.2,F,4.6),130)
+P.extend(_GP)
 json.dump(data,open(__import__('os').path.join(__import__('os').path.dirname(__file__),'..','examples','eaf-detailed.json'),'w'),indent=1)
 print(len(P),'parts; ladle x',LX,'tap y',round(ty,2))

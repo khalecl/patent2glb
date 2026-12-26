@@ -173,5 +173,15 @@ data = {'meta': {
     'flows': {'gas': [], 'water': W},
     'style': {}}
 out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'examples', 'dri-plant.json')
+# ---------- real objects at true size around the machine (props/) ----------
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+from gen_common import prop, P as _GP
+prop('o_fork', 'forklift', (15.0, 0, 21.0), 100); prop('o_fork2', 'forklift', (-12.0, 0, 27.0), 40)
+for i in range(4): prop(f'o_gr{i}', 'guard_rail', (4.6 + 2.9 * i, 0, 18.4))
+for i in range(5): prop(f'o_fe{i}', 'fence_panel', (27.4 + 1.32 * i, 0, 18.8))
+prop('o_fl', 'sign_flammable', (28.8, 1.15, 18.86)); prop('o_ns', 'sign_no_smoking', (31.4, 1.15, 18.86))
+prop('o_e1', 'extinguisher_stand', (2.4, 0, 18.4)); prop('o_e2', 'extinguisher_stand', (35.0, 0, 19.0)); prop('o_sh', 'emergency_shower', (-16.4, 0, 18.4))
+prop('o_i1', 'ibc_tank', (-23.0, 0, 7.4)); prop('o_i2', 'ibc_tank', (-23.0, 0, 9.0)); prop('o_cart', 'tool_cart', (57.6, 0, 13.8), 30); prop('o_lad', 'step_ladder', (52.4, 0, 13.4), 20)
+P.extend(_GP)
 json.dump(data, open(out, 'w'), indent=1, ensure_ascii=False)
 print(len(P), 'parts,', len(W), 'routes ->', os.path.normpath(out))

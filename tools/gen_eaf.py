@@ -157,5 +157,14 @@ data={'meta':{'title':'Electric arc furnace (EAF) — tap-to-tap operating cycle
    {'name':'off-gas','kind':'off_gas','points':[[0.6,2.6,-0.3],[1.95,5.15,-1.25],[1.95,6.4,-1.25],[3.6,7.2,-1.25],[7.5,7.2,-1.25],[8.6,8.4,-1.25]],'follow':'fume','radius':0.16,'spacing':0.5},
    {'name':'tapping stream','kind':'molten_steel','points':[[round(tx,3),round(ty-0.05,3),0],[round(tx,3),-1.6,0]],'follow':'tapgate','radius':0.15,'spacing':0.12,'speed':2}]},
  'style':{'cycle':42}}
+# ---------- real objects at true size around the machine (props/) ----------
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+from gen_common import prop, P as _GP
+F=-5.45
+prop('o_fork','forklift',(-8.6,F,4.6),70); prop('o_skip','scrap_hopper',(-4.4,F,5.0),10)
+for i,x in enumerate((-1.6,1.3)): prop(f'o_gr{i}','guard_rail',(x,F,3.6))
+for i,(x,z) in enumerate(((1.2,2.4),(6.8,2.4),(6.8,-2.7))): prop(f'o_co{i}','traffic_cone',(x,F,z))
+prop('o_ext','extinguisher_stand',(8.0,F,0.8)); prop('o_chest','tool_chest',(8.9,F,2.6),-50); prop('o_fan','floor_fan',(7.4,F,4.6),-130)
+P.extend(_GP)
 json.dump(data,open(__import__('os').path.join(__import__('os').path.dirname(__file__),'..','examples','eaf-operating-cycle.json'),'w'),indent=1)
 print(len(P),'parts; ladle x',LX,'tap y',round(ty,2))

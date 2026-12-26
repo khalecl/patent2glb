@@ -9,7 +9,8 @@ if (THREE.ColorManagement) THREE.ColorManagement.legacyMode = false;
 const ROOT = new URL('../', import.meta.url).href, cl = (v, a, b) => Math.max(a, Math.min(b, v)), V = (x, y, z) => new THREE.Vector3(x, y, z);
 const script = (u) => new Promise((ok, no) => { if (window.P2G && P2G.callGuide) return ok(); const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => no(new Error('guide')); document.head.append(s); });
 // per model: man = how many metres of the model one metre of him is (the site overview is a small-scale map), run = the model runs while he talks
-const SET = { site: { man: 4, run: 1 }, ca: { run: 1 }, dri: { run: 1 }, whr: { run: 1 }, sub: { run: 1 }, eco: { run: 1 } };
+// look = his work clothes (names in W.LOOKS), muffs = ear muffs on, for loud places
+const SET = { site: { man: 4, run: 1, look: 'Engineer' }, ca: { run: 1, look: 'Mechanic', muffs: 1 }, dri: { run: 1, look: 'Safety inspector' }, whr: { run: 1, look: 'Mechanic' }, sub: { run: 1, look: 'Electrician' }, eco: { run: 1, look: 'Engineer' }, eaf: { muffs: 1 }, eafd: { muffs: 1 } };
 window.P2GTour = async function (o) {
   const set = SET[o.id] || {}, U = set.man || 1, D = await (await fetch(o.guide)).json(), TP = Object.fromEntries((o.tour.parts || []).map((p) => [p.ref, p])), base = o.guide.replace(/guide\.json.*$/, ''), stops = D.stops.filter((s) => TP[s.ref]);
   if (!stops.length) throw new Error('no stops'); let L = o.lang, dead = false;
@@ -26,6 +27,7 @@ window.P2GTour = async function (o) {
   S.updateMatrixWorld(true); const all = new THREE.Box3().setFromObject(M);
   let I = -1, paused = false, ended = false;
   const G = await P2G.callGuide({ THREE, scene: S, stops: list, caption: false, camera: C, startNear: true, maxWalk: 7, audioEl: o.audio, start: [all.getCenter(V(0, 0, 0)).x, all.max.z + 1.5], on: (e, x) => { if (e === 'say' && o.onState) o.onState('say'); if (e === 'done') { if (I + 1 < list.length) go(I + 1); else if (!ended) { ended = true; if (o.onEnd) o.onEnd(); } } } });
+  if (set.look && G.worker.look) G.worker.look(set.look); if (set.muffs && G.worker.muffs) G.worker.muffs(true);
   const fy = G.body.parent.getWorldPosition(V(0, 0, 0)).y, gr = new THREE.Mesh(new THREE.CircleGeometry(Math.max(40, all.getSize(V(0, 0, 0)).length()), 64), new THREE.MeshStandardMaterial({ color: 0x39424b, roughness: 1 })); gr.rotation.x = -Math.PI / 2; gr.position.set(0, fy - 0.012, 0); S.add(gr);
   const sh = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), q = x.createRadialGradient(32, 32, 2, 32, 32, 31); q.addColorStop(0, 'rgba(0,0,0,.55)'); q.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = q; x.fillRect(0, 0, 64, 64); const m = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.95), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; S.add(m); return m; })();
   // voices: fetched once, kept on the phone (also for offline); the words are part of the name, so a changed sentence is fetched again
