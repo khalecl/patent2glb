@@ -161,7 +161,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
 </style>
 </head>
 <body>
-<script>/* always the newest version: phones keep old pages for a while */(()=>{const B='31c93c68',K='main';try{fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(!v[K]||v[K]===B||performance.now()>12000)return;const k='p2g-reload-'+v[K];if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');const u=new URL(location.href);u.searchParams.set('v',v[K]);location.replace(u.href)}).catch(()=>{})}catch(e){}})()</script>
+<script>/* always the newest version: phones keep old pages for a while */(()=>{const B='6a98f384',K='main';try{fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(!v[K]||v[K]===B||performance.now()>12000)return;const k='p2g-reload-'+v[K];if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');const u=new URL(location.href);u.searchParams.set('v',v[K]);location.replace(u.href)}).catch(()=>{})}catch(e){}})()</script>
 
 
 
@@ -6313,10 +6313,10 @@ P2G.makeWorker = function (THREE, D, tex) {
 P2G.workerBase = P2G.workerBase || (typeof location !== 'undefined' && /\/(ae|course|valve|worker)\/(index\.html)?$/.test(location.pathname) ? '../worker/' : 'worker/');
 P2G.WORKER_PROPS = ['hard_hat', 'ear_muffs', 'clamp_meter', 'wrench', 'toolbox', 'screwdriver', 'impact_wrench', 'plastic_crate', 'flashlight'];
 // real things for him (props/): the small loader src/props.js comes along by itself; if anything fails he uses the drawn ones
-const wkProps = (base) => { const all = () => Promise.all(P2G.WORKER_PROPS.map((n) => P2G.loadProp(n).catch(() => null))); if (P2G.loadProp) return all(); return new Promise((ok) => { const s = document.createElement('script'); s.src = base + '../src/props.js?v=0176407e'; s.onload = () => { P2G.propBase = base + '../props/'; all().then(ok); }; s.onerror = () => ok(); document.head.appendChild(s); }); };
+const wkProps = (base) => { const all = () => Promise.all(P2G.WORKER_PROPS.map((n) => P2G.loadProp(n).catch(() => null))); if (P2G.loadProp) return all(); return new Promise((ok) => { const s = document.createElement('script'); s.src = base + '../src/props.js?v=da40b0b0'; s.onload = () => { P2G.propBase = base + '../props/'; all().then(ok); }; s.onerror = () => ok(); document.head.appendChild(s); }); };
 P2G.loadWorker = function () {
   if (P2G._wkLoad) return P2G._wkLoad;
-  const get = async (base) => { const r = await fetch(base + 'worker.json?v=0176407e'); if (!r.ok) throw new Error('worker.json: ' + r.status); const D = await r.json(), im = (f) => new Promise((ok, no) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = () => no(new Error(f)); i.src = base + f + '?v=0176407e'; }); const [head, suit, suitN] = await Promise.all([...['head.jpg', 'suit.jpg', 'suit_n.jpg'].map(im), wkProps(base)]); return { D, img: { head, suit, suitN } }; };
+  const get = async (base) => { const r = await fetch(base + 'worker.json?v=da40b0b0'); if (!r.ok) throw new Error('worker.json: ' + r.status); const D = await r.json(), im = (f) => new Promise((ok, no) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = () => no(new Error(f)); i.src = base + f + '?v=da40b0b0'; }); const [head, suit, suitN] = await Promise.all([...['head.jpg', 'suit.jpg', 'suit_n.jpg'].map(im), wkProps(base)]); return { D, img: { head, suit, suitN } }; };
   P2G._wkLoad = get(P2G.workerBase).catch(() => get('https://khalecl.github.io/patent2glb/worker/')).then((w) => (P2G.WORKER = w)).catch((e) => { P2G._wkLoad = null; throw e; });
   return P2G._wkLoad;
 };

@@ -1804,7 +1804,6 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `tools/validate.js` | v.validateBytes(buf).then(r=>{const i=r.issues;console.log('errors',i.numErrors,'warnings',i.numWarnings,'infos',i.numInfos,'hints',i.numHints); |
 | `tools/worker/README.md` | How the worker is made |
 | `tools/worker/body.py` | rng=np.random.default_rng(4) |
-| `tools/worker/coverall.py` | Real long-sleeved coverall for the worker. Shape: "elvs_male_coveralls_1" by Elvaerwyn (MakeHuman community, CC BY), fitted to his skeleton; |
 | `tools/worker/head.py` | L=np.array(json.load(open('lm.json')));P=L*[1,-1,-1] |
 | `valve/directional-valve-4-3.glb` |  |
 | `valve/index.html` |  |
