@@ -122,3 +122,6 @@ He is on the web page, at the real size of the model. He is not inside the phone
 
 Hard hat, ear muffs, clamp meter, spanner, screwdriver, impact wrench, crate and toolbox are real objects from `props/`. `P2G.loadWorker()` fetches them by itself (it also fetches `src/props.js`); without them he falls back to simple drawn ones. So a copy of him needs the folders `worker/`, `props/` and `src/worker.js`, `src/props.js`.
 `W.muffs(true)` ear muffs on, `W.visor(true)` clear face shield on, `W.look('Electrician')` clothes and hat colour. Credit to keep with him: "Objects: NVIDIA SimReady Assets, CC BY 4.0, changed" (see `props/README.md`).
+
+## Clothes
+His coverall is a real clothing model: “elvs_male_coveralls_1” by Elvaerwyn, MakeHuman community, CC BY, changed (fitted to his body, logos removed, new colours and silver stripes). Keep this credit when you publish him. Made with `tools/worker/coverall.py`.
