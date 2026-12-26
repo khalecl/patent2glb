@@ -1785,6 +1785,8 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `tools/tests/worker/guide_voice.py` | voice and mouth of the guide on the web page. python3 guide.py &lt;example> &lt;w> &lt;h> t1,t2,... -> /tmp/g_*.jpg and a contact sheet /tmp/gs.jpg |
 | `tools/tests/worker/his_page.py` | NM='/home/claude/wk/nm/node_modules/three/' |
 | `tools/tests/worker/his_panel.py` | his page at phone size: the full panel job, single steps, the camera at his hands, speaking with a feeling -> /tmp/hp.jpg |
+| `tools/tests/worker/human.html` |  |
+| `tools/tests/worker/human.py` | M={'/nm/':'/home/claude/wk/nm/node_modules/','/p2g/':'/home/claude/p2g/','/t186/':'/tmp/t186/node_modules/','/tmp/':'/tmp/'} |
 | `tools/tests/worker/iphone_check.py` | F=sys.argv[1];s=Usd.Stage.Open(F);print('times',s.GetStartTimeCode(),s.GetEndTimeCode(),'fps',s.GetTimeCodesPerSecond()) |
 | `tools/tests/worker/iphone_make.py` | NM='/home/claude/wk/nm/node_modules/three/';T6='/tmp/t186/node_modules/three/' |
 | `tools/tests/worker/iphone_view.html` |  |

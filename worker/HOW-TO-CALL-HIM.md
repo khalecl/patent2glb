@@ -122,3 +122,9 @@ He is on the web page, at the real size of the model. He is not inside the phone
 
 Hard hat, ear muffs, clamp meter, spanner, screwdriver, impact wrench, crate and toolbox are real objects from `props/`. `P2G.loadWorker()` fetches them by itself (it also fetches `src/props.js`); without them he falls back to simple drawn ones. So a copy of him needs the folders `worker/`, `props/` and `src/worker.js`, `src/props.js`.
 `W.muffs(true)` ear muffs on, `W.visor(true)` clear face shield on, `W.look('Electrician')` clothes and hat colour. Credit to keep with him: "Objects: NVIDIA SimReady Assets, CC BY 4.0, changed" (see `props/README.md`).
+
+## How he stays human
+- Call `life.step(dt, {...})` every frame, after the pose and after `W.say(...)`. It gives breathing, blinks, eye movement, small face movements and rare small nods, all at random moments. If nobody calls `say`, the mouth closes by itself.
+- At rest he does not smile. A smile comes only with a feeling (`W.setEmotion('happy', 0.7)`), a greeting or `life.now('smile')`. It is soft, with closed lips, cheeks and lower eyelids.
+- `W.ACTIONS['Stand at ease']` is the rest: weight from foot to foot, a look around, sometimes watch, gloves or a small stretch, then a quiet time again.
+- Test after every change: `python3 tools/tests/worker/human.py` (foot sliding, speed of the joints, blinks, smile at rest, mouth after speech), `faces.py` and `limits.py`.
