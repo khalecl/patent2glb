@@ -652,7 +652,7 @@ let aloneId = null;
 // A model can bring its own words: meta.tour [{part, say}]; else he takes the numbered parts in order.
 let guideOn = false; const GD = { rig: null, live: null, last: null, tmp: new THREE.Vector3(), at: new THREE.Vector3(), cap: null };
 // the building around a model (hall pieces) can be switched off; off at first on a phone, because it is a lot to load
-let hallSet = null, hallOn = false; const isHall = (p) => p.type === 'prop' && ((p.params || {}).hall === true || /^hall_/.test((p.params || {}).item || ''));
+let hallSet = null, hallOn = false; const isHall = (p) => (p.params || {}).hall === true || (p.type === 'prop' && /^hall_/.test((p.params || {}).item || ''));
 function viewData() { const dh = viewData0(), hasHall = dh.parts.some(isHall); hallOn = hallSet === null ? innerWidth > 900 && !!(dh.meta && dh.meta.hall) : hallSet; $('#hallChip').hidden = !hasHall; $('#tHall').checked = hallOn; const d = hasHall && !hallOn && !aloneId ? Object.assign({}, dh, { parts: dh.parts.filter((p) => !isHall(p)) }) : dh; if (!guideOn || aloneId || P2G.hasWorker(d) || !d.parts.length) return d; const vis = new Set(d.parts.filter((p) => !p.ghost).map((p) => p.id)), tour = ((d.meta && d.meta.tour) || []).filter((s) => vis.has(s.part)); return Object.assign({}, d, { parts: d.parts.concat([{ id: 'guide', type: 'worker', label: 'Guide', ref: '', size: [1.75], pos: [0, 0, 0], explode: [0, 0, 0], connections: [], params: { action: 'present', floor: 'auto', stops: tour } }]) }); }
 function guideOf() { const it = built && Object.values(built.info).find((x) => x.guide); return it && it.guide; }
 function guideStart() {   // after each build

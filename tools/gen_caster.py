@@ -12,7 +12,7 @@ Cycle 60 s, one heat: 0-4 car in | 5-20 arcs on at station 1 | 22-25 car out | 2
 36.5-45 vacuum | 47-55.5 crane to the turret | 57-60 turret turns the new ladle over the tundish.
 """
 import math
-from gen_common import part, pipe, box, mark, route, keys, save
+from gen_common import prop, part, pipe, box, mark, route, keys, save
 
 CUT = 100
 XA, XB = -16.0, -8.0             # ladle furnace station 1 (our heat) and station 2
@@ -124,7 +124,7 @@ mark('vac', 'Under vacuum (marker)', (XV, 6, 0), [[0, 0], [36.5, 0], [37, 1], [4
 
 # =========================================================== 3. crane (synchronised with the ladle) ===========================
 for s, z in ((-1, -9.0), (1, 13.0)):
-    box(f'runway{"ab"[s > 0]}', 'Crane runway beams (the building columns are not drawn)' if s < 0 else '', '', [62.0, 1.0, 0.6], (4.0, 26.4, z), 'painted_grey', [0, 1.0, 0])
+    box(f'runway{"ab"[s > 0]}', 'Crane runway beams (switch on “Hall” to see the building)' if s < 0 else '', '', [62.0, 1.0, 0.6], (4.0, 26.4, z), 'painted_grey', [0, 1.0, 0])
 BRK = keys(move='+x', keys=[[0, 0], [28.5, 0], [32.5, XV - XA], [50, XV - XA], [54, XT - XA], [56.5, XT - XA], [60, 0]])
 TRK = keys(move='+z', keys=[[0, 0], [28.5, 0], [32.5, -8], [50, -8], [54, 2], [56.5, 2], [60, 0]])
 HY = [(0, 22), (25, 22), (26.5, YC + 5.2), (28.5, 8.5 + 5.2), (32.5, 8.5 + 5.2), (34.5, 0.4 + 5.2), (35.5, 22), (46, 22), (47, 0.4 + 5.2), (50, 15.5 + 5.2), (54, 15.5 + 5.2), (55.5, 14.6 + 5.2), (56.5, 22), (60, 22)]
@@ -170,6 +170,42 @@ part('bedbillets', 'array', 'Billets cooling on the bed (their heat goes to the 
 box('yard', 'Billet yard (cold storage)', '26', [7.0, 2.0, 6.0], (XT + 38.0, 1.0, 9.1), None, [1.4, 0, 0], color='#9aa7b4', opacity=0.22)
 box('reheat', 'Walking-beam reheat furnace at the rolling mill (gas-fired): billets back up to about 1,200 °C', '27', [9.0, 4.0, 6.0], (XT + 38.0, 2.0, -2.0), None, [1.4, 0, 0], color='#c77b4a', opacity=0.22)
 mark('casting', 'Casting from the ladle (marker)', (XT, 14, 0), [[0, 1], [56.5, 1], [56.7, 0], [59.8, 0], [60, 1]])
+
+# =========================================================== 5. building and surroundings (true size; the button "Hall" shows the building) ====
+def hall(d): d['params']['hall'] = True; return d
+box('floor', 'Shop floor', '', [96, 0.04, 36], (19.0, -0.05, 3.5), None, [0, 0, 0], color='#6f757a')
+COLS = (-28.0, -20.0, -4.0, 8.0, 20.0, 34.0)
+for i, x in enumerate(COLS):
+    for s, z in ((-1, -10.0), (1, 14.0)):
+        k = f'{i}{"ab"[s > 0]}'
+        hall(box(f'hc{k}', 'Building columns (they carry the crane runway and the roof)' if i + s == -1 else '', '', [0.7, 30.6, 1.0], (x, 15.3, z), 'painted_grey', [0, 0, 0]))
+        hall(box(f'hb{k}', '', '', [0.7, 0.7, 1.5], (x, 25.55, z - s * 0.9), 'painted_grey', [0, 0, 0]))
+        hall(box(f'hw{k}', '', '', [0.76, 1.6, 1.06], (x, 0.8, z), 'safety_yellow', [0, 0, 0]))
+    zs = [-10.0 + 2.4 * j for j in range(11)]
+    hall(pipe(f'tt{i}', 'Roof trusses (the roof sheets are left out, so you can look in)' if i == 0 else '', '', 0.26, [(x, 33.2, -10.5), (x, 34.4, 2.0), (x, 33.2, 14.5)], 'painted_grey', [0, 0, 0], flanges=False, bend=0.3))
+    hall(pipe(f'tb{i}', '', '', 0.26, [(x, 30.7, -10.5), (x, 30.7, 14.5)], 'painted_grey', [0, 0, 0], flanges=False))
+    hall(pipe(f'td{i}', '', '', 0.13, [(x, 30.7 if j % 2 == 0 else 33.2 + 1.2 * (1 - abs(z - 2.0) / 12.5), z) for j, z in enumerate(zs)], 'painted_grey', [0, 0, 0], flanges=False, bend=0.1))
+for j, (y, z) in enumerate(((33.2, -10.5), (34.4, 2.0), (33.2, 14.5), (12.0, 14.0), (20.0, 14.0))):
+    hall(pipe(f'pur{j}', '', '', 0.2, [(COLS[0], y, z), (COLS[-1], y, z)], 'painted_grey', [0, 0, 0], flanges=False))
+hall(box('wallb', 'Wall sheets', '', [63.0, 24.0, 0.12], (3.0, 12.0, -13.4), None, [0, 0, 0], color='#aeb8c0'))
+hall(box('wallb2', 'Light band (lets daylight in)', '', [63.0, 2.2, 0.1], (3.0, 25.1, -13.4), None, [0, 0, 0], color='#dcebf5', opacity=0.45))
+hall(box('wallb3', '', '', [63.0, 7.0, 0.12], (3.0, 29.7, -13.4), None, [0, 0, 0], color='#aeb8c0'))
+hall(box('wallbb', '', '', [63.0, 1.1, 0.14], (3.0, 0.55, -13.33), None, [0, 0, 0], color='#3f7fb5'))
+hall(box('walll', '', '', [0.12, 33.2, 27.9], (-28.5, 16.6, 0.5), None, [0, 0, 0], color='#a3adb6'))
+# low bay over the runout, the cooling bed and the yard: real 10 m hall pieces
+for i, x in enumerate((39.5, 49.5, 59.5)):
+    prop(f'lb{i}', 'hall_wall', (x, -0.012, -1.25)); prop(f'lf{i}', 'hall_middle', (x, -0.012, 8.75))
+# truck lane in front of the bay, away from the way of the hot ladle
+prop('o_fork', 'forklift', (3.0, 0, 17.0), 90); prop('o_pal', 'pallet', (6.6, 0, 17.0)); prop('o_crate', 'wood_crate', (6.6, 0.121, 17.0))
+prop('o_stk', 'stacker', (27.0, 0, 16.8), 75); prop('o_pt', 'pallet_truck', (15.0, 0, 17.6), -70); prop('o_fork2', 'forklift', (58.0, 0, 17.0), -90)
+for i, x in enumerate((-1.9, 1.0, 3.9)): prop(f'o_gr{i}', 'guard_rail', (x, 0, 14.6))
+for i, x in enumerate((10.2, 13.1, 16.0)): prop(f'o_gs{i}', 'guard_rail', (x, 0, 14.6))
+for i, (x, z) in enumerate(((-18.6, 15.0), (-18.6, 18.4), (-5.4, 15.0), (-5.4, 18.4))): prop(f'o_co{i}', 'traffic_cone', (x, 0, z))
+prop('o_ppe', 'sign_ppe', (-4.0, 1.9, 14.55)); prop('o_ear', 'sign_hearing', (8.0, 1.9, 14.55)); prop('o_hv', 'sign_high_voltage', (-20.0, 1.9, 14.55))
+prop('o_ex1', 'extinguisher_stand', (-2.6, 0, 13.6)); prop('o_ex2', 'extinguisher_stand', (32.4, 0, 13.6)); prop('o_sh', 'emergency_shower', (30.6, 0, 14.4), 180)
+prop('o_bench', 'workbench', (12.0, 0, 13.0), 180); prop('o_chest', 'tool_chest', (14.2, 0, 13.0), 180); prop('o_steps', 'platform_steps', (15.8, 0, 4.4), -60)
+prop('o_desk', 'steel_table', (27.6, 0, 12.6), 180, 'Operator desk at the caster'); prop('o_m1', 'monitor', (27.3, 0.995, 12.8), 175); prop('o_m2', 'monitor', (27.95, 0.995, 12.8), 190); prop('o_kb', 'keyboard', (27.6, 0.995, 12.35), 180); prop('o_ch', 'office_chair', (27.6, 0, 11.6))
+for i in range(3): prop(f'o_fe{i}', 'fence_panel', (26.2 + 1.32 * i, 0, 10.6))
 
 # =========================================================== flows ==============================================================
 STEEL, AR, ALLOY, ELEC, VAC, STEAM, HOTB, COLDB = '#ff7410', '#7ad1a6', '#8f8f8f', '#ffd23f', '#9fb3c8', '#e9eef2', '#ff9a3d', '#6e5146'
@@ -232,7 +268,7 @@ save('ladle-caster.json', {
     'source': 'Reference configuration from public data for Gerdau Special Steel North America, Monroe, Michigan, USA: 110 t twin ladle furnace (Primetals Technologies press releases 2018 and 2022; AIST 2022); twin-tank vacuum degasser with steam ejectors and a four-strand billet caster, both by Danieli (New Equipment Digest 2013 and 2014; Gerdau capital-expenditure sheet: 10 m radius, four cooling zones, full shrouding); 152 mm then 210 mm billets (New Equipment Digest). Twin ladle furnace arrangement: Primetals secondary metallurgy portfolio. Ladle furnace and degassing physics: Fruehan, The Making, Shaping and Treating of Steel (1998), ch. 11. Billet cooling and reheating at the reference plant: plant permit documents. Not Plant Q; layout and sizes are illustrative.',
     'units': 'm',
     'notes': 'One heat in 60 s: the car brings the ladle from the EAF (off the model at +z), the arcs reheat it at station 1, the crane lifts it into the vacuum tank, then onto the caster turret, which turns it over the tundish. The caster casts the previous heat all the time. Station 2 of the ladle furnace and the second vacuum tank stand for the other heats in the shop. Ladle furnace transformer rating: typical range only, the reference plant’s value is not published.',
-    'exNote': 'After the EAF: the ladle goes through a twin ladle furnace and a twin-tank vacuum degasser to a four-strand billet caster; billets cool on the bed. Use “Show only” for each step.',
+    'exNote': 'After the EAF: the ladle goes through a twin ladle furnace and a twin-tank vacuum degasser to a four-strand billet caster; billets cool on the bed. Use “Show only” for each step. The trucks, tools and signs are at their real size and show how big the plant is; “Hall” switches the building on.',
     'key': KEY,
     'cycle': [['0–4 s', 'ladle car brings the ladle from the EAF'], ['5–20 s', 'arcs reheat the steel at station 1; alloys added 10–13 s'], ['22–25 s', 'electrodes swing to station 2; car moves out'],
               ['25–34.5 s', 'crane lifts the ladle into vacuum tank 1'], ['36.5–45 s', 'vacuum: lid closed, argon stirring, steam ejectors running'], ['47–55.5 s', 'crane lifts the ladle onto the caster turret'],
