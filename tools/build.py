@@ -14,7 +14,7 @@ ex7=json.dumps(json.load(open(os.path.join(ROOT,'examples','eaf-operating-cycle.
 ex9=json.dumps(json.load(open(os.path.join(ROOT,'examples','eaf-detailed.json'))),separators=(',',':'),ensure_ascii=False).replace('<','\\u003c')
 ex8=json.dumps(json.load(open(os.path.join(ROOT,'examples','dri-plant.json'))),separators=(',',':'),ensure_ascii=False).replace('<','\\u003c')
 EXX={}
-for k,f in (('whr','eaf-heat-recovery.json'),('lp','ladle-preheater.json'),('ca','compressed-air.json'),('site','plant-q-site.json'),('lfc','ladle-caster.json'),('sub','plant-substation.json'),('chain','power-chain.json'),('dcv','directional-valve.json'),('wrk','worker-closes-valve.json'),('lib','parts-library.json')):
+for k,f in (('whr','eaf-heat-recovery.json'),('lp','ladle-preheater.json'),('ca','compressed-air.json'),('site','plant-q-site.json'),('lfc','ladle-caster.json'),('sub','plant-substation.json'),('chain','power-chain.json'),('dcv','directional-valve.json'),('wrk','worker-closes-valve.json'),('lib','parts-library.json'),('hall','workshop-hall.json')):
     fp=os.path.join(ROOT,'examples',f)
     if os.path.exists(fp): EXX[k]=json.load(open(fp))
 VJ=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','voice','voice.json')))   # spoken sentences, tools/make_voice.py
@@ -28,7 +28,7 @@ ARD=os.path.join(ROOT,'ar'); arp=sorted(d for d in os.listdir(ARD) if os.path.ex
 p=p.replace('/*ARPAGES*/',json.dumps(arp))
 # ready-made real objects (props/, tools/props): names, sizes and which way they face go into the pages; the shapes are loaded when used
 import sys,hashlib;sys.path.insert(0,os.path.join(ROOT,'tools','props'))
-from items import SHOW
+from items import SHOW,GROUPS
 _X=json.load(open(os.path.join(ROOT,'props','index.json')));PROPDEF={k:dict(name=n,size=_X[k]['size'],turn=t,wall=w,paint=c,tip=tip,v=hashlib.md5(open(os.path.join(ROOT,'props',k+'.glb'),'rb').read()).hexdigest()[:6]) for k,(n,t,w,c,tip) in SHOW.items()}
 CODE=open(S+'model.js').read()+'\n'+open(S+'props.js').read().replace('{/*PROPDEF*/}',json.dumps(PROPDEF,separators=(',',':')))+'\n'+open(S+'worker.js').read()
 PLIST=', '.join('"%s"%s'%(k,'*' if v['wall'] else '') for k,v in PROPDEF.items())
@@ -166,7 +166,7 @@ PRE.update({'worker_'+k: {'type': 'worker', 'name': n, 'size': [1.75], 'params':
  ('tablet','Worker, uses a tablet',{'action':'tablet'},'Changes the speed of a motor drive on the screen'),('note','Worker, writes in a notebook',{'action':'notebook'},'Takes notebook and pen from his pocket and writes a power calculation'),('calc','Worker, uses a calculator',{'action':'calculator'},'From his pocket: the same power calculation'),('screw','Worker, opens a cover',{'action':'screwdriver'},'Four screws out, cover off, a look inside, and back'),('spanner','Worker, loosens a bolt',{'action':'spanner'},'Ring spanner on a flange bolt'),('estop','Worker, presses the emergency stop',{'action':'emergency_stop'},'The machine stops, then he releases the button'),('loto','Worker, locks and tags',{'action':'lock_and_tag'},'Isolator off, padlock and tag on, then he tries the start button'),('gauge','Worker, reads a gauge',{'action':'read_gauge'},'Taps the glass and reads the pressure'),('leak','Worker, finds a leak',{'action':'find_leak'},'Leak detector: the bar rises near the leak'),('temp','Worker, measures temperature',{'action':'measure_temperature'},'Infrared thermometer on a bearing'),('radio','Worker, speaks on the radio',{'action':'radio'},'Calls the control room'),('stop','Worker, shows stop',{'action':'stop_sign'},'Hand sign: stop'),('kneel','Worker, kneels',{'pose':'kneel'},'On one knee'),('sit','Worker, sits',{'pose':'sit'},'On a stool'))})
 OVR.update({'prop': {'size': [], 'params': {'item': 'traffic_cone'}, 'view': [0.6, 0.35, 1]}})
 PRE.update({'prop_'+k: {'type': 'prop', 'name': v['name'], 'size': [], 'params': {'item': k}, 'tip': v['tip'] or 'Real size: %s m' % ' × '.join('%.2f'%x for x in v['size']), 'view': [0.6, 0.35, 1]} for k,v in PROPDEF.items()})
-_SAFE=[k for k in PROPDEF if k.startswith('sign_') or k in ('fire_extinguisher','fire_hose_cabinet','emergency_shower','first_aid_cabinet','traffic_cone','wet_floor_sign','guard_rail','safety_fence','hard_hat','ear_muffs','half_mask')]
+_NAMED={x for g in GROUPS for x in g[3].split()};assert _NAMED<=set(PROPDEF),_NAMED-set(PROPDEF);_GR=[(a,d,ic,l.split()) for a,d,ic,l in GROUPS]+[('Workshop','Compressor, welding set, workbench, fans, reels','workbench',[k for k in PROPDEF if k not in _NAMED])]
 # process, utilities and mechanical set (17 Dec 2026)
 OVR.update({
  'packed_column': {'size': [1.2, 8], 'params': {}, 'view': [0.4, 0.25, 1.2]},
@@ -230,7 +230,7 @@ PRE.update({
  'spring_disc': {'type': 'spring', 'name': 'Disc springs', 'size': [0.05], 'params': {'kind': 'disc'}, 'tip': 'High force, short travel', 'view': [0.5, 0.35, 1.2]}})
 for t,o in OVR.items(): pal[t]=dict({'type':t},**o)
 pal.update(PRE)
-ae=open(S+'ae.html').read().replace('/*PROPSAFE*/',json.dumps(['prop_'+k for k in _SAFE])).replace('/*PROPSHOP*/',json.dumps(['prop_'+k for k in PROPDEF if k not in _SAFE])).replace('/*PALDEF*/',json.dumps(pal,separators=(',',':')).replace('<','\\u003c')).replace('/*TYPESDOC*/',json.dumps(td.group(1).replace('/*PROPLIST*/',PLIST) if td else '').replace('<','\\u003c')).replace('/*MODEL*/',CODE)
+ae=open(S+'ae.html').read().replace('/*PROPCATS*/',''.join('  '+json.dumps([a,d,['prop_'+k for k in l]],ensure_ascii=False)+',\n' for a,d,ic,l in _GR)).replace('/*PROPICONS*/',''.join(json.dumps(a)+': "prop_'+ic+'", ' for a,d,ic,l in _GR)).replace('/*PALDEF*/',json.dumps(pal,separators=(',',':')).replace('<','\\u003c')).replace('/*TYPESDOC*/',json.dumps(td.group(1).replace('/*PROPLIST*/',PLIST) if td else '').replace('<','\\u003c')).replace('/*MODEL*/',CODE)
 os.makedirs(os.path.join(ROOT,'ae'),exist_ok=True); ae=ae.replace('?v=WID','?v='+WID);AID=hashlib.md5(ae.encode()).hexdigest()[:8];ae=ae.replace('/*BUILDID*/',AID); open(os.path.join(ROOT,'ae','index.html'),'w').write(ae);
 _w=open(os.path.join(ROOT,'worker','index.html')).read();_b=_re.sub(r"(worker\.js\?v=|const B=')\w+",lambda m:m.group(1)+'0',_w);WPID=WID[:4]+hashlib.md5(_b.encode()).hexdigest()[:4];open(os.path.join(ROOT,'worker','index.html'),'w').write(_re.sub(r"(worker\.js\?v=|const B=')\w+",lambda m:m.group(1)+WPID,_w))
 json.dump(dict(main=MID,ae=AID,worker=WPID),open(os.path.join(ROOT,'version.json'),'w')); print('ae',len(ae))

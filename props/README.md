@@ -1,7 +1,7 @@
 # Real objects
 
 These 3D objects are made from **NVIDIA PhysicalAI SimReady Assets**, published by NVIDIA Corporation at
-https://huggingface.co/datasets/nvidia/simready-assets under the licence **Creative Commons Attribution 4.0** (https://creativecommons.org/licenses/by/4.0/).
+https://huggingface.co/datasets/nvidia/simready-assets and https://huggingface.co/datasets/nvidia/PhysicalAI-SimReady-Warehouse-01 (the ones whose `source` starts with `Props/`), under the licence **Creative Commons Attribution 4.0** (https://creativecommons.org/licenses/by/4.0/).
 
 **What was changed:** converted from USD to .glb, far fewer triangles, smaller or single-colour surfaces, some colours changed, some sizes changed (signs, bench vice), test leads left away in use, names and brand labels painted over or removed. NVIDIA does not endorse this project.
 

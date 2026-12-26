@@ -157,6 +157,8 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `#bJson` | 304 | button | Parts JSON |
 | `#tGuide` | 307 | input |  |
 | `#gLab` | 307 | span | Guide person |
+| `#hallChip` | 307 | label | Shows or hides the building around the machines |
+| `#tHall` | 307 | input | Hall |
 | `#anims` | 307 | div |  |
 | `#wfLab` | 310 | span | Water flow |
 | `#tLabels` | 314 | input | Labels |
@@ -722,236 +724,236 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `disposeBuilt` | 628 |  |
 | `showKey` | 635 | "What am I seeing?" — a colour key for models that carry meta.key [[colour, text], …] |
 | `syncTopics` | 644 | topic view: a model can list data.topics; the picker shows one topic and ghosts the rest |
-| `viewData` | 654 |  |
-| `guideOf` | 655 |  |
-| `guideStart` | 656 | after each build |
-| `guideView` | 663 | where to look from: a side that nothing solid blocks, as near as possible to the usual side |
-| `guideCam` | 669 | the camera goes with him; once the user turns or zooms, only the place follows |
-| `guideStep` | 678 |  |
-| `guideHush` | 687 |  |
-| `guideUnlock` | 688 | phones allow sound only after a tap |
-| `sndLabel` | 689 |  |
-| `guideVoice` | 690 |  |
-| `guideHeld` | 698 |  |
-| `guideGo` | 699 |  |
-| `guideJump` | 700 |  |
-| `viewData0` | 701 |  |
-| `partAlone` | 704 | (so the part still moves the way it moves in the whole model); every other part and flow is left out |
-| `par` | 706 |  |
-| `keepRoute` | 711 |  |
-| `P2G.onWorker` | 728 |  |
-| `P2G.onProp` | 729 |  |
-| `build` | 730 |  |
-| `legendChecks` | 758 |  |
-| `renderChecks` | 768 |  |
-| `playClip` | 782 |  |
-| `syncClips` | 784 | The exploded view plays on its own: the parts spread from their resting places, so the running and operating animations wait until it is switched off. |
-| `applyWire` | 794 |  |
-| `resetView` | 804 | Reset view: back to the whole model with nothing selected (stops Follow, leaves "This part alone" and "Show only") |
-| `own` | 830 |  |
-| `select` | 835 |  |
-| `fmt` | 849 | parts table |
-| `nums` | 850 |  |
-| `markDirty` | 851 |  |
-| `cell` | 852 |  |
-| `inp` | 853 |  |
-| `finishOptions` | 854 |  |
-| `lookCell` | 855 |  |
-| `liveBuild` | 869 |  |
-| `styleOf` | 870 |  |
-| `tidyStyle` | 871 |  |
-| `flowsList` | 872 | [{kind:'gas'\|'water', i, obj}] |
-| `renderLook` | 879 |  |
-| `apply` | 932 |  |
-| `motionsOf` | 951 |  |
-| `renderMotions` | 956 |  |
-| `apply` | 993 |  |
-| `renderTable` | 1016 |  |
-| `renameId` | 1046 |  |
-| `setStatus` | 1061 |  |
-| `liftParts` | 1063 |  |
-| `isList` | 1066 |  |
-| `normalize` | 1100 |  |
-| `b64Blob` | 1141 | drawing input |
-| `floorData` | 1144 |  |
-| `loadFloor` | 1152 |  |
-| `showExample` | 1156 |  |
-| `loadScript` | 1169 |  |
-| `canvasBlob` | 1172 |  |
-| `renderPdfPage` | 1173 |  |
-| `downscale` | 1180 |  |
-| `parsePages` | 1186 |  |
-| `renderStrip` | 1192 |  |
-| `show` | 1205 |  |
-| `turnBlob` | 1212 |  |
-| `turnSheet` | 1217 |  |
-| `leaveExample` | 1222 |  |
-| `addPdfPages` | 1223 |  |
-| `setBusy` | 1232 |  |
-| `addFiles` | 1233 |  |
-| `addFilesNow` | 1237 |  |
-| `pastedFile` | 1272 |  |
-| `addPasted` | 1273 |  |
-| `use` | 1300 |  |
-| `loadProv` | 1324 |  |
-| `fillPick` | 1330 |  |
-| `add` | 1332 |  |
-| `saveProv` | 1341 |  |
-| `readerUI` | 1349 |  |
-| `sheetsLine` | 1362 |  |
-| `legendPrompt` | 1367 |  |
-| `gridBox` | 1388 | step 1 positions: boxes on a 0–1000 grid over each sheet |
-| `legendItem` | 1389 |  |
-| `sheetSizes` | 1397 |  |
-| `viewKind` | 1399 |  |
-| `legendWhere` | 1404 |  |
-| `legendLines` | 1409 |  |
-| `parseLegend` | 1410 |  |
-| `notesBlock` | 1415 |  |
-| `promptFor` | 1555 |  |
-| `layoutPrompt` | 1594 |  |
-| `unitSpace` | 1613 |  |
-| `unitScope` | 1624 |  |
-| `mergeDetail` | 1634 |  |
-| `fixRef` | 1639 |  |
-| `groundUnits` | 1664 |  |
-| `detailChecks` | 1674 |  |
-| `layoutChecks` | 1687 |  |
-| `slim` | 1691 | conveyors, pipe racks and stacks may cross other units |
-| `openChecks` | 1700 |  |
-| `fixPrompt` | 1704 |  |
-| `cleanAnswer` | 1713 |  |
-| `salvageJSON` | 1718 |  |
-| `fixClosers` | 1732 |  |
-| `extractJSON` | 1745 |  |
-| `repairJSON` | 1757 | small slips that smaller models make: "plain:true, unquoted keys, trailing commas, single-quoted strings, NaN |
-| `smallJpeg` | 1766 |  |
-| `nvError` | 1776 |  |
-| `isAnth` | 1787 |  |
-| `aiHeaders` | 1788 |  |
-| `toAnth` | 1796 | OpenAI-style content parts -> Anthropic content blocks |
-| `nvChat` | 1797 |  |
-| `onAbort` | 1802 |  |
-| `kick` | 1803 |  |
-| `tile` | 1864 |  |
-| `readWithNvidia` | 1871 |  |
-| `progress` | 1875 |  |
-| `ask` | 1876 |  |
-| `refused` | 1877 |  |
-| `showAnswer` | 1898 |  |
-| `placeFromDrawing` | 1908 |  |
-| `med` | 1923 |  |
-| `shiftOf` | 1951 |  |
-| `applyAnswer` | 1968 |  |
-| `facingOf` | 2005 |  |
-| `axisTypes` | 2006 |  |
-| `scenePrompt` | 2007 |  |
-| `engineerPrompt` | 2025 |  |
-| `askText` | 2047 |  |
-| `probePart` | 2057 | builds one part by itself at the origin: its real outline (after turning) and its ports |
-| `arrangeScene` | 2067 |  |
-| `norm` | 2091 | relations, from the plan and from the description (the plan wins when both name the same pair) |
-| `addRel` | 2094 |  |
-| `partner` | 2098 | a part the picture hides starts at the part it is attached to (left/right/up/down are then kept from that part) |
-| `ov2` | 2101 | LEFT/RIGHT and UP/DOWN come from the picture; the relations only decide DEPTH (toward / away from the viewer) |
-| `area` | 2102 |  |
-| `ahead` | 2103 |  |
-| `gapOf` | 2104 |  |
-| `overlap` | 2107 |  |
-| `endSpec` | 2144 |  |
-| `dname` | 2154 |  |
-| `runPicture` | 2176 |  |
-| `applyPlan` | 2189 |  |
-| `askReader` | 2196 |  |
-| `showLegend` | 2204 |  |
-| `runReading` | 2208 |  |
-| `applyDetail` | 2260 | phases: overall layout, then detail one unit at a time; "Fix it" rounds |
-| `fixUI` | 2271 |  |
-| `runFix` | 2272 |  |
-| `refreshUnits` | 2313 |  |
-| `unitInfo` | 2321 |  |
-| `modeUI` | 2322 |  |
-| `crc32` | 2337 |  |
-| `zip` | 2338 |  |
-| `slug` | 2353 |  |
-| `exportGLB` | 2354 |  |
-| `glbSummary` | 2355 |  |
-| `browserSave` | 2356 |  |
-| `save` | 2360 |  |
-| `arMode` | 2387 |  |
-| `arSize` | 2388 |  |
-| `arLabels` | 2389 |  |
-| `b64u` | 2390 |  |
-| `unb64u` | 2391 |  |
-| `enc42` | 2394 |  |
-| `dec42` | 2395 |  |
-| `deflate` | 2396 |  |
-| `inflate` | 2397 |  |
-| `unsqueeze` | 2398 |  |
-| `slim` | 2399 |  |
-| `phoneLink` | 2400 | -> { url, segs: [[text, QR mode], ...] } |
-| `drawQR` | 2409 |  |
-| `makeUSDZ` | 2419 |  |
-| `arGLBWrap` | 2430 | AR .glb (Android Scene Viewer / WebXR, or any viewer): table size, baked labels, two animations |
-| `makeARGLB` | 2435 |  |
-| `makePhoneGLB` | 2452 | assembled pose, because Android's viewer plays the first animation on its own. |
-| `makePhoneUSDZ` | 2463 | iPhone: still model, no labels; ARsize node lets the page set 30 cm / 60 cm / real size |
-| `makePhoneRunGLB` | 2472 | AR "Running" files for phones: Android gets a glb whose only clip is Running (Google's viewer plays it), iPhone a usdz with it |
-| `makePhoneRunUSDZ` | 2478 |  |
-| `phoneTour` | 2490 | side so the camera flows along a route; 'arc' is how far it may sweep while staying free. |
-| `dirOf` | 2496 |  |
-| `vis` | 2504 |  |
-| `makeARFile` | 2523 | the page's list). kind 'glb' (Android) or 'usdz' (iPhone); run: the Running animation, else a still model; rtl: Arabic board. |
-| `setTexts` | 2536 |  |
-| `prepareGLB` | 2542 |  |
-| `androidAR` | 2550 | in-page WebXR through &lt;model-viewer>: works with a file made on the phone (no upload) |
-| `prepareAR` | 2563 |  |
-| `arLink` | 2571 |  |
-| `resetAR` | 2576 |  |
-| `arPrepareButton` | 2577 |  |
-| `fromHash` | 2614 |  |
-| `dataURLBuf` | 2644 |  |
-| `parseGLB` | 2645 |  |
-| `loadAssets` | 2646 |  |
-| `missingAssets` | 2650 |  |
-| `aSt` | 2666 |  |
-| `initAsm` | 2667 |  |
-| `compById` | 2697 |  |
-| `nextId` | 2698 |  |
-| `compMatrix` | 2699 |  |
-| `placeObj` | 2700 |  |
-| `compData` | 2701 |  |
-| `buildComp` | 2702 |  |
-| `addComp` | 2712 |  |
-| `renderList` | 2718 |  |
-| `selectComp` | 2730 |  |
-| `attachGizmo` | 2735 |  |
-| `startDrag` | 2744 |  |
-| `dragMove` | 2745 |  |
-| `endDrag` | 2750 |  |
-| `setMode` | 2755 |  |
-| `snapUI` | 2756 |  |
-| `renderSel` | 2757 |  |
-| `compForm` | 2768 |  |
-| `compPorts` | 2794 | connection points: named ports of each part (built in the component's own frame) + the component's six faces |
-| `worldPort` | 2804 |  |
-| `fillSel` | 2805 |  |
-| `connLists` | 2806 |  |
-| `portLists` | 2811 |  |
-| `renderLinks` | 2812 |  |
-| `drawLinks` | 2820 |  |
-| `preview` | 2825 |  |
-| `fitAll` | 2836 |  |
-| `snapBtoA` | 2842 | snap B onto A: optional turn about the vertical so B's point faces A's, then move B's group so the points meet |
-| `prefixRefs` | 2856 | merge components into one parts list (ids get the component prefix; references follow) |
-| `spec` | 2858 |  |
-| `asmToData` | 2863 |  |
-| `end` | 2879 |  |
-| `stripWs` | 2887 |  |
-| `openAsm` | 2888 |  |
-| `closeAsm` | 2901 |  |
-| `openAE` | 2911 |  |
-| `fromAE` | 2919 |  |
+| `viewData` | 656 |  |
+| `guideOf` | 657 |  |
+| `guideStart` | 658 | after each build |
+| `guideView` | 665 | where to look from: a side that nothing solid blocks, as near as possible to the usual side |
+| `guideCam` | 671 | the camera goes with him; once the user turns or zooms, only the place follows |
+| `guideStep` | 680 |  |
+| `guideHush` | 689 |  |
+| `guideUnlock` | 690 | phones allow sound only after a tap |
+| `sndLabel` | 691 |  |
+| `guideVoice` | 692 |  |
+| `guideHeld` | 700 |  |
+| `guideGo` | 701 |  |
+| `guideJump` | 702 |  |
+| `viewData0` | 703 |  |
+| `partAlone` | 706 | (so the part still moves the way it moves in the whole model); every other part and flow is left out |
+| `par` | 708 |  |
+| `keepRoute` | 713 |  |
+| `P2G.onWorker` | 730 |  |
+| `P2G.onProp` | 731 |  |
+| `build` | 732 |  |
+| `legendChecks` | 760 |  |
+| `renderChecks` | 770 |  |
+| `playClip` | 784 |  |
+| `syncClips` | 786 | The exploded view plays on its own: the parts spread from their resting places, so the running and operating animations wait until it is switched off. |
+| `applyWire` | 796 |  |
+| `resetView` | 807 | Reset view: back to the whole model with nothing selected (stops Follow, leaves "This part alone" and "Show only") |
+| `own` | 833 |  |
+| `select` | 838 |  |
+| `fmt` | 852 | parts table |
+| `nums` | 853 |  |
+| `markDirty` | 854 |  |
+| `cell` | 855 |  |
+| `inp` | 856 |  |
+| `finishOptions` | 857 |  |
+| `lookCell` | 858 |  |
+| `liveBuild` | 872 |  |
+| `styleOf` | 873 |  |
+| `tidyStyle` | 874 |  |
+| `flowsList` | 875 | [{kind:'gas'\|'water', i, obj}] |
+| `renderLook` | 882 |  |
+| `apply` | 935 |  |
+| `motionsOf` | 954 |  |
+| `renderMotions` | 959 |  |
+| `apply` | 996 |  |
+| `renderTable` | 1019 |  |
+| `renameId` | 1049 |  |
+| `setStatus` | 1064 |  |
+| `liftParts` | 1066 |  |
+| `isList` | 1069 |  |
+| `normalize` | 1103 |  |
+| `b64Blob` | 1144 | drawing input |
+| `floorData` | 1147 |  |
+| `loadFloor` | 1155 |  |
+| `showExample` | 1159 |  |
+| `loadScript` | 1172 |  |
+| `canvasBlob` | 1175 |  |
+| `renderPdfPage` | 1176 |  |
+| `downscale` | 1183 |  |
+| `parsePages` | 1189 |  |
+| `renderStrip` | 1195 |  |
+| `show` | 1208 |  |
+| `turnBlob` | 1215 |  |
+| `turnSheet` | 1220 |  |
+| `leaveExample` | 1225 |  |
+| `addPdfPages` | 1226 |  |
+| `setBusy` | 1235 |  |
+| `addFiles` | 1236 |  |
+| `addFilesNow` | 1240 |  |
+| `pastedFile` | 1275 |  |
+| `addPasted` | 1276 |  |
+| `use` | 1303 |  |
+| `loadProv` | 1327 |  |
+| `fillPick` | 1333 |  |
+| `add` | 1335 |  |
+| `saveProv` | 1344 |  |
+| `readerUI` | 1352 |  |
+| `sheetsLine` | 1365 |  |
+| `legendPrompt` | 1370 |  |
+| `gridBox` | 1391 | step 1 positions: boxes on a 0–1000 grid over each sheet |
+| `legendItem` | 1392 |  |
+| `sheetSizes` | 1400 |  |
+| `viewKind` | 1402 |  |
+| `legendWhere` | 1407 |  |
+| `legendLines` | 1412 |  |
+| `parseLegend` | 1413 |  |
+| `notesBlock` | 1418 |  |
+| `promptFor` | 1558 |  |
+| `layoutPrompt` | 1597 |  |
+| `unitSpace` | 1616 |  |
+| `unitScope` | 1627 |  |
+| `mergeDetail` | 1637 |  |
+| `fixRef` | 1642 |  |
+| `groundUnits` | 1667 |  |
+| `detailChecks` | 1677 |  |
+| `layoutChecks` | 1690 |  |
+| `slim` | 1694 | conveyors, pipe racks and stacks may cross other units |
+| `openChecks` | 1703 |  |
+| `fixPrompt` | 1707 |  |
+| `cleanAnswer` | 1716 |  |
+| `salvageJSON` | 1721 |  |
+| `fixClosers` | 1735 |  |
+| `extractJSON` | 1748 |  |
+| `repairJSON` | 1760 | small slips that smaller models make: "plain:true, unquoted keys, trailing commas, single-quoted strings, NaN |
+| `smallJpeg` | 1769 |  |
+| `nvError` | 1779 |  |
+| `isAnth` | 1790 |  |
+| `aiHeaders` | 1791 |  |
+| `toAnth` | 1799 | OpenAI-style content parts -> Anthropic content blocks |
+| `nvChat` | 1800 |  |
+| `onAbort` | 1805 |  |
+| `kick` | 1806 |  |
+| `tile` | 1867 |  |
+| `readWithNvidia` | 1874 |  |
+| `progress` | 1878 |  |
+| `ask` | 1879 |  |
+| `refused` | 1880 |  |
+| `showAnswer` | 1901 |  |
+| `placeFromDrawing` | 1911 |  |
+| `med` | 1926 |  |
+| `shiftOf` | 1954 |  |
+| `applyAnswer` | 1971 |  |
+| `facingOf` | 2008 |  |
+| `axisTypes` | 2009 |  |
+| `scenePrompt` | 2010 |  |
+| `engineerPrompt` | 2028 |  |
+| `askText` | 2050 |  |
+| `probePart` | 2060 | builds one part by itself at the origin: its real outline (after turning) and its ports |
+| `arrangeScene` | 2070 |  |
+| `norm` | 2094 | relations, from the plan and from the description (the plan wins when both name the same pair) |
+| `addRel` | 2097 |  |
+| `partner` | 2101 | a part the picture hides starts at the part it is attached to (left/right/up/down are then kept from that part) |
+| `ov2` | 2104 | LEFT/RIGHT and UP/DOWN come from the picture; the relations only decide DEPTH (toward / away from the viewer) |
+| `area` | 2105 |  |
+| `ahead` | 2106 |  |
+| `gapOf` | 2107 |  |
+| `overlap` | 2110 |  |
+| `endSpec` | 2147 |  |
+| `dname` | 2157 |  |
+| `runPicture` | 2179 |  |
+| `applyPlan` | 2192 |  |
+| `askReader` | 2199 |  |
+| `showLegend` | 2207 |  |
+| `runReading` | 2211 |  |
+| `applyDetail` | 2263 | phases: overall layout, then detail one unit at a time; "Fix it" rounds |
+| `fixUI` | 2274 |  |
+| `runFix` | 2275 |  |
+| `refreshUnits` | 2316 |  |
+| `unitInfo` | 2324 |  |
+| `modeUI` | 2325 |  |
+| `crc32` | 2340 |  |
+| `zip` | 2341 |  |
+| `slug` | 2356 |  |
+| `exportGLB` | 2357 |  |
+| `glbSummary` | 2358 |  |
+| `browserSave` | 2359 |  |
+| `save` | 2363 |  |
+| `arMode` | 2390 |  |
+| `arSize` | 2391 |  |
+| `arLabels` | 2392 |  |
+| `b64u` | 2393 |  |
+| `unb64u` | 2394 |  |
+| `enc42` | 2397 |  |
+| `dec42` | 2398 |  |
+| `deflate` | 2399 |  |
+| `inflate` | 2400 |  |
+| `unsqueeze` | 2401 |  |
+| `slim` | 2402 |  |
+| `phoneLink` | 2403 | -> { url, segs: [[text, QR mode], ...] } |
+| `drawQR` | 2412 |  |
+| `makeUSDZ` | 2422 |  |
+| `arGLBWrap` | 2433 | AR .glb (Android Scene Viewer / WebXR, or any viewer): table size, baked labels, two animations |
+| `makeARGLB` | 2438 |  |
+| `makePhoneGLB` | 2455 | assembled pose, because Android's viewer plays the first animation on its own. |
+| `makePhoneUSDZ` | 2466 | iPhone: still model, no labels; ARsize node lets the page set 30 cm / 60 cm / real size |
+| `makePhoneRunGLB` | 2475 | AR "Running" files for phones: Android gets a glb whose only clip is Running (Google's viewer plays it), iPhone a usdz with it |
+| `makePhoneRunUSDZ` | 2481 |  |
+| `phoneTour` | 2493 | side so the camera flows along a route; 'arc' is how far it may sweep while staying free. |
+| `dirOf` | 2499 |  |
+| `vis` | 2507 |  |
+| `makeARFile` | 2526 | the page's list). kind 'glb' (Android) or 'usdz' (iPhone); run: the Running animation, else a still model; rtl: Arabic board. |
+| `setTexts` | 2539 |  |
+| `prepareGLB` | 2545 |  |
+| `androidAR` | 2553 | in-page WebXR through &lt;model-viewer>: works with a file made on the phone (no upload) |
+| `prepareAR` | 2566 |  |
+| `arLink` | 2574 |  |
+| `resetAR` | 2579 |  |
+| `arPrepareButton` | 2580 |  |
+| `fromHash` | 2617 |  |
+| `dataURLBuf` | 2647 |  |
+| `parseGLB` | 2648 |  |
+| `loadAssets` | 2649 |  |
+| `missingAssets` | 2653 |  |
+| `aSt` | 2669 |  |
+| `initAsm` | 2670 |  |
+| `compById` | 2700 |  |
+| `nextId` | 2701 |  |
+| `compMatrix` | 2702 |  |
+| `placeObj` | 2703 |  |
+| `compData` | 2704 |  |
+| `buildComp` | 2705 |  |
+| `addComp` | 2715 |  |
+| `renderList` | 2721 |  |
+| `selectComp` | 2733 |  |
+| `attachGizmo` | 2738 |  |
+| `startDrag` | 2747 |  |
+| `dragMove` | 2748 |  |
+| `endDrag` | 2753 |  |
+| `setMode` | 2758 |  |
+| `snapUI` | 2759 |  |
+| `renderSel` | 2760 |  |
+| `compForm` | 2771 |  |
+| `compPorts` | 2797 | connection points: named ports of each part (built in the component's own frame) + the component's six faces |
+| `worldPort` | 2807 |  |
+| `fillSel` | 2808 |  |
+| `connLists` | 2809 |  |
+| `portLists` | 2814 |  |
+| `renderLinks` | 2815 |  |
+| `drawLinks` | 2823 |  |
+| `preview` | 2828 |  |
+| `fitAll` | 2839 |  |
+| `snapBtoA` | 2845 | snap B onto A: optional turn about the vertical so B's point faces A's, then move B's group so the points meet |
+| `prefixRefs` | 2859 | merge components into one parts list (ids get the component prefix; references follow) |
+| `spec` | 2861 |  |
+| `asmToData` | 2866 |  |
+| `end` | 2882 |  |
+| `stripWs` | 2890 |  |
+| `openAsm` | 2891 |  |
+| `closeAsm` | 2904 |  |
+| `openAE` | 2914 |  |
+| `fromAE` | 2922 |  |
 
 ### src/ae.html (236)
 
@@ -1081,118 +1083,118 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `hitAt` | 1049 |  |
 | `vis` | 1051 |  |
 | `pickAt` | 1054 |  |
-| `docLine` | 1086 |  |
-| `defPart` | 1087 |  |
-| `thumbOf` | 1090 |  |
-| `renderThumb` | 1094 |  |
-| `P2G.onPropPic` | 1110 |  |
-| `queueThumb` | 1111 |  |
-| `pumpThumbs` | 1112 |  |
-| `showTip` | 1116 |  |
-| `hideTip` | 1117 |  |
-| `esc` | 1118 |  |
-| `buildPalette` | 1120 |  |
-| `open` | 1127 |  |
-| `openFly` | 1135 |  |
-| `loadMy` | 1159 |  |
-| `saveMy` | 1160 |  |
-| `bakeAsm` | 1161 | parts placed by an assembly transform get plain world pos / rot |
-| `saveToMy` | 1166 |  |
-| `addMy` | 1184 |  |
-| `openMyFly` | 1203 |  |
-| `closeFly` | 1232 |  |
-| `addPart` | 1243 |  |
-| `s` | 1248 | land on the snap grid |
-| `linkPick` | 1259 | A is the part that moves; B stays. Attach: A moves with B. Snap: A's point goes onto B's point (then attached). Pipe: a pipe from A's point to B's. |
-| `portsOf` | 1265 |  |
-| `bestPair` | 1266 |  |
-| `openLink` | 1267 |  |
-| `way` | 1276 |  |
-| `rotM` | 1303 |  |
-| `turnsOfP` | 1304 |  |
-| `setTurnsP` | 1305 |  |
-| `gcd` | 1306 |  |
-| `AXL` | 1307 |  |
-| `eulerDeg` | 1309 |  |
-| `shaftPort` | 1310 |  |
-| `driveForm` | 1311 |  |
-| `portOf` | 1336 |  |
-| `familyAdd` | 1337 |  |
-| `doBelt` | 1338 |  |
-| `doGears` | 1355 |  |
-| `doShaft` | 1377 |  |
-| `closeLink` | 1388 |  |
-| `clearPorts` | 1389 |  |
-| `showPorts` | 1390 |  |
-| `pickPort` | 1399 |  |
-| `doAttach` | 1403 |  |
-| `doSnap` | 1404 |  |
-| `doPipe` | 1420 |  |
-| `canCut` | 1435 |  |
-| `hasMesh` | 1440 |  |
-| `piecesOf` | 1441 |  |
-| `own` | 1443 |  |
-| `splitKind` | 1450 |  |
-| `split` | 1451 |  |
-| `splitTemplate` | 1456 |  |
-| `b64` | 1467 |  |
-| `splitPieces` | 1468 |  |
-| `nid` | 1477 |  |
-| `cutFrame` | 1513 | the cut: axis and length in the part's own frame |
-| `pathLen` | 1520 |  |
-| `pathAt` | 1521 |  |
-| `openCut` | 1522 |  |
-| `closeCut` | 1541 |  |
-| `clearCutPlane` | 1542 |  |
-| `cutPreview` | 1543 |  |
-| `doCut` | 1554 |  |
-| `measPoint` | 1585 |  |
-| `mDot` | 1592 |  |
-| `measR` | 1593 |  |
-| `clearMeasTemp` | 1594 |  |
-| `measureClick` | 1595 |  |
-| `placeMeasLabels` | 1606 |  |
-| `clearMeasures` | 1610 |  |
-| `measUI` | 1611 |  |
-| `betweenSec` | 1613 |  |
-| `tlSpeed` | 1629 |  |
-| `keyMotions` | 1630 |  |
-| `kindTxt` | 1631 |  |
-| `motionsOf` | 1632 |  |
-| `tlRows` | 1633 |  |
-| `tlDur` | 1638 |  |
-| `toggleTL` | 1639 |  |
-| `tlUnbind` | 1645 |  |
-| `tlBind` | 1646 |  |
-| `tlSeek` | 1651 |  |
-| `tlPlay` | 1652 |  |
-| `tlX` | 1653 | % across the lane, with a little room at both ends |
-| `tlT` | 1654 |  |
-| `tlHead` | 1655 |  |
-| `tlRender` | 1656 |  |
-| `scrub` | 1675 |  |
-| `motionAt` | 1706 |  |
-| `keyEditor` | 1707 |  |
-| `keyValAt` | 1713 | the same curve as the builder (smooth unless ease:"linear") |
-| `tNow` | 1719 |  |
-| `setKey` | 1720 |  |
-| `addKey` | 1721 |  |
-| `delKey` | 1726 |  |
-| `keyHere` | 1727 |  |
-| `addKeyMotion` | 1728 |  |
-| `recordKey` | 1736 | the drag becomes a key instead of a move |
-| `stopClip` | 1747 | ================= animation preview ================= |
-| `applyShow` | 1758 |  |
-| `setClean` | 1766 |  |
-| `addExample` | 1783 |  |
-| `tidy` | 1787 | light clean-up of a loaded parts JSON |
-| `setData` | 1795 |  |
-| `merge` | 1806 | add a model beside the current one; ids that clash get a suffix; it becomes one family |
-| `act` | 1833 |  |
-| `slug` | 1852 |  |
-| `download` | 1853 |  |
-| `exportGLB` | 1854 |  |
-| `fromMain` | 1863 | from the main page: it saves the design under "p2g:toAE" and opens ae/#from=main&t=… |
+| `docLine` | 1084 |  |
+| `defPart` | 1085 |  |
+| `thumbOf` | 1088 |  |
+| `renderThumb` | 1092 |  |
+| `P2G.onPropPic` | 1108 |  |
+| `queueThumb` | 1109 |  |
+| `pumpThumbs` | 1110 |  |
+| `showTip` | 1114 |  |
+| `hideTip` | 1115 |  |
+| `esc` | 1116 |  |
+| `buildPalette` | 1118 |  |
+| `open` | 1125 |  |
+| `openFly` | 1133 |  |
+| `loadMy` | 1157 |  |
+| `saveMy` | 1158 |  |
+| `bakeAsm` | 1159 | parts placed by an assembly transform get plain world pos / rot |
+| `saveToMy` | 1164 |  |
+| `addMy` | 1182 |  |
+| `openMyFly` | 1201 |  |
+| `closeFly` | 1230 |  |
+| `addPart` | 1241 |  |
+| `s` | 1246 | land on the snap grid |
+| `linkPick` | 1257 | A is the part that moves; B stays. Attach: A moves with B. Snap: A's point goes onto B's point (then attached). Pipe: a pipe from A's point to B's. |
+| `portsOf` | 1263 |  |
+| `bestPair` | 1264 |  |
+| `openLink` | 1265 |  |
+| `way` | 1274 |  |
+| `rotM` | 1301 |  |
+| `turnsOfP` | 1302 |  |
+| `setTurnsP` | 1303 |  |
+| `gcd` | 1304 |  |
+| `AXL` | 1305 |  |
+| `eulerDeg` | 1307 |  |
+| `shaftPort` | 1308 |  |
+| `driveForm` | 1309 |  |
+| `portOf` | 1334 |  |
+| `familyAdd` | 1335 |  |
+| `doBelt` | 1336 |  |
+| `doGears` | 1353 |  |
+| `doShaft` | 1375 |  |
+| `closeLink` | 1386 |  |
+| `clearPorts` | 1387 |  |
+| `showPorts` | 1388 |  |
+| `pickPort` | 1397 |  |
+| `doAttach` | 1401 |  |
+| `doSnap` | 1402 |  |
+| `doPipe` | 1418 |  |
+| `canCut` | 1433 |  |
+| `hasMesh` | 1438 |  |
+| `piecesOf` | 1439 |  |
+| `own` | 1441 |  |
+| `splitKind` | 1448 |  |
+| `split` | 1449 |  |
+| `splitTemplate` | 1454 |  |
+| `b64` | 1465 |  |
+| `splitPieces` | 1466 |  |
+| `nid` | 1475 |  |
+| `cutFrame` | 1511 | the cut: axis and length in the part's own frame |
+| `pathLen` | 1518 |  |
+| `pathAt` | 1519 |  |
+| `openCut` | 1520 |  |
+| `closeCut` | 1539 |  |
+| `clearCutPlane` | 1540 |  |
+| `cutPreview` | 1541 |  |
+| `doCut` | 1552 |  |
+| `measPoint` | 1583 |  |
+| `mDot` | 1590 |  |
+| `measR` | 1591 |  |
+| `clearMeasTemp` | 1592 |  |
+| `measureClick` | 1593 |  |
+| `placeMeasLabels` | 1604 |  |
+| `clearMeasures` | 1608 |  |
+| `measUI` | 1609 |  |
+| `betweenSec` | 1611 |  |
+| `tlSpeed` | 1627 |  |
+| `keyMotions` | 1628 |  |
+| `kindTxt` | 1629 |  |
+| `motionsOf` | 1630 |  |
+| `tlRows` | 1631 |  |
+| `tlDur` | 1636 |  |
+| `toggleTL` | 1637 |  |
+| `tlUnbind` | 1643 |  |
+| `tlBind` | 1644 |  |
+| `tlSeek` | 1649 |  |
+| `tlPlay` | 1650 |  |
+| `tlX` | 1651 | % across the lane, with a little room at both ends |
+| `tlT` | 1652 |  |
+| `tlHead` | 1653 |  |
+| `tlRender` | 1654 |  |
+| `scrub` | 1673 |  |
+| `motionAt` | 1704 |  |
+| `keyEditor` | 1705 |  |
+| `keyValAt` | 1711 | the same curve as the builder (smooth unless ease:"linear") |
+| `tNow` | 1717 |  |
+| `setKey` | 1718 |  |
+| `addKey` | 1719 |  |
+| `delKey` | 1724 |  |
+| `keyHere` | 1725 |  |
+| `addKeyMotion` | 1726 |  |
+| `recordKey` | 1734 | the drag becomes a key instead of a move |
+| `stopClip` | 1745 | ================= animation preview ================= |
+| `applyShow` | 1756 |  |
+| `setClean` | 1764 |  |
+| `addExample` | 1781 |  |
+| `tidy` | 1785 | light clean-up of a loaded parts JSON |
+| `setData` | 1793 |  |
+| `merge` | 1804 | add a model beside the current one; ids that clash get a suffix; it becomes one family |
+| `act` | 1831 |  |
+| `slug` | 1850 |  |
+| `download` | 1851 |  |
+| `exportGLB` | 1852 |  |
+| `fromMain` | 1861 | from the main page: it saves the design under "p2g:toAE" and opens ae/#from=main&t=… |
 
 ### src/model.js (294)
 
@@ -1533,45 +1535,131 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `examples/pumps-motors.json` | Pumps, motors and a steam turbine (step 3) |
 | `examples/us4040477-heat-recovery.json` | Heat recovery apparatus — US 4,040,477 |
 | `examples/worker-closes-valve.json` | Worker closes the valve of a pump |
+| `examples/workshop-hall.json` | Workshop hall with real objects |
 | `index.html` | main page, **built**: do not edit |
 | `package.json` |  |
 | `props/README.md` | These 3D objects are made from **NVIDIA PhysicalAI SimReady Assets**, published by NVIDIA Corporation at |
 | `props/air_compressor.glb` |  |
 | `props/air_hose_reel.glb` |  |
+| `props/alarm_light.glb` |  |
+| `props/angle_grinder.glb` |  |
 | `props/bench_vise.glb` |  |
+| `props/blower_fan.glb` |  |
+| `props/bolt_cutter.glb` |  |
+| `props/bottle_jack.glb` |  |
+| `props/cable_reel.glb` |  |
+| `props/ceiling_fan.glb` |  |
 | `props/clamp_meter.glb` |  |
+| `props/column_guard.glb` |  |
+| `props/computer.glb` |  |
+| `props/drill.glb` |  |
 | `props/ear_muffs.glb` |  |
+| `props/electric_box.glb` |  |
 | `props/emergency_shower.glb` |  |
+| `props/engine_hoist.glb` |  |
+| `props/extinguisher_stand.glb` |  |
+| `props/fence_gate.glb` |  |
+| `props/fence_panel.glb` |  |
+| `props/fire_button.glb` |  |
 | `props/fire_extinguisher.glb` |  |
 | `props/fire_hose_cabinet.glb` |  |
+| `props/fire_point.glb` |  |
 | `props/first_aid_cabinet.glb` |  |
+| `props/first_aid_kit.glb` |  |
+| `props/flammable_cabinet.glb` |  |
+| `props/flashlight.glb` |  |
+| `props/floor_fan.glb` |  |
+| `props/floor_jack.glb` |  |
+| `props/folding_barrier.glb` |  |
 | `props/forklift.glb` |  |
+| `props/gantry_crane.glb` |  |
+| `props/gauge_set.glb` |  |
+| `props/grease_gun.glb` |  |
 | `props/guard_rail.glb` |  |
 | `props/half_mask.glb` |  |
+| `props/hall_corner.glb` |  |
+| `props/hall_middle.glb` |  |
+| `props/hall_wall.glb` |  |
+| `props/hammer.glb` |  |
+| `props/hand_truck.glb` |  |
+| `props/hanging_lamp.glb` |  |
 | `props/hard_hat.glb` |  |
+| `props/hex_keys.glb` |  |
+| `props/hose_reel_floor.glb` |  |
 | `props/ibc_tank.glb` |  |
+| `props/impact_wrench.glb` |  |
 | `props/index.json` |  |
+| `props/inspection_camera.glb` |  |
+| `props/jerry_can.glb` |  |
+| `props/keyboard.glb` |  |
+| `props/leak_detector.glb` |  |
+| `props/lift_table.glb` |  |
+| `props/lockers.glb` |  |
+| `props/long_ladder.glb` |  |
+| `props/monitor.glb` |  |
+| `props/mouse.glb` |  |
 | `props/multimeter.glb` |  |
+| `props/notepad.glb` |  |
+| `props/office_chair.glb` |  |
+| `props/oil_tank.glb` |  |
+| `props/oily_waste_bin.glb` |  |
+| `props/oscilloscope.glb` |  |
 | `props/pallet.glb` |  |
+| `props/pallet_truck.glb` |  |
+| `props/pen.glb` |  |
+| `props/pipe_guard.glb` |  |
+| `props/pipe_wrench.glb` |  |
+| `props/plastic_crate.glb` |  |
+| `props/plastic_drum.glb` |  |
+| `props/platform_cart.glb` |  |
 | `props/platform_steps.glb` |  |
+| `props/pliers.glb` |  |
+| `props/printer.glb` |  |
+| `props/rack.glb` |  |
+| `props/ratchet.glb` |  |
+| `props/reach_truck.glb` |  |
+| `props/roller_conveyor.glb` |  |
+| `props/roller_curve.glb` |  |
 | `props/rolling_scaffold.glb` |  |
+| `props/rugged_tablet.glb` |  |
 | `props/safety_fence.glb` |  |
+| `props/safety_sheets.glb` |  |
 | `props/scrap_hopper.glb` |  |
+| `props/screwdriver.glb` |  |
+| `props/shelf_rack.glb` |  |
 | `props/sign_electrical_room.glb` |  |
 | `props/sign_flammable.glb` |  |
 | `props/sign_hearing.glb` |  |
 | `props/sign_high_voltage.glb` |  |
 | `props/sign_no_smoking.glb` |  |
 | `props/sign_ppe.glb` |  |
+| `props/site_generator.glb` |  |
+| `props/sledgehammer.glb` |  |
+| `props/spill_kit.glb` |  |
+| `props/stacker.glb` |  |
+| `props/steel_bars.glb` |  |
 | `props/steel_drum.glb` |  |
+| `props/steel_table.glb` |  |
+| `props/steel_tank.glb` |  |
+| `props/step_ladder.glb` |  |
+| `props/stool.glb` |  |
+| `props/tilt_truck.glb` |  |
+| `props/tool_cabinet.glb` |  |
 | `props/tool_cart.glb` |  |
+| `props/tool_chest.glb` |  |
 | `props/toolbox.glb` |  |
 | `props/torque_wrench.glb` |  |
+| `props/touch_terminal.glb` |  |
 | `props/traffic_cone.glb` |  |
 | `props/wall_fan.glb` |  |
+| `props/wall_light.glb` |  |
+| `props/wall_screen.glb` |  |
 | `props/welding_set.glb` |  |
 | `props/wet_floor_sign.glb` |  |
+| `props/wheel_chock.glb` |  |
+| `props/wood_crate.glb` |  |
 | `props/work_light.glb` |  |
+| `props/workbench.glb` |  |
 | `props/wrench.glb` |  |
 | `src/ae.html` | Assembly editor page |
 | `src/call-guide.js` | Call the guide into ANY three.js page (also outside Patent2GLB). How to use: worker/HOW-TO-CALL-HIM.md |
@@ -1594,6 +1682,7 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `tools/gen_dri.py` | Generator for examples/dri-plant.json — a generic MIDREX-type gas-based direct reduction (DR) module. |
 | `tools/gen_eaf.py` | def part(id,type,label,ref='',size=None,pos=(0,0,0),params=None,finish=None,explode=None,rot=None,**kw): |
 | `tools/gen_eaf_detail.py` | def part(id,type,label,ref='',size=None,pos=(0,0,0),params=None,finish=None,explode=None,rot=None,**kw): |
+| `tools/gen_hall.py` | Workshop hall with real objects (#ex=hall): a 30 x 20 m hall made of six pieces, furnished from props/. |
 | `tools/gen_ladle.py` | Generator for examples/ladle-preheater.json — vertical ladle preheater with a recuperator. |
 | `tools/gen_library.py` | Parts library example (#ex=lib): one of each new component type at its real size. |
 | `tools/gen_office_dxf.py` | A made-up office floor with its own small substation, drawn the way a CAD office does it: two DXF files with the same origin. |

@@ -5,7 +5,7 @@ Layout (metres, +y up): ladle on its car at the origin, the lid drawn lowered on
 The swing column stands at x = -4.2; the lid, burner, flue duct, recuperator and air fan hang on the arm and swing with it.
 Cycle 30 s: ladle car in (0-4) -> lid swings in and lowers (4-7) -> burner on (7.5-23.5) -> lid up and away (24-26.5) -> ladle to the EAF (26.5-29.5).
 """
-from gen_common import part, pipe, box, mark, route, keys, save, P3
+from gen_common import prop, part, pipe, box, mark, route, keys, save, P3
 
 CUT = 110
 LY = 0.6                     # ladle bottom (on the car)
@@ -16,6 +16,10 @@ ON = [[0, 0], [7, 0], [7.5, 1], [23.5, 1], [24, 0]]
 LADK = keys(move='+z', keys=[[0, 10], [1, 10], [4, 0], [26.5, 0], [29.5, 10]])
 HEAD = [keys(turn='y', pivot=[0, 0, 0], keys=[[0, 90], [4, 90], [6, 0], [24.5, 0], [26.5, 90]]),
         keys(move='+y', keys=[[0, 0.6], [6, 0.6], [7, 0], [24, 0], [24.5, 0.6], [30, 0.6]])]
+
+# ---------- real objects beside the stand ----------
+prop('o_c1', 'traffic_cone', (3.2, 0, 7.2)); prop('o_c2', 'traffic_cone', (3.2, 0, 10.4)); prop('o_ext', 'extinguisher_stand', (4.6, 0, -2.4)); prop('o_bar', 'guard_rail', (4.4, 0, 4.4), 90); prop('o_bar2', 'guard_rail', (4.4, 0, 1.4), 90)
+prop('o_chest', 'tool_chest', (6.2, 0, -1.6), -60); prop('o_fork', 'forklift', (7.6, 0, 3.4), 20); prop('o_leak', 'pallet', (7.4, 0, 7.4), 10)
 
 # ---------- ladle and car ----------
 SHELL = [[0, 1.6, 0], [0.35, 1.65, 0], [0.36, 1.65, 1.4], [1.1, 1.72, 1.48], [1.12, 1.8, 1.48], [1.3, 1.8, 1.48], [1.32, 1.74, 1.5],

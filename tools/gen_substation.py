@@ -63,6 +63,7 @@ box('room', 'Switch room (air-conditioned: switchgear and drives)', '7', [16.0, 
 # real objects: signs at the switch room, protection for the electrician
 prop('o_hv', 'sign_high_voltage', (3.6, 1.7, 6.0)); prop('o_room', 'sign_electrical_room', (4.05, 1.7, 6.0)); prop('o_nosm', 'sign_no_smoking', (4.5, 1.7, 6.0))
 prop('o_ext', 'fire_extinguisher', (5.4, 0, 5.5)); prop('o_aid', 'first_aid_cabinet', (5.1, 1.6, 6.0))
+prop('o_desk', 'steel_table', (-8.6, 0, 4.6), 180); prop('o_mon', 'monitor', (-8.6, 0.995, 4.8), 180); prop('o_kb', 'keyboard', (-8.6, 0.995, 4.4), 180); prop('o_chair', 'office_chair', (-8.6, 0, 3.6)); prop('o_osc', 'oscilloscope', (-7.95, 0.995, 4.6), 180); prop('o_clamp', 'clamp_meter', (-9.2, 0.995, 4.5), 180)
 prop('o_hvf', 'sign_high_voltage', (13.6, 1.6, 14.6)); prop('o_c1', 'traffic_cone', (12.4, 0, 15.4)); prop('o_c2', 'traffic_cone', (15.4, 0, 15.4))
 part('mvsg', 'switchgear', '33 kV switchboard, two bus sections with a bus coupler', '8', [12.0, 2.3, 1.6], (-2.0, 1.15, 0), {'panels': 12, 'kind': 'mv', 'names': NAMES, 'open': 1}, None, [0, 0, 1.4])
 for k, (x, lab) in enumerate(((-6.5, 'Variable-speed drive: fume fan'), (-4.5, 'Variable-speed drive: cooling-water pump'), (-2.5, 'Variable-speed drive: compressor'))):

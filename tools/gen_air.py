@@ -50,16 +50,19 @@ pipe('u1line', '', '', 0.08, PULSE, 'carbon_steel', [0, 0, 1.0])
 part('valvebody', 'valve', DROPS[1][1] + ': process valve with a pneumatic actuator', '10', [0.15], (8.0, 0.62, 2.6), {'kind': 'butterfly', 'operator': 'actuator'}, None, [0, 0, 1.4])
 pipe('u2line', '', '', 0.06, [(8.0, 1.1, 1.2), (8.0, 1.0, 2.0), (8.0, 1.1, 2.6)], 'carbon_steel', [0, 0, 1.0], flanges=False)
 pipe('hose', DROPS[2][1] + ': rubber hose', '11', 0.06, [(14.0, 1.1, 1.2), (14.0, 0.5, 1.6), (14.8, 0.3, 2.6), (15.6, 0.9, 3.2)], 'rubber', [0, 0, 1.2], flanges=False, bend=0.4)
-box('tool', 'Pneumatic tool (impact wrench)', '', [0.4, 0.3, 0.2], (15.75, 1.0, 3.25), 'painted_grey', [0, 0, 1.2])
-box('bench', 'Workbench', '', [2.2, 0.9, 1.0], (15.8, 0.45, 3.6), 'carbon_steel', [0, 0, 1.2])
+prop('tool', 'impact_wrench', (15.65, 0.995, 3.22), 200, 'Impact wrench')
+prop('bench', 'steel_table', (15.8, 0, 3.6), 0, 'Workbench')
 pipe('blowtube', DROPS[3][1] + ': open copper tube blowing all the time', '12', 0.03, [(20.0, 1.1, 1.2), (20.0, 1.0, 1.9), (20.0, 0.8, 2.6)], 'copper', [0, 0, 1.2], flanges=False)
 
 # ---------- real objects around the machines ----------
 prop('o_ear', 'sign_hearing', (-5.4, 1.7, 4.5)); prop('o_ppe', 'sign_ppe', (-4.9, 1.7, 4.5))
 prop('o_ext', 'fire_extinguisher', (-2.6, 0, 4.0))
-prop('o_vise', 'bench_vise', (15.1, 0.9, 3.75)); prop('o_box', 'toolbox', (16.4, 0.9, 3.75)); prop('o_cart', 'tool_cart', (13.2, 0, 4.0), 15)
+prop('o_vise', 'bench_vise', (15.15, 0.995, 3.7)); prop('o_box', 'toolbox', (16.35, 0.995, 3.7)); prop('o_cart', 'tool_cart', (13.2, 0, 4.0), 15); prop('o_chest', 'tool_chest', (17.6, 0, 3.2), -20)
+prop('o_leak', 'leak_detector', (15.95, 0.995, 3.4), 60, 'Leak detector'); prop('o_lad', 'step_ladder', (4.6, 0, -2.6), 0, 'Step ladder for the header'); prop('o_spill', 'spill_kit', (-2.6, 0, 3.2))
+# hall around it (switch "Hall"): four pieces, 40 x 10 m
+prop('hall1', 'hall_corner', (-10, -0.02, 0), 90); prop('hall2', 'hall_wall', (0, -0.02, 0)); prop('hall3', 'hall_wall', (10, -0.02, 0)); prop('hall4', 'hall_corner', (20, -0.02, 0))
 prop('o_cone1', 'traffic_cone', (19.3, 0, 4.6)); prop('o_cone2', 'traffic_cone', (20.8, 0, 4.6))
-prop('o_small', 'air_compressor', (18.2, 0, 4.2), 0, 'Small workshop compressor (stand-by)')
+prop('o_small', 'air_compressor', (22.6, 0, 3.4), 0, 'Small workshop compressor (stand-by)')
 
 # ---------- leaks ----------
 LEAKS = [('L1', 'Leak L1: flange gasket on the header', (4.4, HY, 0), [(4.4, HY - 0.12, 0.05), (4.5, HY - 0.6, 0.3), (4.7, HY - 1.4, 0.6)]),

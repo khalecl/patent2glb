@@ -18,14 +18,15 @@ def get(u):
             if '404' in str(e):raise
             time.sleep(25 if '429' in str(e) else 3)
     raise RuntimeError(u)
+REPO=lambda p:'nvidia/PhysicalAI-SimReady-Warehouse-01' if p.startswith('Props/') else 'nvidia/simready-assets'   # the second set keeps everything under Props/
 def files(d):
     f=f'{d}/files.json'
     if not os.path.exists(f):
-        os.makedirs(d,exist_ok=True);r=json.loads(get(HF+f'api/datasets/nvidia/simready-assets/tree/main/{d}?recursive=true'));json.dump([x['path'] for x in r if x['type']=='file'],open(f,'w'))
+        os.makedirs(d,exist_ok=True);r=json.loads(get(HF+f'api/datasets/{REPO(d)}/tree/main/{urllib.parse.quote(d)}?recursive=true'));json.dump([x['path'] for x in r if x['type']=='file'],open(f,'w'))
     return json.load(open(f))
 def dl(p):
     if not os.path.exists(p):
-        os.makedirs(os.path.dirname(p),exist_ok=True);b=get(HF+'datasets/nvidia/simready-assets/resolve/main/'+urllib.parse.quote(p));open(p+'.t','wb').write(b);os.rename(p+'.t',p)
+        os.makedirs(os.path.dirname(p),exist_ok=True);b=get(HF+f'datasets/{REPO(p)}/resolve/main/'+urllib.parse.quote(p));open(p+'.t','wb').write(b);os.rename(p+'.t',p)
     return p
 def mat(m):
     nm=m.GetPrim().GetName() if m else 'x';alb=None;col=None;tint=None
@@ -43,9 +44,17 @@ def mat(m):
     return nm,alb,col,tint
 MEAN={}
 def convert(id):
-    d,want,o=ITEMS[id];fs=files(d);us=[p for p in fs if re.search(r'\.(usd|usda|usdc)$',p)]
-    with ThreadPoolExecutor(3) as e:list(e.map(dl,us))
-    main=[p for p in us if re.search(r'simready_usd/sm_[^/]*\.usda?$',p)];main=([p for p in main if d in p] or main)[0]
+    d,want,o=ITEMS[id];fs=files(d)
+    if d.startswith('Props/'):   # warehouse set: one main file and the files that it names
+        main=d+'/'+o['main'] if 'main' in o else [p for p in fs if re.search(r'\.usd$',p) and 'physics' not in p][0];todo=[main];seen=set()
+        while todo:
+            q=todo.pop()
+            if q in seen:continue
+            seen.add(q);dl(q);todo+=[os.path.normpath(os.path.join(os.path.dirname(q),r)) for r in Sdf.Layer.FindOrOpen(q).GetExternalReferences() if re.search(r'\.usd[ac]?$',r or '')]
+    else:
+        us=[p for p in fs if re.search(r'\.(usd|usda|usdc)$',p)]
+        with ThreadPoolExecutor(3) as e:list(e.map(dl,us))
+        main=[p for p in us if re.search(r'simready_usd/sm_[^/]*\.usda?$',p)];main=([p for p in main if d in p] or main)[0]
     st=Usd.Stage.Open(main);mu=UsdGeom.GetStageMetersPerUnit(st);up=UsdGeom.GetStageUpAxis(st);xc=UsdGeom.XformCache();by=dict((os.path.basename(p),p) for p in fs);G=[];nt=0;im={}
     for p in Usd.PrimRange(st.GetPseudoRoot(),Usd.TraverseInstanceProxies()):
         if not p.IsA(UsdGeom.Mesh) or UsdGeom.Imageable(p).ComputePurpose() in('guide','proxy') or UsdGeom.Imageable(p).ComputeVisibility()=='invisible':continue
@@ -76,6 +85,9 @@ def convert(id):
                 if cand:
                     if ud:   # several picture tiles: one part of the mesh per tile
                         ti=(1001+np.floor(t[:,0].reshape(-1,3).mean(1)).astype(int)+10*np.floor(t[:,1].reshape(-1,3).mean(1)).astype(int))
+                        miss=np.repeat(~np.isin(ti,[int(re.findall(r'(\d{4})',k)[-1]) for k in cand]),3)
+                        if miss.any():   # tile without a picture: use the first one
+                            G.append((nm+'x',P[I[cor[miss]]],t[miss]-np.floor(t[miss].reshape(-1,3,2).mean(1)).repeat(3,0),by[cand[0]],[1,1,1]))
                         for k in cand:
                             w=int(re.findall(r'(\d{4})',k)[-1]);s=np.repeat(ti==w,3)
                             if s.any():G.append((nm+str(w),P[I[cor[s]]],t[s]-np.floor(t[s].reshape(-1,3,2).mean(1)).repeat(3,0),by[k],[1,1,1]))
@@ -87,6 +99,7 @@ def convert(id):
             c=[a*b for a,b in zip(col or ([1,1,1] if img else [.55,.55,.55]),tint or [1,1,1])] if not img else (tint or [1,1,1])
             G.append((nm,P[I[cor]],t if img else None,img,c))
     lo=np.min([g[1].min(0) for g in G],0);hi=np.max([g[1].max(0) for g in G],0);k0=o.get('scale',1);mid=(lo+hi)/2;mid[1]=lo[1] if o.get('floor',1) else mid[1]
+    if 'at' in o:mid=np.array(o['at'],float)   # hall pieces: middle of the 10 x 10 m floor, floor at 0
     sc=trimesh.Scene();cache={}
     J={}
     for nm,P,t,img,c in G:J.setdefault((nm,img,tuple(c)),[]).append((P,t))
@@ -120,7 +133,7 @@ def convert(id):
         mt=trimesh.visual.material.PBRMaterial(name=('see-through ' if tr else '')+re.sub(r'^m_(opaque|trans)_*|_[a-z]?\d+$','',nm).strip('_')+(' '+os.path.basename(img)[:12] if img else ''),baseColorTexture=pic,baseColorFactor=[int(round(255*min(1,max(0,x)))) for x in c]+[70 if tr else 255],roughnessFactor=.38 if met else .55,metallicFactor=.75 if met else 0.0,alphaMode='BLEND' if tr else 'OPAQUE',doubleSided=bool(o.get('two')))
         me=trimesh.Trimesh(P[first],inv.reshape(-1,3),vertex_normals=cn[first],process=False);me.visual=trimesh.visual.TextureVisuals(uv=t[first] if img else np.zeros((len(first),2)),material=mt);sc.add_geometry(me)
     os.makedirs('out2',exist_ok=True);raw=f'out2/{id}_raw.glb';sc.export(raw,include_normals=True);dst=f'{ROOT}/props/{id}.glb';os.makedirs(ROOT+'/props',exist_ok=True)
-    r=subprocess.run([GT,'optimize',raw,dst,'--simplify','false' if o.get('quad') else 'true','--simplify-ratio',str(min(1,want/nt)),'--simplify-error',str(o.get('err',.01)),'--compress','quantize','--texture-compress','webp','--texture-size',str(o.get('tex',512)),'--palette','false','--instance','false'],capture_output=True,text=True)
+    r=subprocess.run([GT,'optimize',raw,dst,'--simplify','false' if o.get('quad') and not o.get('more') else 'true','--simplify-ratio',str(o.get('more') or min(1,want/nt)),'--simplify-error',str(o.get('err',.01)),'--compress','quantize','--texture-compress','webp','--texture-size',str(o.get('tex',512)),'--palette','false','--instance','false'],capture_output=True,text=True)
     if r.returncode:print(r.stderr[-300:],r.stdout[-300:])
     b=open(dst,'rb').read();n=int.from_bytes(b[12:16],'little');j=json.loads(b[20:20+n]);t2=sum(j['accessors'][p['indices']]['count']//3 for m in j['meshes'] for p in m['primitives']);print(id,'size m',[round(float(x),3) for x in (hi-lo)*k0],'tris',nt,'->',t2,'KB',len(b)//1024,'materials',len(j['materials']),flush=True)
     return dict(size=[round(float(x),3) for x in (hi-lo)*k0],source=d,tris=t2,kb=len(b)//1024)

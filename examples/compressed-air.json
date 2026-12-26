@@ -1528,54 +1528,49 @@
   },
   {
    "id": "tool",
-   "type": "box",
-   "label": "Pneumatic tool (impact wrench)",
+   "type": "prop",
+   "label": "Impact wrench",
    "ref": "",
-   "size": [
-    0.4,
-    0.3,
-    0.2
-   ],
+   "size": [],
    "pos": [
-    15.75,
-    1.0,
-    3.25
+    15.65,
+    0.995,
+    3.22
    ],
    "connections": [],
    "params": {
-    "plain": true
+    "item": "impact_wrench"
    },
-   "finish": "painted_grey",
+   "rot": [
+    0,
+    200,
+    0
+   ],
    "explode": [
     0,
     0,
-    1.2
+    0
    ]
   },
   {
    "id": "bench",
-   "type": "box",
+   "type": "prop",
    "label": "Workbench",
    "ref": "",
-   "size": [
-    2.2,
-    0.9,
-    1.0
-   ],
+   "size": [],
    "pos": [
     15.8,
-    0.45,
+    0,
     3.6
    ],
    "connections": [],
    "params": {
-    "plain": true
+    "item": "steel_table"
    },
-   "finish": "carbon_steel",
    "explode": [
     0,
     0,
-    1.2
+    0
    ]
   },
   {
@@ -1691,9 +1686,9 @@
    "ref": "",
    "size": [],
    "pos": [
-    15.1,
-    0.9,
-    3.75
+    15.15,
+    0.995,
+    3.7
    ],
    "connections": [],
    "params": {
@@ -1712,9 +1707,9 @@
    "ref": "",
    "size": [],
    "pos": [
-    16.4,
-    0.9,
-    3.75
+    16.35,
+    0.995,
+    3.7
    ],
    "connections": [],
    "params": {
@@ -1746,6 +1741,189 @@
     15,
     0
    ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_chest",
+   "type": "prop",
+   "label": "Tool chest",
+   "ref": "",
+   "size": [],
+   "pos": [
+    17.6,
+    0,
+    3.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "tool_chest"
+   },
+   "rot": [
+    0,
+    -20,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_leak",
+   "type": "prop",
+   "label": "Leak detector",
+   "ref": "",
+   "size": [],
+   "pos": [
+    15.95,
+    0.995,
+    3.4
+   ],
+   "connections": [],
+   "params": {
+    "item": "leak_detector"
+   },
+   "rot": [
+    0,
+    60,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_lad",
+   "type": "prop",
+   "label": "Step ladder for the header",
+   "ref": "",
+   "size": [],
+   "pos": [
+    4.6,
+    0,
+    -2.6
+   ],
+   "connections": [],
+   "params": {
+    "item": "step_ladder"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_spill",
+   "type": "prop",
+   "label": "Spill kit",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -2.6,
+    0,
+    3.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "spill_kit"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hall1",
+   "type": "prop",
+   "label": "Hall piece: corner",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -10,
+    -0.02,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "item": "hall_corner"
+   },
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hall2",
+   "type": "prop",
+   "label": "Hall piece: wall with electrical cabinets",
+   "ref": "",
+   "size": [],
+   "pos": [
+    0,
+    -0.02,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "item": "hall_wall"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hall3",
+   "type": "prop",
+   "label": "Hall piece: wall with electrical cabinets",
+   "ref": "",
+   "size": [],
+   "pos": [
+    10,
+    -0.02,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "item": "hall_wall"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hall4",
+   "type": "prop",
+   "label": "Hall piece: corner",
+   "ref": "",
+   "size": [],
+   "pos": [
+    20,
+    -0.02,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "item": "hall_corner"
+   },
    "explode": [
     0,
     0,
@@ -1801,9 +1979,9 @@
    "ref": "",
    "size": [],
    "pos": [
-    18.2,
+    22.6,
     0,
-    4.2
+    3.4
    ],
    "connections": [],
    "params": {

@@ -1495,6 +1495,237 @@
    "params": {
     "item": "toolbox"
    }
+  },
+  {
+   "id": "o_table2",
+   "type": "box",
+   "label": "Table for hand tools",
+   "ref": "",
+   "size": [
+    4.2,
+    0.9,
+    0.6
+   ],
+   "pos": [
+    4.2,
+    0.45,
+    10.2
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "painted_blue"
+  },
+  {
+   "id": "o_screwdriver",
+   "type": "prop",
+   "label": "Screwdriver",
+   "ref": "",
+   "size": [],
+   "pos": [
+    2.35,
+    0.9,
+    10.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "screwdriver"
+   },
+   "rot": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "id": "o_pliers",
+   "type": "prop",
+   "label": "Pliers",
+   "ref": "",
+   "size": [],
+   "pos": [
+    2.77,
+    0.9,
+    10.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "pliers"
+   },
+   "rot": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "id": "o_pipe_wrench",
+   "type": "prop",
+   "label": "Pipe wrench",
+   "ref": "",
+   "size": [],
+   "pos": [
+    3.19,
+    0.9,
+    10.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "pipe_wrench"
+   },
+   "rot": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "id": "o_ratchet",
+   "type": "prop",
+   "label": "Ratchet",
+   "ref": "",
+   "size": [],
+   "pos": [
+    3.61,
+    0.9,
+    10.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "ratchet"
+   },
+   "rot": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "id": "o_hex_keys",
+   "type": "prop",
+   "label": "Hex key set",
+   "ref": "",
+   "size": [],
+   "pos": [
+    4.03,
+    0.9,
+    10.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "hex_keys"
+   },
+   "rot": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "id": "o_hammer",
+   "type": "prop",
+   "label": "Hammer",
+   "ref": "",
+   "size": [],
+   "pos": [
+    4.45,
+    0.9,
+    10.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "hammer"
+   },
+   "rot": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "id": "o_drill",
+   "type": "prop",
+   "label": "Cordless drill",
+   "ref": "",
+   "size": [],
+   "pos": [
+    4.87,
+    0.9,
+    10.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "drill"
+   },
+   "rot": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "id": "o_impact_wrench",
+   "type": "prop",
+   "label": "Impact wrench",
+   "ref": "",
+   "size": [],
+   "pos": [
+    5.29,
+    0.9,
+    10.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "impact_wrench"
+   },
+   "rot": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "id": "o_angle_grinder",
+   "type": "prop",
+   "label": "Angle grinder",
+   "ref": "",
+   "size": [],
+   "pos": [
+    5.71,
+    0.9,
+    10.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "angle_grinder"
+   },
+   "rot": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "id": "o_grease_gun",
+   "type": "prop",
+   "label": "Grease gun",
+   "ref": "",
+   "size": [],
+   "pos": [
+    6.13,
+    0.9,
+    10.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "grease_gun"
+   },
+   "rot": [
+    0,
+    90,
+    0
+   ]
   }
  ],
  "flows": {

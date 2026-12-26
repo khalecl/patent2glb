@@ -72,11 +72,16 @@ meter('W1', 'W1 Make-up water meter', 'W1', (16.5, 0.9, 29))
 # ---------- 6. energy management system ----------
 building('control', 'Control room: energy management system (EnMS) and dashboards', '14', [10, 5, 8], (-42, 2.5, 0))
 # real objects at true size: they show how big the plant is
-prop('o_fork1', 'forklift', (48.5, 0, 12.5), -60); prop('o_fork2', 'forklift', (-9, 0, 27.5), 60); prop('o_skip', 'scrap_hopper', (2.2, 0, 13.5), 20); prop('o_skip2', 'scrap_hopper', (5.2, 0, 13.8), 10)
+prop('o_fork1', 'forklift', (48.5, 0, 12.5), -60); prop('o_stk', 'stacker', (44.0, 0, 13.2), 120); prop('o_bars', 'steel_bars', (53.5, 0, 13.5), 0); prop('o_fork2', 'forklift', (-9, 0, 27.5), 60); prop('o_skip', 'scrap_hopper', (2.2, 0, 13.5), 20); prop('o_skip2', 'scrap_hopper', (5.2, 0, 13.8), 10)
 prop('o_ibc1', 'ibc_tank', (18.0, 0, 34.5)); prop('o_ibc2', 'ibc_tank', (19.4, 0, 34.5)); prop('o_shower', 'emergency_shower', (17.0, 0, 32.4))
 prop('o_flam', 'sign_flammable', (-52.5, 1.7, 30.0)); prop('o_nosm', 'sign_no_smoking', (-52.0, 1.7, 30.0)); prop('o_hv', 'sign_high_voltage', (-51.0, 1.7, -23.0)); prop('o_ear', 'sign_hearing', (-3.0, 1.7, 38.0))
 for k in range(3): prop(f'o_rail{k}', 'guard_rail', (46.0 + 2.9 * k, 0, 9.6))
-box('server', 'EnMS server and historian', '15', [1.2, 2.2, 1.0], (-42, 1.1, 0), 'painted_grey', [0, 0, 0])
+box('server', 'EnMS server and historian', '15', [0.8, 2.0, 1.0], (-44.6, 1.0, -2.6), 'painted_black', [0, 0, 0])
+for k, x in enumerate((-43.4, -41.0)):
+    prop(f'o_desk{k}', 'steel_table', (x, 0, 0), 180); prop(f'o_chair{k}', 'office_chair', (x, 0, -1.0))
+    for q, dx in enumerate((-0.32, 0.32)): prop(f'o_mon{k}{q}', 'monitor', (x + dx, 0.995, 0.25), 180)
+    prop(f'o_kb{k}', 'keyboard', (x, 0.995, -0.2), 180)
+prop('o_wall', 'wall_screen', (-42, 2.6, 3.9), 180, 'Large screen with the energy dashboard')
 
 # ---------- overhead lines and pipe racks (drawn as simple pipes) ----------
 pipe('hvline', 'Power cables to the plant (on a cable rack)', '', 0.35, [(-50, 6, -24), (-34, 6, -24), (-34, 6, -16), (6, 6, -16), (6, 6, -10)], 'painted_grey', [0, 0, 0], flanges=False, color='#8a5cd6')

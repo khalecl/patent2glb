@@ -1135,6 +1135,157 @@
    ]
   },
   {
+   "id": "o_desk",
+   "type": "prop",
+   "label": "Steel table",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -8.6,
+    0,
+    4.6
+   ],
+   "connections": [],
+   "params": {
+    "item": "steel_table"
+   },
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_mon",
+   "type": "prop",
+   "label": "Monitor",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -8.6,
+    0.995,
+    4.8
+   ],
+   "connections": [],
+   "params": {
+    "item": "monitor"
+   },
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_kb",
+   "type": "prop",
+   "label": "Keyboard",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -8.6,
+    0.995,
+    4.4
+   ],
+   "connections": [],
+   "params": {
+    "item": "keyboard"
+   },
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_chair",
+   "type": "prop",
+   "label": "Office chair",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -8.6,
+    0,
+    3.6
+   ],
+   "connections": [],
+   "params": {
+    "item": "office_chair"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_osc",
+   "type": "prop",
+   "label": "Oscilloscope",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -7.95,
+    0.995,
+    4.6
+   ],
+   "connections": [],
+   "params": {
+    "item": "oscilloscope"
+   },
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_clamp",
+   "type": "prop",
+   "label": "Clamp meter",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -9.2,
+    0.995,
+    4.5
+   ],
+   "connections": [],
+   "params": {
+    "item": "clamp_meter"
+   },
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
    "id": "o_hvf",
    "type": "prop",
    "label": "Sign: high voltage",

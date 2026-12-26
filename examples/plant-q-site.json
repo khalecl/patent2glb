@@ -1252,6 +1252,53 @@
    ]
   },
   {
+   "id": "o_stk",
+   "type": "prop",
+   "label": "Electric stacker",
+   "ref": "",
+   "size": [],
+   "pos": [
+    44.0,
+    0,
+    13.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "stacker"
+   },
+   "rot": [
+    0,
+    120,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_bars",
+   "type": "prop",
+   "label": "Bundle of steel profiles",
+   "ref": "",
+   "size": [],
+   "pos": [
+    53.5,
+    0,
+    13.5
+   ],
+   "connections": [],
+   "params": {
+    "item": "steel_bars"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
    "id": "o_fork2",
    "type": "prop",
    "label": "Forklift truck",
@@ -1545,20 +1592,296 @@
    "label": "EnMS server and historian",
    "ref": "15",
    "size": [
-    1.2,
-    2.2,
+    0.8,
+    2.0,
     1.0
    ],
    "pos": [
-    -42,
-    1.1,
-    0
+    -44.6,
+    1.0,
+    -2.6
    ],
    "connections": [],
    "params": {
     "plain": true
    },
-   "finish": "painted_grey",
+   "finish": "painted_black",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_desk0",
+   "type": "prop",
+   "label": "Steel table",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -43.4,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "item": "steel_table"
+   },
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_chair0",
+   "type": "prop",
+   "label": "Office chair",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -43.4,
+    0,
+    -1.0
+   ],
+   "connections": [],
+   "params": {
+    "item": "office_chair"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_mon00",
+   "type": "prop",
+   "label": "Monitor",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -43.72,
+    0.995,
+    0.25
+   ],
+   "connections": [],
+   "params": {
+    "item": "monitor"
+   },
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_mon01",
+   "type": "prop",
+   "label": "Monitor",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -43.08,
+    0.995,
+    0.25
+   ],
+   "connections": [],
+   "params": {
+    "item": "monitor"
+   },
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_kb0",
+   "type": "prop",
+   "label": "Keyboard",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -43.4,
+    0.995,
+    -0.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "keyboard"
+   },
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_desk1",
+   "type": "prop",
+   "label": "Steel table",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -41.0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "item": "steel_table"
+   },
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_chair1",
+   "type": "prop",
+   "label": "Office chair",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -41.0,
+    0,
+    -1.0
+   ],
+   "connections": [],
+   "params": {
+    "item": "office_chair"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_mon10",
+   "type": "prop",
+   "label": "Monitor",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -41.32,
+    0.995,
+    0.25
+   ],
+   "connections": [],
+   "params": {
+    "item": "monitor"
+   },
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_mon11",
+   "type": "prop",
+   "label": "Monitor",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -40.68,
+    0.995,
+    0.25
+   ],
+   "connections": [],
+   "params": {
+    "item": "monitor"
+   },
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_kb1",
+   "type": "prop",
+   "label": "Keyboard",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -41.0,
+    0.995,
+    -0.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "keyboard"
+   },
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_wall",
+   "type": "prop",
+   "label": "Large screen with the energy dashboard",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -42,
+    2.6,
+    3.9
+   ],
+   "connections": [],
+   "params": {
+    "item": "wall_screen"
+   },
+   "rot": [
+    0,
+    180,
+    0
+   ],
    "explode": [
     0,
     0,

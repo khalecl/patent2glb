@@ -57,7 +57,8 @@ part('crane', 'crane', 'Overhead travelling crane 20 t', [20, 7.5, 14], [3.5, 0,
 # --- real objects (props/): one of each, in three rows in front ---
 import sys; sys.path.insert(0, os.path.join(ROOT, 'tools', 'props'))
 from items import SHOW
-FL = [k for k in SHOW if not SHOW[k][2]]; WL = [k for k in SHOW if SHOW[k][2]]
+FIRST = list(SHOW)[:36]   # the first set stands here; the others are in the hall example and in the assembly editor
+FL = [k for k in FIRST if not SHOW[k][2]]; WL = [k for k in FIRST if SHOW[k][2]]
 big = ['forklift', 'air_compressor', 'scrap_hopper', 'rolling_scaffold', 'ibc_tank', 'platform_steps', 'emergency_shower', 'work_light', 'steel_drum', 'pallet', 'tool_cart']
 gap = {'forklift': 2.6, 'scrap_hopper': 2.6, 'air_compressor': 2.2}
 x = -5.2
@@ -73,6 +74,9 @@ for k in FLOOR:
 plain('o_table', 'Table for hand tools', [3.4, 0.9, 0.6], [0.2, 0.45, 10.2], 'painted_blue')
 for i, k in enumerate(k for k in small if k not in FLOOR):
     part('o_' + k, 'prop', SHOW[k][0], [], [round(-1.2 + i * 0.42, 2), 0.9, 10.2], {'item': k})
+plain('o_table2', 'Table for hand tools', [4.2, 0.9, 0.6], [4.2, 0.45, 10.2], 'painted_blue')
+for i, k in enumerate(['screwdriver', 'pliers', 'pipe_wrench', 'ratchet', 'hex_keys', 'hammer', 'drill', 'impact_wrench', 'angle_grinder', 'grease_gun']):
+    part('o_' + k, 'prop', SHOW[k][0], [], [round(2.35 + i * 0.42, 2), 0.9, 10.2], {'item': k}, rot=[0, 90, 0])
 
 meta = {
     'title': 'Parts library — mechanical and electrical components',

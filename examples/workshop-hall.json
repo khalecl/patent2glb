@@ -1,0 +1,2012 @@
+{
+ "meta": {
+  "title": "Workshop hall with real objects",
+  "source": "Made-up hall for teaching, not a real plant. Hall pieces and objects: NVIDIA SimReady Assets, CC BY 4.0, changed. The screw compressor is our own part.",
+  "units": "m",
+  "hall": true,
+  "notes": "A 30 × 20 m hall from six 10 × 10 m pieces. Switch the hall off with \"Hall\" to see everything from above. Every object is at its real size and can be moved, copied or taken out in the assembly editor.",
+  "exNote": "A 30 × 20 m workshop hall: tools, a fenced compressor, a store, a control desk and a traffic lane with trucks. All at real size. “Hall” shows or hides the building. It loads about 25 MB the first time."
+ },
+ "parts": [
+  {
+   "id": "floor",
+   "type": "box",
+   "label": "Hall floor",
+   "ref": "",
+   "size": [
+    30,
+    0.04,
+    20
+   ],
+   "pos": [
+    0,
+    -0.05,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "concrete",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "h1",
+   "type": "prop",
+   "label": "Hall piece: corner",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -10,
+    0,
+    -5
+   ],
+   "connections": [],
+   "params": {
+    "item": "hall_corner"
+   },
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "h2",
+   "type": "prop",
+   "label": "Hall piece: wall with electrical cabinets",
+   "ref": "",
+   "size": [],
+   "pos": [
+    0,
+    0,
+    -5
+   ],
+   "connections": [],
+   "params": {
+    "item": "hall_wall"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "h3",
+   "type": "prop",
+   "label": "Hall piece: corner",
+   "ref": "",
+   "size": [],
+   "pos": [
+    10,
+    0,
+    -5
+   ],
+   "connections": [],
+   "params": {
+    "item": "hall_corner"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "h4",
+   "type": "prop",
+   "label": "Hall piece: middle",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -10,
+    0,
+    5
+   ],
+   "connections": [],
+   "params": {
+    "item": "hall_middle"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "h5",
+   "type": "prop",
+   "label": "Hall piece: middle",
+   "ref": "",
+   "size": [],
+   "pos": [
+    0,
+    0,
+    5
+   ],
+   "connections": [],
+   "params": {
+    "item": "hall_middle"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "h6",
+   "type": "prop",
+   "label": "Hall piece: middle",
+   "ref": "",
+   "size": [],
+   "pos": [
+    10,
+    0,
+    5
+   ],
+   "connections": [],
+   "params": {
+    "item": "hall_middle"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "bench",
+   "type": "prop",
+   "label": "Workbench with shelves",
+   "ref": "1",
+   "size": [],
+   "pos": [
+    -12.4,
+    0,
+    -7.6
+   ],
+   "connections": [],
+   "params": {
+    "item": "workbench"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "cab",
+   "type": "prop",
+   "label": "Tool cabinet, wide",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -9.9,
+    0,
+    -8.3
+   ],
+   "connections": [],
+   "params": {
+    "item": "tool_cabinet"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "chest",
+   "type": "prop",
+   "label": "Tool chest",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -8.2,
+    0,
+    -8.5
+   ],
+   "connections": [],
+   "params": {
+    "item": "tool_chest"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "table",
+   "type": "prop",
+   "label": "Steel table",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -12.6,
+    0,
+    -3.4
+   ],
+   "connections": [],
+   "params": {
+    "item": "steel_table"
+   },
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "vise",
+   "type": "prop",
+   "label": "Bench vice",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -12.5,
+    0.995,
+    -2.8
+   ],
+   "connections": [],
+   "params": {
+    "item": "bench_vise"
+   },
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "drill",
+   "type": "prop",
+   "label": "Cordless drill",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -12.4,
+    0.995,
+    -3.3
+   ],
+   "connections": [],
+   "params": {
+    "item": "drill"
+   },
+   "rot": [
+    0,
+    100,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "impact",
+   "type": "prop",
+   "label": "Impact wrench",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -12.6,
+    0.995,
+    -3.7
+   ],
+   "connections": [],
+   "params": {
+    "item": "impact_wrench"
+   },
+   "rot": [
+    0,
+    80,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "grinder",
+   "type": "prop",
+   "label": "Angle grinder",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -12.3,
+    0.995,
+    -4.0
+   ],
+   "connections": [],
+   "params": {
+    "item": "angle_grinder"
+   },
+   "rot": [
+    0,
+    60,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hammer",
+   "type": "prop",
+   "label": "Hammer",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -13.0,
+    0.995,
+    -3.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "hammer"
+   },
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "keys",
+   "type": "prop",
+   "label": "Hex key set",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -13.0,
+    0.995,
+    -3.6
+   ],
+   "connections": [],
+   "params": {
+    "item": "hex_keys"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "pwrench",
+   "type": "prop",
+   "label": "Pipe wrench",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -12.95,
+    0.995,
+    -3.9
+   ],
+   "connections": [],
+   "params": {
+    "item": "pipe_wrench"
+   },
+   "rot": [
+    0,
+    70,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "stool",
+   "type": "prop",
+   "label": "Work stool",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -11.4,
+    0,
+    -3.4
+   ],
+   "connections": [],
+   "params": {
+    "item": "stool"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "weld",
+   "type": "prop",
+   "label": "Welding set",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -13.6,
+    0,
+    -5.4
+   ],
+   "connections": [],
+   "params": {
+    "item": "welding_set"
+   },
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hoist",
+   "type": "prop",
+   "label": "Workshop crane",
+   "ref": "2",
+   "size": [],
+   "pos": [
+    -8.6,
+    0,
+    -4.6
+   ],
+   "connections": [],
+   "params": {
+    "item": "engine_hoist"
+   },
+   "rot": [
+    0,
+    -40,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "jack",
+   "type": "prop",
+   "label": "Trolley jack",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -10.2,
+    0,
+    -1.8
+   ],
+   "connections": [],
+   "params": {
+    "item": "floor_jack"
+   },
+   "rot": [
+    0,
+    30,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "comp",
+   "type": "prop",
+   "label": "Workshop air compressor",
+   "ref": "3",
+   "size": [],
+   "pos": [
+    -13.6,
+    0,
+    -0.6
+   ],
+   "connections": [],
+   "params": {
+    "item": "air_compressor"
+   },
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hreel",
+   "type": "prop",
+   "label": "Hose reel for high pressure",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -13.7,
+    0,
+    1.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "hose_reel_floor"
+   },
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "ext1",
+   "type": "prop",
+   "label": "Extinguisher stand",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -7.0,
+    0,
+    -8.8
+   ],
+   "connections": [],
+   "params": {
+    "item": "extinguisher_stand"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "sppe",
+   "type": "prop",
+   "label": "Sign: PPE required",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -14.55,
+    1.8,
+    2.4
+   ],
+   "connections": [],
+   "params": {
+    "item": "sign_ppe",
+    "hall": true
+   },
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "machine",
+   "type": "screw_compressor",
+   "label": "Rotary screw air compressor 37 kW behind a machine fence",
+   "ref": "4",
+   "size": [
+    0,
+    0,
+    0
+   ],
+   "pos": [
+    1.4,
+    0.9,
+    -4.2
+   ],
+   "connections": [],
+   "params": {
+    "kw": 37
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "fz0",
+   "type": "prop",
+   "label": "Machine fence",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -0.9,
+    0,
+    -2.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "fence_panel"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "fz1",
+   "type": "prop",
+   "label": "Machine fence",
+   "ref": "",
+   "size": [],
+   "pos": [
+    0.42,
+    0,
+    -2.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "fence_panel"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "fz2",
+   "type": "prop",
+   "label": "Machine fence",
+   "ref": "",
+   "size": [],
+   "pos": [
+    1.74,
+    0,
+    -2.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "fence_panel"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "fz3",
+   "type": "prop",
+   "label": "Machine fence",
+   "ref": "",
+   "size": [],
+   "pos": [
+    3.06,
+    0,
+    -2.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "fence_panel"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "fgate",
+   "type": "prop",
+   "label": "Machine fence with door",
+   "ref": "5",
+   "size": [],
+   "pos": [
+    4.45,
+    0,
+    -2.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "fence_gate"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "fl0",
+   "type": "prop",
+   "label": "Machine fence",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -1.6,
+    0,
+    -2.9
+   ],
+   "connections": [],
+   "params": {
+    "item": "fence_panel"
+   },
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "fr0",
+   "type": "prop",
+   "label": "Machine fence",
+   "ref": "",
+   "size": [],
+   "pos": [
+    5.2,
+    0,
+    -2.9
+   ],
+   "connections": [],
+   "params": {
+    "item": "fence_panel"
+   },
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "fl1",
+   "type": "prop",
+   "label": "Machine fence",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -1.6,
+    0,
+    -4.22
+   ],
+   "connections": [],
+   "params": {
+    "item": "fence_panel"
+   },
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "fr1",
+   "type": "prop",
+   "label": "Machine fence",
+   "ref": "",
+   "size": [],
+   "pos": [
+    5.2,
+    0,
+    -4.22
+   ],
+   "connections": [],
+   "params": {
+    "item": "fence_panel"
+   },
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "g1",
+   "type": "prop",
+   "label": "Pipe guard",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -1.6,
+    0,
+    -1.6
+   ],
+   "connections": [],
+   "params": {
+    "item": "pipe_guard"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "g2",
+   "type": "prop",
+   "label": "Pipe guard",
+   "ref": "",
+   "size": [],
+   "pos": [
+    5.2,
+    0,
+    -1.6
+   ],
+   "connections": [],
+   "params": {
+    "item": "pipe_guard"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "shear",
+   "type": "prop",
+   "label": "Sign: ear protection",
+   "ref": "",
+   "size": [],
+   "pos": [
+    0.4,
+    1.1,
+    -2.16
+   ],
+   "connections": [],
+   "params": {
+    "item": "sign_hearing"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "fan",
+   "type": "prop",
+   "label": "Floor fan",
+   "ref": "",
+   "size": [],
+   "pos": [
+    6.6,
+    0,
+    -4.5
+   ],
+   "connections": [],
+   "params": {
+    "item": "floor_fan"
+   },
+   "rot": [
+    0,
+    -60,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "r1",
+   "type": "prop",
+   "label": "Storage rack, 3 m",
+   "ref": "6",
+   "size": [],
+   "pos": [
+    9.0,
+    0,
+    -8.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "rack"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "r2",
+   "type": "prop",
+   "label": "Storage rack, 3 m",
+   "ref": "",
+   "size": [],
+   "pos": [
+    12.6,
+    0,
+    -8.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "rack"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "cr1",
+   "type": "prop",
+   "label": "Wooden crate",
+   "ref": "",
+   "size": [],
+   "pos": [
+    8.2,
+    1.18,
+    -8.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "wood_crate"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "cr2",
+   "type": "prop",
+   "label": "Wooden crate",
+   "ref": "",
+   "size": [],
+   "pos": [
+    12.6,
+    1.18,
+    -8.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "wood_crate"
+   },
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "pc0",
+   "type": "prop",
+   "label": "Plastic crate",
+   "ref": "",
+   "size": [],
+   "pos": [
+    9.7,
+    1.18,
+    -8.0
+   ],
+   "connections": [],
+   "params": {
+    "item": "plastic_crate"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "pc1",
+   "type": "prop",
+   "label": "Plastic crate",
+   "ref": "",
+   "size": [],
+   "pos": [
+    10.4,
+    1.18,
+    -8.0
+   ],
+   "connections": [],
+   "params": {
+    "item": "plastic_crate"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "pal1",
+   "type": "prop",
+   "label": "Wooden pallet",
+   "ref": "",
+   "size": [],
+   "pos": [
+    8.4,
+    0,
+    -4.6
+   ],
+   "connections": [],
+   "params": {
+    "item": "pallet"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "dr0",
+   "type": "prop",
+   "label": "Steel drum 200 l",
+   "ref": "",
+   "size": [],
+   "pos": [
+    8.07,
+    0.121,
+    -4.93
+   ],
+   "connections": [],
+   "params": {
+    "item": "steel_drum"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "dr1",
+   "type": "prop",
+   "label": "Steel drum 200 l",
+   "ref": "",
+   "size": [],
+   "pos": [
+    8.73,
+    0.121,
+    -4.93
+   ],
+   "connections": [],
+   "params": {
+    "item": "steel_drum"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "dr2",
+   "type": "prop",
+   "label": "Steel drum 200 l",
+   "ref": "",
+   "size": [],
+   "pos": [
+    8.07,
+    0.121,
+    -4.27
+   ],
+   "connections": [],
+   "params": {
+    "item": "steel_drum"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "ibc",
+   "type": "prop",
+   "label": "IBC tank 1000 l",
+   "ref": "",
+   "size": [],
+   "pos": [
+    10.4,
+    0,
+    -4.6
+   ],
+   "connections": [],
+   "params": {
+    "item": "ibc_tank"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "stank",
+   "type": "prop",
+   "label": "Stainless tank 1000 l",
+   "ref": "",
+   "size": [],
+   "pos": [
+    12.2,
+    0,
+    -4.6
+   ],
+   "connections": [],
+   "params": {
+    "item": "steel_tank"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "oil",
+   "type": "prop",
+   "label": "Used-oil tank",
+   "ref": "",
+   "size": [],
+   "pos": [
+    13.8,
+    0,
+    -3.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "oil_tank"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "flam",
+   "type": "prop",
+   "label": "Cabinet for flammable liquids",
+   "ref": "7",
+   "size": [],
+   "pos": [
+    13.9,
+    0,
+    -5.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "flammable_cabinet"
+   },
+   "rot": [
+    0,
+    -90,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "sflam",
+   "type": "prop",
+   "label": "Sign: flammable",
+   "ref": "",
+   "size": [],
+   "pos": [
+    14.55,
+    2.1,
+    -5.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "sign_flammable",
+    "hall": true
+   },
+   "rot": [
+    0,
+    -90,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "spill",
+   "type": "prop",
+   "label": "Spill kit",
+   "ref": "",
+   "size": [],
+   "pos": [
+    13.9,
+    0,
+    -1.9
+   ],
+   "connections": [],
+   "params": {
+    "item": "spill_kit"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "rags",
+   "type": "prop",
+   "label": "Bin for oily rags",
+   "ref": "",
+   "size": [],
+   "pos": [
+    13.9,
+    0,
+    -1.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "oily_waste_bin"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "bars",
+   "type": "prop",
+   "label": "Bundle of steel profiles",
+   "ref": "",
+   "size": [],
+   "pos": [
+    10.6,
+    0,
+    -1.6
+   ],
+   "connections": [],
+   "params": {
+    "item": "steel_bars"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "desk",
+   "type": "prop",
+   "label": "Steel table",
+   "ref": "8",
+   "size": [],
+   "pos": [
+    -11.0,
+    0,
+    6.4
+   ],
+   "connections": [],
+   "params": {
+    "item": "steel_table"
+   },
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mon1",
+   "type": "prop",
+   "label": "Monitor",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -11.35,
+    0.995,
+    6.6
+   ],
+   "connections": [],
+   "params": {
+    "item": "monitor"
+   },
+   "rot": [
+    0,
+    170,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mon2",
+   "type": "prop",
+   "label": "Monitor",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -10.75,
+    0.995,
+    6.6
+   ],
+   "connections": [],
+   "params": {
+    "item": "monitor"
+   },
+   "rot": [
+    0,
+    190,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "kb",
+   "type": "prop",
+   "label": "Keyboard",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -11.05,
+    0.995,
+    6.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "keyboard"
+   },
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "ms",
+   "type": "prop",
+   "label": "Mouse",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -11.5,
+    0.995,
+    6.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "mouse"
+   },
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "pc",
+   "type": "prop",
+   "label": "Computer",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -10.4,
+    0,
+    6.6
+   ],
+   "connections": [],
+   "params": {
+    "item": "computer"
+   },
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "chair",
+   "type": "prop",
+   "label": "Office chair",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -11.0,
+    0,
+    5.4
+   ],
+   "connections": [],
+   "params": {
+    "item": "office_chair"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "prn",
+   "type": "prop",
+   "label": "Printer",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -12.9,
+    0.0,
+    6.5
+   ],
+   "connections": [],
+   "params": {
+    "item": "printer"
+   },
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "lock",
+   "type": "prop",
+   "label": "Lockers with bench",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -14.2,
+    0,
+    4.4
+   ],
+   "connections": [],
+   "params": {
+    "item": "lockers"
+   },
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "barrier",
+   "type": "prop",
+   "label": "Folding barrier",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -10.6,
+    0,
+    3.4
+   ],
+   "connections": [],
+   "params": {
+    "item": "folding_barrier"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "fork",
+   "type": "prop",
+   "label": "Forklift truck",
+   "ref": "9",
+   "size": [],
+   "pos": [
+    3.4,
+    0,
+    3.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "forklift"
+   },
+   "rot": [
+    0,
+    100,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "stk",
+   "type": "prop",
+   "label": "Electric stacker",
+   "ref": "",
+   "size": [],
+   "pos": [
+    9.2,
+    0,
+    2.6
+   ],
+   "connections": [],
+   "params": {
+    "item": "stacker"
+   },
+   "rot": [
+    0,
+    150,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "rt",
+   "type": "prop",
+   "label": "Order-picker truck",
+   "ref": "",
+   "size": [],
+   "pos": [
+    12.4,
+    0,
+    2.8
+   ],
+   "connections": [],
+   "params": {
+    "item": "reach_truck"
+   },
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "pt",
+   "type": "prop",
+   "label": "Hand pallet truck",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -1.6,
+    0,
+    3.4
+   ],
+   "connections": [],
+   "params": {
+    "item": "pallet_truck"
+   },
+   "rot": [
+    0,
+    60,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "pal2",
+   "type": "prop",
+   "label": "Wooden pallet",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -3.4,
+    0,
+    5.6
+   ],
+   "connections": [],
+   "params": {
+    "item": "pallet"
+   },
+   "rot": [
+    0,
+    20,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "cr3",
+   "type": "prop",
+   "label": "Wooden crate",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -3.4,
+    0.121,
+    5.6
+   ],
+   "connections": [],
+   "params": {
+    "item": "wood_crate"
+   },
+   "rot": [
+    0,
+    20,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "cart",
+   "type": "prop",
+   "label": "Platform cart",
+   "ref": "",
+   "size": [],
+   "pos": [
+    0.6,
+    0,
+    7.4
+   ],
+   "connections": [],
+   "params": {
+    "item": "platform_cart"
+   },
+   "rot": [
+    0,
+    80,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "ht",
+   "type": "prop",
+   "label": "Hand truck",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -5.6,
+    0,
+    7.4
+   ],
+   "connections": [],
+   "params": {
+    "item": "hand_truck"
+   },
+   "rot": [
+    0,
+    30,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "lt",
+   "type": "prop",
+   "label": "Lifting table on wheels",
+   "ref": "",
+   "size": [],
+   "pos": [
+    6.6,
+    0,
+    6.6
+   ],
+   "connections": [],
+   "params": {
+    "item": "lift_table"
+   },
+   "rot": [
+    0,
+    20,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "lad",
+   "type": "prop",
+   "label": "Step ladder",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -5.4,
+    0,
+    1.6
+   ],
+   "connections": [],
+   "params": {
+    "item": "step_ladder"
+   },
+   "rot": [
+    0,
+    20,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "scaf",
+   "type": "prop",
+   "label": "Rolling scaffold",
+   "ref": "",
+   "size": [],
+   "pos": [
+    9.6,
+    0,
+    7.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "rolling_scaffold"
+   },
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "cg1",
+   "type": "prop",
+   "label": "Column guard",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -4.925,
+    0,
+    9.55
+   ],
+   "connections": [],
+   "params": {
+    "item": "column_guard"
+   },
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "cg2",
+   "type": "prop",
+   "label": "Column guard",
+   "ref": "",
+   "size": [],
+   "pos": [
+    4.925,
+    0,
+    9.55
+   ],
+   "connections": [],
+   "params": {
+    "item": "column_guard"
+   },
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "cone0",
+   "type": "prop",
+   "label": "Traffic cone",
+   "ref": "",
+   "size": [],
+   "pos": [
+    1.2,
+    0,
+    5.0
+   ],
+   "connections": [],
+   "params": {
+    "item": "traffic_cone"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "cone1",
+   "type": "prop",
+   "label": "Traffic cone",
+   "ref": "",
+   "size": [],
+   "pos": [
+    5.6,
+    0,
+    5.0
+   ],
+   "connections": [],
+   "params": {
+    "item": "traffic_cone"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "wet",
+   "type": "prop",
+   "label": "Wet-floor sign",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -6.4,
+    0,
+    4.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "wet_floor_sign"
+   },
+   "rot": [
+    0,
+    20,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "flows": {
+  "gas": [],
+  "water": []
+ },
+ "style": {}
+}
