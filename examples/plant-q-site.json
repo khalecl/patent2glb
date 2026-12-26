@@ -1226,6 +1226,320 @@
    "opacity": 0.16
   },
   {
+   "id": "o_fork1",
+   "type": "prop",
+   "label": "Forklift truck",
+   "ref": "",
+   "size": [],
+   "pos": [
+    48.5,
+    0,
+    12.5
+   ],
+   "connections": [],
+   "params": {
+    "item": "forklift"
+   },
+   "rot": [
+    0,
+    -60,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_fork2",
+   "type": "prop",
+   "label": "Forklift truck",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -9,
+    0,
+    27.5
+   ],
+   "connections": [],
+   "params": {
+    "item": "forklift"
+   },
+   "rot": [
+    0,
+    60,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_skip",
+   "type": "prop",
+   "label": "Tipping skip",
+   "ref": "",
+   "size": [],
+   "pos": [
+    2.2,
+    0,
+    13.5
+   ],
+   "connections": [],
+   "params": {
+    "item": "scrap_hopper"
+   },
+   "rot": [
+    0,
+    20,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_skip2",
+   "type": "prop",
+   "label": "Tipping skip",
+   "ref": "",
+   "size": [],
+   "pos": [
+    5.2,
+    0,
+    13.8
+   ],
+   "connections": [],
+   "params": {
+    "item": "scrap_hopper"
+   },
+   "rot": [
+    0,
+    10,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_ibc1",
+   "type": "prop",
+   "label": "IBC tank 1000 l",
+   "ref": "",
+   "size": [],
+   "pos": [
+    18.0,
+    0,
+    34.5
+   ],
+   "connections": [],
+   "params": {
+    "item": "ibc_tank"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_ibc2",
+   "type": "prop",
+   "label": "IBC tank 1000 l",
+   "ref": "",
+   "size": [],
+   "pos": [
+    19.4,
+    0,
+    34.5
+   ],
+   "connections": [],
+   "params": {
+    "item": "ibc_tank"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_shower",
+   "type": "prop",
+   "label": "Emergency shower and eyewash",
+   "ref": "",
+   "size": [],
+   "pos": [
+    17.0,
+    0,
+    32.4
+   ],
+   "connections": [],
+   "params": {
+    "item": "emergency_shower"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_flam",
+   "type": "prop",
+   "label": "Sign: flammable",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -52.5,
+    1.7,
+    30.0
+   ],
+   "connections": [],
+   "params": {
+    "item": "sign_flammable"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_nosm",
+   "type": "prop",
+   "label": "Sign: no smoking",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -52.0,
+    1.7,
+    30.0
+   ],
+   "connections": [],
+   "params": {
+    "item": "sign_no_smoking"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_hv",
+   "type": "prop",
+   "label": "Sign: high voltage",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -51.0,
+    1.7,
+    -23.0
+   ],
+   "connections": [],
+   "params": {
+    "item": "sign_high_voltage"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_ear",
+   "type": "prop",
+   "label": "Sign: ear protection",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -3.0,
+    1.7,
+    38.0
+   ],
+   "connections": [],
+   "params": {
+    "item": "sign_hearing"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_rail0",
+   "type": "prop",
+   "label": "Guard rail",
+   "ref": "",
+   "size": [],
+   "pos": [
+    46.0,
+    0,
+    9.6
+   ],
+   "connections": [],
+   "params": {
+    "item": "guard_rail"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_rail1",
+   "type": "prop",
+   "label": "Guard rail",
+   "ref": "",
+   "size": [],
+   "pos": [
+    48.9,
+    0,
+    9.6
+   ],
+   "connections": [],
+   "params": {
+    "item": "guard_rail"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_rail2",
+   "type": "prop",
+   "label": "Guard rail",
+   "ref": "",
+   "size": [],
+   "pos": [
+    51.8,
+    0,
+    9.6
+   ],
+   "connections": [],
+   "params": {
+    "item": "guard_rail"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
    "id": "server",
    "type": "box",
    "label": "EnMS server and historian",

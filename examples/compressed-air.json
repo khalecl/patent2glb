@@ -1622,6 +1622,200 @@
    ]
   },
   {
+   "id": "o_ear",
+   "type": "prop",
+   "label": "Sign: ear protection",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -5.4,
+    1.7,
+    4.5
+   ],
+   "connections": [],
+   "params": {
+    "item": "sign_hearing"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_ppe",
+   "type": "prop",
+   "label": "Sign: PPE required",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -4.9,
+    1.7,
+    4.5
+   ],
+   "connections": [],
+   "params": {
+    "item": "sign_ppe"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_ext",
+   "type": "prop",
+   "label": "Fire extinguisher (powder)",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -2.6,
+    0,
+    4.0
+   ],
+   "connections": [],
+   "params": {
+    "item": "fire_extinguisher"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_vise",
+   "type": "prop",
+   "label": "Bench vice",
+   "ref": "",
+   "size": [],
+   "pos": [
+    15.1,
+    0.9,
+    3.75
+   ],
+   "connections": [],
+   "params": {
+    "item": "bench_vise"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_box",
+   "type": "prop",
+   "label": "Toolbox",
+   "ref": "",
+   "size": [],
+   "pos": [
+    16.4,
+    0.9,
+    3.75
+   ],
+   "connections": [],
+   "params": {
+    "item": "toolbox"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_cart",
+   "type": "prop",
+   "label": "Tool cart",
+   "ref": "",
+   "size": [],
+   "pos": [
+    13.2,
+    0,
+    4.0
+   ],
+   "connections": [],
+   "params": {
+    "item": "tool_cart"
+   },
+   "rot": [
+    0,
+    15,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_cone1",
+   "type": "prop",
+   "label": "Traffic cone",
+   "ref": "",
+   "size": [],
+   "pos": [
+    19.3,
+    0,
+    4.6
+   ],
+   "connections": [],
+   "params": {
+    "item": "traffic_cone"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_cone2",
+   "type": "prop",
+   "label": "Traffic cone",
+   "ref": "",
+   "size": [],
+   "pos": [
+    20.8,
+    0,
+    4.6
+   ],
+   "connections": [],
+   "params": {
+    "item": "traffic_cone"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_small",
+   "type": "prop",
+   "label": "Small workshop compressor (stand-by)",
+   "ref": "",
+   "size": [],
+   "pos": [
+    18.2,
+    0,
+    4.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "air_compressor"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
    "id": "leakL1",
    "type": "revolve",
    "label": "Leak L1: flange gasket on the header",

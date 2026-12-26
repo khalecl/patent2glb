@@ -3,7 +3,7 @@
 (function (G) {
 'use strict';
 const P2G = {};
-P2G.TYPES = ['worker', 'baghouse', 'surface_condenser', 'deaerator', 'feedwater_heater', 'hrsg', 'air_dryer', 'heat_pump', 'solar_thermal', 'bearing', 'gearbox', 'gear_pair', 'cylinder', 'directional_valve', 'spring', 'sprocket', 'packed_column', 'stirred_reactor', 'separator', 'cyclone', 'filter_vessel', 'fin_fan_cooler', 'kettle_reboiler', 'storage_tank', 'pd_pump', 'steam_ejector', 'decanter', 'spray_dryer', 'surge_arrester', 'wiring_device', 'sf6_breaker', 'gis_bay', 'synchronous_generator', 'wind_turbine', 'acb', 'mccb', 'current_transformer', 'voltage_transformer', 'surge_protector', 'genset', 'distribution_board', 'vsd', 'ups', 'battery', 'plc_panel', 'energy_meter', 'post_insulator', 'disconnector', 'busbar', 'earthing_grid', 'cable_tray', 'cable_gland', 'junction_box', 'power_cable', 'cable_drum', 'pv_array', 'pv_inverter', 'light_fitting', 'ahu', 'chiller', 'fcu', 'vav_box', 'air_terminal', 'air_duct', 'duct_fitting', 'damper', 'refrigerant_compressor', 'expansion_valve', 'receiver', 'filter_drier', 'sight_glass', 'fire_tube_boiler', 'expansion_tank', 'air_separator', 'bucket_trap', 'safety_valve', 'cooling_tower', 'tray_column', 'elbow', 'tee', 'reducer', 'cap', 'flange', 'bellows', 'strainer', 'support', 'gauge', 'thermowell', 'orifice', 'flowmeter', 'transmitter', 'level_gauge', 'gear', 'shaft', 'radiator', 'duct', 'casing', 'finned_coil', 'header', 'pipe', 'valve3', 'box', 'fan', 'blower', 'louver', 'sensor', 'tank', 'boiler', 'arrow', 'revolve', 'extrude', 'blade_row', 'array', 'structure', 'flame', 'pump', 'motor', 'turbine', 'glb', 'bolt', 'nut', 'washer', 'conveyor', 'belt', 'valve', 'spark_plug', 'piston', 'switch', 'contactor', 'switchgear', 'heat_exchanger', 'plate_hx', 'screw_compressor', 'transformer', 'capacitor_bank', 'crane', 'steam_trap'];
+P2G.TYPES = ['worker', 'prop', 'baghouse', 'surface_condenser', 'deaerator', 'feedwater_heater', 'hrsg', 'air_dryer', 'heat_pump', 'solar_thermal', 'bearing', 'gearbox', 'gear_pair', 'cylinder', 'directional_valve', 'spring', 'sprocket', 'packed_column', 'stirred_reactor', 'separator', 'cyclone', 'filter_vessel', 'fin_fan_cooler', 'kettle_reboiler', 'storage_tank', 'pd_pump', 'steam_ejector', 'decanter', 'spray_dryer', 'surge_arrester', 'wiring_device', 'sf6_breaker', 'gis_bay', 'synchronous_generator', 'wind_turbine', 'acb', 'mccb', 'current_transformer', 'voltage_transformer', 'surge_protector', 'genset', 'distribution_board', 'vsd', 'ups', 'battery', 'plc_panel', 'energy_meter', 'post_insulator', 'disconnector', 'busbar', 'earthing_grid', 'cable_tray', 'cable_gland', 'junction_box', 'power_cable', 'cable_drum', 'pv_array', 'pv_inverter', 'light_fitting', 'ahu', 'chiller', 'fcu', 'vav_box', 'air_terminal', 'air_duct', 'duct_fitting', 'damper', 'refrigerant_compressor', 'expansion_valve', 'receiver', 'filter_drier', 'sight_glass', 'fire_tube_boiler', 'expansion_tank', 'air_separator', 'bucket_trap', 'safety_valve', 'cooling_tower', 'tray_column', 'elbow', 'tee', 'reducer', 'cap', 'flange', 'bellows', 'strainer', 'support', 'gauge', 'thermowell', 'orifice', 'flowmeter', 'transmitter', 'level_gauge', 'gear', 'shaft', 'radiator', 'duct', 'casing', 'finned_coil', 'header', 'pipe', 'valve3', 'box', 'fan', 'blower', 'louver', 'sensor', 'tank', 'boiler', 'arrow', 'revolve', 'extrude', 'blade_row', 'array', 'structure', 'flame', 'pump', 'motor', 'turbine', 'glb', 'bolt', 'nut', 'washer', 'conveyor', 'belt', 'valve', 'spark_plug', 'piston', 'switch', 'contactor', 'switchgear', 'heat_exchanger', 'plate_hx', 'screw_compressor', 'transformer', 'capacitor_bank', 'crane', 'steam_trap'];
 P2G.MOTIONS = ['rotate', 'pendulum', 'reciprocate', 'travel', 'orbit', 'swing', 'slide', 'keys'];
 P2G.PUMP_KINDS = ['end_suction', 'ring_section', 'split_case', 'vertical_inline'];
 // IEC 60072-1 Table 1: frame H -> [A, C, D shaft, E shaft length, {S/M/L: B}] (mm). D/E for 56 and 400 not verified.
@@ -4207,6 +4207,7 @@ P2G.build = function (THREE, data, opts) {
   // ---------- assemble ----------
   const root = new THREE.Group(); root.name = (data.meta && data.meta.title) || 'Patent2GLB model';
   root.userData = { generator: 'Patent2GLB', source: (data.meta && data.meta.source) || '' };
+  if ((data.parts || []).some((p) => p && p.type === 'prop')) root.userData.credit = 'Some objects: NVIDIA SimReady Assets, CC BY 4.0, changed';
   const parts = (data.parts || []).filter((p) => p && P2G.TYPES.includes(p.type));
   const info = {}, labels = [], warnings = [];
   const warnSeen = new Set();
@@ -4220,6 +4221,17 @@ P2G.build = function (THREE, data, opts) {
     ASM[a.id] = { m, a };
   });
   const asmOf = (p) => (p && p.asm && ASM[p.asm]) || null;
+  // prop: a ready-made real object (src/props.js, props/*.glb), loaded on demand; until then a plain box of the same size stands there
+  B.prop = (p, s, q) => {
+    const D = P2G.PROPDEF || {}, it = D[q.item] ? q.item : 'traffic_cone', d = D[it], g = new THREE.Group(); if (!d) return { g: box(0.4, 0.8, 0.4, 'painted_orange', 'object') };
+    if (q.item !== it) warn(p.id, 'unknown object "' + (q.item || '') + '", a traffic cone stands there instead');
+    const turn = d.turn ? Math.PI / 2 : 0, w = turn ? d.size[2] : d.size[0], h = d.size[1], t = turn ? d.size[0] : d.size[2], k = num(s[0], 0) > 0 ? num(s[0]) / h : 1;
+    let o = P2G.propGroup && P2G.propGroup(THREE, it, { color: q.color }), waiting = false;
+    if (o) { o.rotation.y = -turn; } else { waiting = true; o = box(w, h, t, 'painted_grey', d.name + ' (loading)'); o.position.y = h / 2; }
+    const f = new THREE.Group(); f.add(o); if (d.wall) f.position.set(0, -h / 2, t / 2); const z = new THREE.Group(); z.add(f); z.scale.setScalar(k); z.name = d.name; g.add(z);
+    if (waiting && P2G.loadProp && !P2G.workerQuiet && typeof document !== 'undefined') P2G.loadProp(it).then(() => { clearTimeout(P2G._propT); P2G._propT = setTimeout(() => P2G.onProp && P2G.onProp(), 60); }).catch((e) => console.warn('Object could not be loaded:', e.message));
+    return { g, waiting };
+  };
   // worker: a person who moves (src/worker.js; body and face are loaded on demand, until then a simple figure stands there)
   B.worker = (p, s, q) => {
     if (!P2G.workerPart) return { g: box(0.45, 1.75, 0.3, 'yellow', 'worker (place holder)') };

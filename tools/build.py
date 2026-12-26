@@ -26,11 +26,18 @@ exx=json.dumps(EXX,separators=(',',':'),ensure_ascii=False).replace('<','\\u003c
 p=p.replace('/*EXAMPLESX*/',exx)
 ARD=os.path.join(ROOT,'ar'); arp=sorted(d for d in os.listdir(ARD) if os.path.exists(os.path.join(ARD,d,'model.glb'))) if os.path.isdir(ARD) else []
 p=p.replace('/*ARPAGES*/',json.dumps(arp))
-p=p.replace('/*EXAMPLE8*/',ex9).replace('/*EXAMPLE7*/',ex8).replace('/*EXAMPLE6*/',ex7).replace('/*EXAMPLE5*/',ex6).replace('/*EXAMPLE4*/',ex5).replace('/*EXAMPLE3*/',ex4).replace('/*EXAMPLE*/',ex).replace('/*EXAMPLE2*/',ex2).replace('/*PROMPTEX*/',ex3).replace('/*MODEL*/',(open(S+'model.js').read()+'\n'+open(S+'worker.js').read())).replace('/*LAYOUT*/',open(S+'layout.js').read()).replace('/*LAYOUTUI*/',open(S+'layout-ui.js').read())
+# ready-made real objects (props/, tools/props): names, sizes and which way they face go into the pages; the shapes are loaded when used
+import sys,hashlib;sys.path.insert(0,os.path.join(ROOT,'tools','props'))
+from items import SHOW
+_X=json.load(open(os.path.join(ROOT,'props','index.json')));PROPDEF={k:dict(name=n,size=_X[k]['size'],turn=t,wall=w,paint=c,tip=tip,v=hashlib.md5(open(os.path.join(ROOT,'props',k+'.glb'),'rb').read()).hexdigest()[:6]) for k,(n,t,w,c,tip) in SHOW.items()}
+CODE=open(S+'model.js').read()+'\n'+open(S+'props.js').read().replace('{/*PROPDEF*/}',json.dumps(PROPDEF,separators=(',',':')))+'\n'+open(S+'worker.js').read()
+PLIST=', '.join('"%s"%s'%(k,'*' if v['wall'] else '') for k,v in PROPDEF.items())
+p=p.replace('/*PROPLIST*/',PLIST)
+p=p.replace('/*EXAMPLE8*/',ex9).replace('/*EXAMPLE7*/',ex8).replace('/*EXAMPLE6*/',ex7).replace('/*EXAMPLE5*/',ex6).replace('/*EXAMPLE4*/',ex5).replace('/*EXAMPLE3*/',ex4).replace('/*EXAMPLE*/',ex).replace('/*EXAMPLE2*/',ex2).replace('/*PROMPTEX*/',ex3).replace('/*MODEL*/',CODE).replace('/*LAYOUT*/',open(S+'layout.js').read()).replace('/*LAYOUTUI*/',open(S+'layout-ui.js').read())
 p=p.replace('{{SHEET}}',uri('sheet.jpg')).replace('{{PHOTO}}',uri('photo.jpg')).replace('{{FIG2}}',uri('fig2.jpg')).replace('{{HR}}',uri('hr-sheets.jpg'))
 import hashlib,re as _re
 _h=lambda *f:hashlib.md5(b''.join(open(os.path.join(ROOT,x),'rb').read() for x in f)).hexdigest()[:8]
-WID=_h('src/worker.js','worker/worker.json','worker/head.jpg','worker/suit.jpg','worker/suit_n.jpg')   # new worker files get a new address, so no phone keeps an old man
+WID=_h('src/worker.js','src/props.js','props/index.json','worker/worker.json','worker/head.jpg','worker/suit.jpg','worker/suit_n.jpg')   # new worker files get a new address, so no phone keeps an old man
 p=p.replace('?v=WID','?v='+WID);MID=hashlib.md5(p.encode()).hexdigest()[:8];p=p.replace('/*BUILDID*/',MID)
 open(os.path.join(ROOT,'index.html'),'w').write(p); print(len(p))
 # Assembly editor page: ae/index.html (same part builders, the type notes from the main page)
@@ -157,6 +164,9 @@ PRE.update({'worker_'+k: {'type': 'worker', 'name': n, 'size': [1.75], 'params':
  ('talk','Worker, talks',{'action':'talk'},'Speaks with his hands; no gesture is repeated soon'),('walk','Worker, walks',{'action':'walk','walk':3},'Walks forward and back'),('valve','Worker, turns a valve',{'action':'turn_valve'},'Both hands on the wheel; the wheel turns with him'),
  ('box','Worker, lifts a box',{'action':'lift_box'},'Correct lifting: legs bent, back straight, load close'),('ladder','Worker, climbs a ladder',{'action':'climb_ladder','climb':1.2},'Hands and feet on the rungs'),
  ('tablet','Worker, uses a tablet',{'action':'tablet'},'Changes the speed of a motor drive on the screen'),('note','Worker, writes in a notebook',{'action':'notebook'},'Takes notebook and pen from his pocket and writes a power calculation'),('calc','Worker, uses a calculator',{'action':'calculator'},'From his pocket: the same power calculation'),('screw','Worker, opens a cover',{'action':'screwdriver'},'Four screws out, cover off, a look inside, and back'),('spanner','Worker, loosens a bolt',{'action':'spanner'},'Ring spanner on a flange bolt'),('estop','Worker, presses the emergency stop',{'action':'emergency_stop'},'The machine stops, then he releases the button'),('loto','Worker, locks and tags',{'action':'lock_and_tag'},'Isolator off, padlock and tag on, then he tries the start button'),('gauge','Worker, reads a gauge',{'action':'read_gauge'},'Taps the glass and reads the pressure'),('leak','Worker, finds a leak',{'action':'find_leak'},'Leak detector: the bar rises near the leak'),('temp','Worker, measures temperature',{'action':'measure_temperature'},'Infrared thermometer on a bearing'),('radio','Worker, speaks on the radio',{'action':'radio'},'Calls the control room'),('stop','Worker, shows stop',{'action':'stop_sign'},'Hand sign: stop'),('kneel','Worker, kneels',{'pose':'kneel'},'On one knee'),('sit','Worker, sits',{'pose':'sit'},'On a stool'))})
+OVR.update({'prop': {'size': [], 'params': {'item': 'traffic_cone'}, 'view': [0.6, 0.35, 1]}})
+PRE.update({'prop_'+k: {'type': 'prop', 'name': v['name'], 'size': [], 'params': {'item': k}, 'tip': v['tip'] or 'Real size: %s m' % ' × '.join('%.2f'%x for x in v['size']), 'view': [0.6, 0.35, 1]} for k,v in PROPDEF.items()})
+_SAFE=[k for k in PROPDEF if k.startswith('sign_') or k in ('fire_extinguisher','fire_hose_cabinet','emergency_shower','first_aid_cabinet','traffic_cone','wet_floor_sign','guard_rail','safety_fence','hard_hat','ear_muffs','half_mask')]
 # process, utilities and mechanical set (17 Dec 2026)
 OVR.update({
  'packed_column': {'size': [1.2, 8], 'params': {}, 'view': [0.4, 0.25, 1.2]},
@@ -220,7 +230,7 @@ PRE.update({
  'spring_disc': {'type': 'spring', 'name': 'Disc springs', 'size': [0.05], 'params': {'kind': 'disc'}, 'tip': 'High force, short travel', 'view': [0.5, 0.35, 1.2]}})
 for t,o in OVR.items(): pal[t]=dict({'type':t},**o)
 pal.update(PRE)
-ae=open(S+'ae.html').read().replace('/*PALDEF*/',json.dumps(pal,separators=(',',':')).replace('<','\\u003c')).replace('/*TYPESDOC*/',json.dumps(td.group(1) if td else '').replace('<','\\u003c')).replace('/*MODEL*/',(open(S+'model.js').read()+'\n'+open(S+'worker.js').read()))
+ae=open(S+'ae.html').read().replace('/*PROPSAFE*/',json.dumps(['prop_'+k for k in _SAFE])).replace('/*PROPSHOP*/',json.dumps(['prop_'+k for k in PROPDEF if k not in _SAFE])).replace('/*PALDEF*/',json.dumps(pal,separators=(',',':')).replace('<','\\u003c')).replace('/*TYPESDOC*/',json.dumps(td.group(1).replace('/*PROPLIST*/',PLIST) if td else '').replace('<','\\u003c')).replace('/*MODEL*/',CODE)
 os.makedirs(os.path.join(ROOT,'ae'),exist_ok=True); ae=ae.replace('?v=WID','?v='+WID);AID=hashlib.md5(ae.encode()).hexdigest()[:8];ae=ae.replace('/*BUILDID*/',AID); open(os.path.join(ROOT,'ae','index.html'),'w').write(ae);
 _w=open(os.path.join(ROOT,'worker','index.html')).read();_b=_re.sub(r"(worker\.js\?v=|const B=')\w+",lambda m:m.group(1)+'0',_w);WPID=WID[:4]+hashlib.md5(_b.encode()).hexdigest()[:4];open(os.path.join(ROOT,'worker','index.html'),'w').write(_re.sub(r"(worker\.js\?v=|const B=')\w+",lambda m:m.group(1)+WPID,_w))
 json.dump(dict(main=MID,ae=AID,worker=WPID),open(os.path.join(ROOT,'version.json'),'w')); print('ae',len(ae))

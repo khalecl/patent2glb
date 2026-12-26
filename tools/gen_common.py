@@ -43,6 +43,13 @@ def box(id, label, ref, size, pos, finish=None, explode=None, **kw):
     return part(id, 'box', label, ref, list(size), pos, prm, finish, explode, **kw)
 
 
+def prop(id, item, pos, turn=0, label='', **params):
+    """ready-made real object (props/, names in tools/props/items.py); wall items: pos = middle, back to the wall"""
+    import sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'props'))
+    from items import SHOW
+    return part(id, 'prop', label or SHOW[item][0], '', [], pos, dict(item=item, **params), None, None, rot=[0, turn, 0] if turn else None)
+
+
 def mark(id, label, pos, kk, parent=None):
     """tiny invisible marker scaled 0/1: flows that 'follow' it only show while it is 1"""
     prm = {'plain': True, 'explode': None, 'motion': keys(scale='xyz', keys=kk)}

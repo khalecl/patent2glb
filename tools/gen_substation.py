@@ -7,7 +7,7 @@ Typical industry configuration, not Plant Q: voltages and ratings are ranges fro
 Layout (metres, +y up): HV yard on -x, switch room at x -10 … 6, field equipment on +x.
 Cycle 40 s, the EAF pattern of the other models: arcs on 3-31 s, off 31-40 s. The SVC follows the arc.
 """
-from gen_common import part, pipe, box, mark, route, keys, save
+from gen_common import prop, part, pipe, box, mark, route, keys, save
 
 ON = [[0, 0], [3, 0], [3.4, 1], [30.6, 1], [31, 0]]
 EL, REACT, AIR = '#ffd23f', '#c08cff', '#9fb3c8'
@@ -60,6 +60,10 @@ for k, (z, px) in enumerate(zip(ZB, (PX[0], PX[11]))):
 
 # =========================================================== 2. switch room ====================================================
 box('room', 'Switch room (air-conditioned: switchgear and drives)', '7', [16.0, 5.0, 12.0], (-2.0, 2.5, 0), None, [0, 0, 0], color='#9aa7b4', opacity=0.12)
+# real objects: signs at the switch room, protection for the electrician
+prop('o_hv', 'sign_high_voltage', (3.6, 1.7, 6.0)); prop('o_room', 'sign_electrical_room', (4.05, 1.7, 6.0)); prop('o_nosm', 'sign_no_smoking', (4.5, 1.7, 6.0))
+prop('o_ext', 'fire_extinguisher', (5.4, 0, 5.5)); prop('o_aid', 'first_aid_cabinet', (5.1, 1.6, 6.0))
+prop('o_hvf', 'sign_high_voltage', (13.6, 1.6, 14.6)); prop('o_c1', 'traffic_cone', (12.4, 0, 15.4)); prop('o_c2', 'traffic_cone', (15.4, 0, 15.4))
 part('mvsg', 'switchgear', '33 kV switchboard, two bus sections with a bus coupler', '8', [12.0, 2.3, 1.6], (-2.0, 1.15, 0), {'panels': 12, 'kind': 'mv', 'names': NAMES, 'open': 1}, None, [0, 0, 1.4])
 for k, (x, lab) in enumerate(((-6.5, 'Variable-speed drive: fume fan'), (-4.5, 'Variable-speed drive: cooling-water pump'), (-2.5, 'Variable-speed drive: compressor'))):
     part(f'vfd{k+1}', 'vsd', lab, '9' if k == 0 else '', [0.8], (x, 0.15, -4.8), {'waves': False}, None, [0, 0, -1.2])

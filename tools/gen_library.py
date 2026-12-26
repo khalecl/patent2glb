@@ -54,6 +54,26 @@ part('trapf', 'steam_trap', 'Float steam trap DN25', [0.025], [2.35, T + 0.075, 
 part('trapt', 'steam_trap', 'Thermodynamic steam trap DN20', [0.02], [2.6, T + 0.025, 2.3], {'kind': 'thermodynamic'})
 part('crane', 'crane', 'Overhead travelling crane 20 t', [20, 7.5, 14], [3.5, 0, -0.5], {'capacity': 20})
 
+# --- real objects (props/): one of each, in three rows in front ---
+import sys; sys.path.insert(0, os.path.join(ROOT, 'tools', 'props'))
+from items import SHOW
+FL = [k for k in SHOW if not SHOW[k][2]]; WL = [k for k in SHOW if SHOW[k][2]]
+big = ['forklift', 'air_compressor', 'scrap_hopper', 'rolling_scaffold', 'ibc_tank', 'platform_steps', 'emergency_shower', 'work_light', 'steel_drum', 'pallet', 'tool_cart']
+gap = {'forklift': 2.6, 'scrap_hopper': 2.6, 'air_compressor': 2.2}
+x = -5.2
+for k in big:
+    w = gap.get(k, 1.35); part('o_' + k, 'prop', SHOW[k][0], [], [round(x + w / 2, 2), 0, 6.2], {'item': k}); x += w
+plain('o_wall', 'Wall', [8.0, 2.0, 0.1], [-1.2, 1.0, 8.6], 'white')
+for i, k in enumerate(WL):
+    part('o_' + k, 'prop', SHOW[k][0], [], [round(-4.8 + i * 0.75, 2), 1.3, 8.65], {'item': k})
+small = [k for k in FL if k not in big]; FLOOR = ['fire_extinguisher', 'traffic_cone', 'wet_floor_sign', 'safety_fence', 'guard_rail', 'welding_set', 'bench_vise']
+x = 3.4
+for k in FLOOR:
+    w = {'guard_rail': 3.1, 'safety_fence': 1.5, 'bench_vise': 1.4}.get(k, 0.8); part('o_' + k, 'prop', SHOW[k][0], [], [round(x + w / 2, 2), 0, 8.8], {'item': k}); x += w
+plain('o_table', 'Table for hand tools', [3.4, 0.9, 0.6], [0.2, 0.45, 10.2], 'painted_blue')
+for i, k in enumerate(k for k in small if k not in FLOOR):
+    part('o_' + k, 'prop', SHOW[k][0], [], [round(-1.2 + i * 0.42, 2), 0.9, 10.2], {'item': k})
+
 meta = {
     'title': 'Parts library — mechanical and electrical components',
     'source': 'Generic parts drawn to typical published proportions: ISO 4017 / 4762 / 4032 / 7089 and ISO 261 coarse pitch (fasteners); ASME B16.10 and B16.5 class 150 (valve lengths and flanges, approximate); IEC 60947-4-1 contactors; IEC 62271-200 metal-clad switchgear (layout only); spark plug M14 × 1.25. Not a specific product.',

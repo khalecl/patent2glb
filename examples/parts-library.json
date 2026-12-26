@@ -877,6 +877,624 @@
    "params": {
     "capacity": 20
    }
+  },
+  {
+   "id": "o_forklift",
+   "type": "prop",
+   "label": "Forklift truck",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -3.9,
+    0,
+    6.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "forklift"
+   }
+  },
+  {
+   "id": "o_air_compressor",
+   "type": "prop",
+   "label": "Workshop air compressor",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -1.5,
+    0,
+    6.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "air_compressor"
+   }
+  },
+  {
+   "id": "o_scrap_hopper",
+   "type": "prop",
+   "label": "Tipping skip",
+   "ref": "",
+   "size": [],
+   "pos": [
+    0.9,
+    0,
+    6.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "scrap_hopper"
+   }
+  },
+  {
+   "id": "o_rolling_scaffold",
+   "type": "prop",
+   "label": "Rolling scaffold",
+   "ref": "",
+   "size": [],
+   "pos": [
+    2.88,
+    0,
+    6.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "rolling_scaffold"
+   }
+  },
+  {
+   "id": "o_ibc_tank",
+   "type": "prop",
+   "label": "IBC tank 1000 l",
+   "ref": "",
+   "size": [],
+   "pos": [
+    4.23,
+    0,
+    6.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "ibc_tank"
+   }
+  },
+  {
+   "id": "o_platform_steps",
+   "type": "prop",
+   "label": "Platform steps on wheels",
+   "ref": "",
+   "size": [],
+   "pos": [
+    5.58,
+    0,
+    6.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "platform_steps"
+   }
+  },
+  {
+   "id": "o_emergency_shower",
+   "type": "prop",
+   "label": "Emergency shower and eyewash",
+   "ref": "",
+   "size": [],
+   "pos": [
+    6.92,
+    0,
+    6.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "emergency_shower"
+   }
+  },
+  {
+   "id": "o_work_light",
+   "type": "prop",
+   "label": "Work light on a stand",
+   "ref": "",
+   "size": [],
+   "pos": [
+    8.28,
+    0,
+    6.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "work_light"
+   }
+  },
+  {
+   "id": "o_steel_drum",
+   "type": "prop",
+   "label": "Steel drum 200 l",
+   "ref": "",
+   "size": [],
+   "pos": [
+    9.62,
+    0,
+    6.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "steel_drum"
+   }
+  },
+  {
+   "id": "o_pallet",
+   "type": "prop",
+   "label": "Wooden pallet",
+   "ref": "",
+   "size": [],
+   "pos": [
+    10.97,
+    0,
+    6.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "pallet"
+   }
+  },
+  {
+   "id": "o_tool_cart",
+   "type": "prop",
+   "label": "Tool cart",
+   "ref": "",
+   "size": [],
+   "pos": [
+    12.32,
+    0,
+    6.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "tool_cart"
+   }
+  },
+  {
+   "id": "o_wall",
+   "type": "box",
+   "label": "Wall",
+   "ref": "",
+   "size": [
+    8.0,
+    2.0,
+    0.1
+   ],
+   "pos": [
+    -1.2,
+    1.0,
+    8.6
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "white"
+  },
+  {
+   "id": "o_air_hose_reel",
+   "type": "prop",
+   "label": "Air hose reel",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -4.8,
+    1.3,
+    8.65
+   ],
+   "connections": [],
+   "params": {
+    "item": "air_hose_reel"
+   }
+  },
+  {
+   "id": "o_fire_hose_cabinet",
+   "type": "prop",
+   "label": "Fire hose cabinet",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -4.05,
+    1.3,
+    8.65
+   ],
+   "connections": [],
+   "params": {
+    "item": "fire_hose_cabinet"
+   }
+  },
+  {
+   "id": "o_first_aid_cabinet",
+   "type": "prop",
+   "label": "First-aid cabinet",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -3.3,
+    1.3,
+    8.65
+   ],
+   "connections": [],
+   "params": {
+    "item": "first_aid_cabinet"
+   }
+  },
+  {
+   "id": "o_wall_fan",
+   "type": "prop",
+   "label": "Wall ventilation fan",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -2.55,
+    1.3,
+    8.65
+   ],
+   "connections": [],
+   "params": {
+    "item": "wall_fan"
+   }
+  },
+  {
+   "id": "o_sign_high_voltage",
+   "type": "prop",
+   "label": "Sign: high voltage",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -1.8,
+    1.3,
+    8.65
+   ],
+   "connections": [],
+   "params": {
+    "item": "sign_high_voltage"
+   }
+  },
+  {
+   "id": "o_sign_electrical_room",
+   "type": "prop",
+   "label": "Sign: electrical room",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -1.05,
+    1.3,
+    8.65
+   ],
+   "connections": [],
+   "params": {
+    "item": "sign_electrical_room"
+   }
+  },
+  {
+   "id": "o_sign_ppe",
+   "type": "prop",
+   "label": "Sign: PPE required",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -0.3,
+    1.3,
+    8.65
+   ],
+   "connections": [],
+   "params": {
+    "item": "sign_ppe"
+   }
+  },
+  {
+   "id": "o_sign_hearing",
+   "type": "prop",
+   "label": "Sign: ear protection",
+   "ref": "",
+   "size": [],
+   "pos": [
+    0.45,
+    1.3,
+    8.65
+   ],
+   "connections": [],
+   "params": {
+    "item": "sign_hearing"
+   }
+  },
+  {
+   "id": "o_sign_flammable",
+   "type": "prop",
+   "label": "Sign: flammable",
+   "ref": "",
+   "size": [],
+   "pos": [
+    1.2,
+    1.3,
+    8.65
+   ],
+   "connections": [],
+   "params": {
+    "item": "sign_flammable"
+   }
+  },
+  {
+   "id": "o_sign_no_smoking",
+   "type": "prop",
+   "label": "Sign: no smoking",
+   "ref": "",
+   "size": [],
+   "pos": [
+    1.95,
+    1.3,
+    8.65
+   ],
+   "connections": [],
+   "params": {
+    "item": "sign_no_smoking"
+   }
+  },
+  {
+   "id": "o_fire_extinguisher",
+   "type": "prop",
+   "label": "Fire extinguisher (powder)",
+   "ref": "",
+   "size": [],
+   "pos": [
+    3.8,
+    0,
+    8.8
+   ],
+   "connections": [],
+   "params": {
+    "item": "fire_extinguisher"
+   }
+  },
+  {
+   "id": "o_traffic_cone",
+   "type": "prop",
+   "label": "Traffic cone",
+   "ref": "",
+   "size": [],
+   "pos": [
+    4.6,
+    0,
+    8.8
+   ],
+   "connections": [],
+   "params": {
+    "item": "traffic_cone"
+   }
+  },
+  {
+   "id": "o_wet_floor_sign",
+   "type": "prop",
+   "label": "Wet-floor sign",
+   "ref": "",
+   "size": [],
+   "pos": [
+    5.4,
+    0,
+    8.8
+   ],
+   "connections": [],
+   "params": {
+    "item": "wet_floor_sign"
+   }
+  },
+  {
+   "id": "o_safety_fence",
+   "type": "prop",
+   "label": "Safety barrier",
+   "ref": "",
+   "size": [],
+   "pos": [
+    6.55,
+    0,
+    8.8
+   ],
+   "connections": [],
+   "params": {
+    "item": "safety_fence"
+   }
+  },
+  {
+   "id": "o_guard_rail",
+   "type": "prop",
+   "label": "Guard rail",
+   "ref": "",
+   "size": [],
+   "pos": [
+    8.85,
+    0,
+    8.8
+   ],
+   "connections": [],
+   "params": {
+    "item": "guard_rail"
+   }
+  },
+  {
+   "id": "o_welding_set",
+   "type": "prop",
+   "label": "Welding set",
+   "ref": "",
+   "size": [],
+   "pos": [
+    10.8,
+    0,
+    8.8
+   ],
+   "connections": [],
+   "params": {
+    "item": "welding_set"
+   }
+  },
+  {
+   "id": "o_bench_vise",
+   "type": "prop",
+   "label": "Bench vice",
+   "ref": "",
+   "size": [],
+   "pos": [
+    11.9,
+    0,
+    8.8
+   ],
+   "connections": [],
+   "params": {
+    "item": "bench_vise"
+   }
+  },
+  {
+   "id": "o_table",
+   "type": "box",
+   "label": "Table for hand tools",
+   "ref": "",
+   "size": [
+    3.4,
+    0.9,
+    0.6
+   ],
+   "pos": [
+    0.2,
+    0.45,
+    10.2
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "painted_blue"
+  },
+  {
+   "id": "o_hard_hat",
+   "type": "prop",
+   "label": "Hard hat",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -1.2,
+    0.9,
+    10.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "hard_hat"
+   }
+  },
+  {
+   "id": "o_ear_muffs",
+   "type": "prop",
+   "label": "Ear muffs",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -0.78,
+    0.9,
+    10.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "ear_muffs"
+   }
+  },
+  {
+   "id": "o_half_mask",
+   "type": "prop",
+   "label": "Half mask with two filters",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -0.36,
+    0.9,
+    10.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "half_mask"
+   }
+  },
+  {
+   "id": "o_clamp_meter",
+   "type": "prop",
+   "label": "Clamp meter",
+   "ref": "",
+   "size": [],
+   "pos": [
+    0.06,
+    0.9,
+    10.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "clamp_meter"
+   }
+  },
+  {
+   "id": "o_multimeter",
+   "type": "prop",
+   "label": "Multimeter",
+   "ref": "",
+   "size": [],
+   "pos": [
+    0.48,
+    0.9,
+    10.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "multimeter"
+   }
+  },
+  {
+   "id": "o_wrench",
+   "type": "prop",
+   "label": "Combination spanner",
+   "ref": "",
+   "size": [],
+   "pos": [
+    0.9,
+    0.9,
+    10.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "wrench"
+   }
+  },
+  {
+   "id": "o_torque_wrench",
+   "type": "prop",
+   "label": "Torque wrench",
+   "ref": "",
+   "size": [],
+   "pos": [
+    1.32,
+    0.9,
+    10.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "torque_wrench"
+   }
+  },
+  {
+   "id": "o_toolbox",
+   "type": "prop",
+   "label": "Toolbox",
+   "ref": "",
+   "size": [],
+   "pos": [
+    1.74,
+    0.9,
+    10.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "toolbox"
+   }
   }
  ],
  "flows": {

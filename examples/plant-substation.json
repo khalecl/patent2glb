@@ -1030,6 +1030,174 @@
    "opacity": 0.12
   },
   {
+   "id": "o_hv",
+   "type": "prop",
+   "label": "Sign: high voltage",
+   "ref": "",
+   "size": [],
+   "pos": [
+    3.6,
+    1.7,
+    6.0
+   ],
+   "connections": [],
+   "params": {
+    "item": "sign_high_voltage"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_room",
+   "type": "prop",
+   "label": "Sign: electrical room",
+   "ref": "",
+   "size": [],
+   "pos": [
+    4.05,
+    1.7,
+    6.0
+   ],
+   "connections": [],
+   "params": {
+    "item": "sign_electrical_room"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_nosm",
+   "type": "prop",
+   "label": "Sign: no smoking",
+   "ref": "",
+   "size": [],
+   "pos": [
+    4.5,
+    1.7,
+    6.0
+   ],
+   "connections": [],
+   "params": {
+    "item": "sign_no_smoking"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_ext",
+   "type": "prop",
+   "label": "Fire extinguisher (powder)",
+   "ref": "",
+   "size": [],
+   "pos": [
+    5.4,
+    0,
+    5.5
+   ],
+   "connections": [],
+   "params": {
+    "item": "fire_extinguisher"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_aid",
+   "type": "prop",
+   "label": "First-aid cabinet",
+   "ref": "",
+   "size": [],
+   "pos": [
+    5.1,
+    1.6,
+    6.0
+   ],
+   "connections": [],
+   "params": {
+    "item": "first_aid_cabinet"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_hvf",
+   "type": "prop",
+   "label": "Sign: high voltage",
+   "ref": "",
+   "size": [],
+   "pos": [
+    13.6,
+    1.6,
+    14.6
+   ],
+   "connections": [],
+   "params": {
+    "item": "sign_high_voltage"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_c1",
+   "type": "prop",
+   "label": "Traffic cone",
+   "ref": "",
+   "size": [],
+   "pos": [
+    12.4,
+    0,
+    15.4
+   ],
+   "connections": [],
+   "params": {
+    "item": "traffic_cone"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_c2",
+   "type": "prop",
+   "label": "Traffic cone",
+   "ref": "",
+   "size": [],
+   "pos": [
+    15.4,
+    0,
+    15.4
+   ],
+   "connections": [],
+   "params": {
+    "item": "traffic_cone"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
    "id": "mvsg",
    "type": "switchgear",
    "label": "33 kV switchboard, two bus sections with a bus coupler",

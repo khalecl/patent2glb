@@ -5,7 +5,7 @@ Layout (metres, +y up): compressor house on -x (x -13 to -2), overhead header at
 Cycle 24 s: production 0-14 s (users take air), no production 14-24 s (users stop; the leaks and the timer drain still blow:
 this is the after-hours leak test of the Energy Management Handbook §22.6.3).
 """
-from gen_common import part, pipe, box, mark, route, keys, save
+from gen_common import prop, part, pipe, box, mark, route, keys, save
 
 HY = 4.5            # header height
 AIR, USE, LEAK, COND = '#9ed8ff', '#5fb3ff', '#ff4d4d', '#7fd3c8'
@@ -53,6 +53,13 @@ pipe('hose', DROPS[2][1] + ': rubber hose', '11', 0.06, [(14.0, 1.1, 1.2), (14.0
 box('tool', 'Pneumatic tool (impact wrench)', '', [0.4, 0.3, 0.2], (15.75, 1.0, 3.25), 'painted_grey', [0, 0, 1.2])
 box('bench', 'Workbench', '', [2.2, 0.9, 1.0], (15.8, 0.45, 3.6), 'carbon_steel', [0, 0, 1.2])
 pipe('blowtube', DROPS[3][1] + ': open copper tube blowing all the time', '12', 0.03, [(20.0, 1.1, 1.2), (20.0, 1.0, 1.9), (20.0, 0.8, 2.6)], 'copper', [0, 0, 1.2], flanges=False)
+
+# ---------- real objects around the machines ----------
+prop('o_ear', 'sign_hearing', (-5.4, 1.7, 4.5)); prop('o_ppe', 'sign_ppe', (-4.9, 1.7, 4.5))
+prop('o_ext', 'fire_extinguisher', (-2.6, 0, 4.0))
+prop('o_vise', 'bench_vise', (15.1, 0.9, 3.75)); prop('o_box', 'toolbox', (16.4, 0.9, 3.75)); prop('o_cart', 'tool_cart', (13.2, 0, 4.0), 15)
+prop('o_cone1', 'traffic_cone', (19.3, 0, 4.6)); prop('o_cone2', 'traffic_cone', (20.8, 0, 4.6))
+prop('o_small', 'air_compressor', (18.2, 0, 4.2), 0, 'Small workshop compressor (stand-by)')
 
 # ---------- leaks ----------
 LEAKS = [('L1', 'Leak L1: flange gasket on the header', (4.4, HY, 0), [(4.4, HY - 0.12, 0.05), (4.5, HY - 0.6, 0.3), (4.7, HY - 1.4, 0.6)]),

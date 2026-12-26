@@ -1,0 +1,362 @@
+{
+"air_compressor": {
+"size": [
+1.691,
+1.18,
+0.545
+],
+"source": "equipment_airCompressor_a01",
+"tris": 26833,
+"kb": 836
+},
+"air_hose_reel": {
+"size": [
+0.621,
+0.385,
+0.164
+],
+"source": "equipment_airHoseReel_retractable_a01",
+"tris": 15332,
+"kb": 415
+},
+"bench_vise": {
+"size": [
+0.594,
+0.276,
+0.184
+],
+"source": "equipment_machine_vise_c01",
+"tris": 15598,
+"kb": 374
+},
+"clamp_meter": {
+"size": [
+0.242,
+0.032,
+0.164
+],
+"source": "testingTool_multimeter_clamp_b01",
+"tris": 7053,
+"kb": 227
+},
+"ear_muffs": {
+"size": [
+0.097,
+0.212,
+0.25
+],
+"source": "ppe_hearingProtection_earMuffs_a01",
+"tris": 5994,
+"kb": 97
+},
+"emergency_shower": {
+"size": [
+1.133,
+2.319,
+0.379
+],
+"source": "safety_eyewashStation_combo_shower_a01",
+"tris": 11806,
+"kb": 323
+},
+"fire_extinguisher": {
+"size": [
+0.204,
+0.758,
+0.298
+],
+"source": "tools_fireExtinguisher_powder_a01",
+"tris": 7152,
+"kb": 206
+},
+"fire_hose_cabinet": {
+"size": [
+0.343,
+0.988,
+0.513
+],
+"source": "warehouse_fireHoseCabinet_wallMounted_a01",
+"tris": 11803,
+"kb": 354
+},
+"first_aid_cabinet": {
+"size": [
+0.18,
+0.468,
+0.371
+],
+"source": "safety_firstAidCabinet_wallMounted_a01",
+"tris": 5123,
+"kb": 101
+},
+"forklift": {
+"size": [
+1.363,
+2.174,
+3.733
+],
+"source": "vehicle_forklift_red_c01",
+"tris": 42699,
+"kb": 2505
+},
+"guard_rail": {
+"size": [
+2.786,
+1.009,
+0.254
+],
+"source": "rail_guard_a09",
+"tris": 7600,
+"kb": 229
+},
+"half_mask": {
+"size": [
+0.232,
+0.135,
+0.181
+],
+"source": "ppe_respirator_halfMask_a01",
+"tris": 13678,
+"kb": 398
+},
+"hard_hat": {
+"size": [
+0.29,
+0.173,
+0.208
+],
+"source": "ppe_helmet_hardHat_a01",
+"tris": 11815,
+"kb": 270
+},
+"ibc_tank": {
+"size": [
+1.048,
+1.202,
+1.256
+],
+"source": "ibcTank_a02",
+"tris": 13899,
+"kb": 721
+},
+"multimeter": {
+"size": [
+0.205,
+0.046,
+0.212
+],
+"source": "testingTool_multimeter_a01",
+"tris": 6997,
+"kb": 163
+},
+"pallet": {
+"size": [
+1.0,
+0.121,
+1.194
+],
+"source": "pallet_wood_wing_a01",
+"tris": 1470,
+"kb": 40
+},
+"platform_steps": {
+"size": [
+0.697,
+1.537,
+0.78
+],
+"source": "ladder_rolling_yellow_a02",
+"tris": 17554,
+"kb": 558
+},
+"rolling_scaffold": {
+"size": [
+0.79,
+1.881,
+1.954
+],
+"source": "scaffold_rolling_steel_a01",
+"tris": 15725,
+"kb": 434
+},
+"safety_fence": {
+"size": [
+1.23,
+1.072,
+0.23
+],
+"source": "barrier_fence_metal_a02",
+"tris": 3388,
+"kb": 98
+},
+"scrap_hopper": {
+"size": [
+2.081,
+1.295,
+1.759
+],
+"source": "hopper_dumpling_steel_red_a07",
+"tris": 10244,
+"kb": 589
+},
+"sign_electrical_room": {
+"size": [
+0.002,
+0.449,
+0.299
+],
+"source": "signage_danger_electricalRoom_a01",
+"tris": 148,
+"kb": 43
+},
+"sign_flammable": {
+"size": [
+0.002,
+0.449,
+0.299
+],
+"source": "signage_danger_flammableMaterials_a01",
+"tris": 148,
+"kb": 34
+},
+"sign_hearing": {
+"size": [
+0.002,
+0.449,
+0.299
+],
+"source": "signage_caution_hearingProtection_a01",
+"tris": 148,
+"kb": 45
+},
+"sign_high_voltage": {
+"size": [
+0.002,
+0.449,
+0.299
+],
+"source": "signage_danger_highVoltage_a01",
+"tris": 148,
+"kb": 36
+},
+"sign_no_smoking": {
+"size": [
+0.002,
+0.449,
+0.299
+],
+"source": "signage_danger_noSmoking_a01",
+"tris": 148,
+"kb": 39
+},
+"sign_ppe": {
+"size": [
+0.002,
+0.449,
+0.299
+],
+"source": "signage_caution_ppeRequired_a01",
+"tris": 148,
+"kb": 49
+},
+"steel_drum": {
+"size": [
+0.642,
+0.868,
+0.657
+],
+"source": "drum_steel_a01",
+"tris": 7522,
+"kb": 195
+},
+"tool_cart": {
+"size": [
+0.371,
+0.78,
+0.903
+],
+"source": "equipment_mechanic_tool_cart_g01",
+"tris": 16174,
+"kb": 404
+},
+"toolbox": {
+"size": [
+0.314,
+0.279,
+0.531
+],
+"source": "storage_toolbox_standard_hardCase_d01",
+"tris": 8996,
+"kb": 128
+},
+"torque_wrench": {
+"size": [
+0.4,
+0.05,
+0.058
+],
+"source": "handTool_torque_wrench_a01",
+"tris": 5868,
+"kb": 156
+},
+"traffic_cone": {
+"size": [
+0.428,
+0.751,
+0.428
+],
+"source": "construction_trafficCone_29inch_a01",
+"tris": 2060,
+"kb": 74
+},
+"wall_fan": {
+"size": [
+0.329,
+0.509,
+0.639
+],
+"source": "warehouse_VentilationFan_wallMounted_a01",
+"tris": 11808,
+"kb": 344
+},
+"welding_set": {
+"size": [
+0.619,
+0.337,
+0.54
+],
+"source": "powerTool_welding_station_a01",
+"tris": 26830,
+"kb": 666
+},
+"wet_floor_sign": {
+"size": [
+0.24,
+0.635,
+0.279
+],
+"source": "cleaning_wetFloorSign_folding_a01",
+"tris": 2500,
+"kb": 77
+},
+"work_light": {
+"size": [
+0.563,
+1.239,
+0.683
+],
+"source": "lighting_taskLight_tripodFlood_a01",
+"tris": 11563,
+"kb": 278
+},
+"wrench": {
+"size": [
+0.26,
+0.017,
+0.046
+],
+"source": "handTool_wrench_combination_a01",
+"tris": 3560,
+"kb": 78
+}
+}

@@ -36,7 +36,7 @@ That is all. The first call loads about 3 MB, so call him after your own model i
 | `guide.busy`, `guide.actions`, `guide.feelings` | is he busy; lists of names |
 
 Feelings: Neutral, Happy, Thinking, Explaining, Confident, Surprised, Emphatic, Worried, Angry, Afraid, Loving.
-Actions that need nothing around him: Wave, Write in a notebook, Use a calculator, Work on a tablet, Open a cover (screwdriver), Loosen bolts (spanner), Press the emergency stop, Lock and tag, Read a gauge, Find a leak, Measure temperature, Speak on the radio, Stop! (hand sign), Talk with his hands, Stand at ease. Tools and stands come with him. "Turn a valve", "Lift a box" and "Climb a ladder" move only his body here: the wheel, box and ladder come with him only in Way B.
+Actions that need nothing around him: Wave, Write in a notebook, Use a calculator, Work on a tablet, Open a cover (screwdriver), Loosen bolts (spanner), Press the emergency stop, Lock and tag, Measure current (clamp meter), Read a gauge, Find a leak, Measure temperature, Speak on the radio, Stop! (hand sign), Talk with his hands, Stand at ease. Tools and stands come with him. "Turn a valve", "Lift a box" and "Climb a ladder" move only his body here: the wheel, box and ladder come with him only in Way B.
 
 ### Settings of `callGuide`
 | Setting | Meaning | If you leave it out |
@@ -117,3 +117,8 @@ He is on the web page, at the real size of the model. He is not inside the phone
 - While he speaks, words call signs (English and Arabic): `WORDS` in `src/worker.js`. "turns" = rotation, "down" = flow down, "first" = one finger. This also works in the guided tours.
 - Work clothes: `W.look('Operator' | 'Mechanic' | 'Electrician' | 'Safety inspector' | 'Engineer')`.
 - Waiting is weighted, not blind chance: looking around is frequent, the watch and the helmet are rare, nothing comes back within four moves.
+
+## Real objects he wears and uses
+
+Hard hat, ear muffs, clamp meter, spanner and toolbox are real objects from `props/`. `P2G.loadWorker()` fetches them by itself (it also fetches `src/props.js`); without them he falls back to simple drawn ones. So a copy of him needs the folders `worker/`, `props/` and `src/worker.js`, `src/props.js`.
+`W.muffs(true)` ear muffs on, `W.visor(true)` clear face shield on, `W.look('Electrician')` clothes and hat colour. Credit to keep with him: "Objects: NVIDIA SimReady Assets, CC BY 4.0, changed" (see `props/README.md`).
