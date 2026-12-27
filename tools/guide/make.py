@@ -2,12 +2,13 @@
 import asyncio,json,os,sys
 H=os.path.dirname(os.path.abspath(__file__));sys.path[:0]=[H,os.path.dirname(H)]
 import make_voice as V
-from texts import T,VOICE
+from texts import T,VOICE,WHOLE,END,READ
 R=V.R
 async def main():
-    sem=asyncio.Semaphore(3)
+    sem=asyncio.Semaphore(2)
     async def one(i,s,L,k,old):
         p='voice/tour/%s/%s/%s.mp3'%(i,L,s[0]);t=s[k]
+        if not t:return None
         if old and old.get('say')==t and old.get('voice')==VOICE[L][0] and os.path.exists(R+'/'+p):return old
         async with sem:
             os.makedirs(os.path.dirname(R+'/'+p),exist_ok=True);
@@ -21,6 +22,22 @@ async def main():
     for i,S in T.items():
         if sys.argv[1:] and i not in sys.argv[1:]:continue
         f=R+'/ar/%s/guide.json'%i;D=json.load(open(f)) if os.path.exists(f) else {};O={x['ref']:x for x in D.get('stops',[])}
-        res=await asyncio.gather(*[one(i,s,L,k,O.get(s[0],{}).get(L)) for s in S for L,k in(('en',1),('ar',2))])
-        json.dump({'stops':[dict(ref=s[0],en=res[n*2],ar=res[n*2+1],src=s[3],**s[4]) for n,s in enumerate(S)]},open(f,'w'),ensure_ascii=False,separators=(',',':'))
+        LK=(('en',1),('ar',2));RD=[(s[0]+'-read',)+READ[(i,s[0])][:2] if (i,s[0]) in READ else ('x','','') for s in S];W=WHOLE[i]
+        res=await asyncio.gather(*[one(i,s,L,k,O.get(s[0],{}).get(L)) for s in S for L,k in LK])
+        rd=await asyncio.gather(*[one(i,r,L,k,O.get(s[0],{}).get('read',{}).get(L)) for s,r in zip(S,RD) for L,k in LK])
+        wh=await asyncio.gather(*[one(i,('whole',)+W[:2],L,k,D.get('whole',{}).get(L)) for L,k in LK])
+        en=await asyncio.gather(*[one('end',('end',)+END,L,k,D.get('end',{}).get(L)) for L,k in LK]) if i==next(iter(T)) or not D.get('end') else [D['end']['en'],D['end']['ar']]
+        ST=[]
+        for n,s in enumerate(S):
+            q=dict(ref=s[0],en=res[n*2],ar=res[n*2+1],src=s[3],**s[4])
+            if rd[n*2]:
+                q['read']=dict(en=rd[n*2],ar=rd[n*2+1])
+                if READ[(i,s[0])][2]:q['show']=READ[(i,s[0])][2]
+            ST.append(q)
+        json.dump({'whole':dict(en=wh[0],ar=wh[1],names=[dict(ref=r,en=[a,cue(wh[0],a)],ar=[b,cue(wh[1],b)]) for r,a,b in W[2]]),'end':dict(en=en[0],ar=en[1]),'stops':ST},open(f,'w'),ensure_ascii=False,separators=(',',':'))
+def cue(v,name):
+    '''second in which he says this name'''
+    t=v['say'].lower();i=max(t.find(' '+name.lower()),t.find(' و'+name.lower()))
+    if i<0:raise SystemExit('name not in the text: '+name+' | '+v['say'][:60])
+    n=len(t[:i+1].split());W=v['words'];tot=len(t.split());return W[min(len(W)-1,round(n*len(W)/tot))][0]
 asyncio.run(main())

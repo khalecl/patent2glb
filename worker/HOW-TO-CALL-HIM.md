@@ -128,3 +128,23 @@ Hard hat, ear muffs, clamp meter, spanner, screwdriver, impact wrench, crate and
 - At rest he does not smile. A smile comes only with a feeling (`W.setEmotion('happy', 0.7)`), a greeting or `life.now('smile')`. It is soft, with closed lips, cheeks and lower eyelids.
 - `W.ACTIONS['Stand at ease']` is the rest: weight from foot to foot, a look around, sometimes watch, gloves or a small stretch, then a quiet time again.
 - Test after every change: `python3 tools/tests/worker/human.py` (foot sliding, speed of the joints, blinks, smile at rest, mouth after speech), `faces.py` and `limits.py`.
+
+## The film rule (for every guide, on every page)
+A guide tour is a small film. `src/director.js` does it alone; you only give the stops.
+1. **First the whole system**, turning slowly, with a spoken text: what it is and what it consists of. Each part lights up with its name when he says it.
+2. **Then part by part.** The camera goes there. His way is never shown; he already stands there.
+3. **The view is tested.** Tiny pictures from many sides are drawn and the hidden share of the part, of him and of the place he shows is counted. The best one wins. He explains in three kinds of pictures: whole part, he and the part, detail. A new picture comes at the beginning of a sentence.
+4. **When he measures or writes, we look with his eyes.** The display or the page shows the same number that he says. An example value is called an example.
+5. **At the end the whole system again.**
+
+| Where | What you give |
+|---|---|
+| `P2G.callGuide` | also `renderer` (without it there is no film). `intro: {say, audio, words, secs, names: [{g, tag, at}]}` or a text; `outro` the same. Without `intro` he names the parts himself. Each stop: `tag` (short name), `read: {say, audio, words}` = what he says while we look at the display, `show` = what the display or page shows. `cinema: false` = the old walk |
+| `show` | thermometer `'42 °C'`; notebook and calculator five lines `['P1 = 7.5 bar', ...]`; tablet two pictures `[{title, big, small, label, ys}, {...}]` |
+| AR pages | `tools/guide/texts.py`: `T` (stops), `WHOLE` (introduction and names), `READ` (what he reads), `END`; then `python3 tools/guide/make.py` |
+| Main page | uses the same texts for the ten course models; other models: `meta.whole` = text, `meta.tour` = stops |
+
+Test after every new guide: `python3 tools/tests/worker/film.py <id> en` makes a picture sheet and prints how much of each part is seen (1 = all of it).
+
+## The tour as a video
+The button 🎬 plays the tour once and records it on the device: picture, voice, subtitles, title, part names (`src/tour-video.js`). Wide 1920 × 1080 for YouTube or tall 1080 × 1920 for Shorts; a slow device records 720 lines. Chrome, Edge and Safari give an .mp4 file or a .webm file; YouTube takes both. Only recorded voices go into the video; the voice of the phone itself cannot be recorded, then the video has subtitles only.
