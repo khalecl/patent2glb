@@ -219,3 +219,19 @@ PLAY = {
 'lfc': [6, 19.5], ('lfc', '8'): [37, 44.5], ('lfc', '10'): [37, 44.5],                 # heating in the ladle furnace; vacuum
 'whr': [5, 30], 'sub': [5, 30],                                                        # furnace on
 }
+
+# ---- The short film (YouTube Shorts, about one minute): the introduction, a few stops, the end. ----
+# It uses the same recordings and stops after a whole sentence. id: (introduction, [stops]) with the number of sentences in English and Arabic.
+# A stop that is not here gets as many sentences as fit into ten seconds (only used on the pages of one section).
+SHORT = {
+'eaf': ((2, 2), [('1', 3, 2), ('22', 3, 3), ('17', 3, 2), ('27', 1, 1)]),
+'eafd': ((2, 1), [('1', 3, 2), ('30', 2, 2), ('8', 3, 3), ('52', 2, 2)]),
+'dri': ((2, 2), [('1', 4, 4), ('16', 2, 1), ('45', 4, 2), ('30', 2, 2)]),
+'whr': ((1, 1), [('4', 3, 2), ('6', 3, 3), ('9', 3, 2), ('20', 3, 3)]),
+'lp': ((1, 1), [('10', 2, 2), ('12', 4, 3), ('1', 2, 2), ('2', 4, 3)]),
+'ca': ((2, 2), [('1', 3, 3), ('P2', 3, 2), ('L2', 3, 3), ('12', 3, 2)]),
+'site': ((1, 1), [('1', 3, 3), ('4', 2, 2), ('M2', 2, 2), ('14', 3, 3)]),
+'lfc': ((1, 1), [('5', 2, 2), ('8', 2, 2), ('17', 2, 2), ('20', 3, 2), ('24', 2, 2)]),
+'sub': ((1, 1), [('5', 4, 4), ('6', 2, 2), ('19', 3, 2), ('21', 2, 2)]),
+'eco': ((2, 2), [('B', 3, 2), ('11', 3, 2), ('26', 4, 3), ('30', 3, 3)]),
+}

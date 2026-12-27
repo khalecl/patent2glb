@@ -19,7 +19,7 @@ with sync_playwright() as p:
     g.route('**/*',route);g.goto(f'http://localhost:{srv.server_port}/ar/{I}/');g.wait_for_timeout(3000)
     if L=='ar':g.click('#lang')
     g.evaluate("for(const k of['pause','play'])if(!mv[k])mv[k]=()=>{};document.querySelector('#bVid').hidden=document.querySelector('#bMan').hidden=false")   # shown when the viewer has loaded
-    g.screenshot(path=f'/tmp/v0_{I}.png');g.click('#bVid');g.wait_for_selector('#vsheet:not([hidden])',timeout=200000);print(g.inner_text('#vP'));g.screenshot(path=f'/tmp/v1_{I}.png');g.click('#vTall' if TALL else '#vWide');t=time.time()
+    g.evaluate("vShow=true;vBtn()");g.screenshot(path=f'/tmp/v0_{I}.png');g.click('#bVid');g.wait_for_selector('#vsheet:not([hidden])',timeout=200000);print(g.inner_text('#vP'));g.screenshot(path=f'/tmp/v1_{I}.png');g.click('#vTall' if TALL else '#vWide');t=time.time()
     lim=int(os.environ.get('LIMIT','0'))
     if lim:g.wait_for_timeout(lim*1000);g.screenshot(path=f'/tmp/v2_{I}.png');g.evaluate("gd.end()")
     g.wait_for_selector('#vV:not([hidden])',timeout=900000);print('took',round(time.time()-t),'s;',g.inner_text('#vP'));g.wait_for_timeout(1000);g.screenshot(path=f'/tmp/v3_{I}.png')

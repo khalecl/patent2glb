@@ -151,4 +151,6 @@ A guide tour is a small film. `src/director.js` does it alone; you only give the
 Test after every new guide: `python3 tools/tests/worker/film.py <id> en` makes a picture sheet and prints how much of each part is seen (1 = all of it).
 
 ## The tour as a video
-The button 🎬 plays the tour once and records it on the device: picture, voice, subtitles, title, part names (`src/tour-video.js`). Wide 1920 × 1080 for YouTube or tall 1080 × 1920 for Shorts; a slow device records 720 lines. Chrome, Edge and Safari give an .mp4 file or a .webm file; YouTube takes both. Only recorded voices go into the video; the voice of the phone itself cannot be recorded, then the video has subtitles only.
+The button is hidden from visitors. The author shows or hides it with Alt+Shift+V, or five quick taps on the page title (main page: on the name Patent2GLB).
+Two films: the whole tour, wide, and a short one, tall, for YouTube Shorts (AR pages only). What goes into the short one: `SHORT` in `tools/guide/texts.py`, then `python3 tools/guide/make.py`. It uses the same recordings.
+The button 🎬 plays the tour once and records it on the device: picture, voice, subtitles, title, part names (`src/tour-video.js`). Wide 1920 × 1080 for YouTube or tall 1080 × 1920 for Shorts, always with the author's name in the corner; a slow device records 720 lines. Chrome, Edge and Safari give an .mp4 file or a .webm file; YouTube takes both. Only recorded voices go into the video; the voice of the phone itself cannot be recorded, then the video has subtitles only.
