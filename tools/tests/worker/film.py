@@ -23,7 +23,7 @@ with sync_playwright() as p:
     g.goto(f'http://localhost:{srv.server_port}/test');g.wait_for_function('window.ok',timeout=240000);e=g.evaluate('window.err')
     if e:print(e);sys.exit(1)
     P=[];Q={};t=0
-    while t<400:
+    while t<float(os.environ.get('MAX',400)):
         r=g.evaluate('''([gap])=>{let k=0;const D=T.G.director;while(k<gap&&!window.over){au.tick(1/10);T.step(1/10);k+=1/10}const c=document.querySelector('canvas');T.step(1e-4);const o=document.createElement('canvas');o.width=c.width;o.height=c.height;const x=o.getContext('2d');x.drawImage(c,0,0);if(D.veilOpacity>0.02){x.globalAlpha=D.veilOpacity;x.drawImage(D.veil,0,0)}const s=D.shots||{},q={};for(const k in s)if(s[k])q[k]=[s[k].q.pv,s[k].q.mv,s[k].q.pa].map(v=>+v.toFixed(2));return{d:o.toDataURL('image/jpeg',.85),k:T.G.now.kind,seg:T.G.now.seg,pov:D.pov,cap:[cap.kind,cap.ref],ref:T.index>=0&&T.list[T.index]?T.list[T.index].ref:'',q,over:!!window.over}}''',[GAP]);t+=GAP
         im=cv2.imdecode(np.frombuffer(base64.b64decode(r['d'].split(',')[1]),np.uint8),1);im=cv2.resize(im,(W,HH)) if im.shape[1]!=W else im;cv2.putText(im,f"{t:.0f}s {r['ref']} {'EYES' if r['pov'] else r['k']} {r['seg']}",(6,16),0,.45,(0,0,0),3,cv2.LINE_AA);cv2.putText(im,f"{t:.0f}s {r['ref']} {'EYES' if r['pov'] else r['k']} {r['seg']}",(6,16),0,.45,(255,255,255),1,cv2.LINE_AA);P.append(im)
         if r['q'] and r['ref']:Q[r['ref']]=r['q']

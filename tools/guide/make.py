@@ -2,7 +2,7 @@
 import asyncio,hashlib,json,os,sys
 H=os.path.dirname(os.path.abspath(__file__));sys.path[:0]=[H,os.path.dirname(H)]
 import make_voice as V
-from texts import T,VOICE,WHOLE,END,READ
+from texts import T,VOICE,WHOLE,END,READ,PLAY
 R=V.R
 async def main():
     sem=asyncio.Semaphore(int(os.environ.get('N',3)))
@@ -32,12 +32,13 @@ async def main():
         ST=[]
         for n,s in enumerate(S):
             x=dict(s[4]);nm=x.pop('names',None);q=dict(ref=s[0],en=res[n*2],ar=res[n*2+1],src=s[3],**x)
-            if nm:q['names']=[dict(ref=r,en=[a,cue(res[n*2],a)],ar=[b,cue(res[n*2+1],b)]) for r,a,b in nm]
+            if (i,s[0]) in PLAY:q['play']=PLAY[(i,s[0])]
+            if nm:q['names']=[dict(**({'play':PLAY[(i,s[0],r)]} if (i,s[0],r) in PLAY else {}),ref=r,en=[a,cue(res[n*2],a)],ar=[b,cue(res[n*2+1],b)]) for r,a,b in nm]
             if rd[n*2]:
                 q['read']=dict(en=rd[n*2],ar=rd[n*2+1])
                 if READ[(i,s[0])][2]:q['show']=READ[(i,s[0])][2]
             ST.append(q)
-        json.dump({'whole':dict(en=wh[0],ar=wh[1],names=[dict(ref=r,en=[a,cue(wh[0],a)],ar=[b,cue(wh[1],b)]) for r,a,b in W[2]]),'end':dict(en=en[0],ar=en[1]),'stops':ST},open(f,'w'),ensure_ascii=False,separators=(',',':'))
+        json.dump({**({'play':PLAY[i]} if i in PLAY else {}),'whole':dict(en=wh[0],ar=wh[1],names=[dict(ref=r,en=[a,cue(wh[0],a)],ar=[b,cue(wh[1],b)]) for r,a,b in W[2]]),'end':dict(en=en[0],ar=en[1]),'stops':ST},open(f,'w'),ensure_ascii=False,separators=(',',':'))
 def cue(v,name):
     '''second in which he says this name'''
     t=v['say'].lower();F=[x for x in(t.find(' '+name.lower()),t.find(' و'+name.lower())) if x>=0];i=min(F) if F else -1

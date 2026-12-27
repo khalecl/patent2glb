@@ -135,7 +135,7 @@ const GUIDE={"id": "lfc", "file": "guide.json"};let gd=null,gBusy=0;
 $('bMan').onclick=async()=>{if(gBusy)return;if(gd)return stopMan();if(GUIDE.page){location.href=GUIDE.page;return;}
   stopTour();msg.textContent='';const n=++gBusy,au=new Audio();au.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';au.play().catch(()=>{});   // inside the tap: a phone lets only this sound player speak later
   $('mload').hidden=false;$('bMan').classList.add('on');const W=document.querySelector('.wrap');
-  try{await import(new URL('../guide-tour.js',location.href).href);W.classList.add('man');mv.pause();
+  try{await import(new URL('../guide-tour.js',location.href).href);W.classList.add('man');mv.pause();if(HASRUN){segWas=Object.keys(A).find(j=>$(j).classList.contains('on'));Object.keys(A).forEach(j=>$(j).classList.toggle('on',j==='aRun'));}
     gd=await P2GTour({id:GUIDE.id,box:W,model:'model.glb?v='+V,guide:GUIDE.file,tour:TOUR,real:215.517,lang:LG,audio:au,
       label:(ref)=>{const p=TOUR.parts.find(x=>x.ref===ref);return split(C[LG].labels[ref]||(p?p.label:''))[0];},title:T('title'),
       onCap:(q)=>{$('capN').style.display=q.ref?'':'none';$('capN').textContent=q.ref;$('capT').textContent=q.kind==='whole'||q.kind==='end'?T('whole'):q.title;$('capS').textContent=q.first||q.text;cap.style.opacity=1;cap.hidden=tctl.hidden=tbar.hidden=!!vOn;tbar.style.width=100*(q.i+1)/q.n+'%';},
@@ -154,7 +154,8 @@ async function film(tall){gd.arm();vs.hidden=true;vOn=1;cap.hidden=tctl.hidden=t
 $('vWide').onclick=()=>film(false);$('vTall').onclick=()=>film(true);$('vX').onclick=()=>{vs.hidden=true;$('vV').pause();};
 $('vCo').onclick=async()=>{try{await navigator.clipboard.writeText(vF.youtube);$('vCo').textContent=T('vcopied');}catch(e){$('vP').textContent=vF.youtube;}};
 if(location.hash==='#video')mv.addEventListener('load',()=>$('bVid').classList.add('on'),{once:true});
-function stopMan(){vs.hidden=true;const W=document.querySelector('.wrap');if(!W.classList.contains('man')&&!gd){$('bMan').classList.remove('on');return;}if(gd)gd.close();gd=null;W.classList.remove('man');$('bMan').classList.remove('on');cap.hidden=tctl.hidden=tbar.hidden=true;if(!$('aStill').classList.contains('on'))mv.play();}
+let segWas='';
+function stopMan(){vs.hidden=true;if(segWas){Object.keys(A).forEach(j=>$(j).classList.toggle('on',j===segWas));segWas='';}const W=document.querySelector('.wrap');if(!W.classList.contains('man')&&!gd){$('bMan').classList.remove('on');return;}if(gd)gd.close();gd=null;W.classList.remove('man');$('bMan').classList.remove('on');cap.hidden=tctl.hidden=tbar.hidden=true;if(!$('aStill').classList.contains('on'))mv.play();}
 $('tPause').onclick=()=>{if(gd){gd.pause();return;}tPaused=!tPaused;$('tPause').textContent=tPaused?'▶':'❚❚';if(!tPaused)tT0=performance.now();};
 mv.addEventListener('camera-change',(e)=>{if(tOn&&e.detail.source==='user'){tPaused=true;$('tPause').textContent='▶';}});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{});
