@@ -1518,7 +1518,7 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 |---|---|
 | `.gitignore` |  |
 | `.nojekyll` |  |
-| `HANDOVER.md` | Patent2GLB — handover (8 Dec 2026) |
+| `HANDOVER.md` | Patent2GLB — handover (8 Dec 2026, OLD) |
 | `MAP.md` |  |
 | `README.md` | Turn a 2D engineering or patent drawing (PNG, JPG or a PDF page) into an animated 3D model you can orbit in the browser and download as **.glb**. |
 | `ROADMAP.md` | Patent2GLB roadmap |
@@ -1806,6 +1806,7 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `tools/tests/worker/jobs.py` | M={'/nm/':'/home/claude/wk/nm/node_modules/','/p2g/':'/home/claude/p2g/','/t186/':'/tmp/t186/node_modules/','/tmp/':'/tmp/'} |
 | `tools/tests/worker/limits.html` |  |
 | `tools/tests/worker/limits.py` | M={'/nm/':'/home/claude/wk/nm/node_modules/','/p2g/':'/home/claude/p2g/','/t186/':'/tmp/t186/node_modules/','/tmp/':'/tmp/'} |
+| `tools/tests/worker/page_film.py` | The guide film on the MAIN page (index.html). python3 page_film.py &lt;example id> [pictures] -> /tmp/mp00.png ... (one every 9 s), prints the caption |
 | `tools/tests/worker/pages.py` | NM='/home/claude/wk/nm/node_modules/three/' |
 | `tools/tests/worker/panel.html` |  |
 | `tools/tests/worker/panel.py` | pictures and numbers of the electrical panel job -> /tmp/panel.jpg |
@@ -1813,6 +1814,7 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `tools/tests/worker/timing.py` | M={'/nm/':'/home/claude/wk/nm/node_modules/','/p2g/':'/home/claude/p2g/','/t186/':'/tmp/t186/node_modules/','/tmp/':'/tmp/'} |
 | `tools/tests/worker/video.py` | Makes a real video from a guide tour in the page, with the buttons a person uses. python3 video.py &lt;id> [en\|ar] [tall] -> /tmp/tour_&lt;id>.* |
 | `tools/tests/worker/view.html` |  |
+| `tools/tests/worker/views.py` | All pictures the director found for every stop (whole, two, detail, named parts), one row per stop. Faster than film.py. |
 | `tools/usdz_pack.py` | iPhone AR files: turn the exporter's usdz (one usda + hundreds of small geometry files) into |
 | `tools/usdz_shrink.py` | Shrink a three.js USDZ: geometry files .usda -> binary .usdc; model.usda stays text (the phone page edits its ARsize scale).""" |
 | `tools/usdz_slim.py` | Smaller iPhone files without a visible change: points stored more than once are kept once, and picture positions go away where a surface has no … |

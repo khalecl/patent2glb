@@ -1,4 +1,6 @@
-# Patent2GLB — handover (8 Dec 2026)
+# Patent2GLB — handover (8 Dec 2026, OLD)
+
+> Newer: the project doc `claude/HANDOFF_next_chat.md` (27 Dec 2026) and `worker/HOW-TO-CALL-HIM.md`. This file explains only the state of 8 Dec.
 
 This handover replaces the one dated 6 Dec (`claude/HANDOFF_patent2glb_2026-12-01.md` in the "code smith!" project). It covers everything up to commit `4ac5612`. It is written for K (Dr. Khaled Diab) and for the next Claude session.
 
