@@ -24,12 +24,13 @@ window.P2GTour = async function (o) {
   const nm = (n) => (n.userData.name || n.name || '').replace(/_/g, ' '), by = {}, xr = new Map(); M.traverse((n) => { const m = nm(n).match(/^([A-Z]{0,2}\d{0,3}) /); if (m && m[1] && !by[m[1]]) by[m[1]] = n; const q = n.material; if (!q) return; if (/^(numbers|number leader)/.test(q.name)) { n.visible = false; n.userData.guideIgnore = true; } if (/ ~xr$/.test(q.name) && !xr.has(q)) xr.set(q, [q.transparent, q.opacity, q.depthWrite]); });
   const xray = (on) => xr.forEach(([t, a, d], q) => { q.transparent = on || t; q.opacity = on ? Math.min(a, 0.2) : a; q.depthWrite = on ? false : d; q.needsUpdate = true; });
   const objOf = (ref) => { let g = by[ref]; const p = TP[ref]; if (!g && p) { g = by[ref] = new THREE.Mesh(new THREE.BoxGeometry(p.r, p.r, p.r)); g.position.fromArray(p.c); g.visible = false; g.name = 'stop ' + ref; M.add(g); } return g; };
-  const list = stops.map((s) => { const p = TP[s.ref], th = (p.th || 0) * Math.PI / 180; let g = objOf(s.ref); if (s.at && by[s.at]) g = by[s.at]; if (s.mesh) g.traverse((q) => { if (nm(q) === s.mesh) g = q; }); return { ...s, object: g, audience: [Math.sin(th), Math.cos(th)], xr: !!p.xr }; });
+  const list = stops.map((s) => { const p = TP[s.ref], th = (p.th || 0) * Math.PI / 180; let g = objOf(s.ref); if (s.at && by[s.at]) g = by[s.at]; if (s.mesh) g.traverse((q) => { if (nm(q) === s.mesh) g = q; }); return { ...s, object: g, with: (s.with || []).map(objOf), audience: [Math.sin(th), Math.cos(th)], xr: !!p.xr }; });
   S.updateMatrixWorld(true); const all = new THREE.Box3().setFromObject(M);
   let I = -1, paused = false, ended = false; const name = (ref) => (o.label && o.label(ref)) || (TP[ref] || {}).label || '';
   const G = await P2G.callGuide({ THREE, scene: S, renderer: R, stops: list, caption: false, camera: C, box: all, audioEl: o.audio, on: (e, x) => {
     if (e === 'say' && o.onState) o.onState('say');
-    if (e === 'cap' && x.text) { const st = I >= 0 && I < list.length ? list[I] : null, q = { kind: x.kind, ref: st ? st.ref : '', title: st ? name(st.ref) : o.title || '', text: x.text, words: x.words, secs: x.secs, i: I + 1, n: list.length + 2 }; if (o.onCap) o.onCap(q); if (V0) V0.v.cap(q); }
+    if (e === 'cap' && x.text) { const st = I >= 0 && I < list.length ? list[I] : null, q = { kind: x.kind, ref: st ? st.ref : '', title: st ? name(st.ref) : o.title || '', text: x.text, first: x.first, words: x.words, secs: x.secs, i: I + 1, n: list.length + 2 }; if (o.onCap) o.onCap(q); if (V0) V0.v.cap(q); }
+    if (e === 'line' && o.onLine) o.onLine(x.text);
     if (e === 'done') { if (I + 1 < list.length) go(I + 1); else if (!ended) end(); }
     if (e === 'end') { if (V0) V0.finish(); if (o.onEnd) o.onEnd(); } } });
   if (set.look && G.worker.look) G.worker.look(set.look); if (set.muffs && G.worker.muffs) G.worker.muffs(true);
@@ -40,7 +41,8 @@ window.P2GTour = async function (o) {
   const voices = async (l) => { let c = null; try { c = await caches.open('p2g-voice'); } catch (e) { /* private window */ } for (const q of [D.whole && D.whole[l], ...list.flatMap((s) => [s[l], s.read && s.read[l]]), D.end && D.end[l]]) { if (dead || !q || !q.audio || VO.has(q.audio)) continue; try { const u = ROOT + q.audio + '?w=' + hash(q.say); let r = c && await c.match(u); if (!r) { r = await fetch(u); if (!r.ok) continue; if (c) await c.put(u, r.clone()); } VO.set(q.audio, URL.createObjectURL(await r.blob())); } catch (e) { /* he then plays it from the net */ } } };
   voices(L).then(() => voices(L === 'en' ? 'ar' : 'en'));
   const line = (q) => q && { say: q.say, audio: q.audio ? VO.get(q.audio) || ROOT + q.audio : null, words: q.words, secs: q.secs };
-  const talk = (i) => { const s = list[i]; return { ...line(s[L] || s.en), read: s.read ? line(s.read[L] || s.read.en) : null, show: s.show }; };
+  const cues = (N) => N.map((n) => ({ g: objOf(n.ref), tag: (n[L] || n.en)[0], at: (n[L] || n.en)[1] })).filter((n) => n.g);
+  const talk = (i) => { const s = list[i]; return { ...line(s[L] || s.en), read: s.read ? line(s.read[L] || s.read.en) : null, show: s.show, names: s.names ? cues(s.names) : null }; };
   const whole = () => { I = -1; ended = false; if (!D.whole) return go(0); xray(false); G.whole({ ...line(D.whole[L] || D.whole.en), side: 0.45, names: D.whole.names.map((n) => ({ g: objOf(n.ref), tag: (n[L] || n.en)[0], at: (n[L] || n.en)[1] })).filter((n) => n.g) }); if (paused) pause(false); };
   const end = () => { ended = true; if (!D.end) { if (V0) V0.finish(); if (o.onEnd) o.onEnd(); return; } I = list.length; xray(false); G.whole({ ...line(D.end[L] || D.end.en), side: 0.9 }, true); };
   function go(i) { if (i < 0) return whole(); if (i >= list.length) return end(); I = i; ended = false; const s = list[I]; xray(s.xr); G.goTo(s.object, talk(I)); if (paused) pause(false); }

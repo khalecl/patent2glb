@@ -133,16 +133,18 @@ Hard hat, ear muffs, clamp meter, spanner, screwdriver, impact wrench, crate and
 A guide tour is a small film. `src/director.js` does it alone; you only give the stops.
 1. **First the whole system**, turning slowly, with a spoken text: what it is and what it consists of. Each part lights up with its name when he says it.
 2. **Then part by part.** The camera goes there. His way is never shown; he already stands there.
-3. **The view is tested.** Tiny pictures from many sides are drawn and the hidden share of the part, of him and of the place he shows is counted. The best one wins. He explains in three kinds of pictures: whole part, he and the part, detail. A new picture comes at the beginning of a sentence.
+3. **The view is tested.** Tiny pictures from many sides are drawn and the hidden share of the part, of him and of the place he shows is counted. The best one wins. **Cut parts are always seen from their open side**: the director finds the opening alone, he stands beside it, never in front of it or behind the part. What still stands in between becomes like glass in that picture. He explains in three kinds of pictures: whole part, he and the part, detail. A new picture comes at the beginning of a sentence.
 4. **When he measures or writes, we look with his eyes.** The display or the page shows the same number that he says. An example value is called an example.
 5. **At the end the whole system again.**
 
 | Where | What you give |
 |---|---|
-| `P2G.callGuide` | also `renderer` (without it there is no film). `intro: {say, audio, words, secs, names: [{g, tag, at}]}` or a text; `outro` the same. Without `intro` he names the parts himself. Each stop: `tag` (short name), `read: {say, audio, words}` = what he says while we look at the display, `show` = what the display or page shows. `cinema: false` = the old walk |
+| `P2G.callGuide` | also `renderer` (without it there is no film). `intro: {say, audio, words, secs, names: [{g, tag, at}]}` or a text; `outro` the same. Without `intro` he names the parts himself. Each stop: `tag` (short name), `names: [{g, tag, at}]` = inner or neighbour parts he names (`at` = second in his speech): they light up and get their own picture, `with: [objects]` = other parts that belong into the same picture, `open` = side of the cut in degrees if it is not found (0 = front), `false` = no cut, `read: {say, audio, words}` = what he says while we look at the display, `show` = what the display or page shows. `cinema: false` = the old walk |
 | `show` | thermometer `'42 °C'`; notebook and calculator five lines `['P1 = 7.5 bar', ...]`; tablet two pictures `[{title, big, small, label, ys}, {...}]` |
 | AR pages | `tools/guide/texts.py`: `T` (stops), `WHOLE` (introduction and names), `READ` (what he reads), `END`; then `python3 tools/guide/make.py` |
 | Main page | uses the same texts for the ten course models; other models: `meta.whole` = text, `meta.tour` = stops |
+
+**The text of a stop** answers four questions: what is it, what happens inside, why does it matter, what do we do. 50 to 80 words, short sentences, spoken like a colleague, not like a parts list.
 
 Test after every new guide: `python3 tools/tests/worker/film.py <id> en` makes a picture sheet and prints how much of each part is seen (1 = all of it).
 
