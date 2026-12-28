@@ -1810,6 +1810,7 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `tools/tests/worker/pages.py` | NM='/home/claude/wk/nm/node_modules/three/' |
 | `tools/tests/worker/panel.html` |  |
 | `tools/tests/worker/panel.py` | pictures and numbers of the electrical panel job -> /tmp/panel.jpg |
+| `tools/tests/worker/studio.py` | The animation studio: opens every own movement, changes it, saves, opens again, compares in millimetres; phone width. Needs three r147 in NM. |
 | `tools/tests/worker/timing.html` |  |
 | `tools/tests/worker/timing.py` | M={'/nm/':'/home/claude/wk/nm/node_modules/','/p2g/':'/home/claude/p2g/','/t186/':'/tmp/t186/node_modules/','/tmp/':'/tmp/'} |
 | `tools/tests/worker/video.py` | Makes a real video from a guide tour in the page, with the buttons a person uses. python3 video.py &lt;id> [en\|ar] [tall] -> /tmp/tour_&lt;id>.* |
@@ -1820,6 +1821,7 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `tools/usdz_slim.py` | Smaller iPhone files without a visible change: points stored more than once are kept once, and picture positions go away where a surface has no … |
 | `tools/validate.js` | v.validateBytes(buf).then(r=>{const i=r.issues;console.log('errors',i.numErrors,'warnings',i.numWarnings,'infos',i.numInfos,'hints',i.numHints); |
 | `tools/worker/README.md` | How the worker is made |
+| `tools/worker/add_move.py` | Puts movements from the animation studio (worker/studio.html) into the library of the guide person. |
 | `tools/worker/body.py` | rng=np.random.default_rng(4) |
 | `tools/worker/head.py` | L=np.array(json.load(open('lm.json')));P=L*[1,-1,-1] |
 | `valve/directional-valve-4-3.glb` |  |
@@ -2013,8 +2015,11 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `worker/HOW-TO-CALL-HIM.md` | The guide person: how to call him into any project |
 | `worker/head.jpg` |  |
 | `worker/index.html` |  |
+| `worker/moves.json` |  |
 | `worker/panel.json` |  |
 | `worker/stage.js` | props + scene shared by the viewer and the test pictures |
+| `worker/studio.html` |  |
+| `worker/studio.js` | Animation studio: move the guide person by hand, save the movement as a file. Engine: `studio` in src/worker.js, library: worker/moves.json |
 | `worker/suit.jpg` |  |
 | `worker/suit_n.jpg` |  |
 | `worker/worker.json` |  |

@@ -68,6 +68,12 @@ As a normal worker: `{"type":"worker","size":[1.75],"pos":[x,0,z],"rot":[0,deg,0
 - The numbers on his tools (78 °C, 6.6 bar) are examples, not measurements of your model.
 - He has K's real face. Use him only in K's own projects.
 
+## Movements made by hand: the animation studio
+`worker/studio.html` (https://khalecl.github.io/patent2glb/worker/studio.html): pull the orange dots, set poses on the time line, give him tools from `props/`, or open one of his own movements and change the whole of it or one moment. "Save the file" gives `movement_<name>.json`.
+Into the library: `python3 tools/worker/add_move.py file.json`, then `tools/build.py`. After that it is a normal action: `guide.act('Name')`, `act: 'Name'` in a tour stop, a button on the page of the guide person. The words under "When should he use it?" are in `about`: read them when you write a tour.
+How it works: `studio` in `src/worker.js`. A movement = `base` (an own action or a pose) + `all` (a change of the whole movement) + `keys` (changes at moments, as turns of the bones) + `tools`. `replaces` = it takes the place of an own action. Web pages only, not in GLB or iPhone files. A movement that travels (walk, run) cannot be the `act` of a tour stop.
+Test: `tools/tests/worker/studio.py`.
+
 ## Adding a new action (for the developer)
 `ACTIONS` in `src/worker.js`: `{ T: seconds, run(t) { ...setPose / reach... } }`; tools he holds are in `makeGear`. Then run `tools/tests/worker/limits.py` (nothing through the body, no jumps) and `tools/tests/worker/call_guide.py`.
 
