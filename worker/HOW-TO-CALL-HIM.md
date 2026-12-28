@@ -163,3 +163,12 @@ Test after every new guide: `python3 tools/tests/worker/film.py <id> en` makes a
 The button is hidden from visitors. The author shows or hides it with Alt+Shift+V, or five quick taps on the page title (main page: on the name Patent2GLB).
 Two films: the whole tour, wide, and a short one, tall, for YouTube Shorts (AR pages only). What goes into the short one: `SHORT` in `tools/guide/texts.py`, then `python3 tools/guide/make.py`. It uses the same recordings.
 The button 🎬 plays the tour once and records it on the device: picture, voice, subtitles, title, part names (`src/tour-video.js`). Wide 1920 × 1080 for YouTube or tall 1080 × 1920 for Shorts, always with the author's name in the corner; a slow device records 720 lines. Chrome, Edge and Safari give an .mp4 file or a .webm file; YouTube takes both. Only recorded voices go into the video; the voice of the phone itself cannot be recorded, then the video has subtitles only.
+
+## The hidden film director (own camera path for every scene)
+On an AR page of a whole model: Alt+Shift+V or five quick taps on the title shows "Video" and "Director". The director shows the camera as a real object with its path, and beside it what the camera sees.
+- Scene = the whole system, one stop, or the end. "Find the best path" searches it; every point can then be moved (arrows, numbers, or by dragging in the small picture), "Cut" jumps to a point. "Move him" sets his place, always on free floor.
+- Coloured strip: green = more than 80 % of what he explains is free, yellow = more than 50 %, red = less.
+- Score of a picture (`P2G.camScore`): free share of the part x share of it inside the picture, him seen, size, place in the picture, height angle. Search (`direct` in `src/director.js`): the cheapest chain of pictures, where a long swing, a cut and above all a cut by less than 30 degrees cost points, a blocked way must be a cut, and he is not seen from behind.
+- The draft stays in the browser. "Save file" gives `movie_<id>.json`; `python3 tools/guide/add_movie.py movie_<id>.json [author|trainees]` puts it on the site (`ar/<id>/movie.json`). Author = only with the hidden buttons open. `remove <id>` takes it away.
+- The tall Short, narrow screens and the main page keep the automatic camera. If the words of a stop change, look at its scene again: names are said at another moment.
+- Tests: `tools/tests/worker/movie.py <id> [scene]` (`CMP=1` compares with the automatic camera), `movie_page.py`, `AUTHOR=1 film.py <id> en`.

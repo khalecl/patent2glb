@@ -38,7 +38,7 @@ async def main():
                 q['read']=dict(en=rd[n*2],ar=rd[n*2+1])
                 if READ[(i,s[0])][2]:q['show']=READ[(i,s[0])][2]
             ST.append(q)
-        json.dump({**({'play':PLAY[i]} if i in PLAY else {}),'whole':dict(en=wh[0],ar=wh[1],names=[dict(ref=r,en=[a,cue(wh[0],a)],ar=[b,cue(wh[1],b)]) for r,a,b in W[2]]),'end':dict(en=en[0],ar=en[1]),'stops':ST,'short':short(i,wh,ST)},open(f,'w'),ensure_ascii=False,separators=(',',':'))
+        json.dump({**{k:D[k] for k in('movie','movieV') if k in D},**({'play':PLAY[i]} if i in PLAY else {}),'whole':dict(en=wh[0],ar=wh[1],names=[dict(ref=r,en=[a,cue(wh[0],a)],ar=[b,cue(wh[1],b)]) for r,a,b in W[2]]),'end':dict(en=en[0],ar=en[1]),'stops':ST,'short':short(i,wh,ST)},open(f,'w'),ensure_ascii=False,separators=(',',':'))
 def cue(v,name):
     '''second in which he says this name'''
     t=v['say'].lower();F=[x for x in(t.find(' '+name.lower()),t.find(' و'+name.lower())) if x>=0];i=min(F) if F else -1

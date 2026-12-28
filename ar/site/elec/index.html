@@ -38,7 +38,7 @@ ul.key{list-style:none;padding:0;margin:8px 0}ul.key li{display:flex;gap:8px;mar
   <div slot="ar-button" style="display:none"></div><div slot="progress-bar"></div>
 </model-viewer><div id="wm" aria-hidden="true"><span>by Dr. Khaled Diab · © 2026</span></div><div id="load" data-t="load">Loading the model…</div><div id="hint" data-t="hint">One finger: turn · Two fingers: zoom</div><div id="mload" hidden data-t="mload"></div><div id="tbar" hidden></div><div id="tctl" hidden><button id="tPrev" type="button">‹</button><button id="tPause" type="button">❚❚</button><button id="tNext" type="button">›</button><button id="tX" type="button">✕</button></div><div id="cap" hidden><div class="n" id="capN"></div><div class="t"><b id="capT"></b><span id="capS"></span></div></div></div>
 <button id="arBtn" type="button" data-t="ar" hidden>View in your room (AR)</button>
-<div class="bar"><button id="bTour" type="button" data-t="tour" hidden>▶ Tour</button><button id="bMan" type="button" data-t="man" hidden>👷 Guide</button><button id="bVid" type="button" data-t="vid" hidden>🎬 Video</button><div class="seg"><button id="aStill" class="on" type="button" data-t="still">Still</button><button id="aExp" type="button" data-t="exp">Exploded</button><button id="aRun" type="button" data-t="run">Running</button></div>
+<div class="bar"><button id="bTour" type="button" data-t="tour" hidden>▶ Tour</button><button id="bMan" type="button" data-t="man" hidden>👷 Guide</button><button id="bVid" type="button" data-t="vid" hidden>🎬 Video</button><button id="bDir" type="button" hidden>🎥 Director</button><div class="seg"><button id="aStill" class="on" type="button" data-t="still">Still</button><button id="aExp" type="button" data-t="exp">Exploded</button><button id="aRun" type="button" data-t="run">Running</button></div>
 <button id="bNum" type="button" data-t="num">Numbers</button><button id="bXray" type="button" data-t="xray" hidden>X-ray</button></div>
 <main><p id="msg" role="status"></p>
 <details><summary><span data-t="parts">Parts</span> (11)</summary><ol class="parts" id="plist"></ol></details>
@@ -149,7 +149,9 @@ let vOn=0,vF=null;const vs=$('vsheet'),vSay=(h,p)=>{$('vH').textContent=h;$('vP'
 // The video button is only for the author. It stays hidden until the shortcut: Alt+Shift+V, or five quick taps on the title. The same again hides it. It lasts until this tab is closed.
 let vShow=false;try{vShow=sessionStorage.getItem('p2g-video')==='1';}catch(e){}
 function vKey(){if(vOn)return;vShow=!vShow;try{sessionStorage.setItem('p2g-video',vShow?'1':'0');}catch(e){}vs.hidden=true;vBtn();if(vShow)$('bVid').scrollIntoView({block:'nearest',inline:'center'});}
-function vBtn(){$('bVid').hidden=!GUIDE||!vShow||$('bMan').hidden;}
+function vBtn(){$('bVid').hidden=!GUIDE||!vShow||$('bMan').hidden;$('bDir').hidden=$('bVid').hidden||!!GUIDE.page;}
+// the film director (ar/movie-director.js): camera paths and his place for every scene; hidden together with the video button
+$('bDir').onclick=async()=>{if(vOn)return;if(!gd)await $('bMan').onclick();if(!gd)return;$('mload').hidden=false;try{await gd.movie();}catch(e){console.error(e);msg.textContent=T('merr');}$('mload').hidden=true;};
 addEventListener('keydown',(e)=>{if(e.altKey&&e.shiftKey&&e.code==='KeyV'){e.preventDefault();vKey();}});
 {let n=0,t0=0;$('ttl').addEventListener('click',()=>{const t=performance.now();n=t-t0<700?n+1:1;t0=t;if(n===5){n=0;vKey();}});}
 $('bVid').onclick=async()=>{if(vOn)return;if(GUIDE.page){location.href=GUIDE.page.replace(/#.*/,'')+'#video';return;}if(!gd)await $('bMan').onclick();if(!gd)return;if(!gd.paused)gd.pause();if(vF){URL.revokeObjectURL(vF.url);vF=null;}

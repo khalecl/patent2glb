@@ -1714,6 +1714,7 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `tools/gen_substation.py` | Generator for examples/plant-substation.json: plant electrical system of an EAF steel plant, drawn as a single-line |
 | `tools/gen_whr.py` | Generator for examples/eaf-heat-recovery.json — EAF off-gas heat recovery (evaporative cooling + waste heat boiler + steam |
 | `tools/gen_worker.py` | Example "Worker closes the valve of a pump": examples/worker-closes-valve.json (run: python3 tools/gen_worker.py) |
+| `tools/guide/add_movie.py` | Put a movie file of the film director (button "Director" on the AR pages) on the site: python3 tools/guide/add_movie.py movie_&lt;id>.json … |
 | `tools/guide/make.py` | texts.py -> voice/tour/&lt;id>/&lt;en\|ar>/&lt;number>.mp3 and ar/&lt;id>/guide.json (the guide person of the AR pages). Only changed sentences are … |
 | `tools/guide/make_panel.py` | What he says after the panel job -> voice/panel/&lt;en\|ar>.mp3 and worker/panel.json""" |
 | `tools/guide/texts.py` | What the guide person says in the AR pages: one list per model, English and Arabic. |
@@ -1783,6 +1784,7 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `tools/tests/walk.py` | NM='/home/claude/patent2glb/node_modules/' |
 | `tools/tests/worker/actions.py` | M={'/nm/':'/home/claude/wk/nm/node_modules/','/p2g/':'/home/claude/p2g/','/t186/':'/tmp/t186/node_modules/','/tmp/':'/tmp/'} |
 | `tools/tests/worker/ar_guide.py` | The guide person on an AR page, as film strips. python3 ar_guide.py &lt;id> &lt;en\|ar> [secs per picture] -> /tmp/ag_&lt;id>.jpg |
+| `tools/tests/worker/ar_server.py` | R=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../..'));NM=os.environ.get('NM','/home/claude/wk/nm/node_modules/') |
 | `tools/tests/worker/ar_turn.py` | He turns to the camera; and "next" in the middle of a move never makes him jump. python3 ar_turn.py &lt;id> -> /tmp/at_&lt;id>.jpg |
 | `tools/tests/worker/audit.html` |  |
 | `tools/tests/worker/audit.py` | Is any movement physically impossible? Every action: arm in the body, legs, things through him, balance (centre of mass over the feet; only allowed … |
@@ -1808,6 +1810,8 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `tools/tests/worker/jobs.py` | M={'/nm/':'/home/claude/wk/nm/node_modules/','/p2g/':'/home/claude/p2g/','/t186/':'/tmp/t186/node_modules/','/tmp/':'/tmp/'} |
 | `tools/tests/worker/limits.html` |  |
 | `tools/tests/worker/limits.py` | M={'/nm/':'/home/claude/wk/nm/node_modules/','/p2g/':'/home/claude/p2g/','/t186/':'/tmp/t186/node_modules/','/tmp/':'/tmp/'} |
+| `tools/tests/worker/movie.py` | The hidden film director: python3 movie.py &lt;id> [scene ...] ; OUT=dir ; SIZE=1100x760. Searches the path of each scene, checks that it plays, … |
+| `tools/tests/worker/movie_page.py` | The film director on the real AR page: hidden button, dragging, cut, undo, his place, file, close. python3 movie_page.py [id] ; PHONE=1 for a phone … |
 | `tools/tests/worker/page_film.py` | The guide film on the MAIN page (index.html). python3 page_film.py &lt;example id> [pictures] -> /tmp/mp00.png ... (one every 9 s), prints the caption |
 | `tools/tests/worker/pages.py` | NM='/home/claude/wk/nm/node_modules/three/' |
 | `tools/tests/worker/panel.html` |  |

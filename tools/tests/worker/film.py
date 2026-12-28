@@ -20,6 +20,7 @@ srv=http.server.ThreadingHTTPServer(('',0),H);threading.Thread(target=srv.serve_
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-proxy-server']);g=b.new_page(viewport=dict(width=W,height=HH))
     g.on('pageerror',lambda e:print('ERR',str(e)[:500]));g.on('console',lambda m:m.type in('error','warning') and not re.search('GPU|GL Driver|fallback|404',m.text) and print(m.type,m.text[:300]))
+    if os.environ.get('AUTHOR'):g.add_init_script("sessionStorage.setItem('p2g-video','1')")   # as the author: with his own movie
     g.goto(f'http://localhost:{srv.server_port}/test');g.wait_for_function('window.ok',timeout=240000);e=g.evaluate('window.err')
     if e:print(e);sys.exit(1)
     P=[];Q={};t=0
