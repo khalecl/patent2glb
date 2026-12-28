@@ -1520,12 +1520,8 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `.nojekyll` |  |
 | `HANDOVER.md` | Patent2GLB — handover (8 Dec 2026, OLD) |
 | `MAP.md` |  |
-| `MAP.md` |  |
-| `MAP.md` |  |
 | `README.md` | Turn a 2D engineering or patent drawing (PNG, JPG or a PDF page) into an animated 3D model you can orbit in the browser and download as **.glb**. |
 | `ROADMAP.md` | Patent2GLB roadmap |
-| `ae/index.html` | Assembly editor, **built**: do not edit |
-| `ae/index.html` | Assembly editor, **built**: do not edit |
 | `ae/index.html` | Assembly editor, **built**: do not edit |
 | `capstone/README.md` | Plant Q roadmap capstone (Day 5, Section 7.6) |
 | `capstone/config.js` | Plant Q roadmap capstone settings. Edit these values; no other file needs to change. |
@@ -1560,8 +1556,6 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `fx/explosion.webp` |  |
 | `fx/flame.webp` |  |
 | `fx/smoke.webp` |  |
-| `index.html` | main page, **built**: do not edit |
-| `index.html` | main page, **built**: do not edit |
 | `index.html` | main page, **built**: do not edit |
 | `package.json` |  |
 | `props/README.md` | These 3D objects are made from **NVIDIA PhysicalAI SimReady Assets**, published by NVIDIA Corporation at |
@@ -1819,6 +1813,7 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `tools/tests/worker/limits.py` | M={'/nm/':'/home/claude/wk/nm/node_modules/','/p2g/':'/home/claude/p2g/','/t186/':'/tmp/t186/node_modules/','/tmp/':'/tmp/'} |
 | `tools/tests/worker/movie.py` | The hidden film director: python3 movie.py &lt;id> [scene ...] ; OUT=dir ; SIZE=1100x760. Searches the path of each scene, checks that it plays, … |
 | `tools/tests/worker/movie_page.py` | The film director on the real AR page: hidden button, dragging, cut, undo, his place, file, close. python3 movie_page.py [id] ; PHONE=1 for a phone … |
+| `tools/tests/worker/movie_video.py` | A video straight from the film director: python3 movie_video.py &lt;id> &lt;scene> -> the page's own video sheet and file. Real time. |
 | `tools/tests/worker/page_film.py` | The guide film on the MAIN page (index.html). python3 page_film.py &lt;example id> [pictures] -> /tmp/mp00.png ... (one every 9 s), prints the caption |
 | `tools/tests/worker/pages.py` | NM='/home/claude/wk/nm/node_modules/three/' |
 | `tools/tests/worker/panel.html` |  |
@@ -1842,8 +1837,6 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `valve/directional-valve-4-3.glb` |  |
 | `valve/index.html` |  |
 | `valve/model.js` |  |
-| `version.json` |  |
-| `version.json` |  |
 | `version.json` |  |
 | `voice/ca/comp2.mp3` |  |
 | `voice/ca/dryer.mp3` |  |
