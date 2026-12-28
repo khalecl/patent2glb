@@ -1520,8 +1520,12 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `.nojekyll` |  |
 | `HANDOVER.md` | Patent2GLB — handover (8 Dec 2026, OLD) |
 | `MAP.md` |  |
+| `MAP.md` |  |
+| `MAP.md` |  |
 | `README.md` | Turn a 2D engineering or patent drawing (PNG, JPG or a PDF page) into an animated 3D model you can orbit in the browser and download as **.glb**. |
 | `ROADMAP.md` | Patent2GLB roadmap |
+| `ae/index.html` | Assembly editor, **built**: do not edit |
+| `ae/index.html` | Assembly editor, **built**: do not edit |
 | `ae/index.html` | Assembly editor, **built**: do not edit |
 | `capstone/README.md` | Plant Q roadmap capstone (Day 5, Section 7.6) |
 | `capstone/config.js` | Plant Q roadmap capstone settings. Edit these values; no other file needs to change. |
@@ -1556,6 +1560,8 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `fx/explosion.webp` |  |
 | `fx/flame.webp` |  |
 | `fx/smoke.webp` |  |
+| `index.html` | main page, **built**: do not edit |
+| `index.html` | main page, **built**: do not edit |
 | `index.html` | main page, **built**: do not edit |
 | `package.json` |  |
 | `props/README.md` | These 3D objects are made from **NVIDIA PhysicalAI SimReady Assets**, published by NVIDIA Corporation at |
@@ -1784,6 +1790,7 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `tools/tests/walk.py` | NM='/home/claude/patent2glb/node_modules/' |
 | `tools/tests/worker/actions.py` | M={'/nm/':'/home/claude/wk/nm/node_modules/','/p2g/':'/home/claude/p2g/','/t186/':'/tmp/t186/node_modules/','/tmp/':'/tmp/'} |
 | `tools/tests/worker/ar_guide.py` | The guide person on an AR page, as film strips. python3 ar_guide.py &lt;id> &lt;en\|ar> [secs per picture] -> /tmp/ag_&lt;id>.jpg |
+| `tools/tests/worker/ar_live.py` | Living effects in the normal 3D view of an AR page. python3 ar_live.py &lt;id> [Still\|Running] [orbit "30deg 70deg 0.5m"] [target "0m 0m 0m"] -> … |
 | `tools/tests/worker/ar_server.py` | R=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../..'));NM=os.environ.get('NM','/home/claude/wk/nm/node_modules/') |
 | `tools/tests/worker/ar_turn.py` | He turns to the camera; and "next" in the middle of a move never makes him jump. python3 ar_turn.py &lt;id> -> /tmp/at_&lt;id>.jpg |
 | `tools/tests/worker/audit.html` |  |
@@ -1835,6 +1842,8 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `valve/directional-valve-4-3.glb` |  |
 | `valve/index.html` |  |
 | `valve/model.js` |  |
+| `version.json` |  |
+| `version.json` |  |
 | `version.json` |  |
 | `voice/ca/comp2.mp3` |  |
 | `voice/ca/dryer.mp3` |  |
