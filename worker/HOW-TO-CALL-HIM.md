@@ -77,6 +77,7 @@ His body is solid: `armHit` (how deep), `armFree` (pushes the arm out), `legHit`
 Tests: `tools/tests/worker/studio.py`, `studio_solid.py`.
 
 ## Adding a new action (for the developer)
+Every new or changed action must pass `tools/tests/worker/audit.py` (nothing through him, nothing floating, feet do not slide, weight over the feet) AND be looked at from the front and the side. `Lift a box` is 9.4 s long: he stands, goes down, lifts, holds, puts it down, stands up.
 `ACTIONS` in `src/worker.js`: `{ T: seconds, run(t) { ...setPose / reach... } }`; tools he holds are in `makeGear`. Then run `tools/tests/worker/limits.py` (nothing through the body, no jumps) and `tools/tests/worker/call_guide.py`.
 
 ## Scaffold, long ways, two languages
