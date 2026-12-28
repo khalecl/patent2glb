@@ -1,4 +1,5 @@
 # Is any movement physically impossible? Every action: arm in the body, legs, things through him, balance (centre of mass over the feet; only allowed while he runs, jumps, falls or climbs), sliding feet, hands on the crate, legs against the rungs.
+# Read it with pictures: folded arms rest on each other (45 to 60 mm is right), gestures may touch for under 0.2 s. Boxes around tools (impact wrench 40, screwdriver 24) and the ladder (40) are false alarms.
 # audit.py [names]
 import sys,json,re,os,http.server,threading,time
 from playwright.sync_api import sync_playwright
