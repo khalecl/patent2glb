@@ -1783,6 +1783,7 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `tools/tests/walk.py` | NM='/home/claude/patent2glb/node_modules/' |
 | `tools/tests/worker/actions.py` | M={'/nm/':'/home/claude/wk/nm/node_modules/','/p2g/':'/home/claude/p2g/','/t186/':'/tmp/t186/node_modules/','/tmp/':'/tmp/'} |
 | `tools/tests/worker/ar_guide.py` | The guide person on an AR page, as film strips. python3 ar_guide.py &lt;id> &lt;en\|ar> [secs per picture] -> /tmp/ag_&lt;id>.jpg |
+| `tools/tests/worker/ar_live.py` | Living effects in the normal 3D view of an AR page. python3 ar_live.py &lt;id> [Still\|Running] [orbit "30deg 70deg 0.5m"] [target "0m 0m 0m"] -> … |
 | `tools/tests/worker/ar_turn.py` | He turns to the camera; and "next" in the middle of a move never makes him jump. python3 ar_turn.py &lt;id> -> /tmp/at_&lt;id>.jpg |
 | `tools/tests/worker/audit.html` |  |
 | `tools/tests/worker/audit.py` | Is any movement physically impossible? Every action: arm in the body, legs, things through him, balance (centre of mass over the feet; only allowed … |

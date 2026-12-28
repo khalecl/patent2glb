@@ -72,7 +72,8 @@ let nums=[],xrM=[],xrO=new Map(),xr=false,numOn=false;
 mv.addEventListener('load',()=>{$('load').remove();
   nums=mv.model.materials.filter(m=>m.name==='numbers'||m.name==='number leader');$('bNum').hidden=!nums.length;showNums(false);
   xrM=mv.model.materials.filter(m=>/ ~xr$/.test(m.name));xrM.forEach(m=>xrO.set(m,[m.getAlphaMode(),m.pbrMetallicRoughness.baseColorFactor.slice()]));$('bXray').hidden=!xrM.length;
-  $('arBtn').hidden=false;$('bTour').hidden=!TOUR.parts.length;$('bMan').hidden=!GUIDE;vBtn();if(GUIDE&&location.hash==='#guide')$('bMan').classList.add('on');setTimeout(savedNote,1500);});
+  $('arBtn').hidden=false;$('bTour').hidden=!TOUR.parts.length;$('bMan').hidden=!GUIDE;vBtn();if(GUIDE&&location.hash==='#guide')$('bMan').classList.add('on');setTimeout(savedNote,1500);
+  import(new URL('../../live.js',location.href).href).then(m=>m.live(mv,142.653)).then(r=>{window.LIVE=r;}).catch(e=>console.warn('Effects not loaded',e));});
 function showNums(on){numOn=on;$('bNum').classList.toggle('on',on);nums.forEach(m=>{const c=m.pbrMetallicRoughness.baseColorFactor;m.setAlphaMode('MASK');m.setAlphaCutoff(0.5);m.pbrMetallicRoughness.setBaseColorFactor([c[0],c[1],c[2],on?1:0]);});}
 $('bNum').onclick=()=>{stopMan();showNums(!numOn);};
 $('bXray').onclick=()=>{stopMan();xr=!xr;$('bXray').classList.toggle('on',xr);xrM.forEach(m=>{const [mode,c]=xrO.get(m);if(xr){m.setAlphaMode('BLEND');m.pbrMetallicRoughness.setBaseColorFactor([c[0],c[1],c[2],Math.min(c[3],0.2)]);}else{m.setAlphaMode(mode);m.pbrMetallicRoughness.setBaseColorFactor(c);}});};
