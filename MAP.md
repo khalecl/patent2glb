@@ -1811,6 +1811,7 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `tools/tests/worker/panel.html` |  |
 | `tools/tests/worker/panel.py` | pictures and numbers of the electrical panel job -> /tmp/panel.jpg |
 | `tools/tests/worker/studio.py` | The animation studio: opens every own movement, changes it, saves, opens again, compares in millimetres; phone width. Needs three r147 in NM. |
+| `tools/tests/worker/studio_recipe.py` | Recipes from the tab AI: four JSON texts, one of them wrong on purpose; depth in mm, pictures /tmp/q_*.jpg |
 | `tools/tests/worker/studio_solid.py` | He cannot go through himself: named pulls, 45 wild pulls with the mouse, and the way between two poses (depth in mm). Pictures in /tmp/k*.png |
 | `tools/tests/worker/timing.html` |  |
 | `tools/tests/worker/timing.py` | M={'/nm/':'/home/claude/wk/nm/node_modules/','/p2g/':'/home/claude/p2g/','/t186/':'/tmp/t186/node_modules/','/tmp/':'/tmp/'} |
