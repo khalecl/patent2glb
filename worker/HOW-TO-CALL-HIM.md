@@ -125,6 +125,10 @@ He is on the web page, at the real size of the model. He is not inside the phone
 - Signs (`W.SG`): thumbs up, count, small, large, apart, together, rotation, flow up / down, careful, come closer, question, applause, no, yes, everything. Each one is an action, too.
 - While he speaks, words call signs (English and Arabic): `WORDS` in `src/worker.js`. "turns" = rotation, "down" = flow down, "first" = one finger. This also works in the guided tours.
 - Work clothes: `W.look('Operator' | 'Mechanic' | 'Electrician' | 'Safety inspector' | 'Engineer')`.
+- Outfits: `outfit: 'Dusty work'` in `P2G.callGuide({...})` or in the params of a `worker` part, or `W.wear('Dusty work')`. Ready: Normal work, Grinding, Noisy pump room, Dusty work, Road and forklift area, Visitor, Workshop, Without safety equipment. An unknown name gives `null`.
+- One piece: `W.wear({ helmet, glasses, gloves, muffs, mask, visor, vest: true or false, suit: '#264270' or null (orange), hat: '#f4f4f1' })`. Only what you name changes. The face shield is fixed to the helmet. The half mask is loaded when he first needs it.
+- Dressing room: `worker/studio.html`, tab Clothes (code: `worker/dress.js`). He takes each small piece from the table with his hands; what lies over it comes off first. Coverall and vest: in the cabin. Only for trainees: `worker/studio.html#missing` (exercise "What is missing?", jobs in `JOBS` in `worker/studio.js`).
+- An outfit file from K goes into the library with `tools/worker/add_move.py file.json`, then build. Test: `tools/tests/worker/clothes.py`.
 - Waiting is weighted, not blind chance: looking around is frequent, the watch and the helmet are rare, nothing comes back within four moves.
 
 ## Real objects he wears and uses

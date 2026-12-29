@@ -1,6 +1,7 @@
 """Puts movements from the animation studio (worker/studio.html) into the library of the guide person.
    python3 tools/worker/add_move.py file.json [more files]     then: python3 tools/build.py, and make_ar.py --pages"""
-import json,math,os,sys
+import json,math,os,re,sys
+PIECES=['helmet','glasses','gloves','muffs','mask','visor','vest']
 R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../..');L=os.path.join(R,'worker','moves.json');lib=json.load(open(L))
 props=set(json.load(open(os.path.join(R,'props','index.json'))));bones={b[0] for b in json.load(open(os.path.join(R,'worker','worker.json')))['bones']};GEAR={'gear:'+k for k in 'temp radio tablet calculator notebook lock'.split()}
 num=lambda v:isinstance(v,(int,float)) and not isinstance(v,bool) and math.isfinite(v)
@@ -12,7 +13,13 @@ def check(d):
     for t in d.get('tools',[]):assert t['item'] in props|GEAR,'unknown tool '+str(t['item']);assert t['hand'] in 'LR'
     return {k:d[k] for k in ('name','about','T','loop','base','replaces','all','keys','tools') if k in d}   # nothing else goes into the library
 for f in sys.argv[1:]:
-    j=json.load(open(f));assert j.get('p2g')=='worker-moves','not a file from the studio'
+    j=json.load(open(f))
+    if j.get('p2g')=='worker-outfits':   # clothes from the dressing room
+        for d in j['outfits']:
+            n=d['name'];w=d['wear'];assert isinstance(n,str) and 0<len(n)<=40 and not set(n)&set('<>'),'name';assert all(isinstance(w.get(k,False),bool) for k in PIECES),'piece';assert all(w.get(k) is None or re.fullmatch(r'#[0-9a-fA-F]{6}',w[k]) for k in ('suit','hat')),'colour'
+            lib['outfits']=[o for o in lib.get('outfits',[]) if o['name']!=n]+[{'name':n,'wear':{k:w[k] for k in PIECES+['suit','hat'] if k in w}}];print('outfit in the library:',n)
+        continue
+    assert j.get('p2g')=='worker-moves','not a file from the studio'
     for d in j['moves']:
         d=check(d);lib['moves']=[m for m in lib['moves'] if m['name']!=d['name']]+[d];print('in the library:',d['name'],'(replaces "%s")'%d['replaces'] if d.get('replaces') else '')
 if len(sys.argv)>1:json.dump(lib,open(L,'w'),ensure_ascii=False,separators=(',',':'))

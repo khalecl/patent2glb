@@ -1799,6 +1799,7 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `tools/tests/worker/audit.py` | Is any movement physically impossible? Every action: arm in the body, legs, things through him, balance (centre of mass over the feet; only allowed … |
 | `tools/tests/worker/call_guide.html` |  |
 | `tools/tests/worker/call_guide.py` | The guide called into a plain three.js page: old three, new three, a scene in millimetres. Needs three in NM and T186 (see jobs.py). |
+| `tools/tests/worker/clothes.py` | The dressing room (Clothes in the animation studio): every piece on and off by his own hands, cabin, outfits, exercise, phone and computer. python3 … |
 | `tools/tests/worker/faces.html` |  |
 | `tools/tests/worker/faces.py` | M={'/nm/':'/home/claude/wk/nm/node_modules/','/p2g/':'/home/claude/p2g/','/t186/':'/tmp/t186/node_modules/','/tmp/':'/tmp/'} |
 | `tools/tests/worker/film.py` | The film of a guide tour as a picture sheet, with the measured share of each part that can be seen. |
@@ -2209,6 +2210,7 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `voice/tour/whr/zh/whole.mp3` |  |
 | `voice/voice.json` |  |
 | `worker/HOW-TO-CALL-HIM.md` | The guide person: how to call him into any project |
+| `worker/dress.js` | The dressing room of the guide person: a table with his safety equipment, a changing cabin, outfits, and the exercise "What is missing?". |
 | `worker/head.jpg` |  |
 | `worker/index.html` |  |
 | `worker/moves.json` |  |
