@@ -19,6 +19,11 @@ for f in sys.argv[1:]:
             n=d['name'];w=d['wear'];assert isinstance(n,str) and 0<len(n)<=40 and not set(n)&set('<>'),'name';assert all(isinstance(w.get(k,False),bool) for k in PIECES),'piece';assert all(w.get(k) is None or re.fullmatch(r'#[0-9a-fA-F]{6}',w[k]) for k in ('suit','hat')),'colour'
             lib['outfits']=[o for o in lib.get('outfits',[]) if o['name']!=n]+[{'name':n,'wear':{k:w[k] for k in PIECES+['suit','hat'] if k in w}}];print('outfit in the library:',n)
         continue
+    if j.get('p2g')=='worker-people':   # invented people from the studio; the page checks every value again (P2G.people.clean)
+        for d in j['people']:
+            n=d['name'];q=d['person'];assert isinstance(n,str) and 0<len(n)<=40 and not set(n)&set('<>'),'name';assert q['sex'] in('f','m') and 1.45<=q['height']<=2.05 and 18<=q['age']<=70,'person';assert len(json.dumps(d))<4000,'too long'
+            q['name']=n;w=d.get('wear') or {};lib['people']=[o for o in lib.get('people',[]) if o['name']!=n]+[{'name':n,'person':q,'wear':{k:w[k] for k in PIECES+['suit','hat'] if k in w}}];print('person in the library:',n)
+        continue
     assert j.get('p2g')=='worker-moves','not a file from the studio'
     for d in j['moves']:
         d=check(d);lib['moves']=[m for m in lib['moves'] if m['name']!=d['name']]+[d];print('in the library:',d['name'],'(replaces "%s")'%d['replaces'] if d.get('replaces') else '')

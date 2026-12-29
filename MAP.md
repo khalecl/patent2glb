@@ -1698,6 +1698,7 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `src/layout.js` | Layout → GLB: reads drawings and builds the floor |
 | `src/model.js` | all part types and the builder `P2G.build` |
 | `src/page.html` | main page: CSS, HTML, viewer, parts table, AI reader, export, AR |
+| `src/people.js` | Invented people for the worker engine: men and women, 20 to 65 years, any origin and size. Nobody here is a real person. |
 | `src/props.js` | Ready-made real objects (props/*.glb), loaded only when a model uses one. |
 | `src/tour-video.js` | Makes a video file from a guide tour, in the browser, while it plays: picture, voice, subtitles, title and names. Nothing is sent anywhere. |
 | `src/worker.js` | Worker: a jointed person with continuous skin (63 bones), K's own face, used by the part type "worker". |
@@ -1829,6 +1830,7 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `tools/tests/worker/pages.py` | NM='/home/claude/wk/nm/node_modules/three/' |
 | `tools/tests/worker/panel.html` |  |
 | `tools/tests/worker/panel.py` | pictures and numbers of the electrical panel job -> /tmp/panel.jpg |
+| `tools/tests/worker/people.py` | People tab: random people, sizes, crew, use in the studio, dressing, files, phone, guide. python3 tools/tests/worker/people.py [folder for pictures] |
 | `tools/tests/worker/studio.py` | The animation studio: opens every own movement, changes it, saves, opens again, compares in millimetres; phone width. Needs three r147 in NM. |
 | `tools/tests/worker/studio_recipe.py` | Recipes from the tab AI: four JSON texts, one of them wrong on purpose; depth in mm, pictures /tmp/q_*.jpg |
 | `tools/tests/worker/studio_solid.py` | He cannot go through himself: named pulls, 45 wild pulls with the mouse, and the way between two poses (depth in mm). Pictures in /tmp/k*.png |
@@ -1845,6 +1847,7 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `tools/worker/add_move.py` | Puts movements from the animation studio (worker/studio.html) into the library of the guide person. |
 | `tools/worker/body.py` | rng=np.random.default_rng(4) |
 | `tools/worker/head.py` | L=np.array(json.load(open('lm.json')));P=L*[1,-1,-1] |
+| `tools/worker/people.py` | Heads of invented people -> worker/people.json. Source: MakeHuman base mesh and shape targets (CC0 1.0), as packed in the python wheel "anny" … |
 | `valve/directional-valve-4-3.glb` |  |
 | `valve/index.html` |  |
 | `valve/model.js` |  |
@@ -2215,6 +2218,7 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `worker/index.html` |  |
 | `worker/moves.json` |  |
 | `worker/panel.json` |  |
+| `worker/people.json` |  |
 | `worker/stage.js` | props + scene shared by the viewer and the test pictures |
 | `worker/studio.html` |  |
 | `worker/studio.js` | Animation studio: move the guide person by hand, save the movement as a file. Engine: `studio` in src/worker.js, library: worker/moves.json |
