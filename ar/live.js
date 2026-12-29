@@ -5,7 +5,7 @@ export async function live(mv, unit) {
   const key = Object.getOwnPropertySymbols(mv).find((s) => s.description === 'scene'), S = key && mv[key]; if (!S || !S.camera || !S.queueRender) return null;
   const P2G = (window.P2G = window.P2G || {}); P2G.propBase = P2G.propBase || ROOT + 'props/';
   const [THREE] = await Promise.all([import(V3), P2G.fxTag ? 0 : new Promise((ok, no) => { const s = document.createElement('script'); s.src = ROOT + 'src/fx.js'; s.onload = ok; s.onerror = () => no(new Error('fx.js')); document.head.append(s); })]);
-  const n = P2G.fxTag(THREE, S); let liquid = 0; S.traverse((o) => { if (o.isMesh && o.material && !Array.isArray(o.material) && P2G.fxLiquidKind(o)) liquid++; });
+  const n = P2G.fxTag(THREE, S, S.animations || (S.animationsByName && [...S.animationsByName.values()]) || []); let liquid = 0; S.traverse((o) => { if (o.isMesh && o.material && !Array.isArray(o.material) && P2G.fxLiquidKind(o)) liquid++; });
   if (!n.flames && !n.puffs && !liquid) return null;
   P2G.fxOn(THREE, S, { keep: true, layer: LAYER, unit: unit || 1, gain: 1.45, order: 1000 }); S.camera.layers.enable(LAYER);   // 1000 = the order the viewer gives to see-through parts; own layer: the pictures throw no square shadows
   // the viewer draws only when something changes, so ask for up to 30 pictures a second while it can be seen; a slow phone gets fewer, so it stays easy to use

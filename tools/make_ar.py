@@ -90,6 +90,16 @@ UI = {
         'saved': 'محفوظ على هذا الهاتف: سيفتح مباشرة في المرة القادمة حتى بدون إنترنت.', 'src': 'المصادر', 'short': 'رابط مختصر'}}
 
 
+MORE = json.load(open(os.path.join(ROOT, 'tools', 'guide', 'more', 'labels.json'), encoding='utf-8'))   # Hindi and Chinese: words of the page, titles, names of the explained parts; the voice texts are beside it
+def more_names(L, i):
+    """names of the parts he only mentions: taken from the marked words of his texts"""
+    T = [x.rstrip('\n').split(': ', 1) for x in open(os.path.join(ROOT, 'tools', 'guide', 'more', L + '.txt'), encoding='utf-8') if x.startswith(i + '/')]
+    out = {}
+    for k, t in T:
+        for r, w in re.findall(r'\[\[(.*?)\|(.*?)\]\]', t): out.setdefault(r, w)
+    return {**out, **{k: v for k, v in MORE[L].get(i, {}).items() if k != 'title'}}
+
+
 def page_html(id, meta, sizes, parts=(), ver='', real=1.0, up='../', tour=None, tr=None, topic_name=None):
     """phone-first page, English / Arabic: big viewer, AR button under it, one row of large buttons, parts list and notes folded below"""
     langs = ['en'] + (['ar'] if tr else [])
@@ -107,7 +117,13 @@ def page_html(id, meta, sizes, parts=(), ver='', real=1.0, up='../', tour=None, 
                 'plist': ''.join(f'<li><b>{html.escape(r)}</b>{html.escape(f(lab, L))}</li>' for r, lab in rows),
                 'labels': {x['ref']: f(x['label'], L) for x in (tour or {}).get('parts', [])}, **UI[L]}
         C[L]['nparts'] = len(rows)
+    main = id.split('/')[0]
+    for L in ('hi', 'zh'):   # what has no translation stays English: the long notes, the list of all parts, the AR files
+        if main in MORE[L]:
+            C[L] = {**C['en'], **MORE[L]['ui'], 'labels': {**C['en']['labels'], **more_names(L, main)}, 'files': 'en'}
+            if not topic_name: C[L]['title'] = MORE[L][main]['title']
     hasrun = 'true' if sizes.get('run') else 'false'
+    langopt = ''.join(f'<option value="{L}">{n}</option>' for L, n in (('en', 'English'), ('ar', 'العربية'), ('hi', 'हिन्दी'), ('zh', '中文')) if L in C)
     tourjs = json.dumps(tour or {'parts': []}); cjs = json.dumps(C, ensure_ascii=False).replace('</', '<\\/')
     gp = os.path.join(ROOT, 'ar', id.split('/')[0], 'guide.json'); GU = None   # the guide person: own tour with two or more of his stops here, else a link to the whole model
     if os.path.exists(gp):
@@ -126,7 +142,7 @@ def page_html(id, meta, sizes, parts=(), ver='', real=1.0, up='../', tour=None, 
 header{{display:flex;align-items:center;gap:10px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top))}}
 header a{{color:#a9b4bf;text-decoration:none;font-size:24px;line-height:1;padding:4px 6px}}[dir=rtl] header a{{transform:scaleX(-1)}}
 h1{{flex:1;min-width:0;font-size:17px;margin:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
-#lang{{flex:0 0 auto;min-height:40px;padding:0 16px;border-radius:20px;border:2px solid #ff6a2a;background:#2a1d16;color:#ffb38a;font-weight:700;font-size:16px}}
+#lang{{flex:0 0 auto;min-height:40px;padding:0 10px;border-radius:20px;border:2px solid #ff6a2a;background:#2a1d16;color:#ffb38a;font-weight:700;font-size:16px}}
 .wrap{{position:relative}}model-viewer{{display:block;width:100%;height:calc(100svh - 236px);min-height:280px;background:radial-gradient(#2a323b,#1a1f25);--poster-color:transparent}}
 #arBtn{{display:block;width:calc(100% - 24px);margin:10px 12px 0;background:#ff6a2a;color:#111;border:0;font-weight:700;font-size:17px;min-height:50px;border-radius:14px}}#arBtn[hidden]{{display:none}}
 #load{{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#a9b4bf;font-size:15px;pointer-events:none;text-align:center;padding:20px}}
@@ -148,7 +164,7 @@ ul.key{{list-style:none;padding:0;margin:8px 0}}ul.key li{{display:flex;gap:8px;
 #wm{{position:absolute;inset:0;overflow:hidden;pointer-events:none;user-select:none;-webkit-user-select:none;z-index:1;display:flex;align-items:center;justify-content:center;container-type:size}}#wm span{{white-space:nowrap;transform:rotate(-24deg);font-weight:700;font-size:min(7.4cqw,15cqh);color:rgba(255,255,255,.17);text-shadow:0 0 2px rgba(0,0,0,.22)}}#cr{{text-align:center;border-top:1px solid #2a323b;padding-top:12px;margin:0}}#cap,#tctl{{z-index:3}}.wrap.man model-viewer,.wrap.man #hint{{visibility:hidden}}.man #cap{{background:#0f1317c9;bottom:8px;padding:8px 10px}}.man #cap span{{display:block;min-height:2.7em;line-height:1.35;font-size:14px;color:#e9edf1}}.man #cap b{{font-size:13px;color:#ffb000}}#mload{{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#14181dcc;color:#e9edf1;z-index:2}}#mload[hidden]{{display:none}}
 @media (orientation:landscape) and (max-height:500px){{model-viewer{{height:calc(100svh - 140px)}}header{{display:none}}}}
 </style></head><body>
-<header><a href="{up}" id="back" aria-label="All models">‹</a><h1 id="ttl">{t0}</h1>{'<button id="lang" type="button">عربي</button>' if tr else ''}</header>
+<header><a href="{up}" id="back" aria-label="All models">‹</a><h1 id="ttl">{t0}</h1><select id="lang" aria-label="Language">{langopt}</select></header>
 <div class="wrap" dir="ltr"><model-viewer id="mv" src="model.glb?v={ver}" ios-src="still-en.usdz?v={ver}" ar ar-modes="scene-viewer webxr quick-look" ar-placement="floor" ar-scale="auto"
   camera-controls touch-action="none" animation-name="Still" shadow-intensity="0.8" exposure="1.05" interpolation-decay="120"
   min-camera-orbit="auto auto 0.004m" max-camera-orbit="auto auto 4m" interaction-prompt="none" alt="{t0}">
@@ -170,16 +186,16 @@ ul.key{{list-style:none;padding:0;margin:8px 0}}ul.key li{{display:flex;gap:8px;
 <script>
 const $=(i)=>document.getElementById(i),mv=$('mv'),msg=$('msg'),C={cjs},V='{ver}';
 const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),isAndroid=/Android/i.test(navigator.userAgent);
-let LG='en';try{{const s=localStorage.getItem('p2g-lang');if(s&&C[s])LG=s;else if(C.ar&&/^ar/i.test(navigator.language||''))LG='ar';}}catch(e){{}}
+let LG='en';try{{const s=localStorage.getItem('p2g-lang');if(s&&C[s])LG=s;else{{const n=(navigator.language||'').slice(0,2).toLowerCase();if(C[n])LG=n;}}}}catch(e){{}}
 const T=(k)=>C[LG][k]||C.en[k]||'';
-function setLang(L){{LG=L;try{{localStorage.setItem('p2g-lang',L);}}catch(e){{}}
+function setLang(L){{LG=L;$('lang').value=L;try{{localStorage.setItem('p2g-lang',L);}}catch(e){{}}
   document.documentElement.lang=L;document.documentElement.dir=L==='ar'?'rtl':'ltr';cap.dir=L==='ar'?'rtl':'ltr';
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T(e.dataset.t));
-  $('ttl').textContent=T('title');document.title=T('title')+' — AR';$('back').setAttribute('aria-label',T('back'));if($('lang'))$('lang').textContent=T('lang');
+  $('ttl').textContent=T('title');document.title=T('title')+' — AR';$('back').setAttribute('aria-label',T('back'));
   if($('plist'))$('plist').innerHTML=T('plist');$('note').textContent=C[L].note_txt;$('key').innerHTML=T('key');
   $('saved').textContent=SAVED?T('saved'):'';if(tOn)go(tI);if(gd)gd.lang(L);}}
 Object.keys(C).forEach(L=>{{const d=document.createElement('div');d.innerHTML=C[L].note;C[L].note_txt=d.textContent;}});
-if($('lang'))$('lang').onclick=()=>setLang(LG==='en'?'ar':'en');
+$('lang').onchange=()=>setLang($('lang').value);
 const A={{aStill:'Still',aExp:'Exploded view',aRun:'Running'}};
 Object.keys(A).forEach(k=>$(k).onclick=()=>{{stopMan();Object.keys(A).forEach(j=>$(j).classList.toggle('on',j===k));mv.animationName=A[k];mv.currentTime=0;
   if(k==='aStill')mv.pause();else mv.play(k==='aExp'?{{repetitions:1}}:{{}});}});
@@ -196,7 +212,7 @@ $('bNum').onclick=()=>{{stopMan();showNums(!numOn);}};
 $('bXray').onclick=()=>{{stopMan();xr=!xr;$('bXray').classList.toggle('on',xr);xrM.forEach(m=>{{const [mode,c]=xrO.get(m);if(xr){{m.setAlphaMode('BLEND');m.pbrMetallicRoughness.setBaseColorFactor([c[0],c[1],c[2],Math.min(c[3],0.2)]);}}else{{m.setAlphaMode(mode);m.pbrMetallicRoughness.setBaseColorFactor(c);}}}});}};
 mv.addEventListener('ar-status',(e)=>{{if(e.detail.status==='failed')msg.textContent=T('noar');}});
 // AR files: still-<lang> or run-<lang>, .glb for Android (Google's viewer), .usdz for iPhone (Apple's viewer)
-const HASRUN={hasrun},arName=(ext)=>((HASRUN&&$('aRun').classList.contains('on'))?'run':'still')+'-'+LG+'.'+ext+'?v='+V;
+const HASRUN={hasrun},arName=(ext)=>((HASRUN&&$('aRun').classList.contains('on'))?'run':'still')+'-'+(C[LG].files||LG)+'.'+ext+'?v='+V;
 function sceneViewer(file){{
   const abs=new URL(file,location.href).href,fb=location.href.split('#')[0]+'#no-ar';
   location.href='intent://arvr.google.com/scene-viewer/1.0?file='+encodeURIComponent(abs)+'&mode=ar_preferred&title='+encodeURIComponent(T('title')+' · Dr. Khaled Diab')+'#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;S.browser_fallback_url='+encodeURIComponent(fb)+';end;';}}

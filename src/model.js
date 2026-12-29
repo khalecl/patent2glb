@@ -4629,7 +4629,7 @@ P2G.build = function (THREE, data, opts) {
     const NK = Math.min(420, (straight && !o.wobble ? 24 : Math.max(40, Math.round(L / ((o.rad || 0.03) * 1.5)))) * loops);
     const tracks = [], ph0 = o.phase || 0;
     for (let b = 0; b < count; b++) {
-      const grp = new THREE.Group(); grp.name = name + ' ' + (b + 1); grp.scale.setScalar(tiny); grp.position.copy(pts[0]); (o.parent || flows).add(grp);
+      const grp = new THREE.Group(); grp.name = name + ' ' + (b + 1); grp.P2GPATH = pts; grp.scale.setScalar(tiny); grp.position.copy(pts[0]); (o.parent || flows).add(grp);
       const kids = bands.map((bd, k) => { const m = new THREE.Mesh(o.geo, bd.mat); m.name = 'band ' + (k + 1); grp.add(m); return m; });
       const off = (b / count + ph0) % 1, cyc = (t) => (t / T) * loops + off;
       const uAt = (t) => { const c = cyc(t); if (loops === 1 && off < 1e-6) return Math.min(c, 1); return c - Math.floor(c); };

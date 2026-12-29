@@ -3,6 +3,19 @@ import asyncio,hashlib,json,os,re,sys
 H=os.path.dirname(os.path.abspath(__file__));sys.path[:0]=[H,os.path.dirname(H)]
 import make_voice as V
 from texts import T,VOICE,WHOLE,END,READ,PLAY,SHORT
+# more languages: one line per text in more/<language>.txt, [[number|words]] marks a named part. Voices: calm men, like the English one
+MORE={'hi':('hi-IN-MadhurNeural','-6%'),'zh':('zh-CN-YunyangNeural','-10%')};VOICE={**VOICE,**MORE}
+BR=re.compile(r'\[\[(.*?)\|(.*?)\]\]')
+def more(L):return dict(x.rstrip('\n').split(': ',1) for x in open(H+'/more/%s.txt'%L,encoding='utf-8') if ': ' in x)
+plain=lambda t:BR.sub(r'\2',t)
+def cue2(v,name):
+    '''second in which he says this name, counted in letters: Chinese has no spaces between words'''
+    k=lambda x:len(re.sub(r'[\W_]','',x));t=v['say'];i=t.find(name);assert i>=0,name
+    tot=k(t);n=k(t[:i])/tot;W=v['words'];S=sum(k(w[2]) for w in W) or 1;c=0
+    for w in W:
+        if c/S>=n-1e-6:return w[0]
+        c+=k(w[2])
+    return W[-1][0]
 R=V.R
 async def main():
     sem=asyncio.Semaphore(int(os.environ.get('N',3)))
@@ -38,12 +51,34 @@ async def main():
                 q['read']=dict(en=rd[n*2],ar=rd[n*2+1])
                 if READ[(i,s[0])][2]:q['show']=READ[(i,s[0])][2]
             ST.append(q)
-        json.dump({**{k:D[k] for k in('movie','movieV') if k in D},**({'play':PLAY[i]} if i in PLAY else {}),'whole':dict(en=wh[0],ar=wh[1],names=[dict(ref=r,en=[a,cue(wh[0],a)],ar=[b,cue(wh[1],b)]) for r,a,b in W[2]]),'end':dict(en=en[0],ar=en[1]),'stops':ST,'short':short(i,wh,ST)},open(f,'w'),ensure_ascii=False,separators=(',',':'))
+        G=dict(whole=dict(en=wh[0],ar=wh[1],names=[dict(ref=r,en=[a,cue(wh[0],a)],ar=[b,cue(wh[1],b)]) for r,a,b in W[2]]),end=dict(en=en[0],ar=en[1]),stops=ST,short=short(i,wh,ST))
+        for L in MORE:
+            X=more(L);old={x['ref']:x for x in D.get('stops',[])};jobs=[one(i,('whole',plain(X[i+'/whole'])),L,1,D.get('whole',{}).get(L)),one('end',('end',plain(X['end'])),L,1,D.get('end',{}).get(L))]+[one(i,(s[0],plain(X[i+'/'+s[0]])),L,1,old.get(s[0],{}).get(L)) for s in S]+[one(i,(s[0]+'-read',plain(X.get(i+'/'+s[0]+'/read',''))),L,1,old.get(s[0],{}).get('read',{}).get(L)) for s in S]
+            V2=await asyncio.gather(*jobs);G['whole'][L],G['end'][L]=V2[:2]
+            for x,(q,m) in zip(G['whole']['names'],BR.findall(X[i+'/whole'])):assert x['ref']==q;x[L]=[m,cue2(V2[0],m)]
+            for k,s in enumerate(S):
+                ST[k][L]=V2[2+k]
+                if 'read' in ST[k]:ST[k]['read'][L]=V2[2+len(S)+k]
+                for x,(q,m) in zip(ST[k].get('names',[]),BR.findall(X[i+'/'+s[0]])):assert x['ref']==q;x[L]=[m,cue2(V2[2+k],m)]
+            f2=lambda v,n:cut2(v,n);w,Q=SHORT[i];N={r:a for r,a,b in Q};G['short']['whole'][L]=f2(V2[0],w[0])
+            for s in ST:G['short']['n'][s['ref']][L]=f2(s[L],N.get(s['ref']))
+        json.dump({**{k:D[k] for k in('movie','movieV') if k in D},**({'play':PLAY[i]} if i in PLAY else {}),**G},open(f,'w'),ensure_ascii=False,separators=(',',':'))
 def cue(v,name):
     '''second in which he says this name'''
     t=v['say'].lower();F=[x for x in(t.find(' '+name.lower()),t.find(' و'+name.lower())) if x>=0];i=min(F) if F else -1
     if i<0:raise SystemExit('name not in the text: '+name+' | '+v['say'][:60])
     n=len(t[:i+1].split());W=v['words'];tot=len(t.split());return W[min(len(W)-1,round(n*len(W)/tot))][0]
+def cut2(v,n):
+    '''cut() for the other languages: counted in letters'''
+    k=lambda x:len(re.sub(r'[\W_]','',x));S=[x for x in re.split(r'(?<=[.!?\u0964])\s+|(?<=[\u3002\uff01\uff1f])',v['say']) if x.strip()];tot=k(v['say']);W=v['words'];SW=sum(k(w[2]) for w in W);best=None
+    for m in range(1,len(S)+1):
+        q=k(''.join(S[:m]))/tot;c=0;e=v['secs']
+        for w in W:
+            c+=k(w[2]);e=w[0]+w[1]
+            if c/SW>=q-1e-6:break
+        r=[m,round(min(v['secs'],e+.12),2)]
+        if m==n or (n is None and (best is None or r[1]<=10)):best=r
+    return best
 def cut(v,n):
     '''the first n sentences: [number of sentences, second in which the last word is over]; n = None: what fits into ten seconds, no question at the end'''
     S=re.split(r'(?<=[.!?\u061f])\s+',v['say']);W=v['words'];tot=len(v['say'].split());best=None

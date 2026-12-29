@@ -9,7 +9,7 @@ g.evaluate("sessionStorage.setItem('p2g-video','1')")
 g.evaluate("async()=>{T.hold=true;window.Ed=await T.movie();window.AUTO=()=>{const D=T.G.director;return [T.G.director.cam.p.toArray(),T.G.director.cam.t.toArray()]}}")
 st=lambda:g.evaluate("({...Ed.state,mov:0,last:0})")
 names=g.evaluate("[...document.querySelectorAll('.mvd select option')].map(o=>o.value)");print('scenes',names)
-for n in (SC or names):
+for n in (SC or [q for q in names if not (os.environ.get('CMP') and q in('whole','end'))]):
     g.evaluate("n=>Ed.enter(n)",n);x=st()
     if x['bad']:print(n,'BAD',x['res']);continue
     t=time.time();g.evaluate("()=>{window.fin=0;Ed.best().then(()=>{window.fin=1})}")
@@ -19,13 +19,15 @@ for n in (SC or names):
         # the same scene played with the automatic camera and with the path: share of what he explains that can be seen, every half second
         R2=[]
         for own in(0,1):
-            g.evaluate("o=>Ed.useOwn(!!o)",own);g.evaluate("Ed.play()")
-            v=g.evaluate("()=>{const o=[];let k=0,q=0;while(k++<900&&Ed.state.playing&&!(window.au.paused&&k>300)){au.tick(.1);T.step(.1);const N=T.G.now;if(N.said&&!T.G.director.pov&&k%5==0&&!au.paused)o.push(Ed.now())}return o}");g.evaluate("Ed.stopPlay()")
+            g.evaluate("o=>Ed.useOwn(!!o)",own);v=g.evaluate('Ed.sample()')
             a=[r[1] for r in v];R2.append((round(sum(a)/max(1,len(a)),2),round(min(a or[0]),2),round(sum(x<.5 for x in a)/max(1,len(a)),2),round(sum(r[2] for r in v)/max(1,len(v)))))
+        A1,P1=R2;ok=P1[3]>=A1[3]-1 and P1[1]>=min(A1[1],.5)-.1 and P1[0]>=A1[0]-.05;print('   KEEP' if ok else '   AUTO',end='')
+        if not ok:g.evaluate("Ed.useOwn(false)")
         print('   automatic / path: [mean seen, worst, share of time under half, score]',R2,flush=True)
-    for k,u in enumerate((0,.33,.66,.97)):
+    json.dump(g.evaluate('Ed.state.mov'),open(f'{OUT}/movie_{I}.json','w'))
+    for k,u in enumerate((.4,) if os.environ.get('CMP') else (0,.33,.66,.97)):
         g.evaluate("u=>{Ed.seek(u);T.step(1e-3);Ed.tick();T.step(1e-3)}",u);g.screenshot(path=f'{OUT}/{I}_{n}_{k}.png',timeout=90000)
-json.dump(g.evaluate("Ed.state.mov"),open(f'{OUT}/movie_{I}.json','w'))
+g.evaluate('Ed.enter("whole")');json.dump(g.evaluate("Ed.state.mov"),open(f'{OUT}/movie_{I}.json','w'))
 b.close()
 '''
 sys.argv=['x',I,'en','2',str(w),str(h)];exec(compile(s,'movie','exec'))

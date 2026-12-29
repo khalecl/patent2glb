@@ -22,12 +22,12 @@ for n, s in M.get('scenes', {}).items():
         if math.dist(k['p'], k['l']) < 0.05: raise SystemExit(f'scene {n}: the camera stands on the point it looks at')
         K.append({'u': k['u'], 'p': k['p'], 'l': k['l'], **({'cut': 1} if k.get('cut') else {})})
     if not K: continue
-    K.sort(key=lambda k: k['u']); K[0].pop('cut', None); out[n] = {'keys': K, **({'side': s['side']} if num([s.get('side')], 1) else {}), **({'open': 1} if s.get('open') else {})}
+    K.sort(key=lambda k: k['u']); K[0].pop('cut', None); out[n] = {'keys': K, **({'side': s['side']} if num([s.get('side')], 1) else {}), **({'open': 1} if s.get('open') else {}), **({'any': 1} if s.get('any') else {})}
     if s.get('stand') is not None:
         if not num(s['stand'], 2): raise SystemExit(f'scene {n}: his place is wrong')
         out[n]['stand'] = s['stand']
 if not out: raise SystemExit('no scene with an own camera')
 who = sys.argv[2] if len(sys.argv) > 2 else ('trainees' if M.get('trainees') else 'author')
-t = json.dumps({'v': 1, 'id': i, 'trainees': who == 'trainees', 'scenes': out}, separators=(',', ':')); open(f'{R}/ar/{i}/movie.json', 'w').write(t)
+t = json.dumps({'v': 1, 'id': i, 'trainees': who == 'trainees', **({'anchors': M['anchors']} if isinstance(M.get('anchors'), dict) else {}), 'scenes': out}, separators=(',', ':')); open(f'{R}/ar/{i}/movie.json', 'w').write(t)
 D['movie'] = 2 if who == 'trainees' else 1; D['movieV'] = hashlib.md5(t.encode()).hexdigest()[:8]; write(i, D)
 print(i, len(out), 'scenes for', who, 'automatic camera:', sorted(ok - set(out)) or 'none')

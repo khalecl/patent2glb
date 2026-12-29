@@ -235,3 +235,10 @@ SHORT = {
 'sub': ((1, 1), [('5', 4, 4), ('6', 2, 2), ('19', 3, 2), ('21', 2, 2)]),
 'eco': ((2, 2), [('B', 3, 2), ('11', 3, 2), ('26', 4, 3), ('30', 3, 3)]),
 }
+
+# What he does with his hands WHILE he explains: (model, stop): (job, share of the text after which it begins). Look into something = lamp; pressure = gauge; an order to the operator = radio
+WHILE = {('eafd', '47'): ('lamp', .42), ('eafd', '30'): ('radio', .78), ('eafd', '8'): ('lamp', .5), ('dri', '1'): ('lamp', .5), ('whr', '6'): ('lamp', .55), ('whr', '15'): ('read_gauge', .6), ('lp', '12'): ('lamp', .45), ('lp', '2'): ('lamp', .45), ('lp', '18'): ('stop_sign', .74),
+         ('lfc', '8'): ('lamp', .45), ('lfc', '10'): ('read_gauge', .66), ('lfc', '5'): ('radio', .72), ('lfc', '20'): ('lamp', .5), ('sub', '5'): ('lock_and_tag', .6), ('sub', '3'): ('read_gauge', .6), ('eco', '11'): ('lamp', .5), ('eaf', '1'): ('lamp', .5), ('ca', '3'): ('read_gauge', .62)}
+for (i, r), (a, u) in WHILE.items():
+    for s in T[i]:
+        if s[0] == r: s[4]['act'] = a; s[4]['during'] = u
