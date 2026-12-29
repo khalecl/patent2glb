@@ -1,0 +1,151 @@
+{
+ "voice": [
+  "en-US-AndrewMultilingualNeural",
+  "-6%"
+ ],
+ "whole": "This is a factory that grows diamonds from gas. The long hall holds seven hundred and forty-two growing machines. Six gas rooms feed them. Hydrogen is made on site and stored in six tanks. Nine chillers and the pump room send chilled water to every machine. Three substations bring the power. After growing, the diamonds go to the laser room and to the polishing room.",
+ "wholeNames": [
+  [
+   "machines",
+   "growing machines"
+  ],
+  [
+   "gasrooms",
+   "gas rooms"
+  ],
+  [
+   "h2tanks",
+   "six tanks"
+  ],
+  [
+   "chillers",
+   "chillers"
+  ],
+  [
+   "pumps2",
+   "pump room"
+  ],
+  [
+   "transformers",
+   "substations"
+  ],
+  [
+   "laser",
+   "laser room"
+  ],
+  [
+   "polishing",
+   "polishing room"
+  ]
+ ],
+ "stops": [
+  {
+   "id": "h2gen",
+   "object": "h2gen",
+   "tag": "Hydrogen generation",
+   "stand": [
+    -12.35,
+    27.7
+   ],
+   "say": "We begin with hydrogen. These two units make it on site. In normal practice, water is split by electricity into hydrogen and oxygen. The plant needs sixty-three kilograms of hydrogen every day, and it must not stop, because one growing cycle lasts almost four weeks. Hydrogen is very light and burns easily. So in the later study we ask first: where can it leak, and who will notice?"
+  },
+  {
+   "id": "h2tanks",
+   "object": "h2tanks",
+   "tag": "Hydrogen storage",
+   "stand": [
+    -29.6,
+    26.9
+   ],
+   "act": "find_leak",
+   "read": "The bar on the display stays low. In this example there is no leak at this tank.",
+   "say": "Here the hydrogen waits in six tanks. They separate the production of the gas from its use. If the generator stops for a short time, the machines can still run. How long? That depends on the volume and the pressure of the tanks, and we need these two numbers from the plant. This is also the largest amount of hydrogen in one place, so it is a node of its own."
+  },
+  {
+   "id": "gasrooms",
+   "object": "gasrooms",
+   "tag": "Gas rooms",
+   "stand": [
+    -33.75,
+    13.3
+   ],
+   "names": [
+    [
+     "h2tanks",
+     "hydrogen"
+    ]
+   ],
+   "say": "These are the six gas rooms. Four gases come in: hydrogen, methane, oxygen, and a mixture of hydrogen and nitrogen. Each room serves one zone of machines, between one hundred and twelve and one hundred and forty of them. The pressure is held between five point two and five point six bar. If one room fails, one zone stops, not the whole factory. That is a good way to limit a problem."
+  },
+  {
+   "id": "machine",
+   "object": "openMachine",
+   "tag": "Growing machine",
+   "stand": [
+    -22.95,
+    -13.7
+   ],
+   "say": "This is where the diamond grows. We opened one machine to look inside. Small diamond seeds lie on the holder. Above them, energy turns the gas into a glowing plasma, at about eleven hundred degrees. Methane brings the carbon, and the carbon settles on the seeds, layer by layer. This takes twenty-five to twenty-seven days. During this time gas, chilled water and power must never stop."
+  },
+  {
+   "id": "chillers",
+   "object": "chillers",
+   "tag": "Chillers",
+   "stand": [
+    32.5,
+    12.9
+   ],
+   "say": "The machines are hot, so they need cooling all the time. Here are nine chillers of three hundred and seventy-five tons each. Six run and three wait as standby. The water leaves at about seventeen degrees. If the cooling stops, a hot chamber can be damaged within a short time. How short is one of the most important questions for the study."
+  },
+  {
+   "id": "pumps",
+   "object": "pumps2",
+   "tag": "Pump room",
+   "stand": [
+    1.4,
+    15.2
+   ],
+   "with": [
+    "pumps1"
+   ],
+   "names": [
+    [
+     "pumps1",
+     "primary pumps"
+    ],
+    [
+     "pumps2",
+     "secondary pumps"
+    ]
+   ],
+   "say": "The pump room works in two steps. The primary pumps move the water through the chillers. The secondary pumps send it to the three clusters of the hall. There are six sets, and each set has two pumps in operation and one on standby. So one pump can fail and the flow goes on. We check that the standby pump really starts by itself."
+  },
+  {
+   "id": "power",
+   "object": "transformers",
+   "tag": "Substations",
+   "stand": [
+    66.7,
+    19.5
+   ],
+   "say": "Everything here depends on power. Three substations, with three transformers each, take it from the public grid. The connected load is about fifteen megawatts, and this includes the standby machines. Seventeen uninterruptible power supplies bridge short failures. But a battery does not run a chiller. So the question is simple: what still runs in the first minutes after the grid fails?"
+  },
+  {
+   "id": "finish",
+   "object": "laser",
+   "tag": "Laser and polishing",
+   "stand": [
+    -8.0,
+    6.0
+   ],
+   "names": [
+    [
+     "polishing",
+     "polishing"
+    ]
+   ],
+   "say": "After growing, the material is checked under the microscope. Then it goes into a furnace at about thirteen hundred degrees for four to five hours. In this room, lasers remove the dark carbon layer, and then comes polishing and cutting. Good material becomes a finished diamond. Blocked material is cleaned and polished, and it can go back into a growing machine."
+  }
+ ],
+ "end": "So this is the whole chain: gas, cooling and power on one side, diamonds on the other. We divided the plant into ten nodes. Each node has its purpose, its limits, and a list of what we still need to know. With this model, the study team can stand in the plant, before anybody goes to the site."
+}
