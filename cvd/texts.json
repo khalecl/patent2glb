@@ -57,8 +57,6 @@
     -29.6,
     26.9
    ],
-   "act": "find_leak",
-   "read": "The bar on the display stays low. In this example there is no leak at this tank.",
    "say": "Here the hydrogen waits in six tanks. They separate the production of the gas from its use. If the generator stops for a short time, the machines can still run. How long? That depends on the volume and the pressure of the tanks, and we need these two numbers from the plant. This is also the largest amount of hydrogen in one place, so it is a node of its own."
   },
   {
