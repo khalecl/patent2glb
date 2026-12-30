@@ -248,6 +248,7 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `#lLegend` | 421 | div |  |
 | `#lTabPlan` | 422 | button | Plan |
 | `#lTab3d` | 422 | button | 3D |
+| `#lLook` | 422 | span |  |
 | `#lExplode` | 424 | input | Exploded by trade |
 | `#lAir` | 424 | input | Flow |
 | `#lCeilOn` | 425 | input | Ceiling |
@@ -505,6 +506,7 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `facade` | Façade details, slab edge (building outline only) |
 | `solid` | Solid walls and columns (filled areas) |
 | `door` | Doors (swing arcs) |
+| `column_only` | Background plan (only its columns are used) |
 | `furniture` | Furniture |
 | `duct_supply` | Supply air duct |
 | `duct_return` | Return air duct |
@@ -524,6 +526,7 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `equipment` | Equipment: HVAC units, electrical boards (blocks) |
 | `tray` | Cable trays, ladders, busbar trunking |
 | `device` | Sockets, switches, detectors (blocks) |
+| `thermostat` | Thermostats (letter T) |
 | `cable` | Circuits: lighting and power (cable lines) |
 | `cable_emergency` | Emergency lighting circuits |
 | `sprinkler` | Sprinklers (blocks) |
@@ -532,7 +535,7 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 
 ## 7. Functions
 
-### src/layout.js (122)
+### src/layout.js (131)
 
 | Name | Line | What it does |
 |---|---|---|
@@ -545,121 +548,130 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `clean` | 50 |  |
 | `walk` | 53 |  |
 | `L2G.merge` | 105 | several drawings of the same floor (architecture, HVAC, lighting): one set, layers tagged by drawing, all in the first drawing's units |
-| `has` | 155 |  |
-| `L2G.guessRole` | 156 |  |
-| `L2G.layerStats` | 209 |  |
-| `L2G.suggestWalls` | 217 | layers that look like double-line walls (many parallel pairs 90–450 mm apart), for drawings whose layer names say nothing |
-| `L2G.suggestDucts` | 233 | layers with nameless ducts: parallel lines whose distance equals a duct tag (900x400) written next to them |
-| `sysOf` | 242 |  |
-| `L2G.blockKind` | 244 | what a block is, from its name (works whatever layer it sits on); null = the name says nothing |
-| `L2G.autoCrop` | 264 | the floor plate: the densest area of the drawing (drops title blocks, far-away details and stray points) |
-| `L2G.refineCrop` | 282 | second look once the layers are known: the sheet often also holds details, a legend and a key plan. Keep the area around the main cluster of ducts / … |
-| `maps` | 296 | dark pixels (lines) and flat mid-grey pixels (solid fill), as small maps |
-| `align` | 302 | S = reference lines in metres (y up), mmpp = millimetres of paper per pixel (0 = unknown). Returns M: metres = [a, b, c, d, e, f] · (px, py, 1) |
-| `blur` | 316 |  |
-| `score` | 317 |  |
-| `avg` | 320 |  |
-| `solids` | 327 | solid grey areas → outlines in pixels (outer edges and holes) |
-| `pass` | 329 |  |
-| `simp` | 334 |  |
-| `bb` | 337 | paper folds: a thin strip that touches the sheet edge, and every thin strip on the same line |
-| `area` | 342 | box (in pixels) around the largest group of solids, so the key plan, the legend and the title block are left out |
-| `square` | 348 | edges close to horizontal or vertical on the sheet are made exactly so; steps smaller than e disappear |
-| `grp` | 350 |  |
-| `flat` | 358 | a drawing made of the solid outlines, in the drawing unit of the reference (u metres) |
-| `ref` | 359 | too few walls: grid and furniture alone can match one bay off, so the user lines it up by hand |
-| `pairs` | 363 | 3. parallel-pair finder (double-line walls and ducts) |
-| `tidy` | 399 | duct pairs → clean runs: no "ducts" in the gap between two ducts, centre lines understood, pieces of one duct joined |
-| `other` | 403 |  |
-| `len` | 406 |  |
-| `bundles` | 423 | bundles of parallel lines drawn close together (a pipe with its insulation and centre line, a slot diffuser): one centre line + total width. gap = … |
-| `cov` | 432 |  |
-| `clusters` | 439 | groups of touching lines → box turned along its longest line |
-| `outline` | 446 | outline of the building from its wall lines: cells within reach of walls, gaps up to ~6 m closed, holes filled |
-| `dist` | 451 | distance to the nearest set cell (two-pass, near-Euclidean) |
-| `flood` | 452 |  |
-| `simp` | 459 |  |
-| `L2G.smacna` | 474 |  |
-| `L2G.build` | 478 |  |
-| `inC` | 482 |  |
-| `near` | 493 |  |
-| `effRole` | 495 |  |
-| `Mesh` | 504 | merged-mesh builder |
-| `ring` | 529 |  |
-| `add` | 557 |  |
-| `keyP` | 577 |  |
-| `ringsOf` | 593 |  |
-| `inPoly` | 594 |  |
-| `nest` | 595 |  |
-| `outside` | 602 | legends and details next to the plan |
-| `busy` | 606 |  |
-| `clip` | 618 | clip a line to the convex floor plate (Cyrus–Beck) |
-| `inside` | 620 |  |
-| `lines` | 621 |  |
-| `level` | 629 | a level text → metres above the floor: +3.28 = from the floor, -650 = below the slab above |
-| `away` | 643 |  |
-| `hit` | 684 |  |
-| `ahuSize` | 691 | the unit and the duct above it must fit under the slab |
-| `bb` | 701 | blocks: diffusers, lights, equipment, sprinklers |
-| `findDoors` | 806 | doors: a swing arc on a door, wall or glazing layer gives the hinge, the width and the side it opens to |
-| `fit` | 813 | the closed leaf lies in the line of a wall or a glass partition; the other end of the arc is the open leaf |
-| `openWall` | 821 | the wall or glass is opened where the door stands, and closed again above it |
-| `liftDoors` | 826 |  |
-| `buildDoors` | 829 |  |
-| `plantRooms` | 840 | plant rooms (AHU, chiller, boiler, transformer, boards): no suspended ceiling there, walls up to the slab |
-| `put` | 844 |  |
-| `has` | 854 |  |
-| `lightField` | 858 | light on the floor and on the walls: every fitting is a downward lamp, E = flux/π · h²/(h² + r²)², walls give shadow. Fluxes are typical values per … |
-| `free` | 863 |  |
-| `blur` | 867 | reflected light: a wide blur of the direct light |
-| `floorFinish` | 873 | the floor finish with the light on it, or the scanned plan with the light on it |
-| `finishShell` | 881 | everything that waits for the doors, the plant rooms and the light |
-| `long` | 884 |  |
-| `tall` | 885 |  |
-| `top` | 886 |  |
-| `lineEquipment` | 902 | equipment drawn with plain lines (no block): touching lines on an equipment layer, named by the layer or the text inside |
-| `lineTerminals` | 910 | slot diffusers and grilles drawn as long parallel lines (flow arrows around them are skipped) |
-| `flexDrawn` | 915 | flexible ducts as drawn: from the duct to the diffuser |
-| `sect` | 917 |  |
-| `pipework` | 927 | water pipes as one connected network: 1–5 parallel lines = one pipe; elbows, tees, unit connections and risers close the gaps the drafting leaves |
-| `isDr` | 932 |  |
-| `dir` | 939 |  |
-| `touch` | 942 |  |
-| `inB` | 946 |  |
-| `cost` | 958 |  |
-| `piece` | 960 | straight piece between two points, in the system of p |
-| `pass` | 961 |  |
-| `tube` | 1003 | round tube through 3D points |
-| `ball` | 1004 |  |
-| `place` | 1023 | a block on the plan: centre, size along its own axes, angle (about y) |
-| `terminal` | 1025 | ceiling terminals with their real faces: louvred square, round cones, slots, egg crate; face at the ceiling, box or neck above |
-| `bar` | 1027 |  |
-| `nearRun` | 1034 | nearest point of the duct runs of the given systems |
-| `equipmentList` | 1036 | what each equipment block is, where it stands and which way it faces |
-| `ductwork` | 1046 | ducts with fittings: radius elbows, reducers and branch take-offs between the drawn runs |
-| `trim` | 1053 |  |
-| `arrow` | 1054 | air leaves through this end |
-| `joinAHU` | 1074 | riser from each air-handling unit on the floor to the nearest free end of its supply duct |
-| `connectTerminals` | 1085 | flexible ducts from the diffuser necks to the nearest duct of the same air |
-| `placeEquipment` | 1098 | real parts from the catalogue (P2G): AHU, FCU, VAV, chiller, dampers …; merged per material, fans keep turning |
-| `face` | 1100 |  |
-| `out` | 1116 |  |
-| `wallAt` | 1137 | the wall face nearest to a point: where a board or a socket is fixed, and the direction it looks |
-| `roofed` | 1139 | inside the building? (walls on at least three of the four sides) |
-| `lightFitting` | 1141 | light fittings with frame, glowing face and driver; exit signs and high bays from the catalogue |
-| `instance` | 1151 |  |
-| `placeDevices` | 1153 | sockets, switches, data outlets, call points on the nearest wall; floor boxes in the floor; detectors on the ceiling |
-| `cableTrays` | 1162 | cable trays: two parallel lines (or one closed strip) become a ladder with cables, joined at corners and tees, under the slab |
-| `trayDrop` | 1172 | cables from the nearest tray down to a board |
-| `placeFurniture` | 1174 | furniture: blocks by name, size and shape; loose closed outlines become tables and counters |
-| `drum` | 1177 |  |
-| `hit` | 1182 |  |
-| `deep` | 1210 | pale greys and whites of a unit → steel blue; other colours a little deeper |
-| `bake` | 1211 |  |
-| `orient` | 1225 | orient duct runs: connect run ends that touch, start from the widest run of each network |
-| `hull2` | 1250 |  |
+| `has` | 159 |  |
+| `L2G.guessRole` | 160 |  |
+| `L2G.layerStats` | 219 |  |
+| `L2G.suggestWalls` | 227 | layers that look like double-line walls (many parallel pairs 90–450 mm apart), for drawings whose layer names say nothing |
+| `L2G.tidyWalls` | 243 | a drawing set with properly named walls: the unnamed "whole plan" backgrounds and the stud details would only break them up |
+| `last` | 245 |  |
+| `L2G.luxColor` | 249 |  |
+| `L2G.lampLegend` | 251 | the legend of a lighting drawing: code (S1, M1 …) → watt and lumen as written there |
+| `L2G.suggestDucts` | 261 | layers with nameless ducts: parallel lines whose distance equals a duct tag (900x400) written next to them |
+| `sysOf` | 270 |  |
+| `L2G.blockKind` | 272 | what a block is, from its name (works whatever layer it sits on); null = the name says nothing |
+| `L2G.autoCrop` | 292 | the floor plate: the densest area of the drawing (drops title blocks, far-away details and stray points) |
+| `L2G.refineCrop` | 310 | second look once the layers are known: the sheet often also holds details, a legend and a key plan. Keep the area around the main cluster of ducts / … |
+| `maps` | 324 | dark pixels (lines) and flat mid-grey pixels (solid fill), as small maps |
+| `align` | 330 | S = reference lines in metres (y up), mmpp = millimetres of paper per pixel (0 = unknown). Returns M: metres = [a, b, c, d, e, f] · (px, py, 1) |
+| `blur` | 344 |  |
+| `score` | 345 |  |
+| `avg` | 348 |  |
+| `solids` | 355 | solid grey areas → outlines in pixels (outer edges and holes) |
+| `pass` | 357 |  |
+| `simp` | 362 |  |
+| `bb` | 365 | paper folds: a thin strip that touches the sheet edge, and every thin strip on the same line |
+| `area` | 370 | box (in pixels) around the largest group of solids, so the key plan, the legend and the title block are left out |
+| `square` | 376 | edges close to horizontal or vertical on the sheet are made exactly so; steps smaller than e disappear |
+| `grp` | 378 |  |
+| `flat` | 386 | a drawing made of the solid outlines, in the drawing unit of the reference (u metres) |
+| `ref` | 387 | too few walls: grid and furniture alone can match one bay off, so the user lines it up by hand |
+| `pairs` | 391 | 3. parallel-pair finder (double-line walls and ducts) |
+| `tidy` | 427 | duct pairs → clean runs: no "ducts" in the gap between two ducts, centre lines understood, pieces of one duct joined |
+| `other` | 431 |  |
+| `len` | 434 |  |
+| `bundles` | 451 | bundles of parallel lines drawn close together (a pipe with its insulation and centre line, a slot diffuser): one centre line + total width. gap = … |
+| `cov` | 460 |  |
+| `clusters` | 467 | groups of touching lines → box turned along its longest line |
+| `outline` | 474 | outline of the building from its wall lines: cells within reach of walls, gaps up to ~6 m closed, holes filled |
+| `dist` | 479 | distance to the nearest set cell (two-pass, near-Euclidean) |
+| `flood` | 480 |  |
+| `simp` | 487 |  |
+| `L2G.smacna` | 502 |  |
+| `L2G.build` | 506 |  |
+| `inC` | 510 |  |
+| `near` | 521 |  |
+| `effRole` | 523 |  |
+| `Mesh` | 534 | merged-mesh builder |
+| `ring` | 559 |  |
+| `add` | 587 |  |
+| `keyP` | 607 |  |
+| `ringsOf` | 624 |  |
+| `inPoly` | 625 |  |
+| `nest` | 626 |  |
+| `outside` | 633 | legends and details next to the plan |
+| `busy` | 637 |  |
+| `clip` | 649 | clip a line to the convex floor plate (Cyrus–Beck) |
+| `inside` | 651 |  |
+| `lines` | 652 |  |
+| `level` | 660 | a level text → metres above the floor: +3.28 = from the floor, -650 = below the slab above |
+| `away` | 674 |  |
+| `hit` | 715 |  |
+| `ahuSize` | 722 | the unit and the duct above it must fit under the slab |
+| `bb` | 732 | blocks: diffusers, lights, equipment, sprinklers |
+| `findDoors` | 843 | doors: a swing arc on a door, wall or glazing layer gives the hinge, the width and the side it opens to |
+| `fit` | 850 | the closed leaf lies in the line of a wall or a glass partition; the other end of the arc is the open leaf |
+| `openWall` | 858 | the wall or glass is opened where the door stands, and closed again above it |
+| `liftDoors` | 863 |  |
+| `buildDoors` | 866 |  |
+| `plantRooms` | 877 | plant rooms (AHU, chiller, boiler, transformer, boards): no suspended ceiling there, walls up to the slab |
+| `put` | 881 |  |
+| `has` | 891 |  |
+| `lightField` | 895 | light on the floor and on the walls: every fitting is a downward lamp, E = flux/π · h²/(h² + r²)², walls give shadow. Fluxes are typical values per … |
+| `free` | 900 |  |
+| `blur` | 905 | reflected light: a wide blur of the direct light |
+| `luxMap` | 912 | lux as colours on the floor, and the average of each named room (walls, glass and doors are its border) |
+| `around` | 920 |  |
+| `ofRoom` | 921 |  |
+| `floorFinish` | 927 | the floor finish with the light on it, or the scanned plan with the light on it |
+| `finishShell` | 935 | everything that waits for the doors, the plant rooms and the light |
+| `long` | 938 |  |
+| `tall` | 939 |  |
+| `top` | 940 |  |
+| `lineEquipment` | 956 | equipment drawn with plain lines (no block): touching lines on an equipment layer, named by the layer or the text inside |
+| `lineTerminals` | 964 | slot diffusers and grilles drawn as long parallel lines (flow arrows around them are skipped) |
+| `flexDrawn` | 969 | flexible ducts as drawn: from the duct to the diffuser |
+| `sect` | 971 |  |
+| `pipework` | 981 | water pipes as one connected network: 1–5 parallel lines = one pipe; elbows, tees, unit connections and risers close the gaps the drafting leaves |
+| `isDr` | 986 |  |
+| `dir` | 993 |  |
+| `touch` | 996 |  |
+| `inB` | 1000 |  |
+| `cost` | 1012 |  |
+| `piece` | 1014 | straight piece between two points, in the system of p |
+| `pass` | 1015 |  |
+| `tube` | 1057 | round tube through 3D points |
+| `ball` | 1058 |  |
+| `place` | 1077 | a block on the plan: centre, size along its own axes, angle (about y) |
+| `terminal` | 1079 | ceiling terminals with their real faces: louvred square, round cones, slots, egg crate; face at the ceiling, box or neck above |
+| `bar` | 1081 |  |
+| `nearRun` | 1088 | nearest point of the duct runs of the given systems |
+| `equipmentList` | 1090 | what each equipment block is, where it stands and which way it faces |
+| `ductwork` | 1100 | ducts with fittings: radius elbows, reducers and branch take-offs between the drawn runs |
+| `trim` | 1107 |  |
+| `arrow` | 1108 | air leaves through this end |
+| `joinAHU` | 1128 | riser from each air-handling unit on the floor to the nearest free end of its supply duct |
+| `connectTerminals` | 1139 | flexible ducts from the diffuser necks to the nearest duct of the same air |
+| `placeEquipment` | 1152 | real parts from the catalogue (P2G): AHU, FCU, VAV, chiller, dampers …; merged per material, fans keep turning |
+| `face` | 1154 |  |
+| `out` | 1170 |  |
+| `wallAt` | 1191 | the wall face nearest to a point: where a board or a socket is fixed, and the direction it looks |
+| `roofed` | 1193 | inside the building? (walls on at least three of the four sides) |
+| `lightFitting` | 1195 | light fittings with frame, glowing face and driver; exit signs and high bays from the catalogue |
+| `instance` | 1205 |  |
+| `placeDevices` | 1207 | sockets, switches, data outlets, call points on the nearest wall; floor boxes in the floor; detectors on the ceiling |
+| `cableTrays` | 1217 | cable trays: two parallel lines (or one closed strip) become a ladder with cables, joined at corners and tees, under the slab |
+| `trayDrop` | 1227 | cables from the nearest tray down to a board |
+| `placeFurniture` | 1229 | furniture: blocks by name, size and shape; loose closed outlines become tables and counters |
+| `drum` | 1232 |  |
+| `size` | 1235 |  |
+| `hit` | 1246 |  |
+| `boxOf` | 1262 |  |
+| `deep` | 1297 | pale greys and whites of a unit → steel blue; other colours a little deeper |
+| `bake` | 1298 |  |
+| `orient` | 1312 | orient duct runs: connect run ends that touch, start from the widest run of each network |
+| `hull2` | 1337 |  |
 
-### src/layout-ui.js (44)
+### src/layout-ui.js (46)
 
 | Name | Line | What it does |
 |---|---|---|
@@ -669,44 +681,46 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `lUnits` | 25 |  |
 | `lKeep` | 27 |  |
 | `lMerge` | 28 |  |
-| `lDrop3D` | 42 |  |
-| `renderDrawings` | 43 |  |
-| `renderLayers` | 60 | layers, one group for each thing they are; what is not used stays folded at the end |
-| `layerRow` | 71 |  |
-| `open` | 84 |  |
-| `state` | 86 |  |
-| `lTouch` | 88 |  |
-| `lAsk` | 89 |  |
-| `lSaveProject` | 94 |  |
-| `lLeave` | 99 |  |
-| `lClear` | 100 |  |
-| `lRestore` | 101 |  |
-| `b64` | 102 |  |
-| `lToFile` | 103 |  |
-| `lFromFile` | 104 |  |
-| `lListProjects` | 105 |  |
-| `planPaths` | 121 | plan view |
-| `fitPlan` | 128 |  |
-| `drawPlan` | 132 |  |
-| `showCrop` | 146 |  |
-| `initPlan` | 147 |  |
-| `toW` | 149 |  |
-| `init3D` | 161 | 3D view |
-| `build3D` | 171 |  |
-| `lSync` | 194 |  |
-| `showTab` | 199 |  |
-| `lGlb` | 200 |  |
-| `lName` | 208 |  |
-| `openLay` | 209 |  |
-| `closeLay` | 210 |  |
-| `lReadScan` | 216 |  |
-| `lPlace` | 225 | place a scan on the drawings: scale and position are found by matching walls, columns and glazing with the dark lines of the picture |
-| `lAlign` | 226 |  |
-| `addScan` | 233 |  |
-| `lPickSay` | 238 |  |
-| `lPick` | 239 |  |
-| `lFloorPic` | 244 |  |
-| `addDrawings` | 249 |  |
+| `lDrop3D` | 43 |  |
+| `renderDrawings` | 44 |  |
+| `renderLayers` | 61 | layers, one group for each thing they are; what is not used stays folded at the end |
+| `layerRow` | 72 |  |
+| `open` | 85 |  |
+| `state` | 87 |  |
+| `lTouch` | 89 |  |
+| `lAsk` | 90 |  |
+| `lSaveProject` | 95 |  |
+| `lLeave` | 100 |  |
+| `lClear` | 101 |  |
+| `lRestore` | 102 |  |
+| `b64` | 103 |  |
+| `lToFile` | 104 |  |
+| `lFromFile` | 105 |  |
+| `lListProjects` | 106 |  |
+| `planPaths` | 122 | plan view |
+| `fitPlan` | 129 |  |
+| `drawPlan` | 133 |  |
+| `showCrop` | 147 |  |
+| `initPlan` | 148 |  |
+| `toW` | 150 |  |
+| `init3D` | 162 | 3D view |
+| `build3D` | 172 |  |
+| `lLook` | 198 | three ways to look at the floor: rooms with furniture · air and ducts · lux |
+| `lLux` | 204 |  |
+| `lSync` | 211 |  |
+| `showTab` | 216 |  |
+| `lGlb` | 217 |  |
+| `lName` | 225 |  |
+| `openLay` | 226 |  |
+| `closeLay` | 227 |  |
+| `lReadScan` | 233 |  |
+| `lPlace` | 242 | place a scan on the drawings: scale and position are found by matching walls, columns and glazing with the dark lines of the picture |
+| `lAlign` | 243 |  |
+| `addScan` | 250 |  |
+| `lPickSay` | 255 |  |
+| `lPick` | 256 |  |
+| `lFloorPic` | 261 |  |
+| `addDrawings` | 266 |  |
 
 ### src/page.html (256)
 
@@ -1533,6 +1547,24 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `capstone/index.html` |  |
 | `capstone/trainer.html` |  |
 | `course/index.html` | course page for trainees |
+| `cvd/cam.js` | Camera of the guided tour, metres. u = 0..1 of the spoken text, p = camera, l = looks at. focus = what he shows: a box [x, y, z, size] where the … |
+| `cvd/index.html` |  |
+| `cvd/nodes.js` | HAZOP nodes of the plant. Values: [name, value, source]. Source: doc = process document, plan = floor plan, guess = our assumption. need = what the … |
+| `cvd/page.js` | (async () => { |
+| `cvd/plant.js` | Plant data in metres: x to the right, z down on the plan, origin in the middle. |
+| `cvd/scene.js` | The factory in 3D, from plant.js (metres). Needs three.js r147 and src/model.js. window.CVD.build(THREE, PLANT) |
+| `cvd/texts.json` |  |
+| `cvd/tour.json` |  |
+| `cvd/voice/chillers.mp3` |  |
+| `cvd/voice/end.mp3` |  |
+| `cvd/voice/finish.mp3` |  |
+| `cvd/voice/gasrooms.mp3` |  |
+| `cvd/voice/h2gen.mp3` |  |
+| `cvd/voice/h2tanks.mp3` |  |
+| `cvd/voice/machine.mp3` |  |
+| `cvd/voice/power.mp3` |  |
+| `cvd/voice/pumps.mp3` |  |
+| `cvd/voice/whole.mp3` |  |
 | `examples/compressed-air.json` | Compressed air system with leaks |
 | `examples/directional-valve.json` | 4/3 directional valve moving a hydraulic cylinder |
 | `examples/dri-plant.json` | Direct reduction (DRI) plant — MIDREX-type gas loop and shaft furnace |
@@ -1576,6 +1608,7 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `props/clamp_meter.glb` |  |
 | `props/column_guard.glb` |  |
 | `props/computer.glb` |  |
+| `props/desk.glb` |  |
 | `props/drill.glb` |  |
 | `props/ear_muffs.glb` |  |
 | `props/electric_box.glb` |  |
@@ -1584,6 +1617,7 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `props/extinguisher_stand.glb` |  |
 | `props/fence_gate.glb` |  |
 | `props/fence_panel.glb` |  |
+| `props/file_cabinet.glb` |  |
 | `props/fire_button.glb` |  |
 | `props/fire_extinguisher.glb` |  |
 | `props/fire_hose_cabinet.glb` |  |
@@ -1620,11 +1654,15 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `props/lift_table.glb` |  |
 | `props/lockers.glb` |  |
 | `props/long_ladder.glb` |  |
+| `props/low_table.glb` |  |
+| `props/manager_chair.glb` |  |
 | `props/monitor.glb` |  |
 | `props/mouse.glb` |  |
 | `props/multimeter.glb` |  |
 | `props/notepad.glb` |  |
+| `props/office_bin.glb` |  |
 | `props/office_chair.glb` |  |
+| `props/office_monitor.glb` |  |
 | `props/oil_tank.glb` |  |
 | `props/oily_waste_bin.glb` |  |
 | `props/oscilloscope.glb` |  |
@@ -1633,6 +1671,7 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `props/pen.glb` |  |
 | `props/pipe_guard.glb` |  |
 | `props/pipe_wrench.glb` |  |
+| `props/plant_floor.glb` |  |
 | `props/plastic_crate.glb` |  |
 | `props/plastic_drum.glb` |  |
 | `props/platform_cart.glb` |  |
@@ -1667,7 +1706,9 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `props/steel_tank.glb` |  |
 | `props/step_ladder.glb` |  |
 | `props/stool.glb` |  |
+| `props/task_chair.glb` |  |
 | `props/tilt_truck.glb` |  |
+| `props/toilet.glb` |  |
 | `props/tool_cabinet.glb` |  |
 | `props/tool_cart.glb` |  |
 | `props/tool_chest.glb` |  |
@@ -1675,9 +1716,11 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `props/torque_wrench.glb` |  |
 | `props/touch_terminal.glb` |  |
 | `props/traffic_cone.glb` |  |
+| `props/visitor_sofa.glb` |  |
 | `props/wall_fan.glb` |  |
 | `props/wall_light.glb` |  |
 | `props/wall_screen.glb` |  |
+| `props/wash_basin.glb` |  |
 | `props/welding_set.glb` |  |
 | `props/wet_floor_sign.glb` |  |
 | `props/wheel_chock.glb` |  |
@@ -1738,6 +1781,7 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `tools/i18n/ar/plant-substation.json` |  |
 | `tools/layout_glb.js` | Node check for Layout → GLB: node tools/layout_glb.js drawing.dwg out.glb [settings.json] |
 | `tools/make_ar.py` | Make the short-link AR pages: ar/&lt;id>/index.html + model.glb (Android and the 3D view) + model.usdz (iPhone, still model), |
+| `tools/make_cvd_voice.py` | cvd/texts.json -> cvd/voice/*.mp3 and cvd/tour.json (words with their seconds). Only changed sentences are spoken again.""" |
 | `tools/make_direct.py` | Direct model pages for QR codes: m/&lt;id>/ opens straight on the model, full screen, already running. |
 | `tools/make_fx.py` | Moving pictures for fire, smoke, explosion and water (folder fx/). |
 | `tools/make_map.py` | Writes MAP.md: every file, screen element, function and part type of this repository, with line numbers. |

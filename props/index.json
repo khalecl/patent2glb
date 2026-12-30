@@ -129,6 +129,16 @@
 "tris": 7977,
 "kb": 215
 },
+"desk": {
+"size": [
+0.802,
+0.759,
+1.802
+],
+"source": "desk_a01",
+"tris": 23888,
+"kb": 468
+},
 "drill": {
 "size": [
 0.216,
@@ -208,6 +218,16 @@
 "source": "Props/general/SM_WireMachineGuard_A03_01",
 "tris": 8434,
 "kb": 183
+},
+"file_cabinet": {
+"size": [
+0.375,
+2.0,
+0.826
+],
+"source": "cabinet_file_a01",
+"tris": 23916,
+"kb": 603
 },
 "fire_button": {
 "size": [
@@ -559,6 +579,26 @@
 "tris": 13891,
 "kb": 454
 },
+"low_table": {
+"size": [
+0.6,
+0.443,
+1.2
+],
+"source": "furniture_table_coffee_low_a01",
+"tris": 3060,
+"kb": 69
+},
+"manager_chair": {
+"size": [
+0.622,
+1.091,
+0.706
+],
+"source": "chair_office_fabric_manager_a01",
+"tris": 5493,
+"kb": 137
+},
 "monitor": {
 "size": [
 0.542,
@@ -599,6 +639,16 @@
 "tris": 6082,
 "kb": 121
 },
+"office_bin": {
+"size": [
+0.238,
+0.28,
+0.18
+],
+"source": "bin_waste_a01",
+"tris": 10028,
+"kb": 204
+},
 "office_chair": {
 "size": [
 0.675,
@@ -608,6 +658,16 @@
 "source": "Props/general/sm_fabricmanagerschair_a01_01",
 "tris": 9196,
 "kb": 225
+},
+"office_monitor": {
+"size": [
+0.542,
+0.394,
+0.172
+],
+"source": "computer_monitor_office_a01",
+"tris": 2336,
+"kb": 99
 },
 "oil_tank": {
 "size": [
@@ -688,6 +748,16 @@
 "source": "handTool_wrench_monkey_a01",
 "tris": 6466,
 "kb": 133
+},
+"plant_floor": {
+"size": [
+1.075,
+2.347,
+1.123
+],
+"source": "decor_plant_pottedPachiraAquatica_a01",
+"tris": 4213,
+"kb": 275
 },
 "plastic_crate": {
 "size": [
@@ -1029,6 +1099,16 @@
 "tris": 4770,
 "kb": 150
 },
+"task_chair": {
+"size": [
+0.572,
+0.81,
+0.54
+],
+"source": "warehouse_chair_office_amf_black_a01",
+"tris": 4250,
+"kb": 192
+},
 "tilt_truck": {
 "size": [
 0.734,
@@ -1038,6 +1118,16 @@
 "source": "Props/general/SM_TiltTruck_A01_Gray_01",
 "tris": 11512,
 "kb": 290
+},
+"toilet": {
+"size": [
+0.606,
+0.631,
+0.4
+],
+"source": "sanitary_toilet_wallMounted_a01",
+"tris": 4451,
+"kb": 108
 },
 "tool_cabinet": {
 "size": [
@@ -1109,6 +1199,16 @@
 "tris": 2060,
 "kb": 74
 },
+"visitor_sofa": {
+"size": [
+1.023,
+0.849,
+2.184
+],
+"source": "sofa_visitor_a01",
+"tris": 42615,
+"kb": 678
+},
 "wall_fan": {
 "size": [
 0.329,
@@ -1138,6 +1238,16 @@
 "source": "digitalSystem_displayPanel_wall_a01",
 "tris": 40580,
 "kb": 732
+},
+"wash_basin": {
+"size": [
+0.514,
+0.584,
+0.7
+],
+"source": "sanitary_sink_wallMounted_a01",
+"tris": 2458,
+"kb": 60
 },
 "welding_set": {
 "size": [

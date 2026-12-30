@@ -125,10 +125,33 @@ ITEMS={
 'hall_wall':('Props/modular/Modular_Warehouse/Props/Source',30000,{'quad':1,'small':.006,'more':.35,'err':.003,'tex':256,'main':'sm_warehouse_a01_h10m_straight_01.usd','at':[5,0,5],'skip':'foundation|stair|exterior_door|handrail','skipmat':'decal_(control|fuse|door|fireex)|treadplate'}),
 'hall_middle':('Props/modular/Modular_Warehouse/Props/Source',30000,{'quad':1,'small':.006,'more':.35,'err':.003,'tex':256,'main':'sm_warehouse_a01_h10m_center_01.usd','at':[5,0,5],'skip':'foundation|stair|exterior_door|handrail','skipmat':'decal_(control|fuse|door|fireex)|treadplate'}),
 'hall_corner':('Props/modular/Modular_Warehouse/Props/Source',30000,{'quad':1,'small':.006,'more':.35,'err':.003,'tex':256,'main':'sm_warehouse_a01_h10m_cornerin_01.usd','at':[5,0,5],'skip':'foundation|stair|exterior_door|handrail','skipmat':'decal_(control|fuse|door|fireex)|treadplate'}),
+# office floors (Layout -> GLB): light, because a floor has many of each
+'desk':('desk_a01',2600,{'quad':1,'err':.004,'tex':256}),
+'task_chair':('warehouse_chair_office_amf_black_a01',3200,{'quad':1,'tex':128}),
+'manager_chair':('chair_office_fabric_manager_a01',1900,{'quad':1,'tex':128}),
+'visitor_sofa':('sofa_visitor_a01',2600,{'quad':1,'tex':256}),
+'low_table':('furniture_table_coffee_low_a01',1200,{'quad':1,'tex':256}),
+'plant_floor':('decor_plant_pottedPachiraAquatica_a01',3200,{'quad':1,'tex':128,'small':0,'color':{'leaf':[.045,.15,.03]}}),
+'file_cabinet':('cabinet_file_a01',900,{'quad':1,'tex':128}),
+'toilet':('sanitary_toilet_wallMounted_a01',1800,{'quad':1,'tex':128}),
+'wash_basin':('sanitary_sink_wallMounted_a01',1500,{'quad':1,'tex':128}),
+'office_bin':('bin_waste_a01',500,{'quad':1,'tex':128}),
+'office_monitor':('computer_monitor_office_a01',500,{'quad':1,'tex':128}),
 }
 
 # name for people, turn (degrees, so that the front looks to +z), wall = hangs with its back at z 0 and pos in its middle, paint = material that params.color changes
 SHOW={
+'desk':('Desk',90,0,'',''),
+'task_chair':('Visitor chair',90,0,'',''),
+'manager_chair':('Chair with arms',0,0,'',''),
+'visitor_sofa':('Sofa',90,0,'',''),
+'low_table':('Low table',90,0,'',''),
+'plant_floor':('Plant',0,0,'',''),
+'file_cabinet':('Filing cabinet',90,0,'',''),
+'toilet':('Toilet',90,0,'',''),
+'wash_basin':('Wash basin',90,0,'',''),
+'office_bin':('Waste bin',0,0,'',''),
+'office_monitor':('Office screen',0,0,'',''),
 'hard_hat':('Hard hat',-90,0,'plastic__black',''),'ear_muffs':('Ear muffs',-90,0,'green',''),'half_mask':('Half mask with two filters',-90,0,'','Against dust and gas'),
 'clamp_meter':('Clamp meter',0,0,'','Measures current without opening the cable'),'multimeter':('Multimeter',0,0,'',''),'wrench':('Combination spanner',0,0,'',''),'torque_wrench':('Torque wrench',0,0,'','Tightens to a set torque'),'toolbox':('Toolbox',-90,0,'rough_black',''),
 'air_compressor':('Workshop air compressor',0,0,'painted_white','Two-stage piston type on its own tank'),'forklift':('Forklift truck',0,0,'red','Gas-driven, with load guard'),'welding_set':('Welding set',-90,0,'',''),'air_hose_reel':('Air hose reel',-90,1,'','Hangs on a wall, hose pulls out'),'tool_cart':('Tool cart',-90,0,'green',''),'bench_vise':('Bench vice',0,0,'',''),
@@ -230,5 +253,5 @@ GROUPS=[
 ('Lifting & moving','Forklifts, pallet truck, cranes, jacks, carts, ladders','forklift','forklift stacker reach_truck pallet_truck lift_table hand_truck platform_cart engine_hoist gantry_crane floor_jack bottle_jack wheel_chock rolling_scaffold platform_steps step_ladder long_ladder roller_conveyor roller_curve'),
 ('Hand tools','Spanners, drills, meters and other tools at real size','drill','wrench torque_wrench ratchet pipe_wrench screwdriver hex_keys pliers hammer sledgehammer bolt_cutter drill impact_wrench angle_grinder grease_gun clamp_meter multimeter leak_detector gauge_set inspection_camera oscilloscope rugged_tablet flashlight notepad pen toolbox'),
 ('Storage','Drums, tanks, racks, crates','plastic_drum','steel_drum plastic_drum ibc_tank steel_tank oil_tank jerry_can rack shelf_rack pallet wood_crate plastic_crate steel_bars scrap_hopper tilt_truck'),
-('Office & hall','Control room, lockers, lamps, and pieces of an industrial hall','monitor','monitor wall_screen touch_terminal computer keyboard mouse printer office_chair stool steel_table lockers electric_box wall_light hanging_lamp ceiling_fan hall_wall hall_middle hall_corner'),
+('Office & hall','Control room, lockers, lamps, and pieces of an industrial hall','monitor','desk task_chair manager_chair visitor_sofa low_table plant_floor file_cabinet toilet wash_basin office_bin office_monitor monitor wall_screen touch_terminal computer keyboard mouse printer office_chair stool steel_table lockers electric_box wall_light hanging_lamp ceiling_fan hall_wall hall_middle hall_corner'),
 ]

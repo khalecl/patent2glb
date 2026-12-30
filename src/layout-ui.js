@@ -32,11 +32,12 @@ function lMerge() {
   if (!LY.flat) { LY.own = null; renderDrawings(); renderLayers(); drawPlan(); showCrop(); return; }
   LY.own = on.flatMap((d) => d.flat.layers.map((n) => ({ d, n }))); const u = L2G.unitOf(LY.flat); if (LY.crop && LY.cropU && Math.abs(LY.cropU / u - 1) > 1e-6) LY.crop = LY.crop.map((v) => (v * LY.cropU) / u); LY.cropU = u;
   const auto = !LY.crop; if (auto) LY.crop = L2G.autoCrop(LY.flat);
-  LY.stats = L2G.layerStats(LY.flat, LY.crop); const known = {}; LY.flat.layers.forEach((n, i) => { const q = LY.own[i], v = q.d.roles[q.n]; if (v != null) known[n] = v; });
+  LY.stats = L2G.layerStats(LY.flat, LY.crop); const known = {}; LY.flat.layers.forEach((n, i) => { const q = LY.own[i], v = (q.d.hand || {})[q.n]; if (v != null) known[n] = v; });
   LY.flat.layers.forEach((n, i) => { LY.roles[n] = known[n] || L2G.guessRole(n, LY.stats[i]); });
   Object.assign(LY.roles, L2G.suggestDucts(LY.flat, LY.crop, LY.roles), known);
   if (auto) { LY.crop = L2G.refineCrop(LY.flat, LY.crop, LY.roles); LY.stats = L2G.layerStats(LY.flat, LY.crop); }
-  L2G.suggestWalls(LY.flat, LY.crop, LY.roles).forEach((n) => { if (!known[n]) LY.roles[n] = 'wall'; }); L2G.suggestWalls(LY.flat, LY.crop, LY.roles, true).forEach((n) => { if (!known[n]) LY.roles[n] = 'facade'; });
+  const gw = new Set(); L2G.suggestWalls(LY.flat, LY.crop, LY.roles).forEach((n) => { if (!known[n]) { LY.roles[n] = 'wall'; gw.add(n); } }); L2G.suggestWalls(LY.flat, LY.crop, LY.roles, true).forEach((n) => { if (!known[n]) LY.roles[n] = 'facade'; });
+  Object.assign(LY.roles, L2G.tidyWalls(LY.flat, LY.crop, LY.roles, gw), known);
   lKeep(); renderDrawings(); renderLayers(); fitPlan(); drawPlan(); showCrop();
 }
 function lDrop3D() { if (LY.built) { lScene.remove(LY.built.root); LY.built.root.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); lLbl.forEach((l) => l.obj.remove(l.o)); lLbl = []; LY.built = null; } $('#lStats').textContent = ''; $('#lWarn').hidden = true; $('#lLegend').hidden = true; if (!$('#lView').hidden) showTab('plan'); }
@@ -74,7 +75,7 @@ function layerRow(r, many, G) {
   const ct = document.createElement('span'); ct.className = 'small'; ct.textContent = [many && r.o.d.tag, twin && r.o.n.includes('$0$') && 'from ' + r.o.n.split('$0$').slice(0, -1).pop(), r.st.seg && r.st.seg.toLocaleString() + ' lines', r.st.ins && r.st.ins + ' blocks', r.st.txt && r.st.txt + ' texts'].filter(Boolean).join(' · ');
   const sel = document.createElement('select'); sel.setAttribute('aria-label', 'What layer ' + last(r.o.n) + ' is');
   Object.entries(L2G.ROLES).forEach(([k, v]) => { const o = document.createElement('option'); o.value = k; o.textContent = k === 'ignore' ? 'Not used' : v.label; sel.appendChild(o); });
-  sel.value = LY.roles[r.n]; sel.addEventListener('change', () => { LY.roles[r.n] = sel.value; lKeep(); lTouch(); renderLayers(); drawPlan(); });
+  sel.value = LY.roles[r.n]; sel.addEventListener('change', () => { LY.roles[r.n] = sel.value; (r.o.d.hand = r.o.d.hand || {})[r.o.n] = sel.value; lKeep(); lTouch(); renderLayers(); drawPlan(); });
   d.addEventListener('mouseenter', () => { LY.hover = [r.i]; drawPlan(); }); d.addEventListener('mouseleave', () => { LY.hover = -1; drawPlan(); });
   const top = document.createElement('div'); top.className = 'lt'; if (many) { const m = document.createElement('i'); m.className = 'lmark'; m.style.background = r.o.d.mark; top.append(m); } top.append(nm); d.append(top, ct, sel); return d;
 }
@@ -83,7 +84,7 @@ const LP = {
   db: null, id: null, dirty: false,
   open() { return this.db || (this.db = new Promise((res, rej) => { const q = indexedDB.open('p2g-layout', 1); q.onupgradeneeded = () => { q.result.createObjectStore('list', { keyPath: 'id' }); q.result.createObjectStore('data', { keyPath: 'id' }); }; q.onsuccess = () => res(q.result); q.onerror = () => { this.db = null; rej(q.error); }; })); },
   async tx(mode, fn) { const db = await this.open(); return new Promise((res, rej) => { const t = db.transaction(['list', 'data'], mode), o = fn(t.objectStore('list'), t.objectStore('data')); t.oncomplete = () => res(o && o.result); t.onerror = t.onabort = () => rej(t.error || new Error('not enough space in this browser')); }); },
-  state() { lKeep(); return { v: 1, name: $('#lProj').value.trim() || 'Floor', crop: LY.crop, cropU: LY.cropU, unit: $('#lUnit').value, heights: L_H.map((i) => +$(i).value), drawings: LY.drawings.map((d) => ({ name: d.name, tag: d.tag, off: !!d.off, mark: d.mark, roles: d.roles, flat: d.flat, ...(d.pic ? { pic: d.pic, pw: d.pw, ph: d.ph, mmpp: d.mmpp, M: d.M, loops: d.loops, ok: d.ok, hit: d.hit, floor: !!d.floor } : {}) })) }; }
+  state() { lKeep(); return { v: 1, name: $('#lProj').value.trim() || 'Floor', crop: LY.crop, cropU: LY.cropU, unit: $('#lUnit').value, heights: L_H.map((i) => +$(i).value), drawings: LY.drawings.map((d) => ({ name: d.name, tag: d.tag, off: !!d.off, mark: d.mark, roles: d.roles, hand: d.hand || {}, flat: d.flat, ...(d.pic ? { pic: d.pic, pw: d.pw, ph: d.ph, mmpp: d.mmpp, M: d.M, loops: d.loops, ok: d.ok, hit: d.hit, floor: !!d.floor } : {}) })) }; }
 };
 function lTouch(v = true) { LP.dirty = v; $('#lDirty').textContent = LY.drawings.length ? (v ? 'Not saved yet' : 'Saved') : ''; }
 function lAsk(title, text, name, btns) {
@@ -98,7 +99,7 @@ async function lSaveProject(as) {
 }
 async function lLeave() { if (!LY.drawings.length || !LP.dirty) return true; const a = await lAsk('Save this project first?', 'The drawings and settings on screen are not saved yet.', null, [['save', 'Save', true], ['drop', 'Don’t save'], ['no', 'Cancel']]); if (!a || a.k === 'no') return false; return a.k === 'drop' || lSaveProject(); }
 function lClear() { LY.drawings = []; LY.flat = null; LY.own = null; LY.crop = null; LY.cropU = null; LP.id = null; $('#lProj').value = ''; $('#lUnit').value = 'auto'; ['2.8', '3.05', '4.2', '1.4', '0.45', '1.2', '1.1', '2.3', '2.1'].forEach((v, i) => ($(L_H[i]).value = v)); $('#lFilter').value = ''; lMerge(); lTouch(false); showTab('plan'); }
-function lRestore(s, id) { lClear(); LP.id = id || null; LY.drawings = s.drawings.map((d) => Object.assign({}, d)); LY.crop = s.crop; LY.cropU = s.cropU; $('#lProj').value = s.name; $('#lUnit').value = s.unit || 'auto'; (s.heights || []).forEach((v, i) => ($(L_H[i]).value = v)); lMerge(); lTouch(!id); lSt(`Project “${s.name}” opened. Press Build 3D.`); }
+function lRestore(s, id) { lClear(); LP.id = id || null; LY.drawings = s.drawings.map((d) => Object.assign({}, d, { hand: d.hand || Object.assign({}, d.roles) })); LY.crop = s.crop; LY.cropU = s.cropU; $('#lProj').value = s.name; $('#lUnit').value = s.unit || 'auto'; (s.heights || []).forEach((v, i) => ($(L_H[i]).value = v)); lMerge(); lTouch(!id); lSt(`Project “${s.name}” opened. Press Build 3D.`); }
 const b64 = (a) => { const u = new Uint8Array(a.buffer, a.byteOffset, a.byteLength); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }, un64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)).buffer;
 async function lToFile(s) { const j = JSON.stringify(Object.assign({}, s, { p2g: 'floor', drawings: s.drawings.map((d) => Object.assign({}, d, { flat: Object.assign({}, d.flat, { seg: b64(d.flat.seg), segL: b64(d.flat.segL) }) })) })); await save(s.name.replace(/[^\w.-]+/g, '_').slice(0, 60) + '.p2gfloor', await new Response(new Blob([j]).stream().pipeThrough(new CompressionStream('gzip'))).blob()); }
 async function lFromFile(f) { const s = JSON.parse(await new Response(f.stream().pipeThrough(new DecompressionStream('gzip'))).text()); if (s.p2g !== 'floor' || !Array.isArray(s.drawings)) throw new Error('this is not a floor project file'); s.drawings.forEach((d) => { d.flat.seg = new Float64Array(un64(d.flat.seg)); d.flat.segL = new Uint32Array(un64(d.flat.segL)); }); return s; }
@@ -161,46 +162,62 @@ function initPlan() {
 function init3D() {
   if (lR) return; const host = $('#lView');
   lR = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); lR.setPixelRatio(Math.min(devicePixelRatio, 2)); lR.outputEncoding = THREE.sRGBEncoding; lR.toneMapping = THREE.ACESFilmicToneMapping; host.prepend(lR.domElement);
-  lScene = new THREE.Scene(); lScene.background = new THREE.Color(0x161b20); lScene.environment = new THREE.PMREMGenerator(lR).fromScene(new THREE.RoomEnvironment(), 0.04).texture;
-  lR.toneMappingExposure = 0.78; lScene.add(new THREE.HemisphereLight(0xffffff, 0x2a3440, 0.35)); const sn = new THREE.DirectionalLight(0xffffff, 0.9); sn.position.set(30, 60, 40); lScene.add(sn);
+  lScene = new THREE.Scene(); lScene.background = new THREE.Color(0xdde4e7); lScene.environment = new THREE.PMREMGenerator(lR).fromScene(new THREE.RoomEnvironment(), 0.04).texture;
+  lR.toneMappingExposure = 0.82; lR.shadowMap.enabled = true; lR.shadowMap.type = THREE.PCFSoftShadowMap; lR.shadowMap.autoUpdate = false; lScene.add(new THREE.HemisphereLight(0xffffff, 0xb9b4aa, 0.3)); const sn = new THREE.DirectionalLight(0xfff6e8, 1.15); sn.castShadow = true; sn.shadow.mapSize.set(4096, 4096); sn.shadow.bias = -0.0004; sn.shadow.normalBias = 0.03; lScene.add(sn, sn.target); LY.sun = sn;
   lCam = new THREE.PerspectiveCamera(38, 1, 0.1, 3000); lCtl = new THREE.OrbitControls(lCam, lR.domElement); lCtl.enableDamping = true; lClock = new THREE.Clock();
   lLR = new THREE.CSS2DRenderer(); lLR.domElement.className = 'labels'; host.appendChild(lLR.domElement);
   new ResizeObserver(() => { const w = host.clientWidth, h = host.clientHeight; lR.setSize(w, h, false); lLR.setSize(w, h); lCam.aspect = w / Math.max(1, h); lCam.updateProjectionMatrix(); }).observe(host);
-  lR.setAnimationLoop(() => { if ($('#lay').hidden || $('#lView').hidden) return; const dt = lClock.getDelta(); if (lMixer) lMixer.update(dt); lCtl.update(); lR.render(lScene, lCam); lLR.render(lScene, lCam); if (lLbl.length && $('#lLabels').checked && ++lTick % 4 === 0) declutter(lLbl); });
+  lR.setAnimationLoop(() => { if ($('#lay').hidden || $('#lView').hidden) return; const dt = lClock.getDelta(); if (lMixer) lMixer.update(dt); lCtl.update(); if (LY.built) { const g = LY.built.groups, low = lCam.position.y < LY.built.heights.ceiling; g.ceil.visible = low || $('#lCeilOn').checked; g.ceiling.visible = low || LY.lookMode !== 'in' || $('#lCeilOn').checked; } lR.render(lScene, lCam); lLR.render(lScene, lCam); if (lLbl.length && $('#lLabels').checked && ++lTick % 4 === 0) declutter(lLbl); });
 }
-function build3D() {
+async function build3D() {
   if (!LY.flat) { lSt('Add a drawing first.', true); return; }
   const used = Object.values(LY.roles).filter((r) => r !== 'ignore').length; if (!used) { lSt('Give at least one layer a role (walls, ducts, lights…).', true); return; }
   init3D(); showTab('3d');
+  if (Object.values(LY.roles).includes('furniture') && P2G.loadProp) { lSt('Loading the furniture…'); await Promise.all(L2G.FURNITURE.map((i) => P2G.loadProp(i).catch(() => 0))); }
   const t0 = performance.now(), num = (id) => parseFloat($(id).value);
   const cfg = { crop: LY.crop, roles: LY.roles, heights: { ceiling: num('#lCeil'), ductBottom: num('#lDuct'), slabAbove: num('#lSlab'), socket: num('#lHsock'), switch: num('#lHsw'), callPoint: num('#lHcall'), exit: num('#lHexit'), door: num('#lHdoor') }, cutWalls: num('#lCut'), title: LY.drawings.map((d) => d.name.replace(/\.(dwg|dxf|pdf|jpe?g|png|webp)$/i, '')).join(' + '), floorPic: lFloorPic() };
   if (LY.built) { lScene.remove(LY.built.root); LY.built.root.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); lLbl.forEach((l) => l.obj.remove(l.o)); }
   const r = L2G.build(THREE, LY.flat, cfg); LY.built = r; lScene.add(r.root);
   lLbl = []; const anchor = new THREE.Group(); r.root.add(anchor);
-  r.labels.forEach((l) => { const d = document.createElement('div'); d.className = 'lbl' + (l.kind === 'room' ? ' sub' : ''); d.textContent = l.text; if (l.title) d.title = l.title; const o = new THREE.CSS2DObject(d); o.position.set(...l.pos); (l.kind === 'duct' ? r.groups.ducts : r.groups.shell).add(o); lLbl.push({ el: d, obj: o, o, pri: l.kind === 'board' ? 1200 : l.kind === 'duct' ? 1000 : 10, dy: 0 }); });
+  r.labels.forEach((l) => { const d = document.createElement('div'); d.className = 'lbl' + (l.kind === 'room' ? ' sub' : ''); d.textContent = l.text; if (l.title) d.title = l.title; const o = new THREE.CSS2DObject(d); if (l.kind === 'room') o.name = 'Room: ' + l.text; o.position.set(...l.pos); (l.kind === 'duct' ? r.groups.ducts : r.groups.shell).add(o); lLbl.push({ el: d, obj: o, o, q: l, pri: l.kind === 'board' ? 1200 : l.kind === 'duct' ? 1000 : 10, dy: 0 }); });
   lMixer = new THREE.AnimationMixer(r.root); lActions = {}; r.clips.forEach((c) => (lActions[c.name] = lMixer.clipAction(c)));
   lSync(); r.groups.ceil.visible = $('#lCeilOn').checked; lLR.domElement.style.display = $('#lLabels').checked ? '' : 'none';
+  { const b = r.box, c0 = b.getCenter(new THREE.Vector3()), R = b.getSize(new THREE.Vector3()).length() / 2, sn = LY.sun; sn.target.position.copy(c0); sn.position.copy(c0).add(new THREE.Vector3(0.45, 1.5, 0.6).normalize().multiplyScalar(R * 2)); Object.assign(sn.shadow.camera, { left: -R, right: R, top: R, bottom: -R, near: 1, far: R * 4 }); sn.shadow.camera.updateProjectionMatrix(); sn.target.updateMatrixWorld(); r.root.traverse((o) => { if (!o.isMesh || o.name === 'air') return; o.receiveShadow = true; o.castShadow = !(o.material && o.material.transparent) && !o.userData.ceiling; }); }
+  $('#lLook').hidden = false; lLook(LY.lookMode || 'in');
   const sz = r.box.getSize(new THREE.Vector3()), c = r.box.getCenter(new THREE.Vector3()), dir = new THREE.Vector3(0.3, 0.8, 0.75).normalize();
   // the whole floor fits the window: step back until all corners of the box are inside
   lCam.aspect = $('#lView').clientWidth / Math.max(1, $('#lView').clientHeight); lCam.updateProjectionMatrix();
   let d = 5; for (; d < 2500; d *= 1.04) { lCam.position.copy(c).addScaledVector(dir, d); lCam.lookAt(c); lCam.updateMatrixWorld(); let ok = true; for (let i = 0; i < 4 && ok; i++) { const q = new THREE.Vector3(c.x + (i & 1 ? 0.5 : -0.5) * sz.x, c.y, c.z + (i & 2 ? 0.5 : -0.5) * sz.z).project(lCam); ok = Math.abs(q.x) < 0.96 && Math.abs(q.y) < 0.9 && q.z < 1; } if (ok) break; }
   lCam.near = Math.max(0.1, d / 800); lCam.updateProjectionMatrix(); lCtl.target.copy(c); lCtl.update();
   const s = r.stats; $('#lWarn').innerHTML = ''; r.warn.forEach((w) => { const e = document.createElement('li'); e.textContent = w; $('#lWarn').appendChild(e); }); $('#lWarn').hidden = !r.warn.length;
-  showKey('#lLegend', r.legend);
   const pl = (n, one, many) => (n ? [n + ' ' + (n === 1 ? one : many)] : []);
   $('#lStats').textContent = [...pl(s.walls, 'wall piece', 'wall pieces'), ...pl(s.glazing, 'glazing panel', 'glazing panels'), ...pl(s.columns, 'column', 'columns'), ...pl(s.doors, 'door', 'doors'), ...pl(s.solid, 'solid wall or column from the scan', 'solid walls and columns from the scan'), ...(s.furniture && Object.keys(s.furniture).length ? [Object.entries(s.furniture).map(([k, n]) => n + ' ' + k + (n > 1 ? 's' : '')).join(', ')] : []), ...(s.ducts ? [`${s.ducts} duct runs (${s.ductTagged} sized from their tags, ${s.bod} at their BOD level)`] : []), ...pl(s.fittings, 'duct fitting', 'elbows, reducers and branches'), ...pl((s.flex || 0) + (s.flexDrawn || 0), 'flexible duct', 'flexible ducts'), ...(s.pipes ? [`${s.pipeLen} m of pipe in ${s.pipes} runs`] : []), ...pl(s.pipeFittings, 'pipe fitting', 'pipe elbows and tees'), ...pl(s.risers, 'riser', 'risers'), ...pl(s.valves, 'valve', 'valves and strainers'), ...pl(s.diffusers, 'diffuser or grille', 'diffusers and grilles'), ...pl(s.lights, 'light fitting', 'light fittings'), ...pl(s.cables, 'cable piece', 'cable pieces'), ...(s.trays ? [`${s.trayLen} m of cable tray`] : []), ...Object.entries(s.kinds || {}).map(([k, n]) => n + ' × ' + k.replace(/^[A-Z](?=[a-z])/, (q) => q.toLowerCase())), `built in ${((performance.now() - t0) / 1000).toFixed(1)} s`].join(' · ');
   lSt('Built. Check the model, change roles or heights and build again, then download the .glb.');
 }
+// three ways to look at the floor: rooms with furniture · air and ducts · lux
+function lLook(v) {
+  LY.lookMode = v; document.querySelectorAll('#lLook button').forEach((b) => b.classList.toggle('on', b.dataset.v === v)); const r = LY.built; if (!r) return;
+  r.groups.ducts.visible = v === 'air'; if (r.stats.luxMesh) r.stats.luxMesh.visible = v === 'lux'; lR.shadowMap.needsUpdate = true;
+  lLbl.forEach((l) => { const q = l.q; l.obj.visible = q.kind === 'room' || v === 'air'; l.el.textContent = v === 'lux' && q.kind === 'room' && q.lux != null ? `${q.text} · ${q.lux} lux` : q.text; if (!l.obj.visible) l.el.style.display = 'none'; });
+  if (v === 'lux') lLux(r); else if (v === 'air') showKey('#lLegend', r.legend); else $('#lLegend').hidden = true; ['#lExplode', '#lAir'].forEach((i) => ($(i).closest('label').hidden = v !== 'air')); lSync();
+}
+function lLux(r) {
+  const L = $('#lLegend'), x = r.lux; L.replaceChildren(); L.hidden = false; const p = (t, st) => { const e = document.createElement('p'); e.textContent = t; e.style.cssText = 'margin:4px 0;' + (st || ''); L.append(e); return e; };
+  if (!x) { p('No light fittings were found in the drawings.'); return; }
+  p('Light level at desk height (0.75 m)', 'font-weight:700'); const bar = document.createElement('div'), S = L2G.LUX; bar.style.cssText = 'height:14px;border-radius:4px;background:linear-gradient(90deg,' + S.map((q, i) => `rgb(${q[1]}) ${(i * 100) / 6}%`).join(',') + ')'; L.append(bar); const t = p(''); t.style.cssText = 'display:flex;justify-content:space-between;margin:2px 0 8px;font-size:12px'; S.forEach((q, i) => { const e = document.createElement('span'); e.textContent = q[0] + (i === 6 ? '+' : ''); t.append(e); });
+  p(x.legend ? 'Lamps, read from the drawing legend:' : 'No lamp data in the drawing: typical lumens are used.', 'font-weight:600'); Object.entries(x.bill).forEach(([k, b]) => p(`${k}: ${b.perM || k === 'LED strip' ? b.m.toFixed(0) + ' m' + (k === 'LED strip' ? '' : ` in ${b.n}`) : b.n + ' ×'}${b.w ? `, ${b.w} W${b.perM ? '/m' : ''}, ${b.lm} lm${b.perM ? '/m' : ''}${b.sure ? '' : ' (assumed)'}` : ', typical lumens assumed'}`));
+  if (x.watt > 0) p(`Lighting power: ${(x.watt / 1000).toFixed(1)} kW, ${(x.watt / x.area).toFixed(1)} W/m²`, 'font-weight:600;margin-top:8px'); p('Estimate without daylight: maintenance factor 0.8, assumed beam angles. Not a replacement for a lighting design program. Where a room is not closed in the drawing, its number is the light around the room name.', 'font-size:12px');
+}
 function lSync() {
   const ex = $('#lExplode').checked, air = $('#lAir').checked;
   ['Exploded', 'FlueGas', 'Equipment'].forEach((n) => { const a = lActions[n]; if (!a) return; const on = n === 'Exploded' ? ex : air && !ex; if (on && !a.isRunning()) { a.reset(); a.play(); } else if (!on && a.isRunning()) a.stop(); });
-  if (LY.built) LY.built.groups.flows.visible = air;
+  if (LY.built) LY.built.groups.flows.visible = air && LY.lookMode === 'air';
 }
 function showTab(t) { $('#lPlanWrap').hidden = t !== 'plan'; $('#lView').hidden = t !== '3d'; $('#lTabPlan').classList.toggle('on', t === 'plan'); $('#lTab3d').classList.toggle('on', t === '3d'); if (t === 'plan') requestAnimationFrame(drawPlan); }
 function lGlb(noEq) {
   return new Promise((res, rej) => {
     const r = LY.built; if (!r) return rej(new Error('Build the 3D model first.'));
-    const keep = r.groups.flows.visible, Q = [r.groups.equipment, r.groups.boards].map((E) => [E, E.parent]); r.groups.flows.visible = true; if (noEq) Q.forEach(([E, par]) => par.remove(E));
+    const D0 = r.groups.ducts.visible, C0 = r.groups.ceiling.visible; r.groups.ducts.visible = r.groups.ceiling.visible = true; setTimeout(() => { r.groups.ducts.visible = D0; r.groups.ceiling.visible = C0; }, 0); const keep = r.groups.flows.visible, Q = [r.groups.equipment, r.groups.boards].map((E) => [E, E.parent]); r.groups.flows.visible = true; if (noEq) Q.forEach(([E, par]) => par.remove(E));
     lMixer.stopAllAction(); r.root.updateMatrixWorld(true);
     new THREE.GLTFExporter().parse(r.root, (b) => { r.groups.flows.visible = keep; if (noEq) Q.forEach(([E, par]) => par.add(E)); lSync(); res(b); }, (e) => { r.groups.flows.visible = keep; if (noEq) Q.forEach(([E, par]) => par.add(E)); lSync(); rej(e); }, { binary: true, animations: noEq ? r.clips.filter((c) => c.name !== 'Equipment') : r.clips, onlyVisible: true });
   });
@@ -279,6 +296,7 @@ $('#lUnit').addEventListener('change', () => { LY.cropU = null; lUnits(); LY.dra
 $('#lTabPlan').addEventListener('click', () => showTab('plan')); $('#lTab3d').addEventListener('click', () => { if (!LY.built) build3D(); else showTab('3d'); });
 ['#lExplode', '#lAir'].forEach((id) => $(id).addEventListener('change', lSync));
 $('#lCeilOn').addEventListener('change', () => { if (LY.built) LY.built.groups.ceil.visible = $('#lCeilOn').checked; });
+document.querySelectorAll('#lLook button').forEach((b) => b.addEventListener('click', () => lLook(b.dataset.v)));
 $('#lLabels').addEventListener('change', () => { if (lLR) lLR.domElement.style.display = $('#lLabels').checked ? '' : 'none'; });
 $('#lGlb').addEventListener('click', async () => { try { const b = await lGlb(); await save(lName() + '.glb', new Blob([b], { type: 'model/gltf-binary' })); lSt('Downloaded ' + lName() + '.glb (' + (b.byteLength / 1048576).toFixed(1) + ' MB).'); } catch (e) { lSt(e.message, true); } });
 $('#lAsm').addEventListener('click', async () => {
