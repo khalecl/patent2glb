@@ -1671,8 +1671,6 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `fx/flame.webp` |  |
 | `fx/smoke.webp` |  |
 | `index.html` | main page, **built**: do not edit |
-| `index.html` | main page, **built**: do not edit |
-| `index.html` | main page, **built**: do not edit |
 | `package.json` |  |
 | `props/README.md` | These 3D objects are made from **NVIDIA PhysicalAI SimReady Assets**, published by NVIDIA Corporation at |
 | `props/air_compressor.glb` |  |
@@ -1977,8 +1975,6 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `valve/directional-valve-4-3.glb` |  |
 | `valve/index.html` |  |
 | `valve/model.js` |  |
-| `version.json` |  |
-| `version.json` |  |
 | `version.json` |  |
 | `voice/ca/comp2.mp3` |  |
 | `voice/ca/dryer.mp3` |  |
