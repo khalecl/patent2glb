@@ -1835,6 +1835,9 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `tools/tests/ui_shots.py` | NM='/home/claude/patent2glb/node_modules/' |
 | `tools/tests/walk.py` | NM='/home/claude/patent2glb/node_modules/' |
 | `tools/tests/worker/actions.py` | M={'/nm/':'/home/claude/wk/nm/node_modules/','/p2g/':'/home/claude/p2g/','/t186/':'/tmp/t186/node_modules/','/tmp/':'/tmp/'} |
+| `tools/tests/worker/alive.html` |  |
+| `tools/tests/worker/alive.py` | is he alive? python3 tools/tests/worker/alive.py -> /tmp/alive_*.jpg and numbers (range of each movement in 60 s: mm, degrees) |
+| `tools/tests/worker/alive_pages.py` | real pages: he lives while nobody touches him in the studio (and the edited pose does not change); Happy at 100 % on his own page. python3 … |
 | `tools/tests/worker/ar_fx.py` | Living gas, fire and solids of an AR model from chosen stops: python3 ar_fx.py &lt;id> [seconds of the cycle] -> /tmp/fx_&lt;id>.jpg : simple shapes … |
 | `tools/tests/worker/ar_guide.py` | The guide person on an AR page, as film strips. python3 ar_guide.py &lt;id> &lt;en\|ar> [secs per picture] -> /tmp/ag_&lt;id>.jpg |
 | `tools/tests/worker/ar_live.py` | Living effects in the normal 3D view of an AR page. python3 ar_live.py &lt;id> [Still\|Running] [orbit "30deg 70deg 0.5m"] [target "0m 0m 0m"] -> … |
