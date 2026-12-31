@@ -12,7 +12,7 @@
    22
   ],
   "notes": "Machines are at real size; the distances between the areas are shortened. The story runs 60 s: the dump truck makes one trip, the kiln turns four times (4 rounds a minute), the packer turns five times and fills 40 bags. The bag truck is loaded much faster than in reality. Parts of the kiln shell, mills and silos are opened to look inside; the opened pieces of kiln and mill shell do not turn.",
-  "exNote": "Cement plant from the quarry to bags and trucks: 45 numbered machines. Use “Show only” for one step at a time and “Operation” to run the trucks, kiln and packer. Click a part to go to it. Real objects (forklifts, pallets, fences, signs) come from NVIDIA SimReady.",
+  "exNote": "Cement plant from the quarry to bags and trucks: 45 numbered machines. Use “Show only” for one step at a time and “Operation” to run the trucks, kiln and packer. Click a part to go to it. Real objects (forklifts, pallets, fences, signs) come from NVIDIA SimReady. Seven short films with workers: khalecl.github.io/patent2glb/cement/",
   "key": [
    [
     "#c9b98f",

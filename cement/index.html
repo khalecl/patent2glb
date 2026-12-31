@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cement plant: seven short films</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Noto+Naskh+Arabic:wght@500;700&display=swap">
+<style>
+:root{--ink:#23211d;--mute:#5f5a50;--paper:#fbfaf7;--line:#dcd7cb;--act:#a8420c;--sky:#cfdbe2}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}body{margin:0;background:var(--sky);color:var(--ink);font:500 16px/1.45 Barlow,"Noto Naskh Arabic",Arial,sans-serif;display:grid;grid-template-columns:360px 1fr;overflow:hidden}
+#stage{position:relative;overflow:hidden}#stage canvas{display:block;touch-action:none}
+aside{background:var(--paper);display:flex;flex-direction:column;height:100dvh;border-inline-end:1px solid var(--line)}
+header{padding:18px 20px 10px}h1{font-size:25px;line-height:1.12;margin:0;font-weight:700}header p{margin:6px 0 0;color:var(--mute);font-size:15px}
+button{font:600 15px Barlow,"Noto Naskh Arabic",Arial,sans-serif;color:inherit;cursor:pointer;min-height:44px;border:0;border-radius:6px;background:#ece7dc;padding:0 14px}button:hover{background:#e2dbcb}button:disabled{opacity:.55;cursor:default}button:focus-visible{outline:3px solid #2f7fe0;outline-offset:2px}
+#lang{display:flex;gap:6px;padding:0 20px 12px}#lang button{min-height:40px}#lang [aria-pressed=true]{background:var(--ink);color:#fff}
+#list{overflow:auto;flex:1;padding:0 20px 20px;list-style:none;margin:0;border-top:1px solid var(--line)}#list li{padding:12px 0;border-bottom:1px solid var(--line)}
+.row{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center}.row b{font-size:22px;color:var(--act)}.row strong{display:block;font-size:17px;line-height:1.2}.row small{color:var(--mute);font-size:14px}.play{background:var(--act);color:#fff}.play:hover{background:#8c3509}
+.vid{display:flex;gap:6px;margin-top:8px}.vid button{flex:1;min-height:40px;font-size:14px}body:not(.author) .author{display:none!important}
+details{margin-top:6px;font-size:15px}summary{cursor:pointer;color:var(--mute);min-height:28px}details p{margin:4px 0}
+#cap{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);width:min(820px,calc(100% - 24px));background:rgba(28,25,20,.86);color:#fff;padding:12px 18px;border-radius:8px;font-size:20px;line-height:1.35;text-align:center}#cap:empty{display:none}
+#who{position:absolute;inset-inline-start:16px;top:16px;background:rgba(28,25,20,.86);color:#fff;padding:8px 14px;border-radius:6px;font-weight:600;font-size:17px}#who:empty{display:none}#stop{position:absolute;inset-inline-end:14px;top:14px;background:var(--paper)}#mark{position:absolute;inset-inline-end:12px;bottom:6px;font-size:13px;color:#3b3a36;pointer-events:none}
+.tag{position:absolute;left:0;top:0;pointer-events:none;background:rgba(251,250,247,.92);padding:2px 8px;border-radius:4px;font-size:13px;font-weight:600;white-space:nowrap}
+#wait{position:absolute;inset:0;display:grid;place-items:center;font-size:18px;background:var(--sky)}[hidden]{display:none!important}
+body.film .tag{display:none}
+@media(max-width:820px){body{grid-template-columns:1fr;grid-template-rows:50dvh 1fr}aside{order:2;height:auto;min-height:0}header{padding:12px 16px 8px}h1{font-size:21px}header p{display:none}#lang{padding:0 16px 8px}#list{padding:0 16px 16px}#cap{font-size:16px;bottom:10px;padding:8px 12px}#mark{display:none}}
+</style></head><body>
+<aside><header><h1 id="ttl"></h1><p id="sub"></p></header><div id="lang"><button data-l="en">English</button><button data-l="ar">العربية</button></div><ol id="list"></ol></aside>
+<div id="stage"><div id="who" role="status"></div><div id="cap" role="status"></div><button id="stop" hidden></button><div id="mark">by Dr. Khaled Diab · © 2026</div><div id="wait">Building the plant…</div></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
+<script src="../src/model.js"></script><script>P2G.propBase = '../props/'; P2G.workerBase = '../worker/';</script>
+<script src="../src/props.js"></script><script src="../src/worker.js"></script><script src="../src/people.js"></script><script src="../src/call-guide.js"></script><script src="../src/tour-video.js"></script>
+<script src="crew.js"></script><script src="page.js"></script>
+</body></html>

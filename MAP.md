@@ -1612,6 +1612,10 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `capstone/data.js` | Plant Q measure cards and calculations, shared by the team page and the trainer page. |
 | `capstone/index.html` |  |
 | `capstone/trainer.html` |  |
+| `cement/crew.js` | The workers of the cement plant: invented people (Patent2GLB people studio) and K's own figure. Names, jobs and places: scenario.py. … |
+| `cement/film.json` |  |
+| `cement/index.html` |  |
+| `cement/page.js` | Cement plant with its workers, and seven short films. Scenario, cameras, people: scenario.py -> film.json (tools/make_cement_film.py). The plant: … |
 | `cement/scenario.py` | The scenario of the seven short films. One sentence = one camera shot. EDIT HERE, then: python3 tools/make_cement_film.py (speaks only changed … |
 | `cement/voice/1-quarry-ar.mp3` |  |
 | `cement/voice/1-quarry-en.mp3` |  |
@@ -1623,6 +1627,10 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `cement/voice/4-kiln-en.mp3` |  |
 | `cement/voice/5-fuel-ar.mp3` |  |
 | `cement/voice/5-fuel-en.mp3` |  |
+| `cement/voice/6-grinding-ar.mp3` |  |
+| `cement/voice/6-grinding-en.mp3` |  |
+| `cement/voice/7-bags-trucks-ar.mp3` |  |
+| `cement/voice/7-bags-trucks-en.mp3` |  |
 | `course/index.html` | course page for trainees |
 | `cvd/cam.js` | Camera of the guided tour, metres. u = 0..1 of the spoken text, p = camera, l = looks at. focus = what he shows: a box [x, y, z, size] where the … |
 | `cvd/index.html` |  |
@@ -1891,6 +1899,7 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `tools/tests/catalogue/variants_process.py` | variants of the process, utilities and mechanical set (same format as variants.py) |
 | `tools/tests/catalogue/view.html` |  |
 | `tools/tests/catalogue/viewd.html` |  |
+| `tools/tests/cement_film.py` | One picture of every shot of the cement films: python3 tools/tests/cement_film.py OUTDIR [scene number ...] (python3 -m http.server 8765 in the repo … |
 | `tools/tests/evalrun.py` | One scored real read. env: TWO, THINK, FIX, TILES (0/1), NOTES file, OUT name. Prints JSON scores (with placement on and off).""" |
 | `tools/tests/glb_shot.py` | async def main(): |
 | `tools/tests/glb_view.html` |  |
