@@ -1894,7 +1894,7 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `tools/worker/add_move.py` | Puts movements from the animation studio (worker/studio.html) into the library of the guide person. |
 | `tools/worker/body.py` | rng=np.random.default_rng(4) |
 | `tools/worker/head.py` | L=np.array(json.load(open('lm.json')));P=L*[1,-1,-1] |
-| `tools/worker/ict_smile.py` | His smile from real scans. Shapes: ICT Face Model Light (c) 2020 USC Institute for Creative Technologies, MIT licence (worker/ICT-LICENSE.txt). |
+| `tools/worker/ict_face.py` | His mouth and face muscles from scans of real faces. |
 | `tools/worker/people.py` | Heads of invented people -> worker/people.json. Source: MakeHuman base mesh and shape targets (CC0 1.0), as packed in the python wheel "anny" … |
 | `valve/directional-valve-4-3.glb` |  |
 | `valve/index.html` |  |
