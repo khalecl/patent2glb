@@ -14,7 +14,7 @@ ex7=json.dumps(json.load(open(os.path.join(ROOT,'examples','eaf-operating-cycle.
 ex9=json.dumps(json.load(open(os.path.join(ROOT,'examples','eaf-detailed.json'))),separators=(',',':'),ensure_ascii=False).replace('<','\\u003c')
 ex8=json.dumps(json.load(open(os.path.join(ROOT,'examples','dri-plant.json'))),separators=(',',':'),ensure_ascii=False).replace('<','\\u003c')
 EXX={}
-for k,f in (('whr','eaf-heat-recovery.json'),('lp','ladle-preheater.json'),('ca','compressed-air.json'),('site','plant-q-site.json'),('lfc','ladle-caster.json'),('sub','plant-substation.json'),('chain','power-chain.json'),('dcv','directional-valve.json'),('wrk','worker-closes-valve.json'),('lib','parts-library.json'),('hall','workshop-hall.json'),('fx','effects.json')):
+for k,f in (('whr','eaf-heat-recovery.json'),('lp','ladle-preheater.json'),('ca','compressed-air.json'),('site','plant-q-site.json'),('lfc','ladle-caster.json'),('sub','plant-substation.json'),('chain','power-chain.json'),('dcv','directional-valve.json'),('wrk','worker-closes-valve.json'),('lib','parts-library.json'),('cem','cement-plant.json'),('hall','workshop-hall.json'),('fx','effects.json')):
     fp=os.path.join(ROOT,'examples',f)
     if os.path.exists(fp): EXX[k]=json.load(open(fp))
 VJ=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','voice','voice.json')))   # spoken sentences, tools/make_voice.py
@@ -235,6 +235,11 @@ PRE.update({
  'spring_ext': {'type': 'spring', 'name': 'Extension spring', 'size': [0.05], 'params': {'kind': 'extension'}, 'tip': 'Hooks at both ends', 'view': [0.3, 0.2, 1.2]},
  'spring_torsion': {'type': 'spring', 'name': 'Torsion spring', 'size': [0.05], 'params': {'kind': 'torsion'}, 'tip': 'Pushes back when it is turned', 'view': [0.5, 0.6, 1.2]},
  'spring_disc': {'type': 'spring', 'name': 'Disc springs', 'size': [0.05], 'params': {'kind': 'disc'}, 'tip': 'High force, short travel', 'view': [0.5, 0.35, 1.2]}})
+# cement set (31 Dec 2026)
+_V=[0.4,0.25,1.2]
+OVR.update({t:{'size':z,'params':q,'view':v} for t,z,q,v in (('quarry',[80,60],{},[0.5,0.5,1.2]),('drill_rig',[9],{},[0.8,0.3,1.2]),('excavator',[6.4],{},_V),('truck',[9.6],{'kind':'dump'},[0.8,0.4,1.2]),('impact_crusher',[8],{},[0.25,0.25,1.2]),('blending_pile',[46,20,8],{},[0.7,0.5,1.2]),('feed_bin',[3.6,8],{'content':'limestone'},[0.5,0.2,1.2]),('roller_mill',[4.6],{},[0.3,0.15,1.2]),('bucket_elevator',[12],{},[0.4,0.15,1.2]),('silo',[12,30],{'content':'cement'},_V),('preheater_tower',[],{'stages':5},[0.25,0.12,1.2]),('rotary_kiln',[4.2,60],{},[0.3,0.35,1.2]),('grate_cooler',[22,4],{},[0.2,0.2,1.2]),('ball_mill',[4.2,13],{},[0.2,0.35,1.2]),('dynamic_separator',[2.6],{},_V),('rotary_packer',[],{},[0.8,0.35,1.2]),('bag_belt',[0.65],{'points':[[0,0.9,0],[6,0.9,0]]},[0.5,0.5,1.2]),('bag_pallet',[],{'layers':8},[0.6,0.5,1.2]),('palletizer',[],{},[0.8,0.5,1.2]),('truck_loader',[17],{},[0.5,0.3,1.2]))})
+PRE.update({'truck_flatbed':{'type':'truck','name':'Flatbed truck with bags','size':[],'params':{'kind':'flatbed'},'tip':'16.5 m truck with 50 kg bags','view':[0.8,0.4,1.2]},'truck_tanker':{'type':'truck','name':'Bulk tanker','size':[],'params':{'kind':'tanker'},'tip':'For loose cement or powder','view':[0.8,0.4,1.2]},
+ 'mill_coal':{'type':'roller_mill','name':'Coal mill','size':[2.6],'params':{'fuel':True},'tip':'Small roller mill for fuel','view':[0.3,0.15,1.2]},'silo_clinker':{'type':'silo','name':'Clinker silo','size':[16,24],'params':{'content':'clinker'},'tip':'With steel roof','view':_V}})
 for t,o in OVR.items(): pal[t]=dict({'type':t},**o)
 pal.update(PRE)
 ae=open(S+'ae.html').read().replace('/*PROPCATS*/',''.join('  '+json.dumps([a,d,['prop_'+k for k in l]],ensure_ascii=False)+',\n' for a,d,ic,l in _GR)).replace('/*PROPICONS*/',''.join(json.dumps(a)+': "prop_'+ic+'", ' for a,d,ic,l in _GR)).replace('/*PALDEF*/',json.dumps(pal,separators=(',',':')).replace('<','\\u003c')).replace('/*TYPESDOC*/',json.dumps(td.group(1).replace('/*PROPLIST*/',PLIST) if td else '').replace('<','\\u003c')).replace('/*MODEL*/',CODE)
