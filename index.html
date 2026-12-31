@@ -162,7 +162,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
 </style>
 </head>
 <body>
-<script>/* always the newest version: phones keep old pages for a while */(()=>{const B='98f85a63',K='main';try{fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(!v[K]||v[K]===B||performance.now()>12000)return;const k='p2g-reload-'+v[K];if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');const u=new URL(location.href);u.searchParams.set('v',v[K]);location.replace(u.href)}).catch(()=>{})}catch(e){}})()</script>
+<script>/* always the newest version: phones keep old pages for a while */(()=>{const B='391937a3',K='main';try{fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(!v[K]||v[K]===B||performance.now()>12000)return;const k='p2g-reload-'+v[K];if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');const u=new URL(location.href);u.searchParams.set('v',v[K]);location.replace(u.href)}).catch(()=>{})}catch(e){}})()</script>
 
 
 
@@ -366,7 +366,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
   <div class="asm-bar">
     <h2 id="layTitle">Layout → GLB</h2>
     <div class="row lproj"><input id="lProj" type="text" placeholder="Project name" aria-label="Project name" autocomplete="off" spellcheck="false"><button id="lNew" type="button">New / clear</button><button id="lSaveP" type="button">Save</button><button id="lSaveAs" type="button">Save as…</button><button id="lOpenP" type="button">My projects</button><span class="small" id="lDirty"></span></div>
-    <div class="row"><button id="lAsm" type="button">Open in Assembly editor</button><button class="go" id="lGlb" type="button">Download .glb</button><button id="lClose" type="button">Close</button></div>
+    <div class="row"><button id="lAsm" type="button">Open in Assembly editor</button><button class="go" id="lGlb" type="button">Download .glb</button><button class="go" id="lBld" type="button" title="Send this floor to your private Building in 3D page">Add to building</button><button id="lClose" type="button">Close</button></div>
   </div>
   <div class="asm-body">
     <aside class="asm-l">
@@ -438,6 +438,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
   <div id="lPrjL" class="alist"></div>
   <div class="row"><label class="chip">Open a project file<input type="file" id="lPrjF" accept=".p2gfloor" hidden></label><span class="small" id="lPrjS" role="status"></span></div>
 </div></dialog>
+<dialog id="lBd" aria-labelledby="lBdT"><div class="ar"><h2 id="lBdT">Add this floor to the building</h2><p>The floor goes to your building page in this browser. Nothing is on the site until you press Save there.</p><label class="f">Building<select id="lBdC"></select></label><label class="f">Floor number<input type="number" id="lBdN" min="1" max="200" step="1"></label><label class="f">Floor level in metres (leave empty if you do not know it)<input type="number" id="lBdL" step="0.01"></label><p class="small" id="lBdE" role="alert"></p><div class="row"><button type="button" class="go" id="lBdGo">Add to building</button><button type="button" id="lBdX">Cancel</button></div></div></dialog>
 <dialog id="lAsk" aria-labelledby="lAskT"><div class="ar"><h2 id="lAskT"></h2><p id="lAskP"></p><label class="f" id="lAskN">Name<input type="text" id="lAskI"></label><div class="row" id="lAskB"></div></div></dialog>
 <dialog id="arDlg" aria-labelledby="arTitle">
   <form method="dialog" class="ar">
@@ -10991,6 +10992,24 @@ $('#lCeilOn').addEventListener('change', () => { if (LY.built) LY.built.groups.c
 document.querySelectorAll('#lLook button').forEach((b) => b.addEventListener('click', () => lLook(b.dataset.v)));
 $('#lLabels').addEventListener('change', () => { if (lLR) lLR.domElement.style.display = $('#lLabels').checked ? '' : 'none'; });
 $('#lGlb').addEventListener('click', async () => { try { const b = await lGlb(); await save(lName() + '.glb', new Blob([b], { type: 'model/gltf-binary' })); lSt('Downloaded ' + lName() + '.glb (' + (b.byteLength / 1048576).toFixed(1) + ' MB).'); } catch (e) { lSt(e.message, true); } });
+/* ---- Add to building: hands the floor to the private "Building in 3D" page (same site, other folder). It waits in this browser (IndexedDB) until it is saved there. ---- */
+const LB = { site: /(^|\.)github\.io$/.test(location.hostname) || location.hostname === 'localhost', url: (c) => new URL('/demo/tower/' + (c ? '?c=' + c : ''), location.origin).href, ch: null, here: {}, win: {} };
+try { LB.ch = new BroadcastChannel('bld3d'); LB.ch.onmessage = (e) => { if (e.data && e.data.here) LB.here[e.data.c] = Date.now(); }; } catch (e) { /* the page takes the floor when it opens */ }
+const lbList = () => { let L = []; try { L = JSON.parse(localStorage.getItem('bld3d.list') || '[]'); } catch (e) { /* first time */ } L = (Array.isArray(L) ? L : []).filter((q) => q && typeof q.name === 'string' && /^[a-z0-9-]{0,30}$/.test(q.c)); if (!L.some((q) => q.c === '')) L.unshift({ c: '', name: 'Building in 3D (main page)' }); return L; };
+const lbPut = (rec) => new Promise((res, rej) => { const q = indexedDB.open('bld3d', 1); q.onupgradeneeded = () => q.result.createObjectStore('in', { keyPath: 'id' }); q.onerror = () => rej(q.error); q.onsuccess = () => { const d = q.result, t = d.transaction('in', 'readwrite'); t.objectStore('in').put(rec); t.oncomplete = () => { d.close(); res(); }; t.onerror = t.onabort = () => { d.close(); rej(t.error || new Error('not enough space in this browser')); }; }; });
+$('#lBld').addEventListener('click', () => {
+  if (!LY.built) { lSt('Build the 3D model first, then add it to the building.', true); return; } if (!LB.site) { lSt('This works on the GitHub Pages version. Here, download the .glb and choose it on the building page.', true); return; }
+  const C = $('#lBdC'), was = C.value, nm = [$('#lProj').value, ...LY.drawings.map((d) => d.name)].map((t) => /(?:floor|level|fl|f|l)[ _-]*0*(\d{1,3})(?!\d)/i.exec(t) || /0*(\d{1,3})(?=(?:st|nd|rd|th)\b)/i.exec(t)).find(Boolean); C.innerHTML = ''; lbList().forEach((q) => { const o = document.createElement('option'); o.value = q.c; o.textContent = q.name; C.appendChild(o); }); if (was) C.value = was; if (C.selectedIndex < 0) C.selectedIndex = 0;
+  $('#lBdN').value = nm ? +nm[1] : ''; $('#lBdL').value = ''; $('#lBdE').textContent = ''; C.onchange = () => LB.ch && LB.ch.postMessage({ c: C.value, ask: true }); LB.here = {}; if (LB.ch) lbList().forEach((q) => LB.ch.postMessage({ c: q.c, ask: true })); $('#lBd').showModal(); $('#lBdN').focus();
+});
+$('#lBdX').addEventListener('click', () => $('#lBd').close());
+$('#lBdGo').addEventListener('click', async () => {
+  const c = $('#lBdC').value, n = +$('#lBdN').value, L = $('#lBdL').value.trim(); if (!Number.isInteger(n) || n < 1 || n > 200) { $('#lBdE').textContent = 'Please give the floor number, 1 to 200.'; return; }
+  // the tab must open inside the click; a building page that is already open keeps its unsaved floors
+  let w = null; const open = !!LB.here[c]; if (!open) w = window.open('', '_blank'); else if (LB.win[c] && !LB.win[c].closed) LB.win[c].focus(); $('#lBd').close();
+  try { lSt('Preparing floor ' + n + ' for the building…'); const b = await lGlb(); await lbPut({ id: c + ':' + n, c, n, level: L === '' ? null : +L, name: lName() + '.glb', glb: new Blob([b], { type: 'model/gltf-binary' }), when: Date.now() }); if (open) LB.ch.postMessage({ c, sent: true }); else if (w) { w.location.href = LB.url(c); LB.win[c] = w; }
+    lSt(`Floor ${n} (${(b.byteLength / 1048576).toFixed(1)} MB) is on the building page` + (open ? ', in the tab that is already open' : '') + (open || w ? '. Press Save there.' : '. Your browser blocked the new tab: open the building page yourself.')); } catch (e) { if (w) w.close(); lSt('Not added: ' + ((e && e.message) || e), true); }
+});
 $('#lAsm').addEventListener('click', async () => {
   const w = window.open('', 'p2g-ae');   // inside the click, so it is not blocked; openAE() reuses it
   try {

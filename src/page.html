@@ -366,7 +366,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
   <div class="asm-bar">
     <h2 id="layTitle">Layout → GLB</h2>
     <div class="row lproj"><input id="lProj" type="text" placeholder="Project name" aria-label="Project name" autocomplete="off" spellcheck="false"><button id="lNew" type="button">New / clear</button><button id="lSaveP" type="button">Save</button><button id="lSaveAs" type="button">Save as…</button><button id="lOpenP" type="button">My projects</button><span class="small" id="lDirty"></span></div>
-    <div class="row"><button id="lAsm" type="button">Open in Assembly editor</button><button class="go" id="lGlb" type="button">Download .glb</button><button id="lClose" type="button">Close</button></div>
+    <div class="row"><button id="lAsm" type="button">Open in Assembly editor</button><button class="go" id="lGlb" type="button">Download .glb</button><button class="go" id="lBld" type="button" title="Send this floor to your private Building in 3D page">Add to building</button><button id="lClose" type="button">Close</button></div>
   </div>
   <div class="asm-body">
     <aside class="asm-l">
@@ -438,6 +438,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
   <div id="lPrjL" class="alist"></div>
   <div class="row"><label class="chip">Open a project file<input type="file" id="lPrjF" accept=".p2gfloor" hidden></label><span class="small" id="lPrjS" role="status"></span></div>
 </div></dialog>
+<dialog id="lBd" aria-labelledby="lBdT"><div class="ar"><h2 id="lBdT">Add this floor to the building</h2><p>The floor goes to your building page in this browser. Nothing is on the site until you press Save there.</p><label class="f">Building<select id="lBdC"></select></label><label class="f">Floor number<input type="number" id="lBdN" min="1" max="200" step="1"></label><label class="f">Floor level in metres (leave empty if you do not know it)<input type="number" id="lBdL" step="0.01"></label><p class="small" id="lBdE" role="alert"></p><div class="row"><button type="button" class="go" id="lBdGo">Add to building</button><button type="button" id="lBdX">Cancel</button></div></div></dialog>
 <dialog id="lAsk" aria-labelledby="lAskT"><div class="ar"><h2 id="lAskT"></h2><p id="lAskP"></p><label class="f" id="lAskN">Name<input type="text" id="lAskI"></label><div class="row" id="lAskB"></div></div></dialog>
 <dialog id="arDlg" aria-labelledby="arTitle">
   <form method="dialog" class="ar">

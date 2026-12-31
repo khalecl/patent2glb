@@ -299,6 +299,24 @@ $('#lCeilOn').addEventListener('change', () => { if (LY.built) LY.built.groups.c
 document.querySelectorAll('#lLook button').forEach((b) => b.addEventListener('click', () => lLook(b.dataset.v)));
 $('#lLabels').addEventListener('change', () => { if (lLR) lLR.domElement.style.display = $('#lLabels').checked ? '' : 'none'; });
 $('#lGlb').addEventListener('click', async () => { try { const b = await lGlb(); await save(lName() + '.glb', new Blob([b], { type: 'model/gltf-binary' })); lSt('Downloaded ' + lName() + '.glb (' + (b.byteLength / 1048576).toFixed(1) + ' MB).'); } catch (e) { lSt(e.message, true); } });
+/* ---- Add to building: hands the floor to the private "Building in 3D" page (same site, other folder). It waits in this browser (IndexedDB) until it is saved there. ---- */
+const LB = { site: /(^|\.)github\.io$/.test(location.hostname) || location.hostname === 'localhost', url: (c) => new URL('/demo/tower/' + (c ? '?c=' + c : ''), location.origin).href, ch: null, here: {}, win: {} };
+try { LB.ch = new BroadcastChannel('bld3d'); LB.ch.onmessage = (e) => { if (e.data && e.data.here) LB.here[e.data.c] = Date.now(); }; } catch (e) { /* the page takes the floor when it opens */ }
+const lbList = () => { let L = []; try { L = JSON.parse(localStorage.getItem('bld3d.list') || '[]'); } catch (e) { /* first time */ } L = (Array.isArray(L) ? L : []).filter((q) => q && typeof q.name === 'string' && /^[a-z0-9-]{0,30}$/.test(q.c)); if (!L.some((q) => q.c === '')) L.unshift({ c: '', name: 'Building in 3D (main page)' }); return L; };
+const lbPut = (rec) => new Promise((res, rej) => { const q = indexedDB.open('bld3d', 1); q.onupgradeneeded = () => q.result.createObjectStore('in', { keyPath: 'id' }); q.onerror = () => rej(q.error); q.onsuccess = () => { const d = q.result, t = d.transaction('in', 'readwrite'); t.objectStore('in').put(rec); t.oncomplete = () => { d.close(); res(); }; t.onerror = t.onabort = () => { d.close(); rej(t.error || new Error('not enough space in this browser')); }; }; });
+$('#lBld').addEventListener('click', () => {
+  if (!LY.built) { lSt('Build the 3D model first, then add it to the building.', true); return; } if (!LB.site) { lSt('This works on the GitHub Pages version. Here, download the .glb and choose it on the building page.', true); return; }
+  const C = $('#lBdC'), was = C.value, nm = [$('#lProj').value, ...LY.drawings.map((d) => d.name)].map((t) => /(?:floor|level|fl|f|l)[ _-]*0*(\d{1,3})(?!\d)/i.exec(t) || /0*(\d{1,3})(?=(?:st|nd|rd|th)\b)/i.exec(t)).find(Boolean); C.innerHTML = ''; lbList().forEach((q) => { const o = document.createElement('option'); o.value = q.c; o.textContent = q.name; C.appendChild(o); }); if (was) C.value = was; if (C.selectedIndex < 0) C.selectedIndex = 0;
+  $('#lBdN').value = nm ? +nm[1] : ''; $('#lBdL').value = ''; $('#lBdE').textContent = ''; C.onchange = () => LB.ch && LB.ch.postMessage({ c: C.value, ask: true }); LB.here = {}; if (LB.ch) lbList().forEach((q) => LB.ch.postMessage({ c: q.c, ask: true })); $('#lBd').showModal(); $('#lBdN').focus();
+});
+$('#lBdX').addEventListener('click', () => $('#lBd').close());
+$('#lBdGo').addEventListener('click', async () => {
+  const c = $('#lBdC').value, n = +$('#lBdN').value, L = $('#lBdL').value.trim(); if (!Number.isInteger(n) || n < 1 || n > 200) { $('#lBdE').textContent = 'Please give the floor number, 1 to 200.'; return; }
+  // the tab must open inside the click; a building page that is already open keeps its unsaved floors
+  let w = null; const open = !!LB.here[c]; if (!open) w = window.open('', '_blank'); else if (LB.win[c] && !LB.win[c].closed) LB.win[c].focus(); $('#lBd').close();
+  try { lSt('Preparing floor ' + n + ' for the building…'); const b = await lGlb(); await lbPut({ id: c + ':' + n, c, n, level: L === '' ? null : +L, name: lName() + '.glb', glb: new Blob([b], { type: 'model/gltf-binary' }), when: Date.now() }); if (open) LB.ch.postMessage({ c, sent: true }); else if (w) { w.location.href = LB.url(c); LB.win[c] = w; }
+    lSt(`Floor ${n} (${(b.byteLength / 1048576).toFixed(1)} MB) is on the building page` + (open ? ', in the tab that is already open' : '') + (open || w ? '. Press Save there.' : '. Your browser blocked the new tab: open the building page yourself.')); } catch (e) { if (w) w.close(); lSt('Not added: ' + ((e && e.message) || e), true); }
+});
 $('#lAsm').addEventListener('click', async () => {
   const w = window.open('', 'p2g-ae');   // inside the click, so it is not blocked; openAE() reuses it
   try {
