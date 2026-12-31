@@ -9,7 +9,7 @@ SPLIT = lambda t: [q for q in re.split(r'(?<=[.!?؟])\s+', t) if q.strip()]
 async def main():
     sem = asyncio.Semaphore(2); old = {s['id']: s for s in OLD.get('scenes', [])}
     async def one(s, l):
-        text = ' '.join(q[l] for q in s['shots']); assert SPLIT(text) == [q[l] for q in s['shots']], (s['id'], l, 'one sentence = one shot')
+        text = ' '.join(q[l] for q in s['shots']); os.makedirs(C+'voice',exist_ok=True); assert SPLIT(text) == [q[l] for q in s['shots']], (s['id'], l, 'one sentence = one shot')
         f = f"voice/{s['id']}-{l}.mp3"; o = old.get(s['id'], {}).get('voice', {}).get(l)
         if o and o['text'] == text and os.path.exists(C + f): return o
         async with sem:

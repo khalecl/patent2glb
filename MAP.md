@@ -1615,22 +1615,33 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `cement/crew.js` | The workers of the cement plant: invented people (Patent2GLB people studio) and K's own figure. Names, jobs and places: scenario.py. … |
 | `cement/film.json` |  |
 | `cement/index.html` |  |
-| `cement/page.js` | Cement plant with its workers, and seven short films. Scenario, cameras, people: scenario.py -> film.json (tools/make_cement_film.py). The plant: … |
-| `cement/scenario.py` | The scenario of the seven short films. One sentence = one camera shot. EDIT HERE, then: python3 tools/make_cement_film.py (speaks only changed … |
-| `cement/voice/1-quarry-ar.mp3` |  |
-| `cement/voice/1-quarry-en.mp3` |  |
-| `cement/voice/2-crushing-ar.mp3` |  |
-| `cement/voice/2-crushing-en.mp3` |  |
-| `cement/voice/3-raw-meal-ar.mp3` |  |
-| `cement/voice/3-raw-meal-en.mp3` |  |
-| `cement/voice/4-kiln-ar.mp3` |  |
-| `cement/voice/4-kiln-en.mp3` |  |
-| `cement/voice/5-fuel-ar.mp3` |  |
-| `cement/voice/5-fuel-en.mp3` |  |
-| `cement/voice/6-grinding-ar.mp3` |  |
-| `cement/voice/6-grinding-en.mp3` |  |
-| `cement/voice/7-bags-trucks-ar.mp3` |  |
-| `cement/voice/7-bags-trucks-en.mp3` |  |
+| `cement/lens.js` | What happens to the material, drawn while the film runs: round close-ups, labels on the inner parts, process values. Pure drawing on a 2D canvas, … |
+| `cement/page.js` | Cement plant with its workers, and twelve films about the process: cameras inside the machines, close-ups of the material (lens.js), names of the … |
+| `cement/scenario.py` | The scenario of the twelve process films. One sentence = one camera shot. EDIT HERE, then: python3 tools/make_cement_film.py (speaks only changed … |
+| `cement/voice/01-quarry-ar.mp3` |  |
+| `cement/voice/01-quarry-en.mp3` |  |
+| `cement/voice/02-crushing-ar.mp3` |  |
+| `cement/voice/02-crushing-en.mp3` |  |
+| `cement/voice/03-blending-ar.mp3` |  |
+| `cement/voice/03-blending-en.mp3` |  |
+| `cement/voice/04-raw-mill-ar.mp3` |  |
+| `cement/voice/04-raw-mill-en.mp3` |  |
+| `cement/voice/05-filter-silo-ar.mp3` |  |
+| `cement/voice/05-filter-silo-en.mp3` |  |
+| `cement/voice/06-preheater-ar.mp3` |  |
+| `cement/voice/06-preheater-en.mp3` |  |
+| `cement/voice/07-kiln-ar.mp3` |  |
+| `cement/voice/07-kiln-en.mp3` |  |
+| `cement/voice/08-cooler-ar.mp3` |  |
+| `cement/voice/08-cooler-en.mp3` |  |
+| `cement/voice/09-fuel-ar.mp3` |  |
+| `cement/voice/09-fuel-en.mp3` |  |
+| `cement/voice/10-ball-mill-ar.mp3` |  |
+| `cement/voice/10-ball-mill-en.mp3` |  |
+| `cement/voice/11-separator-ar.mp3` |  |
+| `cement/voice/11-separator-en.mp3` |  |
+| `cement/voice/12-packing-ar.mp3` |  |
+| `cement/voice/12-packing-en.mp3` |  |
 | `course/index.html` | course page for trainees |
 | `cvd/cam.js` | Camera of the guided tour, metres. u = 0..1 of the spoken text, p = camera, l = looks at. focus = what he shows: a box [x, y, z, size] where the … |
 | `cvd/index.html` |  |
