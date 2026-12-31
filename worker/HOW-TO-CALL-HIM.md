@@ -187,3 +187,12 @@ On an AR page of a whole model: Alt+Shift+V or five quick taps on the title show
 - **His size:** the AR guide takes the true size from the file. Never use the number of the page (it belongs to the files with name boards).
 - **Gas** (`src/fx.js`): marked on the object, never on the shape (balls of iron share the shape). `inPipe` keeps the clouds inside pipes. Test: `ar_fx.py <id>`: simple shapes beside the living picture.
 - **Movies fit both pages:** `P2G.movieFit` uses the middles of the parts (`anchors`). If parts were moved it says no and the automatic camera is used. Own models of the main page keep their movie in the model file (`meta.movie`).
+
+## Words change his feelings
+He reads what he says. Every word can carry a feeling and a strength ("very dangerous" is stronger than "dangerous", "not dangerous" calms him, "but" gives weight to what follows). Face, hands, posture and breath follow.
+- `/worker/`, tab Speak: "Feeling: from the words" (standard). The coloured words show what he feels and how strongly. "How strong" (tab Feelings) makes everything weaker or stronger.
+- In `callGuide` it is on, a little calmer (0.7). `emotions: false` = off, `emotions: 1` = full strength. A stop with its own `feel` keeps that feeling.
+- New words: `P2G.emotions.learn({ Happy: 'payday:7', Worried: 'blackout:8' })` (strength 1 to 9), or for always in the dictionary `D` in `src/worker.js`.
+- English and Arabic: about 700 words and phrases. Hindi and Chinese: only the most important words, not checked by a native speaker. It is a dictionary with rules, not an AI: it does not understand irony.
+- Tests: `node tools/tests/worker/emotions.js`, pictures: `python3 tools/tests/worker/emotions_page.py "your text"`.
+- His mouth, teeth and face muscles: `tools/worker/ict_face.py` (scans of real faces, ICT Face Model, MIT licence, `worker/ICT-LICENSE.txt`).

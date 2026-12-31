@@ -1848,6 +1848,8 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `tools/tests/worker/call_guide.html` |  |
 | `tools/tests/worker/call_guide.py` | The guide called into a plain three.js page: old three, new three, a scene in millimetres. Needs three in NM and T186 (see jobs.py). |
 | `tools/tests/worker/clothes.py` | The dressing room (Clothes in the animation studio): every piece on and off by his own hands, cabin, outfits, exercise, phone and computer. python3 … |
+| `tools/tests/worker/emotions.js` | Does he feel the right thing? node tools/tests/worker/emotions.js |
+| `tools/tests/worker/emotions_page.py` | he reads a text and his face and body follow the words: python3 emotions_page.py -> /tmp/emo.jpg (pictures at each emotional word) and … |
 | `tools/tests/worker/faces.html` |  |
 | `tools/tests/worker/faces.py` | M={'/nm/':'/home/claude/wk/nm/node_modules/','/p2g/':'/home/claude/p2g/','/t186/':'/tmp/t186/node_modules/','/tmp/':'/tmp/'} |
 | `tools/tests/worker/film.py` | The film of a guide tour as a picture sheet, with the measured share of each part that can be seen. |
