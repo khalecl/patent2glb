@@ -1,0 +1,6897 @@
+{
+ "meta": {
+  "title": "Cement plant: from the quarry to the loaded truck",
+  "source": "Teaching model of a dry-process plant with 5-stage preheater and calciner, about 3000 t of clinker a day; not a real plant. Process figures (capacity, raw meal factor 1.6, clinker share 0.737, 3.1–3.2 GJ/t clinker, 97 kWh/t cement, fuel split 62/38, gas temperatures, CO₂): CEMCAP deliverable D4.1, reference cement plant without CO₂ capture (EU Horizon 2020, agreement 641185), based on the European BREF document. Machine shapes: usual textbook construction and proportions, not one maker. Kiln 4.2 × 60 m, mill, silo and packer sizes are typical values chosen for this capacity. Trucks, tools, fences and signs: forklifts, pallets, fences, signs and tools from NVIDIA SimReady Assets, CC BY 4.0, changed.",
+  "units": "m",
+  "view": [
+   -6,
+   128,
+   306,
+   0,
+   2,
+   22
+  ],
+  "notes": "Machines are at real size; the distances between the areas are shortened. The story runs 60 s: the dump truck makes one trip, the kiln turns four times (4 rounds a minute), the packer turns five times and fills 40 bags. The bag truck is loaded much faster than in reality. Parts of the kiln shell, mills and silos are opened to look inside; the opened pieces of kiln and mill shell do not turn.",
+  "exNote": "Cement plant from the quarry to bags and trucks: 45 numbered machines. Use “Show only” for one step at a time and “Operation” to run the trucks, kiln and packer. Click a part to go to it. Real objects (forklifts, pallets, fences, signs) come from NVIDIA SimReady. Twelve films about the process, step by step: khalecl.github.io/patent2glb/cement/",
+  "key": [
+   [
+    "#c9b98f",
+    "Limestone and raw mix"
+   ],
+   [
+    "#dcc497",
+    "Raw meal: fine powder, 1.6 t for 1 t of clinker"
+   ],
+   [
+    "#ff8a3a",
+    "Hot gas: kiln, preheater, then it dries the raw mix"
+   ],
+   [
+    "#ff6a1c",
+    "Hot air from the cooler back to the kiln and the calciner"
+   ],
+   [
+    "#ff7a1c",
+    "Clinker: glowing in the kiln, grey after the cooler"
+   ],
+   [
+    "#2b2c2e",
+    "Fine coal: 38 % to the kiln burner, 62 % to the calciner"
+   ],
+   [
+    "#8d9494",
+    "Cement"
+   ],
+   [
+    "#9aa3ab",
+    "Clean gas from the stack (it still carries the CO₂)"
+   ]
+  ],
+  "cycle": [
+   [
+    "0–18 s",
+    "excavator fills the dump truck with three buckets"
+   ],
+   [
+    "18–33 s",
+    "the truck drives to the crusher and backs up"
+   ],
+   [
+    "34–42 s",
+    "it tips the stone into the hopper"
+   ],
+   [
+    "42–56 s",
+    "it drives back to the face"
+   ],
+   [
+    "2–40 s",
+    "the loader stacks bags on the flatbed truck"
+   ],
+   [
+    "43–50 s",
+    "the loaded truck leaves"
+   ],
+   [
+    "52–58 s",
+    "the next empty truck comes"
+   ],
+   [
+    "all the time",
+    "kiln, mills, elevators, packer and robot run"
+   ]
+  ]
+ },
+ "parts": [
+  {
+   "id": "ground",
+   "type": "box",
+   "label": "Plant ground",
+   "ref": "",
+   "size": [
+    392,
+    0.1,
+    150
+   ],
+   "pos": [
+    0,
+    -0.06,
+    33
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "color": "#77746a"
+  },
+  {
+   "id": "road1",
+   "type": "box",
+   "label": "Truck lane",
+   "ref": "",
+   "size": [
+    5.6,
+    0.04,
+    100
+   ],
+   "pos": [
+    -6,
+    0.01,
+    70
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "color": "#45484b"
+  },
+  {
+   "id": "road2",
+   "type": "box",
+   "label": "Bulk truck lane",
+   "ref": "",
+   "size": [
+    5.0,
+    0.04,
+    74
+   ],
+   "pos": [
+    62,
+    0.01,
+    83
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "color": "#45484b"
+  },
+  {
+   "id": "road3",
+   "type": "box",
+   "label": "Plant road",
+   "ref": "",
+   "size": [
+    180,
+    0.04,
+    6.0
+   ],
+   "pos": [
+    84,
+    0.012,
+    37
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ],
+   "color": "#45484b"
+  },
+  {
+   "id": "quarry",
+   "type": "quarry",
+   "label": "Limestone quarry with benches",
+   "ref": "1",
+   "size": [
+    80,
+    60
+   ],
+   "pos": [
+    -150.0,
+    0,
+    -16.0
+   ],
+   "connections": [],
+   "params": {
+    "benches": 3,
+    "bench_height": 10,
+    "base": 8.0
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "drill",
+   "type": "drill_rig",
+   "label": "Blast-hole drill: a row of deep holes behind the edge",
+   "ref": "2",
+   "size": [
+    9
+   ],
+   "pos": [
+    -152.23,
+    18.02,
+    -21.2
+   ],
+   "connections": [],
+   "params": {},
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "digger",
+   "type": "excavator",
+   "label": "Excavator loads the blasted stone, three buckets",
+   "ref": "3",
+   "size": [
+    6.4
+   ],
+   "pos": [
+    -158,
+    8.0,
+    -8
+   ],
+   "connections": [],
+   "params": {
+    "dig": -208,
+    "dump": -49,
+    "passes": 3,
+    "until": 0.3
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "dumper",
+   "type": "truck",
+   "label": "Dump truck: stone to the crusher",
+   "ref": "4",
+   "size": [
+    9.6
+   ],
+   "pos": [
+    -152.0,
+    8.0,
+    -2.0
+   ],
+   "connections": [],
+   "params": {
+    "kind": "dump",
+    "passes": 3,
+    "fill": [
+     0.066,
+     0.366
+    ],
+    "tip": [
+     0.5666666666666667,
+     0.7
+    ],
+    "path": [
+     [
+      0,
+      0.0,
+      0.0,
+      0
+     ],
+     [
+      0.30667,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.31275,
+      0.087,
+      0.015,
+      0.0
+     ],
+     [
+      0.31883,
+      0.342,
+      0.057,
+      0.0
+     ],
+     [
+      0.32492,
+      0.757,
+      0.126,
+      0.0
+     ],
+     [
+      0.331,
+      1.322,
+      0.22,
+      0.0
+     ],
+     [
+      0.33708,
+      2.029,
+      0.338,
+      0.0
+     ],
+     [
+      0.34317,
+      2.869,
+      0.478,
+      0.0
+     ],
+     [
+      0.34925,
+      3.832,
+      0.639,
+      0.0
+     ],
+     [
+      0.35533,
+      4.911,
+      0.818,
+      0.0
+     ],
+     [
+      0.36142,
+      6.096,
+      1.016,
+      0.0
+     ],
+     [
+      0.3675,
+      7.378,
+      1.23,
+      0.0
+     ],
+     [
+      0.37358,
+      8.749,
+      1.458,
+      0.0
+     ],
+     [
+      0.37967,
+      10.2,
+      1.7,
+      0.0
+     ],
+     [
+      0.38575,
+      11.721,
+      1.954,
+      0.0
+     ],
+     [
+      0.39183,
+      13.323,
+      2.0,
+      0.0
+     ],
+     [
+      0.39792,
+      14.982,
+      2.0,
+      0.0
+     ],
+     [
+      0.404,
+      16.67,
+      2.199,
+      -12.084
+     ],
+     [
+      0.41008,
+      18.317,
+      2.742,
+      -24.558
+     ],
+     [
+      0.41617,
+      19.832,
+      3.639,
+      -37.225
+     ],
+     [
+      0.42225,
+      21.112,
+      4.876,
+      -50.02
+     ],
+     [
+      0.42833,
+      22.119,
+      6.354,
+      -62.88
+     ],
+     [
+      0.43442,
+      22.73,
+      8.035,
+      -75.74
+     ],
+     [
+      0.4405,
+      22.984,
+      9.796,
+      -88.535
+     ],
+     [
+      0.44658,
+      23.17,
+      8.45,
+      -101.202
+     ],
+     [
+      0.45267,
+      23.695,
+      6.796,
+      -113.676
+     ],
+     [
+      0.45875,
+      24.52,
+      5.311,
+      -125.892
+     ],
+     [
+      0.46483,
+      25.639,
+      4.091,
+      -137.786
+     ],
+     [
+      0.47092,
+      26.927,
+      3.142,
+      -149.295
+     ],
+     [
+      0.477,
+      28.316,
+      2.479,
+      -160.353
+     ],
+     [
+      0.48308,
+      29.734,
+      2.102,
+      -170.896
+     ],
+     [
+      0.48917,
+      31.12,
+      2.0,
+      -180.0
+     ],
+     [
+      0.49525,
+      32.42,
+      2.0,
+      -180.0
+     ],
+     [
+      0.50133,
+      33.621,
+      2.0,
+      -180.0
+     ],
+     [
+      0.50742,
+      34.715,
+      2.0,
+      -180.0
+     ],
+     [
+      0.5135,
+      35.692,
+      2.0,
+      -180.0
+     ],
+     [
+      0.51958,
+      36.543,
+      2.0,
+      -180.0
+     ],
+     [
+      0.52567,
+      37.26,
+      2.0,
+      -180.0
+     ],
+     [
+      0.53175,
+      37.833,
+      2.0,
+      -180.0
+     ],
+     [
+      0.53783,
+      38.253,
+      2.0,
+      -180.0
+     ],
+     [
+      0.54392,
+      38.512,
+      2.0,
+      -180.0
+     ],
+     [
+      0.55,
+      38.6,
+      2.0,
+      -180.0
+     ],
+     [
+      0.7,
+      38.6,
+      2.0,
+      -180.0
+     ],
+     [
+      0.70604,
+      38.511,
+      2.0,
+      -180.0
+     ],
+     [
+      0.71208,
+      38.25,
+      2.0,
+      -180.0
+     ],
+     [
+      0.71813,
+      37.825,
+      2.0,
+      -180.0
+     ],
+     [
+      0.72417,
+      37.247,
+      2.0,
+      -180.0
+     ],
+     [
+      0.73021,
+      36.524,
+      2.0,
+      -180.0
+     ],
+     [
+      0.73625,
+      35.665,
+      2.0,
+      -180.0
+     ],
+     [
+      0.74229,
+      34.679,
+      2.0,
+      -180.0
+     ],
+     [
+      0.74833,
+      33.576,
+      2.0,
+      -180.0
+     ],
+     [
+      0.75438,
+      32.363,
+      2.0,
+      -180.0
+     ],
+     [
+      0.76042,
+      31.051,
+      2.0,
+      -180.0
+     ],
+     [
+      0.76646,
+      29.649,
+      2.0,
+      -180.0
+     ],
+     [
+      0.7725,
+      28.165,
+      2.0,
+      -180.0
+     ],
+     [
+      0.77854,
+      26.608,
+      2.0,
+      -180.0
+     ],
+     [
+      0.78458,
+      24.988,
+      2.0,
+      -180.0
+     ],
+     [
+      0.79063,
+      23.314,
+      2.0,
+      -180.0
+     ],
+     [
+      0.79667,
+      21.594,
+      2.0,
+      -180.0
+     ],
+     [
+      0.80271,
+      19.838,
+      2.0,
+      -180.0
+     ],
+     [
+      0.80875,
+      18.058,
+      2.074,
+      -173.226
+     ],
+     [
+      0.81479,
+      16.31,
+      2.482,
+      -160.313
+     ],
+     [
+      0.82083,
+      14.694,
+      3.285,
+      -147.335
+     ],
+     [
+      0.82687,
+      13.285,
+      4.411,
+      -134.357
+     ],
+     [
+      0.83292,
+      12.196,
+      5.84,
+      -121.444
+     ],
+     [
+      0.83896,
+      11.427,
+      7.443,
+      -108.661
+     ],
+     [
+      0.845,
+      11.066,
+      9.156,
+      -96.072
+     ],
+     [
+      0.85104,
+      10.932,
+      9.13,
+      -83.744
+     ],
+     [
+      0.85708,
+      10.595,
+      7.494,
+      -71.74
+     ],
+     [
+      0.86313,
+      9.919,
+      6.026,
+      -60.126
+     ],
+     [
+      0.86917,
+      9.016,
+      4.764,
+      -48.966
+     ],
+     [
+      0.87521,
+      7.949,
+      3.739,
+      -38.326
+     ],
+     [
+      0.88125,
+      6.783,
+      2.965,
+      -28.271
+     ],
+     [
+      0.88729,
+      5.584,
+      2.438,
+      -18.865
+     ],
+     [
+      0.89333,
+      4.411,
+      2.137,
+      -10.173
+     ],
+     [
+      0.89937,
+      3.314,
+      2.025,
+      -2.261
+     ],
+     [
+      0.90542,
+      2.442,
+      1.628,
+      0.0
+     ],
+     [
+      0.91146,
+      1.727,
+      1.152,
+      0.0
+     ],
+     [
+      0.9175,
+      1.126,
+      0.75,
+      0.0
+     ],
+     [
+      0.92354,
+      0.644,
+      0.43,
+      0.0
+     ],
+     [
+      0.92958,
+      0.291,
+      0.194,
+      0.0
+     ],
+     [
+      0.93563,
+      0.074,
+      0.049,
+      0.0
+     ],
+     [
+      0.94167,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      1,
+      0.0,
+      0.0,
+      0
+     ]
+    ]
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "crusher",
+   "type": "impact_crusher",
+   "label": "Tipping hopper, plate feeder and impact crusher: 1 m blocks to under 8 cm",
+   "ref": "5",
+   "size": [
+    8
+   ],
+   "pos": [
+    -105.7,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {},
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "crushbag",
+   "type": "baghouse",
+   "label": "Dust filter of the crusher",
+   "ref": "",
+   "size": [
+    4,
+    7,
+    3
+   ],
+   "pos": [
+    -96,
+    0,
+    -9
+   ],
+   "connections": [],
+   "params": {
+    "duct": 0.8,
+    "inletY": 3.4,
+    "rows": 5,
+    "bags": 3,
+    "labels": false
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "crushduct",
+   "type": "pipe",
+   "label": "Dust suction",
+   "ref": "",
+   "size": [
+    0.7
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      -96.8,
+      6.6,
+      -1.0
+     ],
+     [
+      -96.8,
+      8.4,
+      -1.0
+     ],
+     [
+      -99.4,
+      8.4,
+      -5.0
+     ],
+     [
+      -99.4,
+      3.4,
+      -9
+     ],
+     [
+      -98.4,
+      3.4,
+      -9
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.7,
+    "open": [
+     "start",
+     "end"
+    ],
+    "flanges": false
+   },
+   "finish": "galvanized",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "belt1",
+   "type": "conveyor",
+   "label": "Belt conveyor to the stacker",
+   "ref": "6",
+   "size": [
+    16.66,
+    1.0,
+    1.0
+   ],
+   "pos": [
+    -90.55,
+    1.6,
+    -5.1
+   ],
+   "connections": [],
+   "params": {
+    "load": "bulk",
+    "legs": false,
+    "incline": 4.82,
+    "labels": false,
+    "kw": 55,
+    "color": "#6d7176"
+   },
+   "rot": [
+    0,
+    37.91,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "pile",
+   "type": "blending_pile",
+   "label": "Blending pile: stacker lays layers, reclaimer cuts across",
+   "ref": "7",
+   "size": [
+    46,
+    20,
+    8
+   ],
+   "pos": [
+    -58.0,
+    0,
+    3.0
+   ],
+   "connections": [],
+   "params": {},
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "belt2",
+   "type": "conveyor",
+   "label": "Belt conveyor to the limestone bin",
+   "ref": "",
+   "size": [
+    28.42,
+    1.0,
+    1.0
+   ],
+   "pos": [
+    -22.0,
+    5.05,
+    8.0
+   ],
+   "connections": [],
+   "params": {
+    "load": "bulk",
+    "legs": false,
+    "incline": 16.98,
+    "labels": false,
+    "kw": 55,
+    "color": "#6d7176",
+    "cover": true
+   },
+   "rot": [
+    0,
+    32.99,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "bin1",
+   "type": "feed_bin",
+   "label": "Limestone bin with weigh-belt feeder",
+   "ref": "8",
+   "size": [
+    3.6,
+    8
+   ],
+   "pos": [
+    -10,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "content": "limestone",
+    "name": "limestone"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "bin2",
+   "type": "feed_bin",
+   "label": "Clay bin with weigh-belt feeder",
+   "ref": "",
+   "size": [
+    3.6,
+    8
+   ],
+   "pos": [
+    -5,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "content": "clay",
+    "name": "clay"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "bin3",
+   "type": "feed_bin",
+   "label": "Sand bin with weigh-belt feeder",
+   "ref": "",
+   "size": [
+    3.6,
+    8
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "content": "sand",
+    "name": "sand"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "bin4",
+   "type": "feed_bin",
+   "label": "Iron ore bin with weigh-belt feeder",
+   "ref": "",
+   "size": [
+    3.6,
+    8
+   ],
+   "pos": [
+    5,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "content": "iron",
+    "name": "iron ore"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "belt3",
+   "type": "conveyor",
+   "label": "Collecting belt: the weighed raw mix",
+   "ref": "",
+   "size": [
+    19.83,
+    0.8,
+    1.0
+   ],
+   "pos": [
+    0.4,
+    1.325,
+    0.0
+   ],
+   "connections": [],
+   "params": {
+    "load": "bulk",
+    "legs": false,
+    "incline": 3.32,
+    "labels": false,
+    "kw": 15,
+    "color": "#6d7176"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "elev1",
+   "type": "bucket_elevator",
+   "label": "Bucket elevator to the raw mill",
+   "ref": "",
+   "size": [
+    14
+   ],
+   "pos": [
+    11.6,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "labels": false,
+    "content": "meal"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "rawmill",
+   "type": "roller_mill",
+   "label": "Vertical roller mill: dries and grinds the raw mix",
+   "ref": "9",
+   "size": [
+    4.6
+   ],
+   "pos": [
+    20.0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {},
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "rmfeed",
+   "type": "pipe",
+   "label": "Feed chute",
+   "ref": "",
+   "size": [
+    0.6
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      13.4,
+      12.8,
+      0
+     ],
+     [
+      14.6,
+      10.3,
+      -0.9
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.6,
+    "open": [
+     "start",
+     "end"
+    ],
+    "flanges": false
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "rmgas",
+   "type": "pipe",
+   "label": "Gas with raw meal to the filter",
+   "ref": "10",
+   "size": [
+    2.2
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      20.0,
+      14.6,
+      0
+     ],
+     [
+      20.0,
+      18.5,
+      0
+     ],
+     [
+      20.0,
+      18.5,
+      -24
+     ],
+     [
+      13.2,
+      18.5,
+      -24
+     ],
+     [
+      13.2,
+      6.5,
+      -24
+     ],
+     [
+      15.6,
+      6.5,
+      -24
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 2.2,
+    "open": [
+     "start",
+     "end"
+    ],
+    "flanges": false
+   },
+   "finish": "galvanized",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "rmfilter",
+   "type": "baghouse",
+   "label": "Main bag filter: catches the raw meal and cleans the kiln gas",
+   "ref": "11",
+   "size": [
+    14,
+    15,
+    8
+   ],
+   "pos": [
+    24,
+    0,
+    -24
+   ],
+   "connections": [],
+   "params": {
+    "duct": 2.4,
+    "inletY": 6.5,
+    "rows": 9,
+    "bags": 4
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "rmgas2",
+   "type": "pipe",
+   "label": "Clean gas",
+   "ref": "",
+   "size": [
+    2.0
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      32.0,
+      13.5,
+      -24
+     ],
+     [
+      34,
+      13.5,
+      -24
+     ],
+     [
+      34,
+      13.5,
+      -28
+     ],
+     [
+      37,
+      13.5,
+      -28
+     ],
+     [
+      37,
+      2.4,
+      -28
+     ],
+     [
+      37,
+      2.4,
+      -25.1
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 1.8,
+    "open": [
+     "start",
+     "end"
+    ],
+    "flanges": false
+   },
+   "finish": "galvanized",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "rmfan",
+   "type": "blower",
+   "label": "Filter fan",
+   "ref": "",
+   "size": [
+    3.2,
+    1.7
+   ],
+   "pos": [
+    37,
+    2.4,
+    -24
+   ],
+   "connections": [],
+   "params": {
+    "axis": "z",
+    "base": 2.4
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "rmgas3",
+   "type": "pipe",
+   "label": "Clean gas to the stack",
+   "ref": "",
+   "size": [
+    1.9
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      39.3,
+      3.33,
+      -24
+     ],
+     [
+      45.0,
+      3.33,
+      -24
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 1.9,
+    "open": [
+     "start",
+     "end"
+    ],
+    "flanges": false
+   },
+   "finish": "galvanized",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "stack1",
+   "type": "revolve",
+   "label": "Main stack",
+   "ref": "12",
+   "size": [],
+   "pos": [
+    46.5,
+    0,
+    -24
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      2.2,
+      1.9
+     ],
+     [
+      70,
+      1.5,
+      1.3
+     ]
+    ]
+   },
+   "finish": "concrete",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "belt4",
+   "type": "conveyor",
+   "label": "Raw meal to the silo elevator",
+   "ref": "",
+   "size": [
+    13.56,
+    0.7,
+    1.0
+   ],
+   "pos": [
+    25.85,
+    1.35,
+    -16.5
+   ],
+   "connections": [],
+   "params": {
+    "load": "bulk",
+    "legs": false,
+    "incline": 4.65,
+    "labels": false,
+    "kw": 11,
+    "color": "#6d7176",
+    "cover": "solid"
+   },
+   "rot": [
+    0,
+    -74.11,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "elev2",
+   "type": "bucket_elevator",
+   "label": "Bucket elevator to the raw meal silo",
+   "ref": "",
+   "size": [
+    38
+   ],
+   "pos": [
+    29,
+    0,
+    -10
+   ],
+   "connections": [],
+   "params": {
+    "labels": false,
+    "content": "meal"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "slide1",
+   "type": "pipe",
+   "label": "Air slide into the silo",
+   "ref": "",
+   "size": [
+    0.6
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      30.8,
+      36.8,
+      -10
+     ],
+     [
+      33.6,
+      36.4,
+      -4
+     ],
+     [
+      35,
+      35.6,
+      -0.35
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.6,
+    "open": [
+     "start",
+     "end"
+    ],
+    "flanges": false
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mealsilo",
+   "type": "silo",
+   "label": "Raw meal silo: air mixes the meal once more",
+   "ref": "13",
+   "size": [
+    11,
+    34
+   ],
+   "pos": [
+    35,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "content": "meal",
+    "level": 0.7
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "belt5",
+   "type": "conveyor",
+   "label": "Raw meal to the kiln feed elevator",
+   "ref": "",
+   "size": [
+    9.03,
+    0.7,
+    1.0
+   ],
+   "pos": [
+    40.45,
+    1.4,
+    4.3
+   ],
+   "connections": [],
+   "params": {
+    "load": "bulk",
+    "legs": false,
+    "incline": 7.64,
+    "labels": false,
+    "kw": 11,
+    "color": "#6d7176",
+    "cover": "solid"
+   },
+   "rot": [
+    0,
+    28.0,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "elev3",
+   "type": "bucket_elevator",
+   "label": "Kiln feed elevator: 65 m up",
+   "ref": "14",
+   "size": [
+    67.5
+   ],
+   "pos": [
+    46,
+    0,
+    1.6
+   ],
+   "connections": [],
+   "params": {
+    "labels": false,
+    "content": "meal"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "tower",
+   "type": "preheater_tower",
+   "label": "Preheater tower: 5 cyclone stages and calciner",
+   "ref": "15",
+   "size": [],
+   "pos": [
+    62.0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "stages": 5
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "idgas1",
+   "type": "pipe",
+   "label": "Gas from the preheater, about 310 °C",
+   "ref": "16",
+   "size": [
+    2.2
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      51.4,
+      9.1,
+      -2.4
+     ],
+     [
+      51.4,
+      6.0,
+      -2.4
+     ],
+     [
+      51.4,
+      6.0,
+      -8.6
+     ],
+     [
+      48,
+      6.0,
+      -8.6
+     ],
+     [
+      48,
+      2.7,
+      -8.6
+     ],
+     [
+      48,
+      2.7,
+      -11.9
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 1.6,
+    "open": [
+     "start",
+     "end"
+    ],
+    "flanges": false
+   },
+   "finish": "insulation",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "idfan",
+   "type": "blower",
+   "label": "Kiln gas fan (the biggest fan of the plant)",
+   "ref": "17",
+   "size": [
+    3.4,
+    1.8
+   ],
+   "pos": [
+    48,
+    2.7,
+    -13
+   ],
+   "connections": [],
+   "params": {
+    "axis": "z",
+    "base": 2.7
+   },
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "idgas2",
+   "type": "pipe",
+   "label": "Kiln gas dries the raw mix in the mill",
+   "ref": "18",
+   "size": [
+    2.0
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      45.5,
+      3.69,
+      -13
+     ],
+     [
+      29.4,
+      3.69,
+      -13
+     ],
+     [
+      29.4,
+      3.25,
+      -3.9
+     ],
+     [
+      24.4,
+      3.25,
+      -3.9
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 2.0,
+    "open": [
+     "start",
+     "end"
+    ],
+    "flanges": false
+   },
+   "finish": "insulation",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "kiln",
+   "type": "rotary_kiln",
+   "label": "Rotary kiln 4.2 × 60 m",
+   "ref": "19",
+   "size": [
+    4.2,
+    60.0
+   ],
+   "pos": [
+    74.7,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "height": 14.1,
+    "slope": 3.5,
+    "turns": 4
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "cooler",
+   "type": "grate_cooler",
+   "label": "Kiln hood and grate cooler: the air takes the heat back to the kiln",
+   "ref": "20",
+   "size": [
+    22,
+    4
+   ],
+   "pos": [
+    136.6,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "kiln_y": 12.0,
+    "kiln_d": 4.2
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "tad",
+   "type": "pipe",
+   "label": "Tertiary air duct: hot air for the calciner, about 1050 °C",
+   "ref": "21",
+   "size": [
+    1.9
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      138.2,
+      13.2,
+      -3.6
+     ],
+     [
+      138.2,
+      13.2,
+      -8.2
+     ],
+     [
+      138.2,
+      17.6,
+      -8.2
+     ],
+     [
+      73,
+      19.9,
+      -8.2
+     ],
+     [
+      73,
+      19.6,
+      -4.2
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 2.0,
+    "open": [
+     "start",
+     "end"
+    ],
+    "flanges": false
+   },
+   "finish": "insulation",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "tads0",
+   "type": "box",
+   "label": "Duct support",
+   "ref": "",
+   "size": [
+    0.6,
+    17.0,
+    0.6
+   ],
+   "pos": [
+    88,
+    8.5,
+    -8.2
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "concrete",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "tads1",
+   "type": "box",
+   "label": "Duct support",
+   "ref": "",
+   "size": [
+    0.6,
+    17.0,
+    0.6
+   ],
+   "pos": [
+    104,
+    8.5,
+    -8.2
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "concrete",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "tads2",
+   "type": "box",
+   "label": "Duct support",
+   "ref": "",
+   "size": [
+    0.6,
+    17.0,
+    0.6
+   ],
+   "pos": [
+    120,
+    8.5,
+    -8.2
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "concrete",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "tads3",
+   "type": "box",
+   "label": "Duct support",
+   "ref": "",
+   "size": [
+    0.6,
+    17.0,
+    0.6
+   ],
+   "pos": [
+    134,
+    8.5,
+    -8.2
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "concrete",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "burnplat",
+   "type": "structure",
+   "label": "Burner platform",
+   "ref": "",
+   "size": [
+    8.5,
+    1.1,
+    5.5
+   ],
+   "pos": [
+    146.0,
+    10.2,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "kind": "platform",
+    "legs": 0,
+    "rails": [
+     "back",
+     "right",
+     "front"
+    ]
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "burnleg0",
+   "type": "box",
+   "label": "Platform column",
+   "ref": "",
+   "size": [
+    0.25,
+    10.2,
+    0.25
+   ],
+   "pos": [
+    149.9,
+    5.1,
+    -2.5
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "burnleg1",
+   "type": "box",
+   "label": "Platform column",
+   "ref": "",
+   "size": [
+    0.25,
+    10.2,
+    0.25
+   ],
+   "pos": [
+    149.9,
+    5.1,
+    2.5
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "burnleg2",
+   "type": "box",
+   "label": "Platform column",
+   "ref": "",
+   "size": [
+    0.25,
+    2.6,
+    0.25
+   ],
+   "pos": [
+    142.4,
+    8.9,
+    -2.9
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "burnleg3",
+   "type": "box",
+   "label": "Platform column",
+   "ref": "",
+   "size": [
+    0.25,
+    2.6,
+    0.25
+   ],
+   "pos": [
+    142.4,
+    8.9,
+    2.9
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "burncar",
+   "type": "box",
+   "label": "Burner trolley",
+   "ref": "22",
+   "size": [
+    2.4,
+    1.0,
+    1.4
+   ],
+   "pos": [
+    143.7,
+    11.0,
+    0.15
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "painted_blue",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "exh1",
+   "type": "pipe",
+   "label": "Warm air from the cooler, about 285 °C",
+   "ref": "",
+   "size": [
+    2.0
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      152.0,
+      9.3,
+      0
+     ],
+     [
+      152.0,
+      17,
+      0
+     ],
+     [
+      152.0,
+      17,
+      -24
+     ],
+     [
+      143.2,
+      17,
+      -24
+     ],
+     [
+      143.2,
+      5.6,
+      -24
+     ],
+     [
+      145.2,
+      5.6,
+      -24
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 2.0,
+    "open": [
+     "start",
+     "end"
+    ],
+    "flanges": false
+   },
+   "finish": "galvanized",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "coolbag",
+   "type": "baghouse",
+   "label": "Filter of the cooler air",
+   "ref": "23",
+   "size": [
+    12,
+    13,
+    7
+   ],
+   "pos": [
+    152.4,
+    0,
+    -24
+   ],
+   "connections": [],
+   "params": {
+    "duct": 2.2,
+    "inletY": 5.6,
+    "rows": 7,
+    "bags": 4,
+    "labels": false
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "exh2",
+   "type": "pipe",
+   "label": "Clean air",
+   "ref": "",
+   "size": [
+    1.8
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      159.4,
+      11.7,
+      -24
+     ],
+     [
+      161,
+      11.7,
+      -24
+     ],
+     [
+      161,
+      11.7,
+      -27.6
+     ],
+     [
+      163.5,
+      11.7,
+      -27.6
+     ],
+     [
+      163.5,
+      2.2,
+      -27.6
+     ],
+     [
+      163.5,
+      2.2,
+      -25
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 1.6,
+    "open": [
+     "start",
+     "end"
+    ],
+    "flanges": false
+   },
+   "finish": "galvanized",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "exhfan",
+   "type": "blower",
+   "label": "Cooler exhaust fan",
+   "ref": "",
+   "size": [
+    2.9,
+    1.5
+   ],
+   "pos": [
+    163.5,
+    2.2,
+    -24
+   ],
+   "connections": [],
+   "params": {
+    "axis": "z",
+    "base": 2.2
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "exh3",
+   "type": "pipe",
+   "label": "Clean air to the stack",
+   "ref": "",
+   "size": [
+    1.7
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      165.6,
+      3.04,
+      -24
+     ],
+     [
+      170.6,
+      3.04,
+      -24
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 1.7,
+    "open": [
+     "start",
+     "end"
+    ],
+    "flanges": false
+   },
+   "finish": "galvanized",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "stack2",
+   "type": "revolve",
+   "label": "Stack of the cooler",
+   "ref": "",
+   "size": [],
+   "pos": [
+    172,
+    0,
+    -24
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      1.9,
+      1.6
+     ],
+     [
+      42,
+      1.3,
+      1.1
+     ]
+    ]
+   },
+   "finish": "galvanized",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "coalbin",
+   "type": "feed_bin",
+   "label": "Raw coal bin",
+   "ref": "24",
+   "size": [
+    3.6,
+    8
+   ],
+   "pos": [
+    95,
+    0,
+    -26
+   ],
+   "connections": [],
+   "params": {
+    "content": "coal",
+    "name": "raw coal"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "belt6",
+   "type": "conveyor",
+   "label": "Coal to the mill elevator",
+   "ref": "",
+   "size": [
+    3.07,
+    0.6,
+    1.0
+   ],
+   "pos": [
+    98.35,
+    1.3,
+    -26.0
+   ],
+   "connections": [],
+   "params": {
+    "load": "bulk",
+    "legs": false,
+    "incline": 19.03,
+    "labels": false,
+    "kw": 5.5,
+    "color": "#6d7176"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "elev4",
+   "type": "bucket_elevator",
+   "label": "Coal elevator",
+   "ref": "",
+   "size": [
+    8.4
+   ],
+   "pos": [
+    101.2,
+    0,
+    -26
+   ],
+   "connections": [],
+   "params": {
+    "labels": false,
+    "content": "clinker"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "coalmill",
+   "type": "roller_mill",
+   "label": "Coal mill: dries and grinds the fuel",
+   "ref": "25",
+   "size": [
+    2.6
+   ],
+   "pos": [
+    108,
+    0,
+    -26
+   ],
+   "connections": [],
+   "params": {
+    "fuel": true
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "coalfeed",
+   "type": "pipe",
+   "label": "Coal chute",
+   "ref": "",
+   "size": [
+    0.4
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      103.0,
+      7.2,
+      -26
+     ],
+     [
+      104.9,
+      5.9,
+      -26.5
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.4,
+    "open": [
+     "start",
+     "end"
+    ],
+    "flanges": false
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "coalgas",
+   "type": "pipe",
+   "label": "Gas with coal dust",
+   "ref": "",
+   "size": [
+    0.9
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      108,
+      8.2,
+      -26
+     ],
+     [
+      108,
+      10.2,
+      -26
+     ],
+     [
+      113.6,
+      10.2,
+      -26
+     ],
+     [
+      113.6,
+      3.4,
+      -26
+     ],
+     [
+      115.0,
+      3.4,
+      -26
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.9,
+    "open": [
+     "start",
+     "end"
+    ],
+    "flanges": false
+   },
+   "finish": "galvanized",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "coalbag",
+   "type": "baghouse",
+   "label": "Coal dust filter (explosion protected)",
+   "ref": "",
+   "size": [
+    5,
+    8,
+    4
+   ],
+   "pos": [
+    118,
+    0,
+    -26
+   ],
+   "connections": [],
+   "params": {
+    "duct": 1.0,
+    "inletY": 3.4,
+    "rows": 5,
+    "bags": 3,
+    "labels": false
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "coalvent",
+   "type": "pipe",
+   "label": "Clean gas out",
+   "ref": "",
+   "size": [
+    0.8
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      120.9,
+      7.2,
+      -26
+     ],
+     [
+      122.2,
+      7.2,
+      -26
+     ],
+     [
+      122.2,
+      7.2,
+      -30
+     ],
+     [
+      122.2,
+      16,
+      -30
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.8,
+    "open": [
+     "start",
+     "end"
+    ],
+    "flanges": false
+   },
+   "finish": "galvanized",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "coalsilo",
+   "type": "silo",
+   "label": "Fine coal silo",
+   "ref": "26",
+   "size": [
+    5,
+    13
+   ],
+   "pos": [
+    128,
+    0,
+    -26
+   ],
+   "connections": [],
+   "params": {
+    "content": "coal",
+    "level": 0.6,
+    "stairs": false,
+    "name": "fine coal"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "coaltr",
+   "type": "pipe",
+   "label": "Coal dust to the silo",
+   "ref": "",
+   "size": [
+    0.25
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      118,
+      0.6,
+      -25.2
+     ],
+     [
+      123.6,
+      0.6,
+      -25.2
+     ],
+     [
+      123.6,
+      15.2,
+      -25.2
+     ],
+     [
+      128,
+      15.2,
+      -26.3
+     ],
+     [
+      128,
+      14.4,
+      -26.3
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.5,
+    "open": [
+     "start",
+     "end"
+    ],
+    "flanges": false
+   },
+   "finish": "painted_red",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "fuel1",
+   "type": "pipe",
+   "label": "Fuel to the kiln burner (38 %)",
+   "ref": "27",
+   "size": [
+    0.25
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      128,
+      0.4,
+      -23.3
+     ],
+     [
+      128,
+      0.4,
+      -14
+     ],
+     [
+      147,
+      0.4,
+      -14
+     ],
+     [
+      147,
+      11.6,
+      -14
+     ],
+     [
+      147,
+      11.6,
+      -3.4
+     ],
+     [
+      147,
+      11.6,
+      0.15
+     ],
+     [
+      143.2,
+      12.1,
+      0.15
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.6,
+    "open": [
+     "start",
+     "end"
+    ],
+    "flanges": false
+   },
+   "finish": "painted_red",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "fuel2",
+   "type": "pipe",
+   "label": "Fuel to the calciner (62 %)",
+   "ref": "28",
+   "size": [
+    0.25
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      128,
+      0.4,
+      -23.3
+     ],
+     [
+      128,
+      0.4,
+      -18
+     ],
+     [
+      80,
+      0.4,
+      -18
+     ],
+     [
+      80,
+      21,
+      -18
+     ],
+     [
+      80,
+      21,
+      0
+     ],
+     [
+      75.6,
+      21,
+      0
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.6,
+    "open": [
+     "start",
+     "end"
+    ],
+    "flanges": false
+   },
+   "finish": "painted_red",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "coalair",
+   "type": "pipe",
+   "label": "Warm air dries the coal",
+   "ref": "",
+   "size": [
+    0.9
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      152.0,
+      14.0,
+      -1.0
+     ],
+     [
+      152.0,
+      14.0,
+      -31.4
+     ],
+     [
+      112.4,
+      14.0,
+      -31.4
+     ],
+     [
+      112.4,
+      1.84,
+      -31.4
+     ],
+     [
+      112.4,
+      1.84,
+      -28.2
+     ],
+     [
+      110.5,
+      1.84,
+      -28.2
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 1.0,
+    "open": [
+     "start",
+     "end"
+    ],
+    "flanges": false
+   },
+   "finish": "galvanized",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "clkconv",
+   "type": "conveyor",
+   "label": "Deep-bucket conveyor: clinker to the silo",
+   "ref": "29",
+   "size": [
+    32.73,
+    1.2,
+    1.0
+   ],
+   "pos": [
+    166.5,
+    13.35,
+    7.0
+   ],
+   "connections": [],
+   "params": {
+    "load": "bulk",
+    "legs": false,
+    "incline": 47.94,
+    "labels": false,
+    "color": "#5a5550",
+    "kw": 45
+   },
+   "rot": [
+    0,
+    -35.72,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "clksilo",
+   "type": "silo",
+   "label": "Clinker silo",
+   "ref": "30",
+   "size": [
+    16,
+    24
+   ],
+   "pos": [
+    176,
+    0,
+    14
+   ],
+   "connections": [],
+   "params": {
+    "content": "clinker",
+    "level": 0.62
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "belt7",
+   "type": "conveyor",
+   "label": "Clinker to the mill bins",
+   "ref": "",
+   "size": [
+    32.01,
+    1.0,
+    1.0
+   ],
+   "pos": [
+    176.0,
+    5.25,
+    38.2
+   ],
+   "connections": [],
+   "params": {
+    "load": "bulk",
+    "legs": false,
+    "incline": 15.77,
+    "labels": false,
+    "color": "#6d7176",
+    "kw": 30,
+    "cover": true
+   },
+   "rot": [
+    0,
+    -90.0,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "cbin1",
+   "type": "feed_bin",
+   "label": "Clinker bin with weigh-belt feeder",
+   "ref": "31",
+   "size": [
+    3.6,
+    8
+   ],
+   "pos": [
+    176,
+    0,
+    55.0
+   ],
+   "connections": [],
+   "params": {
+    "content": "clinker",
+    "name": "clinker"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "cbin2",
+   "type": "feed_bin",
+   "label": "Gypsum bin with weigh-belt feeder",
+   "ref": "",
+   "size": [
+    3.6,
+    8
+   ],
+   "pos": [
+    171,
+    0,
+    55.0
+   ],
+   "connections": [],
+   "params": {
+    "content": "gypsum",
+    "name": "gypsum"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "cbin3",
+   "type": "feed_bin",
+   "label": "Limestone bin (cement additive) with weigh-belt feeder",
+   "ref": "",
+   "size": [
+    3.6,
+    8
+   ],
+   "pos": [
+    166,
+    0,
+    55.0
+   ],
+   "connections": [],
+   "params": {
+    "content": "limestone",
+    "name": "limestone"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "belt8",
+   "type": "conveyor",
+   "label": "Weighed mix",
+   "ref": "",
+   "size": [
+    16.41,
+    0.8,
+    1.0
+   ],
+   "pos": [
+    171.2,
+    0.975,
+    55.0
+   ],
+   "connections": [],
+   "params": {
+    "load": "bulk",
+    "legs": false,
+    "incline": 1.57,
+    "labels": false,
+    "color": "#6d7176",
+    "kw": 11
+   },
+   "rot": [
+    0,
+    -180.0,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "belt9",
+   "type": "conveyor",
+   "label": "Belt to the cement mill",
+   "ref": "",
+   "size": [
+    23.84,
+    0.8,
+    1.0
+   ],
+   "pos": [
+    152.0,
+    4.125,
+    55.0
+   ],
+   "connections": [],
+   "params": {
+    "load": "bulk",
+    "legs": false,
+    "incline": 16.95,
+    "labels": false,
+    "color": "#6d7176",
+    "kw": 22
+   },
+   "rot": [
+    0,
+    -180.0,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "cmill",
+   "type": "ball_mill",
+   "label": "Cement ball mill 4.2 × 13 m",
+   "ref": "32",
+   "size": [
+    4.2,
+    13
+   ],
+   "pos": [
+    130,
+    0,
+    55.0
+   ],
+   "connections": [],
+   "params": {
+    "height": 5.0,
+    "open": "back"
+   },
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "cm1",
+   "type": "pipe",
+   "label": "Air slide to the elevator",
+   "ref": "",
+   "size": [
+    0.5
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      120.9,
+      2.25,
+      55.0
+     ],
+     [
+      118.2,
+      1.8,
+      55.0
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.5,
+    "open": [
+     "start",
+     "end"
+    ],
+    "flanges": false
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "elev5",
+   "type": "bucket_elevator",
+   "label": "Bucket elevator to the separator",
+   "ref": "",
+   "size": [
+    24
+   ],
+   "pos": [
+    117,
+    0,
+    55.0
+   ],
+   "connections": [],
+   "params": {
+    "labels": false,
+    "content": "cement",
+    "dir": -1
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "cm2",
+   "type": "pipe",
+   "label": "Feed to the separator",
+   "ref": "",
+   "size": [
+    0.5
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      115.2,
+      22.7,
+      55.0
+     ],
+     [
+      109.0,
+      19.3,
+      54.7
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.5,
+    "open": [
+     "start",
+     "end"
+    ],
+    "flanges": false
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "sepframe",
+   "type": "structure",
+   "label": "Separator building",
+   "ref": "",
+   "size": [
+    8.5,
+    12,
+    7
+   ],
+   "pos": [
+    110,
+    6,
+    55.0
+   ],
+   "connections": [],
+   "params": {
+    "kind": "frame",
+    "bays": [
+     1,
+     1
+    ],
+    "levels": 2,
+    "member": 0.35,
+    "deck": true
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "sepa",
+   "type": "dynamic_separator",
+   "label": "Separator: fine cement goes on, coarse grains go back",
+   "ref": "33",
+   "size": [
+    2.6
+   ],
+   "pos": [
+    110,
+    12,
+    55.0
+   ],
+   "connections": [],
+   "params": {},
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "cm3",
+   "type": "pipe",
+   "label": "Coarse grains back to the mill",
+   "ref": "34",
+   "size": [
+    0.5
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      110,
+      12.0,
+      55.0
+     ],
+     [
+      110,
+      11.3,
+      53.0
+     ],
+     [
+      138.6,
+      8.3,
+      53.0
+     ],
+     [
+      139.9,
+      7.6,
+      54.7
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.8,
+    "open": [
+     "start",
+     "end"
+    ],
+    "flanges": false
+   },
+   "finish": "safety_yellow",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "cm4",
+   "type": "pipe",
+   "label": "Air with fine cement",
+   "ref": "35",
+   "size": [
+    1.1
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      113.0,
+      14.3,
+      54.9
+     ],
+     [
+      114.2,
+      14.3,
+      54.9
+     ],
+     [
+      114.2,
+      14.3,
+      50.0
+     ],
+     [
+      88.4,
+      14.3,
+      50.0
+     ],
+     [
+      88.4,
+      5.2,
+      50.0
+     ],
+     [
+      88.4,
+      5.2,
+      55.0
+     ],
+     [
+      90.0,
+      5.2,
+      55.0
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 1.0,
+    "open": [
+     "start",
+     "end"
+    ],
+    "flanges": false
+   },
+   "finish": "galvanized",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "cfilter",
+   "type": "baghouse",
+   "label": "Cement filter: here the finished cement is collected",
+   "ref": "36",
+   "size": [
+    10,
+    12,
+    6
+   ],
+   "pos": [
+    96,
+    0,
+    55.0
+   ],
+   "connections": [],
+   "params": {
+    "duct": 1.4,
+    "inletY": 5.2,
+    "rows": 7,
+    "bags": 4,
+    "labels": false
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "cm5",
+   "type": "pipe",
+   "label": "Clean air",
+   "ref": "",
+   "size": [
+    1.1
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      101.7,
+      10.8,
+      55.0
+     ],
+     [
+      103.5,
+      10.8,
+      55.0
+     ],
+     [
+      103.5,
+      10.8,
+      51.2
+     ],
+     [
+      103.5,
+      1.8,
+      51.2
+     ],
+     [
+      103.5,
+      1.8,
+      47.9
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 1.0,
+    "open": [
+     "start",
+     "end"
+    ],
+    "flanges": false
+   },
+   "finish": "galvanized",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "cfan",
+   "type": "blower",
+   "label": "Mill fan",
+   "ref": "",
+   "size": [
+    2.2,
+    1.2
+   ],
+   "pos": [
+    103.5,
+    1.8,
+    47.0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "z",
+    "base": 1.8
+   },
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "cm6",
+   "type": "pipe",
+   "label": "Clean air to the stack",
+   "ref": "",
+   "size": [
+    1.0
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      101.9,
+      2.44,
+      47.0
+     ],
+     [
+      97.6,
+      2.44,
+      47.0
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 1.0,
+    "open": [
+     "start",
+     "end"
+    ],
+    "flanges": false
+   },
+   "finish": "galvanized",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "stack3",
+   "type": "revolve",
+   "label": "Stack of the cement mill",
+   "ref": "",
+   "size": [],
+   "pos": [
+    97,
+    0,
+    47.0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.9,
+      0.7
+     ],
+     [
+      27,
+      0.7,
+      0.55
+     ]
+    ]
+   },
+   "finish": "galvanized",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "ppump",
+   "type": "tank",
+   "label": "Pressure vessel: blows the cement to the silos",
+   "ref": "",
+   "size": [
+    1.8,
+    1.7
+   ],
+   "pos": [
+    85,
+    1.9,
+    57.0
+   ],
+   "connections": [],
+   "params": {
+    "legs": 1.0
+   },
+   "finish": "painted_blue",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "cm7",
+   "type": "pipe",
+   "label": "Cement to the pressure vessel",
+   "ref": "",
+   "size": [
+    0.4
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      96,
+      1.0,
+      55.4
+     ],
+     [
+      92,
+      3.6,
+      57.0
+     ],
+     [
+      85,
+      3.6,
+      57.0
+     ],
+     [
+      85,
+      3.2,
+      57.0
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.6,
+    "open": [
+     "start",
+     "end"
+    ],
+    "flanges": false
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "cpipe",
+   "type": "pipe",
+   "label": "Cement pipe to the silos (pushed by compressed air)",
+   "ref": "37",
+   "size": [
+    0.3
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      85,
+      0.95,
+      57.0
+     ],
+     [
+      76,
+      0.95,
+      57.0
+     ],
+     [
+      76,
+      0.95,
+      46.0
+     ],
+     [
+      76,
+      37.6,
+      46.0
+     ],
+     [
+      62,
+      37.6,
+      54.65
+     ],
+     [
+      46,
+      37.6,
+      54.65
+     ],
+     [
+      46,
+      35.5,
+      54.65
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.9,
+    "open": [
+     "start",
+     "end"
+    ],
+    "flanges": false
+   },
+   "finish": "safety_yellow",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "cpipe2",
+   "type": "pipe",
+   "label": "Cement pipe, silo 1",
+   "ref": "",
+   "size": [
+    0.3
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      62,
+      37.6,
+      54.65
+     ],
+     [
+      62,
+      35.5,
+      54.65
+     ]
+    ],
+    "open": [
+     "start",
+     "end"
+    ],
+    "flanges": false
+   },
+   "finish": "safety_yellow",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "csilo1",
+   "type": "silo",
+   "label": "Cement silo 1 with bulk loading below",
+   "ref": "38",
+   "size": [
+    13,
+    34
+   ],
+   "pos": [
+    62,
+    0,
+    55.0
+   ],
+   "connections": [],
+   "params": {
+    "content": "cement",
+    "level": 0.66,
+    "raised": 5.2,
+    "name": "cement silo 1"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "csilo2",
+   "type": "silo",
+   "label": "Cement silo 2",
+   "ref": "",
+   "size": [
+    13,
+    34
+   ],
+   "pos": [
+    46,
+    0,
+    55.0
+   ],
+   "connections": [],
+   "params": {
+    "content": "cement",
+    "level": 0.45,
+    "raised": 5.2,
+    "name": "cement silo 2"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "tanker",
+   "type": "truck",
+   "label": "Bulk tanker: loose cement for ready-mix plants",
+   "ref": "39",
+   "size": [
+    16.5
+   ],
+   "pos": [
+    62,
+    0,
+    57.0
+   ],
+   "connections": [],
+   "params": {
+    "kind": "tanker"
+   },
+   "rot": [
+    0,
+    -90,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "ps1",
+   "type": "pipe",
+   "label": "Air slide to the packing plant",
+   "ref": "",
+   "size": [
+    0.5
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      44,
+      5.0,
+      61.6
+     ],
+     [
+      40.2,
+      4.4,
+      62.0
+     ],
+     [
+      37.1,
+      1.9,
+      62.0
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.6,
+    "open": [
+     "start",
+     "end"
+    ],
+    "flanges": false
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "elev6",
+   "type": "bucket_elevator",
+   "label": "Bucket elevator of the packing plant",
+   "ref": "",
+   "size": [
+    12
+   ],
+   "pos": [
+    36,
+    0,
+    62.0
+   ],
+   "connections": [],
+   "params": {
+    "labels": false,
+    "content": "cement",
+    "dir": -1
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "pbin",
+   "type": "revolve",
+   "label": "Bin above the packer",
+   "ref": "",
+   "size": [],
+   "pos": [
+    29,
+    5.0,
+    62.0
+   ],
+   "connections": [],
+   "params": {
+    "axis": "y",
+    "stations": [
+     [
+      0,
+      0.35,
+      0.3
+     ],
+     [
+      1.6,
+      1.5,
+      1.44
+     ],
+     [
+      4.2,
+      1.5,
+      1.44
+     ]
+    ],
+    "cutaway": 0
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "pbinfr",
+   "type": "structure",
+   "label": "Frame of the bin",
+   "ref": "",
+   "size": [
+    4.4,
+    7,
+    4.4
+   ],
+   "pos": [
+    29,
+    3.5,
+    62.0
+   ],
+   "connections": [],
+   "params": {
+    "kind": "frame",
+    "bays": [
+     1,
+     1
+    ],
+    "levels": 1,
+    "member": 0.2,
+    "braces": false
+   },
+   "finish": "painted_grey",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "ps2",
+   "type": "pipe",
+   "label": "Cement to the packer bin",
+   "ref": "",
+   "size": [
+    0.45
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      34.2,
+      10.7,
+      62.0
+     ],
+     [
+      31.0,
+      9.9,
+      62.0
+     ],
+     [
+      29,
+      9.0,
+      62.0
+     ]
+    ],
+    "material": "steel",
+    "bendRadius": 0.5,
+    "open": [
+     "start",
+     "end"
+    ],
+    "flanges": false
+   },
+   "finish": "carbon_steel",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "packer",
+   "type": "rotary_packer",
+   "label": "Rotary packer with 8 spouts: 40 bags a minute",
+   "ref": "40",
+   "size": [],
+   "pos": [
+    29,
+    0,
+    62.0
+   ],
+   "connections": [],
+   "params": {
+    "spouts": 8,
+    "turns": 5
+   },
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "bb1",
+   "type": "bag_belt",
+   "label": "Belt for full bags",
+   "ref": "41",
+   "size": [
+    0.65
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      26.6,
+      0.92,
+      62.0
+     ],
+     [
+      20.2,
+      0.92,
+      62.0
+     ]
+    ],
+    "bags": 40
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "bb2",
+   "type": "bag_belt",
+   "label": "Belt to the truck loader",
+   "ref": "",
+   "size": [
+    0.65
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      20.2,
+      0.92,
+      62.0
+     ],
+     [
+      13.5,
+      0.92,
+      62.0
+     ],
+     [
+      -1.6,
+      6.25,
+      62.0
+     ],
+     [
+      -6,
+      6.25,
+      62.0
+     ]
+    ],
+    "bags": 30,
+    "legs": 2
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "bb3",
+   "type": "bag_belt",
+   "label": "Belt to the palletising robot",
+   "ref": "",
+   "size": [
+    0.65
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "connections": [],
+   "params": {
+    "points": [
+     [
+      20.2,
+      0.92,
+      62.5
+     ],
+     [
+      20.2,
+      0.92,
+      72
+     ],
+     [
+      16.1,
+      0.92,
+      72
+     ]
+    ],
+    "bags": 10
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "robot",
+   "type": "palletizer",
+   "label": "Palletising robot",
+   "ref": "42",
+   "size": [],
+   "pos": [
+    14.3,
+    0,
+    72
+   ],
+   "connections": [],
+   "params": {
+    "layers": 4,
+    "pick_height": 0.99
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "btruck",
+   "type": "truck",
+   "label": "Flatbed truck: 600 bags, 30 t",
+   "ref": "43",
+   "size": [
+    16.5
+   ],
+   "pos": [
+    -6,
+    0,
+    68
+   ],
+   "connections": [],
+   "params": {
+    "kind": "flatbed",
+    "layers": 6,
+    "fill": [
+     0.03,
+     0.66,
+     0.845
+    ],
+    "path": [
+     [
+      0,
+      0,
+      0,
+      0,
+      1
+     ],
+     [
+      0.71667,
+      0.0,
+      0,
+      0,
+      1
+     ],
+     [
+      0.72396,
+      0.18,
+      0,
+      0,
+      1
+     ],
+     [
+      0.73125,
+      0.719,
+      0,
+      0,
+      1
+     ],
+     [
+      0.73854,
+      1.617,
+      0,
+      0,
+      1
+     ],
+     [
+      0.74583,
+      2.875,
+      0,
+      0,
+      1
+     ],
+     [
+      0.75313,
+      4.492,
+      0,
+      0,
+      1
+     ],
+     [
+      0.76042,
+      6.469,
+      0,
+      0,
+      1
+     ],
+     [
+      0.76771,
+      8.805,
+      0,
+      0,
+      1
+     ],
+     [
+      0.775,
+      11.5,
+      0,
+      0,
+      1
+     ],
+     [
+      0.78229,
+      14.555,
+      0,
+      0,
+      1
+     ],
+     [
+      0.78958,
+      17.969,
+      0,
+      0,
+      1
+     ],
+     [
+      0.79688,
+      21.742,
+      0,
+      0,
+      1
+     ],
+     [
+      0.80417,
+      25.875,
+      0,
+      0,
+      1
+     ],
+     [
+      0.81146,
+      30.367,
+      0,
+      0,
+      1
+     ],
+     [
+      0.81875,
+      35.219,
+      0,
+      0,
+      1
+     ],
+     [
+      0.82604,
+      40.43,
+      0,
+      0,
+      1
+     ],
+     [
+      0.83333,
+      46.0,
+      0,
+      0,
+      1
+     ],
+     [
+      0.8341666666666666,
+      46,
+      0,
+      0,
+      0
+     ],
+     [
+      0.865,
+      -40,
+      0,
+      0,
+      0
+     ],
+     [
+      0.86667,
+      -40.0,
+      0,
+      0,
+      1
+     ],
+     [
+      0.87344,
+      -35.156,
+      0,
+      0,
+      1
+     ],
+     [
+      0.88021,
+      -30.625,
+      0,
+      0,
+      1
+     ],
+     [
+      0.88698,
+      -26.406,
+      0,
+      0,
+      1
+     ],
+     [
+      0.89375,
+      -22.5,
+      0,
+      0,
+      1
+     ],
+     [
+      0.90052,
+      -18.906,
+      0,
+      0,
+      1
+     ],
+     [
+      0.90729,
+      -15.625,
+      0,
+      0,
+      1
+     ],
+     [
+      0.91406,
+      -12.656,
+      0,
+      0,
+      1
+     ],
+     [
+      0.92083,
+      -10.0,
+      0,
+      0,
+      1
+     ],
+     [
+      0.9276,
+      -7.656,
+      0,
+      0,
+      1
+     ],
+     [
+      0.93437,
+      -5.625,
+      0,
+      0,
+      1
+     ],
+     [
+      0.94115,
+      -3.906,
+      0,
+      0,
+      1
+     ],
+     [
+      0.94792,
+      -2.5,
+      0,
+      0,
+      1
+     ],
+     [
+      0.95469,
+      -1.406,
+      0,
+      0,
+      1
+     ],
+     [
+      0.96146,
+      -0.625,
+      0,
+      0,
+      1
+     ],
+     [
+      0.96823,
+      -0.156,
+      0,
+      0,
+      1
+     ],
+     [
+      0.975,
+      0.0,
+      0,
+      0,
+      1
+     ],
+     [
+      1,
+      0,
+      0,
+      0,
+      1
+     ]
+    ]
+   },
+   "rot": [
+    0,
+    -90,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "loader",
+   "type": "truck_loader",
+   "label": "Automatic truck loader",
+   "ref": "44",
+   "size": [
+    17
+   ],
+   "pos": [
+    -6,
+    0,
+    68
+   ],
+   "connections": [],
+   "params": {
+    "fill": [
+     0.03,
+     0.66
+    ]
+   },
+   "rot": [
+    0,
+    -90,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "stock0",
+   "type": "bag_pallet",
+   "label": "Pallets of cement ready for sale",
+   "ref": "45",
+   "size": [],
+   "pos": [
+    9.0,
+    0,
+    84
+   ],
+   "connections": [],
+   "params": {
+    "layers": 8
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "stock1",
+   "type": "bag_pallet",
+   "label": "Pallet of cement",
+   "ref": "",
+   "size": [],
+   "pos": [
+    11.0,
+    0,
+    84
+   ],
+   "connections": [],
+   "params": {
+    "layers": 8
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "stock2",
+   "type": "bag_pallet",
+   "label": "Pallet of cement",
+   "ref": "",
+   "size": [],
+   "pos": [
+    13.0,
+    0,
+    84
+   ],
+   "connections": [],
+   "params": {
+    "layers": 8
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "stock3",
+   "type": "bag_pallet",
+   "label": "Pallet of cement",
+   "ref": "",
+   "size": [],
+   "pos": [
+    15.0,
+    0,
+    84
+   ],
+   "connections": [],
+   "params": {
+    "layers": 8
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "stock4",
+   "type": "bag_pallet",
+   "label": "Pallet of cement",
+   "ref": "",
+   "size": [],
+   "pos": [
+    9.0,
+    0,
+    86.4
+   ],
+   "connections": [],
+   "params": {
+    "layers": 8
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "stock5",
+   "type": "bag_pallet",
+   "label": "Pallet of cement",
+   "ref": "",
+   "size": [],
+   "pos": [
+    11.0,
+    0,
+    86.4
+   ],
+   "connections": [],
+   "params": {
+    "layers": 8
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "stock6",
+   "type": "bag_pallet",
+   "label": "Pallet of cement",
+   "ref": "",
+   "size": [],
+   "pos": [
+    13.0,
+    0,
+    86.4
+   ],
+   "connections": [],
+   "params": {
+    "layers": 8
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_fork",
+   "type": "prop",
+   "label": "Forklift truck",
+   "ref": "",
+   "size": [],
+   "pos": [
+    17.6,
+    0,
+    80.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "forklift"
+   },
+   "rot": [
+    0,
+    130,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_pt",
+   "type": "prop",
+   "label": "Hand pallet truck",
+   "ref": "",
+   "size": [],
+   "pos": [
+    18.2,
+    0,
+    85.6
+   ],
+   "connections": [],
+   "params": {
+    "item": "pallet_truck"
+   },
+   "rot": [
+    0,
+    40,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_pal0",
+   "type": "prop",
+   "label": "Wooden pallet",
+   "ref": "",
+   "size": [],
+   "pos": [
+    20.6,
+    0.0,
+    76.6
+   ],
+   "connections": [],
+   "params": {
+    "item": "pallet"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_pal1",
+   "type": "prop",
+   "label": "Wooden pallet",
+   "ref": "",
+   "size": [],
+   "pos": [
+    20.6,
+    0.145,
+    76.6
+   ],
+   "connections": [],
+   "params": {
+    "item": "pallet"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_pal2",
+   "type": "prop",
+   "label": "Wooden pallet",
+   "ref": "",
+   "size": [],
+   "pos": [
+    20.6,
+    0.29,
+    76.6
+   ],
+   "connections": [],
+   "params": {
+    "item": "pallet"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_fa0",
+   "type": "prop",
+   "label": "Machine fence",
+   "ref": "",
+   "size": [],
+   "pos": [
+    11.6,
+    0,
+    70.4
+   ],
+   "connections": [],
+   "params": {
+    "item": "fence_panel"
+   },
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_fa1",
+   "type": "prop",
+   "label": "Machine fence",
+   "ref": "",
+   "size": [],
+   "pos": [
+    11.6,
+    0,
+    71.72
+   ],
+   "connections": [],
+   "params": {
+    "item": "fence_panel"
+   },
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_fa2",
+   "type": "prop",
+   "label": "Machine fence",
+   "ref": "",
+   "size": [],
+   "pos": [
+    11.6,
+    0,
+    73.04
+   ],
+   "connections": [],
+   "params": {
+    "item": "fence_panel"
+   },
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_fa3",
+   "type": "prop",
+   "label": "Machine fence",
+   "ref": "",
+   "size": [],
+   "pos": [
+    11.6,
+    0,
+    74.36
+   ],
+   "connections": [],
+   "params": {
+    "item": "fence_panel"
+   },
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_fb0",
+   "type": "prop",
+   "label": "Machine fence",
+   "ref": "",
+   "size": [],
+   "pos": [
+    12.3,
+    0,
+    69.7
+   ],
+   "connections": [],
+   "params": {
+    "item": "fence_panel"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_fb1",
+   "type": "prop",
+   "label": "Machine fence",
+   "ref": "",
+   "size": [],
+   "pos": [
+    13.62,
+    0,
+    69.7
+   ],
+   "connections": [],
+   "params": {
+    "item": "fence_panel"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_fb2",
+   "type": "prop",
+   "label": "Machine fence",
+   "ref": "",
+   "size": [],
+   "pos": [
+    14.94,
+    0,
+    69.7
+   ],
+   "connections": [],
+   "params": {
+    "item": "fence_panel"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_ppe",
+   "type": "prop",
+   "label": "Sign: PPE required",
+   "ref": "",
+   "size": [],
+   "pos": [
+    13.6,
+    1.15,
+    69.76
+   ],
+   "connections": [],
+   "params": {
+    "item": "sign_ppe"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_ear",
+   "type": "prop",
+   "label": "Sign: ear protection",
+   "ref": "",
+   "size": [],
+   "pos": [
+    11.66,
+    1.15,
+    72.4
+   ],
+   "connections": [],
+   "params": {
+    "item": "sign_hearing"
+   },
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_co0",
+   "type": "prop",
+   "label": "Traffic cone",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -2.2,
+    0,
+    57.4
+   ],
+   "connections": [],
+   "params": {
+    "item": "traffic_cone"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_cp0",
+   "type": "prop",
+   "label": "Traffic cone",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -9.8,
+    0,
+    57.4
+   ],
+   "connections": [],
+   "params": {
+    "item": "traffic_cone"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_co1",
+   "type": "prop",
+   "label": "Traffic cone",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -2.2,
+    0,
+    60
+   ],
+   "connections": [],
+   "params": {
+    "item": "traffic_cone"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_cp1",
+   "type": "prop",
+   "label": "Traffic cone",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -9.8,
+    0,
+    60
+   ],
+   "connections": [],
+   "params": {
+    "item": "traffic_cone"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_co2",
+   "type": "prop",
+   "label": "Traffic cone",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -2.2,
+    0,
+    78
+   ],
+   "connections": [],
+   "params": {
+    "item": "traffic_cone"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_cp2",
+   "type": "prop",
+   "label": "Traffic cone",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -9.8,
+    0,
+    78
+   ],
+   "connections": [],
+   "params": {
+    "item": "traffic_cone"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_co3",
+   "type": "prop",
+   "label": "Traffic cone",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -2.2,
+    0,
+    81
+   ],
+   "connections": [],
+   "params": {
+    "item": "traffic_cone"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_cp3",
+   "type": "prop",
+   "label": "Traffic cone",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -9.8,
+    0,
+    81
+   ],
+   "connections": [],
+   "params": {
+    "item": "traffic_cone"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_gr0",
+   "type": "prop",
+   "label": "Guard rail",
+   "ref": "",
+   "size": [],
+   "pos": [
+    52.0,
+    0,
+    66.5
+   ],
+   "connections": [],
+   "params": {
+    "item": "guard_rail"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_gr1",
+   "type": "prop",
+   "label": "Guard rail",
+   "ref": "",
+   "size": [],
+   "pos": [
+    54.9,
+    0,
+    66.5
+   ],
+   "connections": [],
+   "params": {
+    "item": "guard_rail"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_gr2",
+   "type": "prop",
+   "label": "Guard rail",
+   "ref": "",
+   "size": [],
+   "pos": [
+    66.0,
+    0,
+    66.5
+   ],
+   "connections": [],
+   "params": {
+    "item": "guard_rail"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_gr3",
+   "type": "prop",
+   "label": "Guard rail",
+   "ref": "",
+   "size": [],
+   "pos": [
+    68.9,
+    0,
+    66.5
+   ],
+   "connections": [],
+   "params": {
+    "item": "guard_rail"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_e1",
+   "type": "prop",
+   "label": "Extinguisher stand",
+   "ref": "",
+   "size": [],
+   "pos": [
+    25.4,
+    0,
+    65.4
+   ],
+   "connections": [],
+   "params": {
+    "item": "extinguisher_stand"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_e2",
+   "type": "prop",
+   "label": "Extinguisher stand",
+   "ref": "",
+   "size": [],
+   "pos": [
+    114,
+    0,
+    -22
+   ],
+   "connections": [],
+   "params": {
+    "item": "extinguisher_stand"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_e3",
+   "type": "prop",
+   "label": "Extinguisher stand",
+   "ref": "",
+   "size": [],
+   "pos": [
+    148.8,
+    10.23,
+    -2.1
+   ],
+   "connections": [],
+   "params": {
+    "item": "extinguisher_stand"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_sh",
+   "type": "prop",
+   "label": "Emergency shower and eyewash",
+   "ref": "",
+   "size": [],
+   "pos": [
+    33.6,
+    0,
+    66
+   ],
+   "connections": [],
+   "params": {
+    "item": "emergency_shower"
+   },
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_flam",
+   "type": "prop",
+   "label": "Sign: flammable",
+   "ref": "",
+   "size": [],
+   "pos": [
+    106.0,
+    1.4,
+    -21.6
+   ],
+   "connections": [],
+   "params": {
+    "item": "sign_flammable"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_smoke",
+   "type": "prop",
+   "label": "Sign: no smoking",
+   "ref": "",
+   "size": [],
+   "pos": [
+    109.0,
+    1.4,
+    -21.6
+   ],
+   "connections": [],
+   "params": {
+    "item": "sign_no_smoking"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_sp0",
+   "type": "box",
+   "label": "Sign post",
+   "ref": "",
+   "size": [
+    0.08,
+    1.8,
+    0.08
+   ],
+   "pos": [
+    106.0,
+    0.9,
+    -21.66
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "galvanized",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_sp1",
+   "type": "box",
+   "label": "Sign post",
+   "ref": "",
+   "size": [
+    0.08,
+    1.8,
+    0.08
+   ],
+   "pos": [
+    109.0,
+    0.9,
+    -21.66
+   ],
+   "connections": [],
+   "params": {
+    "plain": true
+   },
+   "finish": "galvanized",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_desk",
+   "type": "prop",
+   "label": "Weighbridge desk",
+   "ref": "",
+   "size": [],
+   "pos": [
+    24.2,
+    0,
+    67.4
+   ],
+   "connections": [],
+   "params": {
+    "item": "steel_table"
+   },
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_m1",
+   "type": "prop",
+   "label": "Monitor",
+   "ref": "",
+   "size": [],
+   "pos": [
+    24.2,
+    0.995,
+    67.6
+   ],
+   "connections": [],
+   "params": {
+    "item": "monitor"
+   },
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_kb",
+   "type": "prop",
+   "label": "Keyboard",
+   "ref": "",
+   "size": [],
+   "pos": [
+    24.2,
+    0.995,
+    67.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "keyboard"
+   },
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_ch",
+   "type": "prop",
+   "label": "Office chair",
+   "ref": "",
+   "size": [],
+   "pos": [
+    24.2,
+    0,
+    66.4
+   ],
+   "connections": [],
+   "params": {
+    "item": "office_chair"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_cart",
+   "type": "prop",
+   "label": "Tool cart",
+   "ref": "",
+   "size": [],
+   "pos": [
+    126.5,
+    0,
+    60.4
+   ],
+   "connections": [],
+   "params": {
+    "item": "tool_cart"
+   },
+   "rot": [
+    0,
+    20,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_lad",
+   "type": "prop",
+   "label": "Step ladder",
+   "ref": "",
+   "size": [],
+   "pos": [
+    134.6,
+    0,
+    60.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "step_ladder"
+   },
+   "rot": [
+    0,
+    30,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_gen",
+   "type": "prop",
+   "label": "Portable generator",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -138,
+    8.0,
+    9.5
+   ],
+   "connections": [],
+   "params": {
+    "item": "site_generator"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_qc0",
+   "type": "prop",
+   "label": "Traffic cone",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -146,
+    18.02,
+    -18.6
+   ],
+   "connections": [],
+   "params": {
+    "item": "traffic_cone"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_qc1",
+   "type": "prop",
+   "label": "Traffic cone",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -140,
+    18.02,
+    -18.6
+   ],
+   "connections": [],
+   "params": {
+    "item": "traffic_cone"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_qc2",
+   "type": "prop",
+   "label": "Traffic cone",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -134,
+    18.02,
+    -18.6
+   ],
+   "connections": [],
+   "params": {
+    "item": "traffic_cone"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_qc3",
+   "type": "prop",
+   "label": "Traffic cone",
+   "ref": "",
+   "size": [],
+   "pos": [
+    -128,
+    18.02,
+    -18.6
+   ],
+   "connections": [],
+   "params": {
+    "item": "traffic_cone"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_drum1",
+   "type": "prop",
+   "label": "Steel drum 200 l",
+   "ref": "",
+   "size": [],
+   "pos": [
+    93.0,
+    0,
+    6.0
+   ],
+   "connections": [],
+   "params": {
+    "item": "steel_drum"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_drum2",
+   "type": "prop",
+   "label": "Steel drum 200 l",
+   "ref": "",
+   "size": [],
+   "pos": [
+    93.8,
+    0,
+    6.0
+   ],
+   "connections": [],
+   "params": {
+    "item": "steel_drum"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_ibc",
+   "type": "prop",
+   "label": "IBC tank 1000 l",
+   "ref": "",
+   "size": [],
+   "pos": [
+    95.6,
+    0,
+    6.2
+   ],
+   "connections": [],
+   "params": {
+    "item": "ibc_tank"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "o_spill",
+   "type": "prop",
+   "label": "Spill kit",
+   "ref": "",
+   "size": [],
+   "pos": [
+    97.4,
+    0,
+    6.0
+   ],
+   "connections": [],
+   "params": {
+    "item": "spill_kit"
+   },
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "man1",
+   "type": "worker",
+   "label": "Kiln burner operator",
+   "ref": "",
+   "size": [
+    1.75
+   ],
+   "pos": [
+    146.6,
+    10.23,
+    1.5
+   ],
+   "connections": [],
+   "params": {
+    "action": "tablet"
+   },
+   "rot": [
+    0,
+    -60,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "man2",
+   "type": "worker",
+   "label": "Loading supervisor",
+   "ref": "",
+   "size": [
+    1.75
+   ],
+   "pos": [
+    0.6,
+    0,
+    76.5
+   ],
+   "connections": [],
+   "params": {
+    "action": "radio",
+    "seed": 5
+   },
+   "rot": [
+    0,
+    -110,
+    0
+   ],
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "flows": {
+  "gas": [],
+  "water": [
+   {
+    "name": "kiln gas to the raw mill",
+    "kind": "flue_gas",
+    "points": [
+     [
+      51.4,
+      9.1,
+      -2.4
+     ],
+     [
+      51.4,
+      6.0,
+      -2.4
+     ],
+     [
+      51.4,
+      6.0,
+      -8.6
+     ],
+     [
+      48,
+      6.0,
+      -8.6
+     ],
+     [
+      48,
+      2.7,
+      -8.6
+     ],
+     [
+      48,
+      2.7,
+      -12.6
+     ],
+     [
+      45.5,
+      3.69,
+      -13
+     ],
+     [
+      29.4,
+      3.69,
+      -13
+     ],
+     [
+      29.4,
+      3.25,
+      -3.9
+     ],
+     [
+      23,
+      3.25,
+      -3.9
+     ]
+    ],
+    "color": "#ff8a3a",
+    "colorOut": "#ffc58a",
+    "bands": 3,
+    "radius": 1.02,
+    "spacing": 2.6
+   },
+   {
+    "name": "raw meal flies to the filter",
+    "kind": "smoke",
+    "points": [
+     [
+      20.0,
+      14.6,
+      0
+     ],
+     [
+      20.0,
+      18.5,
+      0
+     ],
+     [
+      20.0,
+      18.5,
+      -24
+     ],
+     [
+      13.2,
+      18.5,
+      -24
+     ],
+     [
+      13.2,
+      6.5,
+      -24
+     ],
+     [
+      17.0,
+      6.5,
+      -24
+     ]
+    ],
+    "color": "#dcc497",
+    "radius": 1.1,
+    "spacing": 2.6
+   },
+   {
+    "name": "clean gas to the main stack",
+    "kind": "smoke",
+    "points": [
+     [
+      31.8,
+      13.5,
+      -24
+     ],
+     [
+      34,
+      13.5,
+      -24
+     ],
+     [
+      34,
+      13.5,
+      -28
+     ],
+     [
+      37,
+      13.5,
+      -28
+     ],
+     [
+      37,
+      2.4,
+      -28
+     ],
+     [
+      37,
+      2.4,
+      -24.5
+     ],
+     [
+      39.3,
+      3.33,
+      -24
+     ],
+     [
+      46.5,
+      3.33,
+      -24
+     ],
+     [
+      46.5,
+      80,
+      -24
+     ]
+    ],
+    "color": "#9aa3ab",
+    "radius": 1.0,
+    "spacing": 3.2
+   },
+   {
+    "name": "tertiary air to the calciner",
+    "kind": "hot_air",
+    "points": [
+     [
+      138.2,
+      13.2,
+      -3.6
+     ],
+     [
+      138.2,
+      13.2,
+      -8.2
+     ],
+     [
+      138.2,
+      17.6,
+      -8.2
+     ],
+     [
+      73,
+      19.9,
+      -8.2
+     ],
+     [
+      73,
+      19.6,
+      -3.6
+     ]
+    ],
+    "color": "#ff6a1c",
+    "radius": 1.0,
+    "spacing": 2.6
+   },
+   {
+    "name": "warm air leaves the cooler",
+    "kind": "hot_air",
+    "points": [
+     [
+      152.0,
+      9.3,
+      0
+     ],
+     [
+      152.0,
+      17,
+      0
+     ],
+     [
+      152.0,
+      17,
+      -24
+     ],
+     [
+      143.2,
+      17,
+      -24
+     ],
+     [
+      143.2,
+      5.6,
+      -24
+     ],
+     [
+      146,
+      5.6,
+      -24
+     ]
+    ],
+    "color": "#ffb27a",
+    "radius": 1.05,
+    "spacing": 2.6
+   },
+   {
+    "name": "clean air to the cooler stack",
+    "kind": "air",
+    "points": [
+     [
+      159,
+      11.7,
+      -24
+     ],
+     [
+      161,
+      11.7,
+      -24
+     ],
+     [
+      161,
+      11.7,
+      -27.6
+     ],
+     [
+      163.5,
+      11.7,
+      -27.6
+     ],
+     [
+      163.5,
+      2.2,
+      -27.6
+     ],
+     [
+      163.5,
+      2.2,
+      -24.5
+     ],
+     [
+      165.6,
+      3.04,
+      -24
+     ],
+     [
+      172,
+      3.04,
+      -24
+     ],
+     [
+      172,
+      50,
+      -24
+     ]
+    ],
+    "color": "#cfe3f0",
+    "radius": 0.95,
+    "spacing": 3.0
+   },
+   {
+    "name": "coal dust to the kiln burner",
+    "kind": "slurry",
+    "points": [
+     [
+      128,
+      0.4,
+      -23.3
+     ],
+     [
+      128,
+      0.4,
+      -14
+     ],
+     [
+      147,
+      0.4,
+      -14
+     ],
+     [
+      147,
+      11.6,
+      -14
+     ],
+     [
+      147,
+      11.6,
+      0.15
+     ],
+     [
+      143.2,
+      12.1,
+      0.15
+     ]
+    ],
+    "color": "#2b2c2e",
+    "radius": 0.17,
+    "spacing": 1.2
+   },
+   {
+    "name": "coal dust to the calciner",
+    "kind": "slurry",
+    "points": [
+     [
+      128,
+      0.4,
+      -23.3
+     ],
+     [
+      128,
+      0.4,
+      -18
+     ],
+     [
+      80,
+      0.4,
+      -18
+     ],
+     [
+      80,
+      21,
+      -18
+     ],
+     [
+      80,
+      21,
+      0
+     ],
+     [
+      75.6,
+      21,
+      0
+     ]
+    ],
+    "color": "#2b2c2e",
+    "radius": 0.17,
+    "spacing": 1.4
+   },
+   {
+    "name": "warm air dries the coal",
+    "kind": "hot_air",
+    "points": [
+     [
+      152.0,
+      14.0,
+      -1.0
+     ],
+     [
+      152.0,
+      14.0,
+      -31.4
+     ],
+     [
+      112.4,
+      14.0,
+      -31.4
+     ],
+     [
+      112.4,
+      1.84,
+      -31.4
+     ],
+     [
+      112.4,
+      1.84,
+      -28.2
+     ],
+     [
+      110.5,
+      1.84,
+      -28.2
+     ]
+    ],
+    "color": "#ffb27a",
+    "radius": 0.5,
+    "spacing": 2.4
+   },
+   {
+    "name": "fine cement flies to the filter",
+    "kind": "smoke",
+    "points": [
+     [
+      113.0,
+      14.3,
+      54.9
+     ],
+     [
+      114.2,
+      14.3,
+      54.9
+     ],
+     [
+      114.2,
+      14.3,
+      50.0
+     ],
+     [
+      88.4,
+      14.3,
+      50.0
+     ],
+     [
+      88.4,
+      5.2,
+      50.0
+     ],
+     [
+      88.4,
+      5.2,
+      55.0
+     ],
+     [
+      91.4,
+      5.2,
+      55.0
+     ]
+    ],
+    "color": "#8d9494",
+    "radius": 0.58,
+    "spacing": 1.8
+   },
+   {
+    "name": "coarse grains back to the mill",
+    "kind": "slurry",
+    "points": [
+     [
+      110,
+      12.0,
+      55.0
+     ],
+     [
+      110,
+      11.3,
+      53.0
+     ],
+     [
+      138.6,
+      8.3,
+      53.0
+     ],
+     [
+      139.9,
+      7.6,
+      54.7
+     ]
+    ],
+    "color": "#4b4c4a",
+    "radius": 0.28,
+    "spacing": 1.2
+   },
+   {
+    "name": "cement to the silos",
+    "kind": "slurry",
+    "points": [
+     [
+      85,
+      0.95,
+      57.0
+     ],
+     [
+      76,
+      0.95,
+      57.0
+     ],
+     [
+      76,
+      0.95,
+      46.0
+     ],
+     [
+      76,
+      37.6,
+      46.0
+     ],
+     [
+      62,
+      37.6,
+      54.65
+     ],
+     [
+      46,
+      37.6,
+      54.65
+     ],
+     [
+      46,
+      35,
+      54.65
+     ]
+    ],
+    "color": "#8d9494",
+    "radius": 0.2,
+    "spacing": 1.4
+   }
+  ]
+ },
+ "style": {
+  "cycle": 60.0
+ },
+ "topics": [
+  {
+   "id": "quarry",
+   "name": "1 Quarry: get the stone out",
+   "note": "Limestone is drilled, blasted and loaded. The drill makes a row of deep holes behind the edge of a bench; after the blast the broken stone lies at the foot of the face. The excavator fills the dump truck with three buckets, and the truck tips the stone into the hopper of the crusher. The quarry is close to the plant because about 1.6 tonnes of raw material are needed for 1 tonne of clinker.",
+   "parts": [
+    "quarry",
+    "drill",
+    "digger",
+    "dumper",
+    "crusher",
+    "o_gen",
+    "o_qc0",
+    "o_qc1",
+    "o_qc2",
+    "o_qc3"
+   ],
+   "flows": [],
+   "key": [
+    [
+     "#c9b98f",
+     "Limestone and raw mix"
+    ]
+   ]
+  },
+  {
+   "id": "crush",
+   "name": "2 Crushing and blending",
+   "note": "The impact crusher throws the stone against steel aprons until it is small enough for the belt. The stacker runs to and fro and lays hundreds of thin layers. The reclaimer cuts through all layers at once, so the mix is even. An even mix lets the kiln burn steadily, and a steady kiln needs less fuel.",
+   "parts": [
+    "crusher",
+    "crushbag",
+    "crushduct",
+    "belt1",
+    "pile",
+    "belt2",
+    "bin1",
+    "ground"
+   ],
+   "flows": [],
+   "key": [
+    [
+     "#c9b98f",
+     "Limestone and raw mix"
+    ]
+   ]
+  },
+  {
+   "id": "raw",
+   "name": "3 Raw meal: weigh, dry, grind, store",
+   "note": "Weigh belts set the recipe of limestone, clay, sand and iron ore. The roller mill presses the mix under four rollers. Kiln gas of about 310 °C goes through the mill: it dries the material and lifts the fine powder to the filter. This is heat that would otherwise be lost. The raw meal is mixed once more with air in the silo.",
+   "parts": [
+    "belt2",
+    "bin1",
+    "bin2",
+    "bin3",
+    "bin4",
+    "belt3",
+    "elev1",
+    "rawmill",
+    "rmfeed",
+    "rmgas",
+    "rmfilter",
+    "rmgas2",
+    "rmfan",
+    "rmgas3",
+    "stack1",
+    "belt4",
+    "elev2",
+    "slide1",
+    "mealsilo",
+    "belt5",
+    "idgas1",
+    "idfan",
+    "idgas2",
+    "ground"
+   ],
+   "flows": [
+    "kiln gas to the raw mill",
+    "raw meal flies to the filter",
+    "clean gas to the main stack"
+   ],
+   "key": [
+    [
+     "#c9b98f",
+     "Limestone and raw mix"
+    ],
+    [
+     "#dcc497",
+     "Raw meal: fine powder, 1.6 t for 1 t of clinker"
+    ],
+    [
+     "#ff8a3a",
+     "Hot gas: kiln, preheater, then it dries the raw mix"
+    ],
+    [
+     "#9aa3ab",
+     "Clean gas from the stack (it still carries the CO₂)"
+    ]
+   ]
+  },
+  {
+   "id": "burn",
+   "name": "4 Preheater, kiln and cooler",
+   "note": "The meal falls down through five cyclones while hot gas goes up, so it is already hot when it reaches the calciner. There most of the limestone gives off its CO₂. In the kiln the material reaches about 1450 °C and becomes clinker. The grate cooler blows air through the clinker: the hot air burns the fuel in the kiln (secondary air) and in the calciner (tertiary air). A good plant of this type needs about 3.1 to 3.2 GJ of fuel for 1 tonne of clinker. About 0.85 t of CO₂ leaves for each tonne of clinker, more than half of it from the limestone itself.",
+   "parts": [
+    "elev3",
+    "tower",
+    "idgas1",
+    "idfan",
+    "kiln",
+    "cooler",
+    "tad",
+    "tads0",
+    "tads1",
+    "tads2",
+    "tads3",
+    "burnplat",
+    "burnleg0",
+    "burnleg1",
+    "burnleg2",
+    "burnleg3",
+    "burncar",
+    "exh1",
+    "coolbag",
+    "exh2",
+    "exhfan",
+    "exh3",
+    "stack2",
+    "fuel1",
+    "fuel2",
+    "clkconv",
+    "clksilo",
+    "o_e3",
+    "man1",
+    "ground"
+   ],
+   "flows": [
+    "kiln gas to the raw mill",
+    "tertiary air to the calciner",
+    "warm air leaves the cooler",
+    "clean air to the cooler stack",
+    "coal dust to the kiln burner",
+    "coal dust to the calciner"
+   ],
+   "key": [
+    [
+     "#dcc497",
+     "Raw meal: fine powder, 1.6 t for 1 t of clinker"
+    ],
+    [
+     "#ff8a3a",
+     "Hot gas: kiln, preheater, then it dries the raw mix"
+    ],
+    [
+     "#ff6a1c",
+     "Hot air from the cooler back to the kiln and the calciner"
+    ],
+    [
+     "#ff7a1c",
+     "Clinker: glowing in the kiln, grey after the cooler"
+    ],
+    [
+     "#2b2c2e",
+     "Fine coal: 38 % to the kiln burner, 62 % to the calciner"
+    ]
+   ]
+  },
+  {
+   "id": "fuel",
+   "name": "5 Fuel: coal mill",
+   "note": "The coal is dried and ground to dust in a small roller mill with warm air from the cooler. Coal dust can explode: mill, filter and silo need low oxygen, temperature and CO monitoring, and explosion vents. 62 % of the fuel burns in the calciner, 38 % at the kiln burner. Many plants replace part of the coal with waste fuels.",
+   "parts": [
+    "burnplat",
+    "burnleg0",
+    "burnleg1",
+    "burnleg2",
+    "burnleg3",
+    "burncar",
+    "exh1",
+    "coalbin",
+    "belt6",
+    "elev4",
+    "coalmill",
+    "coalfeed",
+    "coalgas",
+    "coalbag",
+    "coalvent",
+    "coalsilo",
+    "coaltr",
+    "fuel1",
+    "fuel2",
+    "coalair",
+    "o_e2",
+    "o_flam",
+    "o_smoke",
+    "o_sp0",
+    "o_sp1",
+    "o_spill",
+    "ground"
+   ],
+   "flows": [
+    "warm air leaves the cooler",
+    "coal dust to the kiln burner",
+    "coal dust to the calciner",
+    "warm air dries the coal"
+   ],
+   "key": [
+    [
+     "#2b2c2e",
+     "Fine coal: 38 % to the kiln burner, 62 % to the calciner"
+    ],
+    [
+     "#ff6a1c",
+     "Hot air from the cooler back to the kiln and the calciner"
+    ]
+   ]
+  },
+  {
+   "id": "cement",
+   "name": "6 Cement grinding",
+   "note": "Clinker, about 5 % gypsum and other additives go into the ball mill. Big balls break the clinker, small balls grind it fine. The separator sends the fine cement to the filter and the coarse grains back to the mill. Gypsum controls how fast the cement sets. Grinding is the largest electricity user of the plant; the whole plant needs about 97 kWh for 1 tonne of cement. Less clinker in the cement (here 74 %) means less fuel and less CO₂.",
+   "parts": [
+    "clksilo",
+    "belt7",
+    "cbin1",
+    "cbin2",
+    "cbin3",
+    "belt8",
+    "belt9",
+    "cmill",
+    "cm1",
+    "elev5",
+    "cm2",
+    "sepframe",
+    "sepa",
+    "cm3",
+    "cm4",
+    "cfilter",
+    "cm5",
+    "cfan",
+    "cm6",
+    "stack3",
+    "ppump",
+    "cm7",
+    "cpipe",
+    "cpipe2",
+    "csilo1",
+    "csilo2",
+    "o_cart",
+    "o_lad",
+    "ground"
+   ],
+   "flows": [
+    "fine cement flies to the filter",
+    "coarse grains back to the mill",
+    "cement to the silos"
+   ],
+   "key": [
+    [
+     "#ff7a1c",
+     "Clinker: glowing in the kiln, grey after the cooler"
+    ],
+    [
+     "#8d9494",
+     "Cement"
+    ]
+   ]
+  },
+  {
+   "id": "pack",
+   "name": "7 Bags, pallets and trucks",
+   "note": "The packer turns with eight spouts. Each spout fills one 50 kg paper bag while it travels round, weighs it and drops it on the belt: 40 bags a minute, 120 tonnes an hour. Bags go straight onto a flatbed truck with the automatic loader, or onto pallets with the robot. Loose cement goes into a tanker below the silo, without any bags.",
+   "parts": [
+    "road1",
+    "road2",
+    "csilo1",
+    "csilo2",
+    "tanker",
+    "ps1",
+    "elev6",
+    "pbin",
+    "pbinfr",
+    "ps2",
+    "packer",
+    "bb1",
+    "bb2",
+    "bb3",
+    "robot",
+    "btruck",
+    "loader",
+    "stock0",
+    "stock1",
+    "stock2",
+    "stock3",
+    "stock4",
+    "stock5",
+    "stock6",
+    "o_fork",
+    "o_pt",
+    "o_pal0",
+    "o_pal1",
+    "o_pal2",
+    "o_fa0",
+    "o_fa1",
+    "o_fa2",
+    "o_fa3",
+    "o_fb0",
+    "o_fb1",
+    "o_fb2",
+    "o_ppe",
+    "o_ear",
+    "o_co0",
+    "o_cp0",
+    "o_co1",
+    "o_cp1",
+    "o_co2",
+    "o_cp2",
+    "o_co3",
+    "o_cp3",
+    "o_gr0",
+    "o_gr1",
+    "o_gr2",
+    "o_gr3",
+    "o_e1",
+    "o_sh",
+    "o_desk",
+    "o_m1",
+    "o_kb",
+    "o_ch",
+    "man2",
+    "ground"
+   ],
+   "flows": [],
+   "key": [
+    [
+     "#8d9494",
+     "Cement"
+    ]
+   ]
+  }
+ ]
+}
