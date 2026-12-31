@@ -37,7 +37,7 @@ p=p.replace('/*EXAMPLE8*/',ex9).replace('/*EXAMPLE7*/',ex8).replace('/*EXAMPLE6*
 p=p.replace('{{SHEET}}',uri('sheet.jpg')).replace('{{PHOTO}}',uri('photo.jpg')).replace('{{FIG2}}',uri('fig2.jpg')).replace('{{HR}}',uri('hr-sheets.jpg'))
 import hashlib,re as _re
 _h=lambda *f:hashlib.md5(b''.join(open(os.path.join(ROOT,x),'rb').read() for x in f)).hexdigest()[:8]
-WID=_h('src/worker.js','src/props.js','props/index.json','worker/worker.json','worker/head.jpg','worker/suit.jpg','worker/suit_n.jpg','worker/moves.json')   # new worker files get a new address, so no phone keeps an old man
+WID=_h('src/worker.js','src/props.js','props/index.json','worker/worker.json','worker/head.jpg','worker/suit.jpg','worker/suit_n.jpg','worker/moves.json','worker/captures.json')   # new worker files get a new address, so no phone keeps an old man
 p=p.replace('?v=WID','?v='+WID);MID=hashlib.md5(p.encode()).hexdigest()[:8];p=p.replace('/*BUILDID*/',MID)
 open(os.path.join(ROOT,'index.html'),'w').write(p); print(len(p))
 # Assembly editor page: ae/index.html (same part builders, the type notes from the main page)

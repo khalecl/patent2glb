@@ -1847,6 +1847,10 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `tools/tests/worker/audit.py` | Is any movement physically impossible? Every action: arm in the body, legs, things through him, balance (centre of mass over the feet; only allowed … |
 | `tools/tests/worker/call_guide.html` |  |
 | `tools/tests/worker/call_guide.py` | The guide called into a plain three.js page: old three, new three, a scene in millimetres. Needs three in NM and T186 (see jobs.py). |
+| `tools/tests/worker/captured.py` | pictures of the movements taken from real people: python3 captured.py ["Name" ...] -> /tmp/cap_&lt;n>.jpg (rows: views, columns: time) and numbers |
+| `tools/tests/worker/captured_page.py` | the real page: every movement taken from real people, computer and phone width: python3 captured_page.py -> /tmp/capp.jpg and errors |
+| `tools/tests/worker/captured_people.py` | the same new movements, idle, words and faces on invented people: python3 captured_people.py -> /tmp/cpeople_a.jpg (machines), /tmp/cpeople_f.jpg … |
+| `tools/tests/worker/captured_solid.py` | does anything of him go through the machine? lines along his arms, legs, body (centre and 8 lines on the skin) against every triangle of the … |
 | `tools/tests/worker/clothes.py` | The dressing room (Clothes in the animation studio): every piece on and off by his own hands, cabin, outfits, exercise, phone and computer. python3 … |
 | `tools/tests/worker/emotions.js` | Does he feel the right thing? node tools/tests/worker/emotions.js |
 | `tools/tests/worker/emotions_page.py` | he reads a text and his face and body follow the words: python3 emotions_page.py -> /tmp/emo.jpg (pictures at each emotional word) and … |
@@ -1895,6 +1899,7 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `tools/worker/README.md` | How the worker is made |
 | `tools/worker/add_move.py` | Puts movements from the animation studio (worker/studio.html) into the library of the guide person. |
 | `tools/worker/body.py` | rng=np.random.default_rng(4) |
+| `tools/worker/capture.py` | Real hand and head movements for the guide person. |
 | `tools/worker/head.py` | L=np.array(json.load(open('lm.json')));P=L*[1,-1,-1] |
 | `tools/worker/ict_face.py` | His mouth and face muscles from scans of real faces. |
 | `tools/worker/people.py` | Heads of invented people -> worker/people.json. Source: MakeHuman base mesh and shape targets (CC0 1.0), as packed in the python wheel "anny" … |
@@ -2264,6 +2269,7 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `voice/voice.json` |  |
 | `worker/HOW-TO-CALL-HIM.md` | The guide person: how to call him into any project |
 | `worker/ICT-LICENSE.txt` |  |
+| `worker/captures.json` |  |
 | `worker/dress.js` | The dressing room of the guide person: a table with his safety equipment, a changing cabin, outfits, and the exercise "What is missing?". |
 | `worker/head.jpg` |  |
 | `worker/index.html` |  |

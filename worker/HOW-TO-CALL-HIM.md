@@ -196,3 +196,12 @@ He reads what he says. Every word can carry a feeling and a strength ("very dang
 - English and Arabic: about 700 words and phrases. Hindi and Chinese: only the most important words, not checked by a native speaker. It is a dictionary with rules, not an AI: it does not understand irony.
 - Tests: `node tools/tests/worker/emotions.js`, pictures: `python3 tools/tests/worker/emotions_page.py "your text"`.
 - His mouth, teeth and face muscles: `tools/worker/ict_face.py` (scans of real faces, ICT Face Model, MIT licence, `worker/ICT-LICENSE.txt`).
+
+## Machines, with the hands of real workers
+
+- Actions: `sewing_machine`, `crane`, `pallet_truck`, `forklift` (names on the page: "Sew on a machine", "Drive a crane (hand control)", "Push a pallet truck", "Drive a forklift"). They work for the first worker and for every invented person.
+- The hands and the head come from recordings of people at work: NVIDIA PhysicalAI Human-1M, CC BY 4.0, changed. Data: `worker/captures.json`, made by `tools/worker/capture.py`. Keep the credit where the movements are shown.
+- Sewing: both hands, every finger and the head are recorded. Crane: both hands and head recorded, the load is made by us. Pallet truck: the handle moves as recorded, his hands are fixed to it, the walk is ours. Forklift: the left hand follows a recorded driver, the right hand on the lever is made by us, because the camera lost that hand too often.
+- The small head movements at rest and while he talks come from the same recordings. The recordings hold no speaking or explaining gestures: those stay ours.
+- The big objects (forklift, pallet truck) load only when he uses them.
+- Tests: `tools/tests/worker/captured.py` (pictures), `captured_solid.py` (nothing goes through), `captured_people.py` (other people), `captured_page.py` (the real page).
