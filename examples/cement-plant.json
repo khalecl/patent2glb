@@ -4390,7 +4390,7 @@
   {
    "id": "btruck",
    "type": "truck",
-   "label": "Flatbed truck: about 28 t of bags",
+   "label": "Flatbed truck: 600 bags, 30 t",
    "ref": "43",
    "size": [
     16.5
@@ -4403,6 +4403,7 @@
    "connections": [],
    "params": {
     "kind": "flatbed",
+    "layers": 6,
     "fill": [
      0.03,
      0.66,

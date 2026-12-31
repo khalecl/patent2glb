@@ -160,7 +160,7 @@ FILL = [0.03, 0.66]
 lane = lambda t0, t1, a, b: [[round((t0 + (t1 - t0) * i / 16) / T, 5), round(a + (b - a) * f(i / 16), 3), 0, 0, 1] for i in range(17)]
 f = lambda u: u * u
 out = lane(43, 50, 0, 46); f = lambda u: 1 - (1 - u) ** 2; inn = lane(52, 58.5, -40, 0)
-part('btruck', 'truck', 'Flatbed truck: about 28 t of bags', '43', [16.5], (-6, 0, 68), {'kind': 'flatbed', 'fill': FILL + [0.845], 'path': [[0, 0, 0, 0, 1]] + out + [[50.05 / T, 46, 0, 0, 0], [51.9 / T, -40, 0, 0, 0]] + inn + [[1, 0, 0, 0, 1]]}, rot=[0, -90, 0])
+part('btruck', 'truck', 'Flatbed truck: 600 bags, 30 t', '43', [16.5], (-6, 0, 68), {'kind': 'flatbed', 'layers': 6, 'fill': FILL + [0.845], 'path': [[0, 0, 0, 0, 1]] + out + [[50.05 / T, 46, 0, 0, 0], [51.9 / T, -40, 0, 0, 0]] + inn + [[1, 0, 0, 0, 1]]}, rot=[0, -90, 0])
 part('loader', 'truck_loader', 'Automatic truck loader', '44', [17], (-6, 0, 68), {'fill': FILL}, rot=[0, -90, 0])
 for i, (x, z) in enumerate(((9.0, 84), (11.0, 84), (13.0, 84), (15.0, 84), (9.0, 86.4), (11.0, 86.4), (13.0, 86.4))): part(f'stock{i}', 'bag_pallet', 'Pallets of cement ready for sale' if i == 0 else 'Pallet of cement', '45' if i == 0 else '', [], (x, 0, z), {'layers': 8})
 
