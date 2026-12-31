@@ -544,7 +544,7 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 
 ## 7. Functions
 
-### src/layout.js (131)
+### src/layout.js (140)
 
 | Name | Line | What it does |
 |---|---|---|
@@ -575,112 +575,121 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `blur` | 344 |  |
 | `score` | 345 |  |
 | `avg` | 348 |  |
-| `solids` | 355 | solid grey areas → outlines in pixels (outer edges and holes) |
-| `pass` | 357 |  |
-| `simp` | 362 |  |
-| `bb` | 365 | paper folds: a thin strip that touches the sheet edge, and every thin strip on the same line |
-| `area` | 370 | box (in pixels) around the largest group of solids, so the key plan, the legend and the title block are left out |
-| `square` | 376 | edges close to horizontal or vertical on the sheet are made exactly so; steps smaller than e disappear |
-| `grp` | 378 |  |
-| `flat` | 386 | a drawing made of the solid outlines, in the drawing unit of the reference (u metres) |
-| `ref` | 387 | too few walls: grid and furniture alone can match one bay off, so the user lines it up by hand |
-| `pairs` | 391 | 3. parallel-pair finder (double-line walls and ducts) |
-| `tidy` | 427 | duct pairs → clean runs: no "ducts" in the gap between two ducts, centre lines understood, pieces of one duct joined |
-| `other` | 431 |  |
-| `len` | 434 |  |
-| `bundles` | 451 | bundles of parallel lines drawn close together (a pipe with its insulation and centre line, a slot diffuser): one centre line + total width. gap = … |
-| `cov` | 460 |  |
-| `clusters` | 467 | groups of touching lines → box turned along its longest line |
-| `outline` | 474 | outline of the building from its wall lines: cells within reach of walls, gaps up to ~6 m closed, holes filled |
-| `dist` | 479 | distance to the nearest set cell (two-pass, near-Euclidean) |
-| `flood` | 480 |  |
-| `simp` | 487 |  |
-| `L2G.smacna` | 502 |  |
-| `L2G.build` | 506 |  |
-| `inC` | 510 |  |
-| `near` | 521 |  |
-| `effRole` | 523 |  |
-| `Mesh` | 534 | merged-mesh builder |
-| `ring` | 559 |  |
-| `add` | 587 |  |
-| `keyP` | 607 |  |
-| `ringsOf` | 624 |  |
-| `inPoly` | 625 |  |
-| `nest` | 626 |  |
-| `outside` | 633 | legends and details next to the plan |
-| `busy` | 637 |  |
-| `clip` | 649 | clip a line to the convex floor plate (Cyrus–Beck) |
-| `inside` | 651 |  |
-| `lines` | 652 |  |
-| `level` | 660 | a level text → metres above the floor: +3.28 = from the floor, -650 = below the slab above |
-| `away` | 674 |  |
-| `hit` | 715 |  |
-| `ahuSize` | 722 | the unit and the duct above it must fit under the slab |
-| `bb` | 732 | blocks: diffusers, lights, equipment, sprinklers |
-| `findDoors` | 843 | doors: a swing arc on a door, wall or glazing layer gives the hinge, the width and the side it opens to |
-| `fit` | 850 | the closed leaf lies in the line of a wall or a glass partition; the other end of the arc is the open leaf |
-| `openWall` | 858 | the wall or glass is opened where the door stands, and closed again above it |
-| `liftDoors` | 863 |  |
-| `buildDoors` | 866 |  |
-| `plantRooms` | 877 | plant rooms (AHU, chiller, boiler, transformer, boards): no suspended ceiling there, walls up to the slab |
-| `put` | 881 |  |
-| `has` | 891 |  |
-| `lightField` | 895 | light on the floor and on the walls: every fitting is a downward lamp, E = flux/π · h²/(h² + r²)², walls give shadow. Fluxes are typical values per … |
-| `free` | 900 |  |
-| `blur` | 905 | reflected light: a wide blur of the direct light |
-| `luxMap` | 912 | lux as colours on the floor, and the average of each named room (walls, glass and doors are its border) |
-| `around` | 920 |  |
-| `ofRoom` | 921 |  |
-| `floorFinish` | 927 | the floor finish with the light on it, or the scanned plan with the light on it |
-| `finishShell` | 935 | everything that waits for the doors, the plant rooms and the light |
-| `long` | 938 |  |
-| `tall` | 939 |  |
-| `top` | 940 |  |
-| `lineEquipment` | 956 | equipment drawn with plain lines (no block): touching lines on an equipment layer, named by the layer or the text inside |
-| `lineTerminals` | 964 | slot diffusers and grilles drawn as long parallel lines (flow arrows around them are skipped) |
-| `flexDrawn` | 969 | flexible ducts as drawn: from the duct to the diffuser |
-| `sect` | 971 |  |
-| `pipework` | 981 | water pipes as one connected network: 1–5 parallel lines = one pipe; elbows, tees, unit connections and risers close the gaps the drafting leaves |
-| `isDr` | 986 |  |
-| `dir` | 993 |  |
-| `touch` | 996 |  |
-| `inB` | 1000 |  |
-| `cost` | 1012 |  |
-| `piece` | 1014 | straight piece between two points, in the system of p |
-| `pass` | 1015 |  |
-| `tube` | 1057 | round tube through 3D points |
-| `ball` | 1058 |  |
-| `place` | 1077 | a block on the plan: centre, size along its own axes, angle (about y) |
-| `terminal` | 1079 | ceiling terminals with their real faces: louvred square, round cones, slots, egg crate; face at the ceiling, box or neck above |
-| `bar` | 1081 |  |
-| `nearRun` | 1088 | nearest point of the duct runs of the given systems |
-| `equipmentList` | 1090 | what each equipment block is, where it stands and which way it faces |
-| `ductwork` | 1100 | ducts with fittings: radius elbows, reducers and branch take-offs between the drawn runs |
-| `trim` | 1107 |  |
-| `arrow` | 1108 | air leaves through this end |
-| `joinAHU` | 1128 | riser from each air-handling unit on the floor to the nearest free end of its supply duct |
-| `connectTerminals` | 1139 | flexible ducts from the diffuser necks to the nearest duct of the same air |
-| `placeEquipment` | 1152 | real parts from the catalogue (P2G): AHU, FCU, VAV, chiller, dampers …; merged per material, fans keep turning |
-| `face` | 1154 |  |
-| `out` | 1170 |  |
-| `wallAt` | 1191 | the wall face nearest to a point: where a board or a socket is fixed, and the direction it looks |
-| `roofed` | 1193 | inside the building? (walls on at least three of the four sides) |
-| `lightFitting` | 1195 | light fittings with frame, glowing face and driver; exit signs and high bays from the catalogue |
-| `instance` | 1205 |  |
-| `placeDevices` | 1207 | sockets, switches, data outlets, call points on the nearest wall; floor boxes in the floor; detectors on the ceiling |
-| `cableTrays` | 1217 | cable trays: two parallel lines (or one closed strip) become a ladder with cables, joined at corners and tees, under the slab |
-| `trayDrop` | 1227 | cables from the nearest tray down to a board |
-| `placeFurniture` | 1229 | furniture: blocks by name, size and shape; loose closed outlines become tables and counters |
-| `drum` | 1232 |  |
-| `size` | 1235 |  |
-| `hit` | 1246 |  |
-| `boxOf` | 1262 |  |
-| `deep` | 1297 | pale greys and whites of a unit → steel blue; other colours a little deeper |
-| `bake` | 1298 |  |
-| `orient` | 1312 | orient duct runs: connect run ends that touch, start from the widest run of each network |
-| `hull2` | 1337 |  |
+| `thin` | 356 | Gypsum and block walls are drawn as dark or pale grey strips, glass as blue lines. Every strip becomes a centre line with a width (pixels; w, l in … |
+| `sum` | 360 |  |
+| `dil` | 361 |  |
+| `open` | 362 |  |
+| `lines` | 364 | strips → centre lines: straight lines are found group by group (Hough), then each piece is fitted again |
+| `fit` | 374 | fit again: principal axis, then the points beside it |
+| `near` | 388 |  |
+| `tidy` | 390 | straight on the sheet = exactly straight; pieces of one wall become one; ends reach the wall they stop at |
+| `rooms` | 398 | words = [{ t, c (sure, 0 to 100), x0, y0, x1, y1 }] in pixels → room names, and the finished floor level if it is written on the plan |
+| `solids` | 409 | solid grey areas → outlines in pixels (outer edges and holes) |
+| `pass` | 411 |  |
+| `simp` | 416 |  |
+| `bb` | 419 | paper folds: a thin strip that touches the sheet edge, and every thin strip on the same line |
+| `area` | 424 | box (in pixels) around the largest group of solids, so the key plan, the legend and the title block are left out |
+| `square` | 430 | edges close to horizontal or vertical on the sheet are made exactly so; steps smaller than e disappear |
+| `grp` | 432 |  |
+| `flat` | 440 | a drawing made of the solid outlines, in the drawing unit of the reference (u metres) |
+| `ref` | 441 | too few walls: grid and furniture alone can match one bay off, so the user lines it up by hand |
+| `pairs` | 445 | 3. parallel-pair finder (double-line walls and ducts) |
+| `tidy` | 481 | duct pairs → clean runs: no "ducts" in the gap between two ducts, centre lines understood, pieces of one duct joined |
+| `other` | 485 |  |
+| `len` | 488 |  |
+| `bundles` | 505 | bundles of parallel lines drawn close together (a pipe with its insulation and centre line, a slot diffuser): one centre line + total width. gap = … |
+| `cov` | 514 |  |
+| `clusters` | 521 | groups of touching lines → box turned along its longest line |
+| `outline` | 528 | outline of the building from its wall lines: cells within reach of walls, gaps up to ~6 m closed, holes filled |
+| `dist` | 533 | distance to the nearest set cell (two-pass, near-Euclidean) |
+| `flood` | 534 |  |
+| `simp` | 541 |  |
+| `L2G.smacna` | 556 |  |
+| `L2G.build` | 560 |  |
+| `inC` | 564 |  |
+| `near` | 575 |  |
+| `effRole` | 577 |  |
+| `Mesh` | 588 | merged-mesh builder |
+| `ring` | 613 |  |
+| `add` | 641 |  |
+| `keyP` | 661 |  |
+| `ringsOf` | 678 |  |
+| `inPoly` | 679 |  |
+| `nest` | 680 |  |
+| `outside` | 687 | legends and details next to the plan |
+| `busy` | 691 |  |
+| `clip` | 703 | clip a line to the convex floor plate (Cyrus–Beck) |
+| `inside` | 705 |  |
+| `lines` | 706 |  |
+| `level` | 714 | a level text → metres above the floor: +3.28 = from the floor, -650 = below the slab above |
+| `away` | 728 |  |
+| `hit` | 769 |  |
+| `ahuSize` | 776 | the unit and the duct above it must fit under the slab |
+| `bb` | 786 | blocks: diffusers, lights, equipment, sprinklers |
+| `findDoors` | 897 | doors: a swing arc on a door, wall or glazing layer gives the hinge, the width and the side it opens to |
+| `fit` | 904 | the closed leaf lies in the line of a wall or a glass partition; the other end of the arc is the open leaf |
+| `openWall` | 912 | the wall or glass is opened where the door stands, and closed again above it |
+| `liftDoors` | 917 |  |
+| `buildDoors` | 920 |  |
+| `plantRooms` | 931 | plant rooms (AHU, chiller, boiler, transformer, boards): no suspended ceiling there, walls up to the slab |
+| `put` | 935 |  |
+| `has` | 945 |  |
+| `lightField` | 949 | light on the floor and on the walls: every fitting is a downward lamp, E = flux/π · h²/(h² + r²)², walls give shadow. Fluxes are typical values per … |
+| `free` | 954 |  |
+| `blur` | 959 | reflected light: a wide blur of the direct light |
+| `luxMap` | 966 | lux as colours on the floor, and the average of each named room (walls, glass and doors are its border) |
+| `around` | 974 |  |
+| `ofRoom` | 975 |  |
+| `floorFinish` | 981 | the floor finish with the light on it, or the scanned plan with the light on it |
+| `finishShell` | 989 | everything that waits for the doors, the plant rooms and the light |
+| `long` | 992 |  |
+| `tall` | 993 |  |
+| `top` | 994 |  |
+| `lineEquipment` | 1010 | equipment drawn with plain lines (no block): touching lines on an equipment layer, named by the layer or the text inside |
+| `lineTerminals` | 1018 | slot diffusers and grilles drawn as long parallel lines (flow arrows around them are skipped) |
+| `flexDrawn` | 1023 | flexible ducts as drawn: from the duct to the diffuser |
+| `sect` | 1025 |  |
+| `pipework` | 1035 | water pipes as one connected network: 1–5 parallel lines = one pipe; elbows, tees, unit connections and risers close the gaps the drafting leaves |
+| `isDr` | 1040 |  |
+| `dir` | 1047 |  |
+| `touch` | 1050 |  |
+| `inB` | 1054 |  |
+| `cost` | 1066 |  |
+| `piece` | 1068 | straight piece between two points, in the system of p |
+| `pass` | 1069 |  |
+| `tube` | 1111 | round tube through 3D points |
+| `ball` | 1112 |  |
+| `place` | 1131 | a block on the plan: centre, size along its own axes, angle (about y) |
+| `terminal` | 1133 | ceiling terminals with their real faces: louvred square, round cones, slots, egg crate; face at the ceiling, box or neck above |
+| `bar` | 1135 |  |
+| `nearRun` | 1142 | nearest point of the duct runs of the given systems |
+| `equipmentList` | 1144 | what each equipment block is, where it stands and which way it faces |
+| `ductwork` | 1154 | ducts with fittings: radius elbows, reducers and branch take-offs between the drawn runs |
+| `trim` | 1161 |  |
+| `arrow` | 1162 | air leaves through this end |
+| `joinAHU` | 1182 | riser from each air-handling unit on the floor to the nearest free end of its supply duct |
+| `connectTerminals` | 1193 | flexible ducts from the diffuser necks to the nearest duct of the same air |
+| `placeEquipment` | 1206 | real parts from the catalogue (P2G): AHU, FCU, VAV, chiller, dampers …; merged per material, fans keep turning |
+| `face` | 1208 |  |
+| `out` | 1224 |  |
+| `wallAt` | 1245 | the wall face nearest to a point: where a board or a socket is fixed, and the direction it looks |
+| `roofed` | 1247 | inside the building? (walls on at least three of the four sides) |
+| `lightFitting` | 1249 | light fittings with frame, glowing face and driver; exit signs and high bays from the catalogue |
+| `instance` | 1259 |  |
+| `placeDevices` | 1261 | sockets, switches, data outlets, call points on the nearest wall; floor boxes in the floor; detectors on the ceiling |
+| `cableTrays` | 1271 | cable trays: two parallel lines (or one closed strip) become a ladder with cables, joined at corners and tees, under the slab |
+| `trayDrop` | 1281 | cables from the nearest tray down to a board |
+| `placeFurniture` | 1283 | furniture: blocks by name, size and shape; loose closed outlines become tables and counters |
+| `drum` | 1286 |  |
+| `size` | 1289 |  |
+| `hit` | 1300 |  |
+| `boxOf` | 1316 |  |
+| `deep` | 1351 | pale greys and whites of a unit → steel blue; other colours a little deeper |
+| `bake` | 1352 |  |
+| `orient` | 1366 | orient duct runs: connect run ends that touch, start from the widest run of each network |
+| `hull2` | 1391 |  |
 
-### src/layout-ui.js (48)
+### src/layout-ui.js (50)
 
 | Name | Line | What it does |
 |---|---|---|
@@ -723,15 +732,17 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `openLay` | 226 |  |
 | `closeLay` | 227 |  |
 | `lReadScan` | 233 |  |
-| `lPlace` | 242 | place a scan on the drawings: scale and position are found by matching walls, columns and glazing with the dark lines of the picture |
-| `lAlign` | 243 |  |
-| `addScan` | 250 |  |
-| `lPickSay` | 255 |  |
-| `lPick` | 256 |  |
-| `lFloorPic` | 261 |  |
-| `addDrawings` | 266 |  |
-| `lbList` | 305 |  |
-| `lbPut` | 306 |  |
+| `lPlace` | 243 | place a scan on the drawings: scale and position are found by matching walls, columns and glazing with the dark lines of the picture |
+| `lLead` | 249 | without a DWG the first scan that shows walls gives the building; other scans are lined up with it |
+| `lOcr` | 251 | room names and floor level are read from the scan in this browser (tesseract.js); the drawing is not sent anywhere |
+| `lAlign` | 256 |  |
+| `addScan` | 265 |  |
+| `lPickSay` | 270 |  |
+| `lPick` | 271 |  |
+| `lFloorPic` | 276 |  |
+| `addDrawings` | 281 |  |
+| `lbList` | 320 |  |
+| `lbPut` | 321 |  |
 
 ### src/page.html (256)
 
