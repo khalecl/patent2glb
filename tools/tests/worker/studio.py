@@ -43,4 +43,4 @@ with sync_playwright() as p:
     g.evaluate("window.STOP=0;ST.go(1.2)");g.wait_for_timeout(1500);g.screenshot(path='/tmp/b1.png')
     print('undo',g.evaluate("(()=>{const n=ST.def.keys.length;ST.edit(()=>ST.set('hdT',null,50));document.querySelector('#undo').click();return [n,ST.def.keys.length,Math.round(ST.get('hdT'))]})()"))
     b.close()
-    b,g=page(p,390,800);g.goto(f'http://localhost:{P}/worker/studio.html');g.wait_for_function('window.ST',timeout=60000);g.click('text="Body"');g.wait_for_timeout(1500);g.screenshot(path='/tmp/b2.png');print('phone overflow',g.evaluate('document.documentElement.scrollWidth'));b.close()
+    b,g=page(p,390,800);g.goto(f'http://localhost:{P}/worker/studio.html');g.wait_for_function('window.ST',timeout=60000);g.click('[data-t=body]');g.wait_for_timeout(1500);g.screenshot(path='/tmp/b2.png');print('phone overflow',g.evaluate('document.documentElement.scrollWidth'));b.close()

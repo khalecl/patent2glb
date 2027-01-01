@@ -244,8 +244,9 @@ for t,o in OVR.items(): pal[t]=dict({'type':t},**o)
 pal.update(PRE)
 ae=open(S+'ae.html').read().replace('/*PROPCATS*/',''.join('  '+json.dumps([a,d,['prop_'+k for k in l]],ensure_ascii=False)+',\n' for a,d,ic,l in _GR)).replace('/*PROPICONS*/',''.join(json.dumps(a)+': "prop_'+ic+'", ' for a,d,ic,l in _GR)).replace('/*PALDEF*/',json.dumps(pal,separators=(',',':')).replace('<','\\u003c')).replace('/*TYPESDOC*/',json.dumps(td.group(1).replace('/*PROPLIST*/',PLIST) if td else '').replace('<','\\u003c')).replace('/*MODEL*/',CODE)
 os.makedirs(os.path.join(ROOT,'ae'),exist_ok=True); ae=ae.replace('?v=WID','?v='+WID);AID=hashlib.md5(ae.encode()).hexdigest()[:8];ae=ae.replace('/*BUILDID*/',AID); open(os.path.join(ROOT,'ae','index.html'),'w').write(ae);
-_w=open(os.path.join(ROOT,'worker','index.html')).read();_b=_re.sub(r"(worker\.js\?v=|const B=')\w+",lambda m:m.group(1)+'0',_w);WPID=WID[:4]+hashlib.md5(_b.encode()).hexdigest()[:4];open(os.path.join(ROOT,'worker','index.html'),'w').write(_re.sub(r"(worker\.js\?v=|const B=')\w+",lambda m:m.group(1)+WPID,_w))
-_p=os.path.join(ROOT,'worker','studio.html');_s=open(_p).read();_sv=WID[:4]+hashlib.md5(open(os.path.join(ROOT,'worker','studio.js'),'rb').read()+open(os.path.join(ROOT,'worker','dress.js'),'rb').read()+open(os.path.join(ROOT,'src','people.js'),'rb').read()+open(os.path.join(ROOT,'worker','people.json'),'rb').read()+_re.sub(r'\?v=\w+','',_s).encode()).hexdigest()[:4];open(_p,'w').write(_re.sub(r'\?v=\w+','?v='+_sv,_s))   # animation studio
+# the worker page: every file it loads gets a new address when something changed
+_p=os.path.join(ROOT,'worker','index.html');_f=lambda t,v:_re.sub(r"(\.js\?v=|const B=')\w+",lambda m:m.group(1)+v,t);_w=_f(open(_p).read(),'0')
+WPID=WID[:4]+hashlib.md5(_w.encode()+b''.join(open(os.path.join(ROOT,*x.split('/')),'rb').read() for x in ('worker/show.js','worker/studio.js','worker/dress.js','worker/stage.js','src/people.js','worker/people.json'))).hexdigest()[:4];open(_p,'w').write(_f(_w,WPID))
 json.dump(dict(main=MID,ae=AID,worker=WPID),open(os.path.join(ROOT,'version.json'),'w')); print('ae',len(ae))
 
 import runpy; runpy.run_path(os.path.join(ROOT,'tools','make_map.py'))

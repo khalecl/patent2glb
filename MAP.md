@@ -1979,6 +1979,7 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `tools/tests/worker/movie_main.py` | The film director on the MAIN page. python3 movie_main.py &lt;example> [scene] : fits the movie of the AR page here? own path, search, close; … |
 | `tools/tests/worker/movie_page.py` | The film director on the real AR page: hidden button, dragging, cut, undo, his place, file, close. python3 movie_page.py [id] ; PHONE=1 for a phone … |
 | `tools/tests/worker/movie_video.py` | A video straight from the film director: python3 movie_video.py &lt;id> &lt;scene> -> the page's own video sheet and file. Real time. |
+| `tools/tests/worker/one_page.py` | the worker page (Show, People, Clothes, Make in one page): every button, back and forth, old links, phone: python3 one_page.py OUTDIR |
 | `tools/tests/worker/page_film.py` | The guide film on the MAIN page (index.html). python3 page_film.py &lt;example id> [pictures] -> /tmp/mp00.png ... (one every 9 s), prints the caption |
 | `tools/tests/worker/pages.py` | NM='/home/claude/wk/nm/node_modules/three/' |
 | `tools/tests/worker/panel.html` |  |
@@ -2376,9 +2377,10 @@ Where everything is and which place to change. **Edit only files in `src/`, `too
 | `worker/moves.json` |  |
 | `worker/panel.json` |  |
 | `worker/people.json` |  |
+| `worker/show.js` | The worker page, part "Show": actions, poses, feelings, speaking, joints. It shares the worker W and the picture G with worker/studio.js (People, … |
 | `worker/stage.js` | props + scene shared by the viewer and the test pictures |
 | `worker/studio.html` |  |
-| `worker/studio.js` | Animation studio: move the guide person by hand, save the movement as a file. Engine: `studio` in src/worker.js, library: worker/moves.json |
+| `worker/studio.js` | The worker page, parts People, Clothes and Make (the animation studio): move the guide person by hand, save the movement as a file. Engine: `studio` … |
 | `worker/suit.jpg` |  |
 | `worker/suit_n.jpg` |  |
 | `worker/worker.json` |  |

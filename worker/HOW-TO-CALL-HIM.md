@@ -69,7 +69,7 @@ As a normal worker: `{"type":"worker","size":[1.75],"pos":[x,0,z],"rot":[0,deg,0
 - He has K's real face. Use him only in K's own projects.
 
 ## Movements made by hand: the animation studio
-`worker/studio.html` (https://khalecl.github.io/patent2glb/worker/studio.html): pull the orange dots, set poses on the time line, give him tools from `props/`, or open one of his own movements and change the whole of it or one moment. "Save the file" gives `movement_<name>.json`.
+Worker page, button **Make** (https://khalecl.github.io/patent2glb/worker/#make): pull the orange dots, set poses on the time line, give him tools from `props/`, or open one of his own movements and change the whole of it or one moment. "Save the file" gives `movement_<name>.json`.
 Into the library: `python3 tools/worker/add_move.py file.json`, then `tools/build.py`. After that it is a normal action: `guide.act('Name')`, `act: 'Name'` in a tour stop, a button on the page of the guide person. The words under "When should he use it?" are in `about`: read them when you write a tour.
 How it works: `studio` in `src/worker.js`. A movement = `base` (an own action or a pose) + `all` (a change of the whole movement) + `keys` (changes at moments, as turns of the bones) + `tools`. `replaces` = it takes the place of an own action. Web pages only, not in GLB or iPhone files. A movement that travels (walk, run) cannot be the `act` of a tour stop.
 Tab AI: `PROMPT` in `worker/studio.js` is the instruction for any AI; `recipe()` builds the movement from its JSON (centimetres, degrees) and reports what was not possible.
@@ -130,7 +130,7 @@ He is on the web page, at the real size of the model. He is not inside the phone
 - The height is a scale of the whole person with the tools in the hands; weight and sex change width, depth, shoulders, arms and hands. The joints keep their places, so all movements fit.
 - Outfits: `outfit: 'Dusty work'` in `P2G.callGuide({...})` or in the params of a `worker` part, or `W.wear('Dusty work')`. Ready: Normal work, Grinding, Noisy pump room, Dusty work, Road and forklift area, Visitor, Workshop, Without safety equipment. An unknown name gives `null`.
 - One piece: `W.wear({ helmet, glasses, gloves, muffs, mask, visor, vest: true or false, suit: '#264270' or null (orange), hat: '#f4f4f1' })`. Only what you name changes. The face shield is fixed to the helmet. The half mask is loaded when he first needs it.
-- Dressing room: `worker/studio.html`, tab Clothes (code: `worker/dress.js`). He takes each small piece from the table with his hands; what lies over it comes off first. Coverall and vest: in the cabin. Only for trainees: `worker/studio.html#missing` (exercise "What is missing?", jobs in `JOBS` in `worker/studio.js`).
+- Dressing room: `worker/studio.html`, tab Clothes (code: `worker/dress.js`). He takes each small piece from the table with his hands; what lies over it comes off first. Coverall and vest: in the cabin. Only for trainees: `worker/#missing` (exercise "What is missing?", jobs in `JOBS` in `worker/studio.js`).
 - An outfit file from K goes into the library with `tools/worker/add_move.py file.json`, then build. Test: `tools/tests/worker/clothes.py`.
 - Waiting is weighted, not blind chance: looking around is frequent, the watch and the helmet are rare, nothing comes back within four moves.
 
@@ -205,3 +205,14 @@ He reads what he says. Every word can carry a feeling and a strength ("very dang
 - The small head movements at rest and while he talks come from the same recordings. The recordings hold no speaking or explaining gestures: those stay ours.
 - The big objects (forklift, pallet truck) load only when he uses them.
 - Tests: `tools/tests/worker/captured.py` (pictures), `captured_solid.py` (nothing goes through), `captured_people.py` (other people), `captured_page.py` (the real page).
+
+## The worker page: one page with four parts (since 1 Jan 2027)
+
+- **Show** (actions, poses, feelings, speak, joints), **People**, **Clothes**, **Make** (new movements). All four use the same worker: a person chosen in People also speaks, feels and uses the machines.
+- Direct links: `worker/#make`, `#people`, `#clothes`, `#speak`, `#feelings`, `#poses`; `#missing` shows only the exercise for trainees. Old links to `studio.html` still work.
+- Files: `worker/index.html` (layout, changes between the parts), `worker/show.js`, `worker/studio.js`, `worker/dress.js`. Only one part is active at a time (`PG.active`); each has `wake`, `sleep`, `open`. Test: `tools/tests/worker/one_page.py`.
+
+## Live object or GLB?
+
+- **Live object** (`callGuide` on a web page): all movements, machines, voice, moving lips, feelings from the words, clothes, people. He does what you ask, when you ask.
+- **GLB file** (from the main tool, part type `worker`): one movement for each file, played again and again, about 15 MB; only a smile in the face. No voice, no lips, no feelings, no commands.
